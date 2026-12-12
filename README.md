@@ -1,56 +1,159 @@
-# Welcome to your Expo app 👋
+# DR MAYDAY: app di động (Bác sĩ, Bệnh nhân, Quản trị)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+App Expo / React Native cho Bệnh viện Da liễu Trung ương, tập trung vào **mày đay và phù mạch**. Một app duy nhất có ba vai trò, mỗi vai trò có nhóm màn riêng:
 
-## Get started
+| Vai trò | Vào từ đâu | Phạm vi |
+|---|---|---|
+| **Bác sĩ** | `/login` (tab "Bác sĩ") | Việc cần làm, bệnh nhân, bệnh án nhiều bước, xét nghiệm và ảnh, thông báo, cá nhân |
+| **Bệnh nhân** | Màn chào `/welcome` rồi sàng lọc, hoặc `/phone-login` (tab "Bệnh nhân") | Sàng lọc báo động đỏ, đăng nhập SĐT + OTP, khai báo ban đầu, Hôm nay, nhật ký UAS7 / AAS7, hồ sơ, thông báo, khai báo bệnh án nhánh A và B |
+| **Quản trị (admin)** | `/admin/login` (không có tab trên màn đăng nhập chung) | Tổng quan, nhật ký, người dùng, template, quy tắc, HIS, xuất dữ liệu |
 
-1. Install dependencies
+> **Phần Quản trị (admin) chưa có trong repo này.** Mục dưới đây mô tả phần admin đang được làm ở máy phát triển và sẽ được đưa lên sau. Hiện repo chứa phần Bác sĩ và Bệnh nhân; tài khoản bác sĩ và bệnh nhân dùng được ngay.
 
-   ```bash
-   npm install
-   ```
+> **Quan trọng:** hiện **chưa có backend**. Toàn bộ dữ liệu là **dữ liệu giả (mock)** nằm trong `src/api/*`, tên và số liệu là hư cấu. Không dùng dữ liệu thật.
 
-2. Start the app
+## Yêu cầu
 
-   ```bash
-   npx expo start
-   ```
+- **Node.js**: dự án được dựng và chạy bằng Node **24.10.0**. [Chưa kiểm] các phiên bản Node khác; nếu gặp lỗi lạ hãy thử đúng bản này.
+- **npm** (đi kèm Node). Repo dùng `package-lock.json`.
+- Một trong các cách chạy app:
+  - **Expo Go** trên điện thoại (cùng Wi-Fi với máy tính), hoặc
+  - **Android Emulator** (Android Studio, tạo một AVD), hoặc
+  - iOS Simulator (chỉ trên macOS).
+- Expo Go phải hỗ trợ **Expo SDK 58**. Trên iPhone, Expo Go cần đăng nhập tài khoản Expo (xem mục Xử lý sự cố).
 
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Cài đặt
 
 ```bash
-npm run reset-project
+npm install
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Các thư viện chính (có sẵn trong `package.json`, `npm install` tự cài, không cần cài tay):
 
-### Other setup steps
+| Thư viện | Phiên bản | Dùng cho |
+|---|---|---|
+| `expo` | ~58.0.14 | Nền Expo SDK 58 |
+| `react` / `react-native` | 19.3.0 / 0.88.0 | UI |
+| `expo-router` | ~58.0.23 | Điều hướng theo file (`src/app/`), typed routes |
+| `react-native-reanimated` | 4.7.1 | Hình động (hình minh hoạ, đổi vai trò đăng nhập) |
+| `react-native-svg` | (theo `package.json`) | Hình minh hoạ và icon |
+| `expo-secure-store` | ~58.0.3 | Lưu phiên khi chọn "Ghi nhớ đăng nhập" |
+| `expo-image-picker` | ~58.0.10 | Chụp ảnh hoặc chọn từ thư viện |
+| `@react-native-community/datetimepicker` | 9.2.1 | Chọn ngày (khai báo bệnh án) |
+| `expo-network` | ~58.0.6 | Phát hiện mất mạng (BN-04, BN-72) |
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Nếu thêm thư viện có phần native, dùng `npx expo install <tên>` (không dùng `npm install <tên>`) để Expo chọn đúng phiên bản. Expo Go chỉ chứa sẵn một số module native; thư viện ngoài danh sách đó cần development build (`npx expo run:android`).
 
-## Learn more
+## Chạy app
 
-To learn more about developing your project with Expo, look at the following resources:
+```bash
+npx expo start
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Sau đó:
 
-## Join the community
+- **Android Emulator:** mở emulator rồi nhấn `a` trong terminal (hoặc `npm run android`).
+- **Điện thoại thật:** mở Expo Go, quét mã QR; hoặc chọn *Enter URL manually* và nhập `exp://<IP máy tính>:8081`.
+- Nếu app hiển thị bản cũ hoặc lỗi lạ sau khi đổi code: `npx expo start --clear` (xoá bộ đệm Metro).
 
-Join our community of developers creating universal apps.
+Kiểm tra trước khi gửi code:
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```bash
+npx tsc --noEmit        # kiểm tra kiểu, phải thoát mã 0
+npx expo lint           # lint, phải thoát mã 0
+```
+
+Dự án **chưa có test runner**.
+
+### Cấu hình (tuỳ chọn)
+
+Sao chép `.env.example` thành `.env` nếu muốn trỏ tới backend thật qua `EXPO_PUBLIC_API_URL`. **Để trống** thì app dùng dữ liệu giả. Không để bí mật trong biến `EXPO_PUBLIC_*` vì chúng đọc được bên trong app.
+
+## Tài khoản và mã giả lập
+
+Tất cả là dữ liệu hư cấu để chạy thử (`.example` là tên miền dành riêng, không có người dùng thật). Mật khẩu và mã nằm sẵn trong `src/api/auth.ts`, `patient-auth.ts`, `admin-auth.ts`, `patient-intake.ts`.
+
+### Bác sĩ
+
+Đăng nhập ở `/login`, tab **Bác sĩ**.
+
+| Mục | Giá trị |
+|---|---|
+| Email | `bacsi@mayday.example` |
+| Mật khẩu | `Demo@2026` |
+| Kết quả | Vào 4 tab (Việc cần làm, Bệnh nhân, Thông báo, Cá nhân) |
+| Giả lập mất mạng | email `matmang@mayday.example` (mật khẩu bất kỳ) |
+| Giả lập tài khoản bị khoá | email `khoa@mayday.example` (mật khẩu bất kỳ) |
+| Sai mật khẩu | Hiện màn lỗi "còn 3 lần thử" (số đếm là giả) |
+| Quên mật khẩu, mã xác minh | `482716` |
+
+### Bệnh nhân
+
+Đăng nhập ở tab **Bệnh nhân** của màn đăng nhập (`/phone-login`).
+
+| Mục | Giá trị |
+|---|---|
+| Số điện thoại | Bất kỳ số hợp lệ, ví dụ `0912345678` |
+| Mã OTP đúng | `135790` (mã khác báo sai) |
+| Giả lập mất mạng khi gửi mã | số `0000000000` |
+| Giới hạn gửi mã | Quá 3 lần liên tiếp thì báo giới hạn |
+| Mã bệnh nhân HIS để tra khi khai báo ban đầu (BN-10) | `DL-2026-04127` (điền sẵn họ tên, năm sinh... từ HIS giả) |
+| Số điện thoại đã có hồ sơ (hiện màn BN-12 khi nhập ở BN-11) | `0912345678` |
+
+### Quản trị (admin)
+
+Vào thẳng route `/admin/login` (mở bằng deep link, ví dụ `exp://<IP>:8081/--/admin/login`, hoặc từ `/dev/admin`). Màn đăng nhập chung không có lối vào admin.
+
+| Mục | Giá trị |
+|---|---|
+| Tên đăng nhập | `tran.thu.ha` |
+| Mật khẩu | `Admin@2026` |
+| Mã xác thực 2 bước | `246810` |
+| Giả lập mất mạng | tên đăng nhập `matmang.admin` |
+| Giả lập tài khoản bị khoá | tên đăng nhập `khoa.admin` |
+
+Phiên admin chỉ lưu trong bộ nhớ, thoát app là mất.
+
+## Các trang kiểm thử (chỉ dùng khi phát triển)
+
+Thư mục `src/app/dev/` chứa các trang công cụ, **không phải sản phẩm** (ví dụ `/dev/patient` tự chuyển hướng khi không ở chế độ phát triển). Mở bằng đường dẫn `/dev/...`:
+
+| Trang | Dùng để |
+|---|---|
+| `/dev/patient` | Mở nhanh các màn bệnh nhân; bật kịch bản Hồ sơ trống / lỗi tải, lưu lỗi, xung đột (BN-75), tải ảnh lỗi (BN-73) |
+| `/dev/admin` | Mở nhanh các màn admin; bật kịch bản trống / lỗi tải, thao tác đang xử lý |
+| `/dev/auth`, `/dev/worklist`, `/dev/patients`, `/dev/records`, `/dev/profile`, `/dev/sync`... | Công cụ của phía bác sĩ |
+
+## Cấu trúc thư mục
+
+```
+src/
+  app/            Màn hình theo file (expo-router)
+    (auth)/       Đăng nhập, quên mật khẩu của bác sĩ
+    (tabs)/       4 tab của bác sĩ
+    (patient)/    Màn của bệnh nhân (đăng nhập OTP, khai báo, tab Hôm nay...)
+    admin/        Màn của quản trị, URL bắt đầu bằng /admin
+    dev/          Trang công cụ phát triển
+  api/            Lớp dữ liệu giả (một file mỗi mảng nghiệp vụ)
+  components/     Thành phần giao diện, chia theo vai trò (admin/, patient/, ...)
+  auth/           Phiên đăng nhập (SecureStore), vai trò doctor / patient / admin
+  constants/      Màu, font, khoảng cách (theme)
+  patient/, admin/   Logic riêng của từng vai trò
+```
+
+Quy ước: màn hình đặt trong `src/app/`, mọi thứ khác (thành phần, hook, hàm) đặt ngoài thư mục này. Màu, font, khoảng cách lấy từ `src/constants/theme.ts`, không viết mã hex rải rác. Route có kiểu (`typedRoutes`): thêm file route mới thì cần sinh lại `.expo/types/router.d.ts` bằng cách chạy `npx expo start` một lần, nếu không `tsc` sẽ báo route không tồn tại.
+
+## Xử lý sự cố
+
+- **Màn hình hiện bản cũ / code mới không có tác dụng:** `npx expo start --clear`, đóng hẳn Expo Go rồi mở lại.
+- **iPhone báo "You need to be signed in to Expo Go and Expo CLI":** chạy `npx expo login` trong cửa sổ terminal của bạn (cần nhập email và mật khẩu Expo), đăng nhập cùng tài khoản trong Expo Go.
+- **Điện thoại không kết nối được tới máy tính:** máy tính và điện thoại phải cùng Wi-Fi; [chưa kiểm] Tường lửa Windows có thể chặn cổng 8081.
+- **Android Emulator rất chậm / hộp thoại "System UI isn't responding":** chọn *Wait*; [Inference] máy cần nhiều RAM trống (máy dựng dự án này bị thiếu RAM khi chạy emulator cùng Metro).
+- **Chữ cuối của nhãn bị cắt trên Android** (ví dụ "Trên 24 giờ" thành "Trên 24"): đã sửa ở nhiều nút; nếu gặp ở chỗ khác, thêm `alignItems: 'stretch'` cho khung chứa và `textAlign: 'center'` cho chữ.
+
+## Trạng thái hiện tại và giới hạn
+
+- **Dữ liệu giả hoàn toàn**: chờ backend gửi tài liệu API (chưa có contract). Nhánh gọi server thật có sẵn ở một số file `src/api/*` nhưng là giả định, chưa thử với server thật.
+- **Chưa kiểm hết trên máy thật:** phần lớn màn đã chạy qua `tsc` và `lint`; một phần màn bệnh nhân đã được kiểm trên Android Emulator, các phần còn lại (khai báo bệnh án nhánh A và B, toàn bộ phía admin, và nhiều màn bác sĩ) **chưa chạy trên thiết bị**. Có thể còn lỗi giao diện và logic.
+- **Chữ do agent soạn và giả định nghiệp vụ** (thang điểm UAS7, câu hỏi AAS7, ngưỡng cảnh báo nguy cơ cao, câu chữ pháp lý, thời hạn lưu nhật ký...) chưa được bác sĩ lâm sàng, BA và designer duyệt.
+- **Thanh chọn Bác sĩ / Bệnh nhân** ở màn đăng nhập không có trong thiết kế gốc, là phần thêm theo yêu cầu.
