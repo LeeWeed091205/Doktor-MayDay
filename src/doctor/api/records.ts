@@ -455,8 +455,7 @@ export async function createRecord(patientId: string, templateId: string): Promi
   }
   return request<MedicalRecord>('/records', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ patientId, templateId }),
+    body: { patientId, templateId },
   });
 }
 
@@ -521,8 +520,7 @@ export async function saveRecord(recordId: string, patch: Partial<RecordSections
   }
   return request<MedicalRecord>(`/records/${encodeURIComponent(recordId)}`, {
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(patch),
+    body: patch,
   });
 }
 

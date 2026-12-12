@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { resetPassword } from '@/doctor/api/auth';
+import { AuthError, resetPassword } from '@/doctor/api/auth';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { AuthHeader } from '@/shared/components/auth/auth-header';
 import { AuthInput } from '@/shared/components/auth/auth-input';
@@ -34,7 +34,12 @@ export default function NewPasswordScreen() {
       await resetPassword(password);
       router.replace('/password-changed');
     } catch (error) {
-      setNotice(resetNotice(error, 'Không thể lưu mật khẩu mới'));
+      // With the backend a wrong or expired code is only found here (spec AUTH_RESET_PASSWORD, code 3021).
+      setNotice(
+        error instanceof AuthError && error.kind === 'invalid_code'
+          ? { title: 'Mã xác thực sai hoặc đã hết hạn', message: 'Quay lại để nhập lại mã hoặc gửi mã mới.' }
+          : resetNotice(error, 'Không thể lưu mật khẩu mới'),
+      );
     } finally {
       setLoading(false);
     }

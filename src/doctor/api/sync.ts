@@ -192,7 +192,6 @@ export async function resolveSyncConflicts(recordId: string, choices: Record<str
 
   await request<unknown>(`/records/${encodeURIComponent(recordId)}/sync-conflicts/resolve`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ choices }),
+    body: { choices },
   });
 }

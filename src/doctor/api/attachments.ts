@@ -337,8 +337,7 @@ export async function submitLabOrders(recordId: string, catalogIds: string[]): P
 
   return request<LabOrder[]>(`/records/${encodeURIComponent(recordId)}/lab-orders`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ catalogIds }),
+    body: { catalogIds },
   });
 }
 
