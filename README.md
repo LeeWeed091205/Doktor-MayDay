@@ -128,19 +128,22 @@ Thư mục `src/app/dev/` chứa các trang công cụ, **không phải sản ph
 
 ```
 src/
-  app/                 CHỈ có màn hình (expo-router, mỗi file là một URL)
+  app/                 Bảng URL của expo-router: _layout.tsx và các file 1 dòng trỏ tới src/<vai trò>/pages/
     (doctor)/          Bác sĩ: (auth), (tabs), worklist, patient, record, account, notification
     (patient)/         Bệnh nhân: đăng nhập OTP, khai báo, tab Hôm nay..., record (khai báo bệnh án)
     admin/             Quản trị (URL bắt đầu bằng /admin)
     dev/               Trang công cụ phát triển
   doctor/              Mọi thứ của bác sĩ, ngoài màn hình
+    pages/             Nội dung các màn hình bác sĩ
     components/        Thành phần giao diện
     api/               Dữ liệu giả (worklist, patients, records, ...)
   patient/             Mọi thứ của bệnh nhân, ngoài màn hình
+    pages/             Nội dung các màn hình bệnh nhân
     components/        Thành phần giao diện
     api/               Dữ liệu giả (auth, home, intake, record)
     logic/             Không phải giao diện: tính UAS7, nguy cơ, sàng lọc, bản nháp, khai báo bệnh án (record/)
   admin/               Mọi thứ của quản trị, ngoài màn hình
+    pages/             Nội dung các màn hình quản trị
     components/        Thành phần giao diện
     api/               Dữ liệu giả (auth, users, audit, ...)
     logic/             Không phải giao diện: thử lại, che PII, kiểm tra tài khoản, hook tải dữ liệu, cổng phiên
@@ -148,10 +151,11 @@ src/
     components/        ui, icons, auth (màn đăng nhập chung), tab-bar, themed-*
     api/               client.ts (gọi HTTP)
     auth/              Phiên đăng nhập (SecureStore), vai trò doctor / patient / admin
-    hooks/, constants/ Hook dùng chung; theme (màu, font, khoảng cách) và routes.ts (danh sách URL)
+    hooks/, constants/ Hook dùng chung; theme (màu, font, khoảng cách)
+  routes.ts            Danh sách mọi URL của 3 vai trò
 ```
 
-Quy ước: màn hình đặt trong `src/app/`, mọi thứ khác nằm trong thư mục của vai trò (`doctor`, `patient`, `admin`) hoặc `shared`. Import dùng bí danh `@/` (ví dụ `@/patient/logic/uas7`). Nhóm `(doctor)` và `(patient)` trong ngoặc **không thêm tiền tố URL** (ví dụ `/worklist`, `/today`), còn `admin/` là thư mục thật nên URL có tiền tố `/admin`. Danh sách URL nằm ở `src/shared/constants/routes.ts`. Màu, font, khoảng cách lấy từ `src/shared/constants/theme.ts`, không viết mã hex rải rác. Route có kiểu (`typedRoutes`): thêm file route mới thì cần sinh lại `.expo/types/router.d.ts` bằng cách chạy `npx expo start` một lần, nếu không `tsc` sẽ báo route không tồn tại.
+Quy ước: đường dẫn file trong `src/app/` quyết định URL, nội dung màn hình và mọi thứ khác nằm trong thư mục của vai trò (`doctor`, `patient`, `admin`) hoặc `shared`. Import dùng bí danh `@/` (ví dụ `@/patient/logic/uas7`). Nhóm `(doctor)` và `(patient)` trong ngoặc **không thêm tiền tố URL** (ví dụ `/worklist`, `/today`), còn `admin/` là thư mục thật nên URL có tiền tố `/admin`. Danh sách URL nằm ở `src/routes.ts`. Thêm màn mới: viết nội dung ở `src/<vai trò>/pages/`, rồi tạo file 1 dòng `export { default } from '@/<vai trò>/pages/...';` đúng đường dẫn URL trong `src/app/`. Màu, font, khoảng cách lấy từ `src/shared/constants/theme.ts`, không viết mã hex rải rác. Route có kiểu (`typedRoutes`): thêm file route mới thì cần sinh lại `.expo/types/router.d.ts` bằng cách chạy `npx expo start` một lần, nếu không `tsc` sẽ báo route không tồn tại.
 ## Xử lý sự cố
 
 - **Màn hình hiện bản cũ / code mới không có tác dụng:** `npx expo start --clear`, đóng hẳn Expo Go rồi mở lại.
