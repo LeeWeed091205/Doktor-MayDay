@@ -1,0 +1,120 @@
+import { StyleSheet, View } from 'react-native';
+import Svg, { Defs, Pattern, Rect } from 'react-native-svg';
+
+import type { LesionMilestone } from '@/api/patients';
+import { AntIcon } from '@/components/icons/ant-icon';
+import { ThemedText } from '@/components/themed-text';
+import { formatDate } from '@/components/worklist/format';
+import { Colors } from '@/constants/theme';
+
+const COLUMNS = 3;
+
+const TONE_COLOR: Record<LesionMilestone['tone'], string> = {
+  warning: Colors.chartAmber,
+  error: Colors.chartRed,
+  success: Colors.chartGreen,
+};
+
+/**
+ * Placeholder for a milestone photo, as the design draws it: diagonal stripes between two light fills and a picture
+ * icon. The photo itself is out of scope (no photo source yet).
+ */
+function PhotoPlaceholder() {
+  return (
+    <View style={styles.photo}>
+      <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
+        <Defs>
+          <Pattern id="stripes" width={16} height={16} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <Rect width={8} height={16} fill={Colors.text} fillOpacity={0.02} />
+            <Rect x={8} width={8} height={16} fill={Colors.text} fillOpacity={0.04} />
+          </Pattern>
+        </Defs>
+        <Rect width="100%" height="100%" fill="url(#stripes)" />
+      </Svg>
+      <AntIcon name="PictureOutlined" size={24} color={Colors.inkTertiary} />
+    </View>
+  );
+}
+
+type LesionGridProps = {
+  milestones: LesionMilestone[];
+};
+
+/** Three-column grid of progress milestones on BS-25: photo placeholder, coloured dot and label, "date · score". */
+export function LesionGrid({ milestones }: LesionGridProps) {
+  const rows: LesionMilestone[][] = [];
+  for (let index = 0; index < milestones.length; index += COLUMNS) {
+    rows.push(milestones.slice(index, index + COLUMNS));
+  }
+
+  return (
+    <View style={styles.grid}>
+      {rows.map((row, rowIndex) => (
+        <View key={rowIndex} style={styles.row}>
+          {row.map((milestone) => (
+            <View
+              key={milestone.label}
+              accessible
+              accessibilityLabel={`${milestone.label}, ${formatDate(milestone.date)}, điểm ${milestone.score} trên 10`}
+              style={styles.cell}>
+              <PhotoPlaceholder />
+              <View style={styles.labelRow}>
+                <View style={[styles.dot, { backgroundColor: TONE_COLOR[milestone.tone] }]} />
+                <ThemedText style={styles.label}>{milestone.label}</ThemedText>
+              </View>
+              <ThemedText themeColor="inkSecondary" style={styles.detail}>
+                {formatDate(milestone.date)} · {milestone.score} / 10
+              </ThemedText>
+            </View>
+          ))}
+          {/* Keep the cells of a short last row the same width as the others. */}
+          {Array.from({ length: COLUMNS - row.length }, (_, fill) => (
+            <View key={`fill-${fill}`} style={styles.cell} />
+          ))}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  grid: {
+    gap: 10,
+  },
+  row: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  cell: {
+    flex: 1,
+    gap: 6,
+  },
+  photo: {
+    aspectRatio: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 12,
+    overflow: 'hidden',
+    backgroundColor: Colors.fillQuaternary,
+  },
+  labelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  dot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+  },
+  label: {
+    flexShrink: 1,
+    fontSize: 13,
+    lineHeight: 20,
+    fontWeight: 600,
+  },
+  detail: {
+    fontSize: 12,
+    lineHeight: 18,
+  },
+});

@@ -1,0 +1,92 @@
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import type { PatientSummary } from '@/api/patients';
+import { AntIcon } from '@/components/icons/ant-icon';
+import { genderLabel } from '@/components/patients/format';
+import { ThemedText } from '@/components/themed-text';
+import { formatDate, initials } from '@/components/worklist/format';
+import { Colors, Radius } from '@/constants/theme';
+
+type PatientResultCardProps = {
+  patient: PatientSummary;
+  onPress: () => void;
+};
+
+/** One search result of BS-20: initials, name, "Giới · Sinh năm · SĐT che", "Tạo dd/mm/yyyy" and a chevron. */
+export function PatientResultCard({ patient, onPress }: PatientResultCardProps) {
+  const birthYear = patient.birthDate.slice(0, 4);
+  const meta = `${genderLabel(patient.gender)} · Sinh ${birthYear} · ${patient.phoneMasked}`;
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${patient.name}, ${meta}`}
+      onPress={onPress}
+      style={styles.card}>
+      <View style={styles.avatar}>
+        <ThemedText themeColor="primary" style={styles.avatarText}>
+          {initials(patient.name)}
+        </ThemedText>
+      </View>
+      <View style={styles.text}>
+        <ThemedText style={styles.name}>{patient.name}</ThemedText>
+        <ThemedText style={styles.meta}>{meta}</ThemedText>
+        <ThemedText themeColor="inkTertiary" style={styles.since}>
+          Tạo {formatDate(patient.createdAt)}
+        </ThemedText>
+      </View>
+      <AntIcon name="RightOutlined" size={16} color={Colors.inkTertiary} />
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    borderRadius: Radius.card,
+    borderWidth: 1,
+    borderColor: Colors.borderSecondary,
+    backgroundColor: Colors.background,
+    // Design: 0 4px 16px rgba(0,0,0,0.06).
+    shadowColor: Colors.text,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.06,
+    shadowRadius: 16,
+    elevation: 2,
+  },
+  avatar: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.primarySoft,
+  },
+  avatarText: {
+    fontSize: 16,
+    lineHeight: 24,
+    fontWeight: 600,
+  },
+  text: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
+  },
+  name: {
+    fontSize: 16,
+    lineHeight: 24,
+    fontWeight: 600,
+  },
+  meta: {
+    fontSize: 14,
+    lineHeight: 22,
+  },
+  since: {
+    fontSize: 13,
+    lineHeight: 20,
+  },
+});
