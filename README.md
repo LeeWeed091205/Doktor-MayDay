@@ -79,7 +79,7 @@ Tất cả là dữ liệu hư cấu để chạy thử (`.example` là tên mi�
 
 | Mục | Giá trị |
 |---|---|
-| Email | `bacsi@mayday.example` |
+| Tên đăng nhập | `bacsi@mayday.example` (dữ liệu giả; với BE thật dùng username hoặc số điện thoại) |
 | Mật khẩu | `Demo@2026` |
 | Kết quả | Vào 4 tab (Việc cần làm, Bệnh nhân, Thông báo, Cá nhân) |
 | Giả lập mất mạng | email `matmang@mayday.example` (mật khẩu bất kỳ) |
@@ -94,9 +94,8 @@ Tất cả là dữ liệu hư cấu để chạy thử (`.example` là tên mi�
 | Mục | Giá trị |
 |---|---|
 | Số điện thoại | Bất kỳ số hợp lệ, ví dụ `0912345678` |
-| Mã OTP đúng | `135790` (mã khác báo sai) |
-| Giả lập mất mạng khi gửi mã | số `0000000000` |
-| Giới hạn gửi mã | Quá 3 lần liên tiếp thì báo giới hạn |
+| Mật khẩu | `Benhnhan@2026` (khi chưa cấu hình `EXPO_PUBLIC_API_URL`; mật khẩu khác báo sai) |
+| Giả lập mất mạng khi đăng nhập | số `0000000000` |
 | Mã bệnh nhân HIS để tra khi khai báo ban đầu (BN-10) | `DL-2026-04127` (điền sẵn họ tên, năm sinh... từ HIS giả) |
 | Số điện thoại đã có hồ sơ (hiện màn BN-12 khi nhập ở BN-11) | `0912345678` |
 

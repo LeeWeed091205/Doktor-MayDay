@@ -1,5 +1,5 @@
-import { AuthError } from '@/doctor/api/auth';
-import { ApiError } from '@/shared/api/client';
+import { AuthError, loginWithApi } from '@/doctor/api/auth';
+import { ApiError, getApiBaseUrl } from '@/shared/api/client';
 import type { Session } from '@/shared/auth/session';
 import { normalizePhone } from '@/shared/components/patients/validate';
 
@@ -73,4 +73,27 @@ export async function requestOtp(phone: string): Promise<void> {
   if (otpRequests > MAX_OTP_REQUESTS) {
     throw new OtpLimitError();
   }
+}
+
+/** Password of the mock patient account. Any valid phone number signs in with it when no backend is configured. */
+export const MOCK_PATIENT_PASSWORD = 'Benhnhan@2026';
+
+/**
+ * Patient sign-in with phone number and password (spec AUTH_LOGIN: the backend has no OTP). A wrong login throws
+ * `AuthError('invalid_credentials')`, a doctor account on the patient tab `AuthError('wrong_role')`.
+ * Mock: `MOCK_OFFLINE_PHONE` simulates no network, `MOCK_PATIENT_PASSWORD` signs in any other valid number.
+ */
+export async function loginPatient(phone: string, password: string): Promise<Session> {
+  const normalized = normalizePhone(phone);
+  if (getApiBaseUrl()) {
+    return loginWithApi(normalized, password, 'patient');
+  }
+  await wait(MOCK_LATENCY_MS);
+  if (normalized === MOCK_OFFLINE_PHONE) {
+    throw new ApiError('Không có kết nối. Kiểm tra mạng và thử lại.');
+  }
+  if (password !== MOCK_PATIENT_PASSWORD) {
+    throw new AuthError('invalid_credentials');
+  }
+  return { token: 'mock-patient-token', doctorName: '', role: 'patient', patientName: 'Nguyễn Thị M.' };
 }
