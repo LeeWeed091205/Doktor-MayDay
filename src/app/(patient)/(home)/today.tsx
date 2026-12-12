@@ -1,0 +1,389 @@
+import { LinearGradient } from 'expo-linear-gradient';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { getDiaryWeek, getTodayOverview, type DiaryWeek, type TodayOverview } from '@/api/patient-home';
+import { getRecordBranch } from '@/api/patient-record';
+import { AuthBackground } from '@/components/auth/auth-background';
+import { AntIcon } from '@/components/icons/ant-icon';
+import { PatientDiaryIllustration } from '@/components/patient/illustrations/patient-diary';
+import { DayStrip } from '@/components/patient/day-strip';
+import { TodoCard } from '@/components/patient/todo-card';
+import { ThemedText } from '@/components/themed-text';
+import { Button } from '@/components/ui/button';
+import { MedicalRecordIllustration } from '@/components/worklist/illustrations/medical-record';
+import { Colors, FontFamily } from '@/constants/theme';
+import { getCurrentSession } from '@/auth/session';
+import { DAY_KEYS } from '@/patient/uas7';
+
+/** "Chào buổi sáng / trưa / chiều / tối" by the hour of the phone's clock. */
+function greeting(now: Date): string {
+  const hour = now.getHours();
+  if (hour < 11) {
+    return 'Chào buổi sáng';
+  }
+  if (hour < 14) {
+    return 'Chào buổi trưa';
+  }
+  return hour < 18 ? 'Chào buổi chiều' : 'Chào buổi tối';
+}
+
+/** "Nguyễn Thị M." gives "NM": the first letter of the first and of the last word. */
+function initials(name: string): string {
+  const words = name.replace(/\./g, '').split(/\s+/).filter(Boolean);
+  if (words.length === 0) {
+    return '';
+  }
+  const first = words[0][0];
+  const last = words.length > 1 ? words[words.length - 1][0] : '';
+  return `${first}${last}`.toUpperCase();
+}
+
+/** BN-60: the "Hôm nay" tab. Greeting, the diary card with the week, and the things to do. */
+export default function TodayScreen() {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const name = getCurrentSession()?.patientName ?? '';
+  const [week, setWeek] = useState<DiaryWeek | null>(null);
+  const [overview, setOverview] = useState<TodayOverview | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  const load = useCallback(() => {
+    setFailed(false);
+    Promise.all([getDiaryWeek(), getTodayOverview()])
+      .then(([nextWeek, nextOverview]) => {
+        setWeek(nextWeek);
+        setOverview(nextOverview);
+      })
+      .catch(() => setFailed(true));
+  }, []);
+
+  // Read again whenever the tab comes back into view, so a day saved on BN-61 shows here at once.
+  useFocusEffect(load);
+
+  function openRecord() {
+    const branch = getRecordBranch();
+    router.push(branch ? { pathname: '/record/map', params: { branch } } : '/intake/identity');
+  }
+
+  const todayKeyDone = week ? week.entries[DAY_KEYS[week.todayIndex]] !== undefined : false;
+
+  return (
+    <AuthBackground>
+      <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + 8 }]}>
+        <View style={styles.header}>
+          <View style={styles.avatar}>
+            <ThemedText style={styles.avatarText}>{initials(name)}</ThemedText>
+          </View>
+          <View style={styles.headerText}>
+            <ThemedText themeColor="inkTertiary" style={styles.hello}>
+              {greeting(new Date())}
+            </ThemedText>
+            <ThemedText accessibilityRole="header" style={styles.name}>
+              {name}
+            </ThemedText>
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Gọi hotline cấp cứu"
+            onPress={() => router.push('/emergency')}
+            style={styles.phone}>
+            <AntIcon name="PhoneFilled" size={20} color={Colors.error} />
+          </Pressable>
+        </View>
+
+        {failed ? (
+          <View style={styles.failed}>
+            <ThemedText style={styles.failedTitle}>Không tải được dữ liệu</ThemedText>
+            <ThemedText themeColor="textSecondary" style={styles.failedText}>
+              Kiểm tra kết nối mạng rồi thử lại.
+            </ThemedText>
+            <Button shape="pill" variant="secondary" label="Thử lại" onPress={load} />
+          </View>
+        ) : null}
+
+        {week ? (
+          <View style={styles.hero}>
+            <View pointerEvents="none" style={styles.heroClip}>
+              <View style={styles.heroCircle} />
+            </View>
+            <View pointerEvents="none" style={styles.heroPicture}>
+              <PatientDiaryIllustration size={180} />
+            </View>
+            <View style={styles.heroTitle}>
+              <ThemedText themeColor="onPrimary" style={styles.heroSmall}>
+                UAS7 · Ngày {week.dayNumber}/7
+              </ThemedText>
+              <ThemedText accessibilityRole="header" themeColor="onPrimary" style={styles.heroHeadline}>
+                {todayKeyDone ? 'Hôm nay bạn đã điền nhật ký' : 'Hôm nay bạn chưa điền nhật ký'}
+              </ThemedText>
+            </View>
+            <View style={styles.heroStrip}>
+              <DayStrip entries={week.entries} todayIndex={week.todayIndex} />
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={todayKeyDone ? 'Xem nhật ký tuần' : 'Điền nhật ký hôm nay'}
+              onPress={() => router.push(todayKeyDone ? '/diary' : '/diary/day')}
+              style={({ pressed }) => [styles.heroButton, pressed && styles.pressed]}>
+              <ThemedText themeColor="primary" style={styles.heroButtonText}>
+                {todayKeyDone ? 'Xem nhật ký tuần' : 'Điền nhật ký hôm nay'}
+              </ThemedText>
+            </Pressable>
+          </View>
+        ) : null}
+
+        {week && overview ? (
+          <View style={styles.todos}>
+            <ThemedText accessibilityRole="header" style={styles.todosTitle}>
+              Việc cần làm
+            </ThemedText>
+            <Pressable accessibilityRole="button" accessibilityLabel="Bệnh án mạn tính" onPress={openRecord} style={styles.record}>
+              <View style={styles.recordPicture}>
+                <MedicalRecordIllustration size={66} />
+              </View>
+              <View style={styles.recordBody}>
+                <View style={styles.recordRow}>
+                  <ThemedText style={styles.recordTitle}>Bệnh án mạn tính</ThemedText>
+                  <ThemedText themeColor="primary" style={styles.recordCount}>
+                    {overview.recordDone}/{overview.recordTotal}
+                  </ThemedText>
+                </View>
+                <View
+                  accessibilityRole="progressbar"
+                  accessibilityValue={{ min: 0, max: overview.recordTotal, now: overview.recordDone }}
+                  style={styles.track}>
+                  <LinearGradient
+                    colors={[Colors.primary, Colors.accent]}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 0 }}
+                    style={[styles.fill, { width: `${Math.round((overview.recordDone / overview.recordTotal) * 100)}%` }]}
+                  />
+                </View>
+              </View>
+            </Pressable>
+            <TodoCard
+              icon="CalendarOutlined"
+              title="Trả lời B.9 trước tái khám"
+              subtitle={overview.appointmentLine}
+              onPress={() => router.push('/appointment')}
+            />
+            {week.aas7Enabled ? (
+              <TodoCard
+                icon="FormOutlined"
+                title="Nhật ký AAS7"
+                subtitle="Sưng phù trong 24 giờ qua"
+                onPress={() => router.push('/diary/aas7')}
+              />
+            ) : null}
+          </View>
+        ) : null}
+      </ScrollView>
+    </AuthBackground>
+  );
+}
+
+const styles = StyleSheet.create({
+  content: {
+    gap: 16,
+    paddingHorizontal: 24,
+    paddingBottom: 12,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  avatar: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.peachSoft,
+  },
+  avatarText: {
+    color: Colors.peachInk,
+    fontSize: 16,
+    lineHeight: 24,
+    fontWeight: 600,
+  },
+  headerText: {
+    flex: 1,
+    minWidth: 0,
+  },
+  hello: {
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: 400,
+  },
+  name: {
+    fontFamily: FontFamily.heading,
+    fontSize: 20,
+    lineHeight: 28,
+    fontWeight: 700,
+  },
+  phone: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.errorSoft,
+  },
+  failed: {
+    gap: 8,
+    padding: 16,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: Colors.errorBorder,
+    backgroundColor: Colors.errorSoft,
+  },
+  failedTitle: {
+    fontSize: 15,
+    lineHeight: 22,
+    fontWeight: 600,
+  },
+  failedText: {
+    fontSize: 13,
+    lineHeight: 19,
+    fontWeight: 400,
+  },
+  // Design: the picture hangs 44 px above the card, so the card starts 40 px lower than the rhythm of the screen.
+  hero: {
+    marginTop: 40,
+    gap: 14,
+    padding: 18,
+    borderRadius: 24,
+    backgroundColor: Colors.primary,
+    // Design: 0 12px 24px -10px rgba(75,75,163,.6).
+    shadowColor: Colors.primary,
+    shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: 0.6,
+    shadowRadius: 12,
+    elevation: 8,
+  },
+  heroClip: {
+    ...StyleSheet.absoluteFill,
+    borderRadius: 24,
+    overflow: 'hidden',
+  },
+  heroCircle: {
+    position: 'absolute',
+    right: -40,
+    top: -40,
+    width: 150,
+    height: 150,
+    borderRadius: 75,
+    backgroundColor: Colors.accent,
+    opacity: 0.9,
+  },
+  heroPicture: {
+    position: 'absolute',
+    right: -26,
+    top: -44,
+    zIndex: 1,
+    transform: [{ rotate: '12deg' }],
+    shadowColor: Colors.illustrationShadow,
+    shadowOffset: { width: 0, height: 14 },
+    shadowOpacity: 0.45,
+    shadowRadius: 12,
+  },
+  heroTitle: {
+    gap: 2,
+    zIndex: 2,
+  },
+  heroSmall: {
+    fontSize: 13,
+    lineHeight: 19,
+    opacity: 0.9,
+  },
+  heroHeadline: {
+    maxWidth: 180,
+    fontSize: 20,
+    lineHeight: 28,
+    fontWeight: 600,
+  },
+  heroStrip: {
+    paddingVertical: 12,
+    paddingHorizontal: 8,
+    borderRadius: 16,
+    backgroundColor: Colors.background,
+  },
+  // `alignItems: 'stretch'` + centred text: the label fills the button, so Android does not cut its last word
+  // ("Điền nhật ký hôm nay" showed as "... hôm"). Same fix as the role tabs and BnToggle.
+  heroButton: {
+    height: 52,
+    borderRadius: 26,
+    alignItems: 'stretch',
+    justifyContent: 'center',
+    backgroundColor: Colors.background,
+  },
+  heroButtonText: {
+    textAlign: 'center',
+    fontSize: 16,
+    lineHeight: 24,
+    fontWeight: 600,
+  },
+  pressed: {
+    opacity: 0.85,
+  },
+  todos: {
+    gap: 10,
+  },
+  todosTitle: {
+    fontSize: 17,
+    lineHeight: 26,
+    fontWeight: 600,
+  },
+  record: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 14,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: Colors.borderSecondary,
+    backgroundColor: Colors.background,
+  },
+  // Design: a 66 px picture turned 10 degrees that sticks out 8 px of the card.
+  recordPicture: {
+    margin: -8,
+    marginLeft: 0,
+    transform: [{ rotate: '10deg' }],
+    shadowColor: Colors.illustrationShadow,
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.4,
+    shadowRadius: 8,
+  },
+  recordBody: {
+    flex: 1,
+    gap: 6,
+  },
+  recordRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  recordTitle: {
+    fontSize: 15,
+    lineHeight: 22,
+    fontWeight: 600,
+  },
+  recordCount: {
+    fontSize: 13,
+    lineHeight: 22,
+    fontWeight: 600,
+  },
+  track: {
+    height: 6,
+    borderRadius: 3,
+    overflow: 'hidden',
+    backgroundColor: Colors.fillTertiary,
+  },
+  fill: {
+    height: '100%',
+    borderRadius: 3,
+  },
+});
