@@ -23,6 +23,8 @@ Quy ước: file trong `src/app/admin/...` chỉ có một dòng `export { defau
 | Cấu hình & tuân thủ | `app/config`, `app/rules/` (index, `[id]/index`, `[id]/test`), `app/endotype` | `/admin/config` (màn trung gian, mở từ tab Cá nhân), `/admin/rules` (AD-40), `/admin/rules/:id` (AD-41), `/admin/rules/:id/test` (AD-42), `/admin/endotype` (AD-43) |
 | HIS | `app/his/` (index, sync, log) | `/admin/his` (AD-60), `/admin/his/sync` (AD-61), `/admin/his/log` (AD-62); mở từ `/admin/config` |
 | Xuất dữ liệu & tuân thủ | `app/export/` (index, blocked), `app/compliance/` (deletion-request, reports) | `/admin/export` (AD-63), `/admin/export/blocked` (AD-64, mở từ AD-63 khi bị chặn), `/admin/compliance/deletion-request` (AD-65), `/admin/compliance/reports` (AD-66); AD-63, AD-65, AD-66 mở từ `/admin/config` |
+| Cá nhân: phiên, bảo mật | `app/devices`, `app/security` | `/admin/devices` (AD-04), `/admin/security` (AD-05); mở từ tab Cá nhân. Thiết kế không vẽ hai màn này, nên chỉ đọc, chờ designer duyệt |
+| Hết phiên | `auth/session-expired` | `/admin/session-expired` (AD-06); API trả 401 thì xoá phiên và chuyển tới đây. Thử bằng nút `expired` ở `/dev/admin` |
 | Không đủ quyền | `app/no-permission` | `/admin/no-permission` |
 
 Mọi lệnh gọi mạng đi qua hàm thử lại trong `logic/retry.ts` (tối đa 3 lần, không thử lại với lỗi 4xx). Phiên admin chỉ lưu trong bộ nhớ.

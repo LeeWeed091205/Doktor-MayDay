@@ -50,12 +50,18 @@ export default function AdminMeScreen() {
             <>
               <AdminProfileCard profile={profile} />
               <View>
-                <AdminMenuRow icon="MobileOutlined" label="Phiên & thiết bị" hint={`${profile.deviceCount} thiết bị`} />
+                <AdminMenuRow
+                  icon="MobileOutlined"
+                  label="Phiên & thiết bị"
+                  hint={`${profile.deviceCount} thiết bị`}
+                  onPress={() => router.push(Routes.admin.devices)}
+                />
                 <AdminMenuRow
                   icon="SafetyCertificateOutlined"
                   label="Bảo mật & 2FA"
                   hint={profile.twoFactorMethod}
                   tile={{ background: Colors.successSoft, ink: Colors.success }}
+                  onPress={() => router.push(Routes.admin.security)}
                 />
                 <AdminMenuRow
                   icon="HistoryOutlined"

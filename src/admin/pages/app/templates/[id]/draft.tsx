@@ -1,4 +1,4 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -32,8 +32,6 @@ type DraftData = { session: DraftSession; conflict: DraftConflict | null };
 
 const KIND_TONE = { add: 'success', edit: 'gold', remove: 'error' } as const;
 
-function noop() {}
-
 /**
  * AD-37 "Bản nháp · xung đột chỉnh sửa". The draft is read with a revision (optimistic lock by version). When the server is
  * ahead, a sheet lists the fields both people changed and asks which one to keep; "Áp dụng và tiếp tục sửa" sends the choices
@@ -55,6 +53,14 @@ export default function AdminDraftScreen() {
   const [newerConflict, setNewerConflict] = useState<DraftConflict | null>(null);
   const [choices, setChoices] = useState<Record<string, ConflictChoice>>({});
   const conflict = newerConflict ?? data?.conflict ?? null;
+  // The sheet is a native Modal, so it stays above whatever opens over this screen: show it only while the screen is focused.
+  const [focused, setFocused] = useState(true);
+  useFocusEffect(
+    useCallback(() => {
+      setFocused(true);
+      return () => setFocused(false);
+    }, []),
+  );
   const newerConflictRef = useRef(false);
 
   const apply = useAdminOperation(async () => {
@@ -150,7 +156,8 @@ export default function AdminDraftScreen() {
         </View>
       ) : null}
 
-      <AdminSheetFrame visible={conflict !== null} onRequestClose={noop}>
+      {/* Back leaves the draft without writing anything: the conflict has no "cancel" button in the design, but the system Back must not trap the admin. */}
+      <AdminSheetFrame visible={conflict !== null && focused} onRequestClose={() => router.back()}>
         {conflict ? (
           <>
             <View style={styles.headRow}>

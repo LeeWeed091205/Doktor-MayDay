@@ -86,6 +86,7 @@ export default function AdminDevScreen() {
             <Button label="ok" variant={scenario === 'ok' ? 'primary' : 'secondary'} onPress={() => chooseScenario('ok')} />
             <Button label="empty" variant={scenario === 'empty' ? 'primary' : 'secondary'} onPress={() => chooseScenario('empty')} />
             <Button label="fail" variant={scenario === 'fail' ? 'primary' : 'secondary'} onPress={() => chooseScenario('fail')} />
+            <Button label="expired (401, AD-06)" variant={scenario === 'expired' ? 'primary' : 'secondary'} onPress={() => chooseScenario('expired')} />
             <Button label="Mở Cá nhân (AD-70, cần phiên admin)" variant="secondary" onPress={() => router.push('/admin/me')} />
           </View>
 
