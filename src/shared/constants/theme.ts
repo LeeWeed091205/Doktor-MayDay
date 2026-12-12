@@ -139,6 +139,8 @@ export const Colors = {
   placeholderInk: '#6b6b9a',
   peachSoft: '#fff1ea',
   peachInk: '#d4572a',
+  // Admin template preview (AD-32): the near-black bezel of the phone frame that shows the patient question.
+  previewFrame: '#262626',
   // The orange "MỚI" tag of BN-16 (Ant Design volcano preset).
   tagNewBg: '#fff2e8',
   tagNewBorder: '#ffbb96',

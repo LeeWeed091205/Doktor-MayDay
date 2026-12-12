@@ -8,8 +8,6 @@ App Expo / React Native cho Bệnh viện Da liễu Trung ương, tập trung v�
 | **Bệnh nhân** | Màn chào `/welcome` rồi sàng lọc, hoặc `/phone-login` (tab "Bệnh nhân") | Sàng lọc báo động đỏ, đăng nhập SĐT + OTP, khai báo ban đầu, Hôm nay, nhật ký UAS7 / AAS7, hồ sơ, thông báo, khai báo bệnh án nhánh A và B |
 | **Quản trị (admin)** | `/admin/login` (không có tab trên màn đăng nhập chung) | Tổng quan, nhật ký, người dùng, template, quy tắc, HIS, xuất dữ liệu |
 
-> **Phần Quản trị (admin) chưa có trong repo này.** Mục dưới đây mô tả phần admin đang được làm ở máy phát triển và sẽ được đưa lên sau. Hiện repo chứa phần Bác sĩ và Bệnh nhân; tài khoản bác sĩ và bệnh nhân dùng được ngay.
-
 > **Quan trọng:** hiện **chưa có backend**. Toàn bộ dữ liệu là **dữ liệu giả (mock)** nằm trong `src/*/api/`, tên và số liệu là hư cấu. Không dùng dữ liệu thật.
 
 ## Yêu cầu
@@ -167,6 +165,6 @@ Quy ước: đường dẫn file trong `src/app/` quyết định URL, nội dun
 ## Trạng thái hiện tại và giới hạn
 
 - **Dữ liệu giả hoàn toàn**: chờ backend gửi tài liệu API (chưa có contract). Nhánh gọi server thật có sẵn ở một số file `src/*/api/` nhưng là giả định, chưa thử với server thật.
-- **Chưa kiểm hết trên máy thật:** phần lớn màn đã chạy qua `tsc` và `lint`; một phần màn bệnh nhân đã được kiểm trên Android Emulator, các phần còn lại (khai báo bệnh án nhánh A và B, toàn bộ phía admin, và nhiều màn bác sĩ) **chưa chạy trên thiết bị**. Có thể còn lỗi giao diện và logic.
+- **Chưa kiểm hết trên máy thật:** phần lớn màn đã chạy qua `tsc` và `lint`. Đã mở trên Android Emulator và thấy hiển thị: các màn đăng nhập của ba vai trò, các màn đầu của bệnh nhân, và khoảng 40 màn admin (đăng nhập admin có 2FA, bốn tab, các màn danh sách, chi tiết, cấu hình, HIS, xuất dữ liệu). **Chưa kiểm:** các luồng thao tác (xuất bản template, xử lý xung đột bản nháp, đồng bộ HIS, chặn PII, thử lại khi lỗi mạng), khai báo bệnh án nhánh A và B của bệnh nhân, nhiều màn bác sĩ, và việc đối chiếu giao diện admin với thiết kế từng màn. Có thể còn lỗi giao diện và logic.
 - **Chữ do agent soạn và giả định nghiệp vụ** (thang điểm UAS7, câu hỏi AAS7, ngưỡng cảnh báo nguy cơ cao, câu chữ pháp lý, thời hạn lưu nhật ký...) chưa được bác sĩ lâm sàng, BA và designer duyệt.
 - **Thanh chọn Bác sĩ / Bệnh nhân** ở màn đăng nhập không có trong thiết kế gốc, là phần thêm theo yêu cầu.
