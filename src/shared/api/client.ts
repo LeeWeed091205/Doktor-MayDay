@@ -52,6 +52,31 @@ export class ApiError extends Error {
   }
 }
 
+/** Codes of an expired or invalid token. The two sheets of the spec use 3000-3002 for these. */
+const SESSION_EXPIRED_CODES = new Set(['3000', '3001', '3002']);
+
+type SessionExpiredHandler = () => void;
+
+let onSessionExpired: SessionExpiredHandler | null = null;
+// The token that already raised the handler, so a screen firing several calls at once opens the expired screen once.
+let expiredToken: string | null = null;
+
+/** Registered once by the root layout: opens the "session expired" screen of the signed-in role. */
+export function setSessionExpiredHandler(handler: SessionExpiredHandler | null): void {
+  onSessionExpired = handler;
+}
+
+/**
+ * True when the server rejected the token itself. A 401 that carries another code is not one: for example a wrong
+ * current password on AUTH_CHANGE_PASSWORD answers 401 with code 3008, and the user must stay signed in.
+ */
+function isSessionExpired(status: number, code: string | undefined): boolean {
+  if (code !== undefined) {
+    return SESSION_EXPIRED_CODES.has(code);
+  }
+  return status === 401;
+}
+
 export type RequestOptions = Omit<RequestInit, 'body'> & {
   /** A plain object is sent as JSON; FormData is sent as multipart. */
   body?: unknown;
@@ -113,6 +138,10 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
 
   const code = envelope?.code !== undefined && envelope?.code !== null ? String(envelope.code) : undefined;
   if (!response.ok || (code !== undefined && !SUCCESS_CODES.has(code))) {
+    if (token && isSessionExpired(response.status, code) && expiredToken !== token) {
+      expiredToken = token;
+      onSessionExpired?.();
+    }
     throw new ApiError(envelope?.message || `Máy chủ trả lỗi ${response.status}.`, response.status, code);
   }
   if (!envelope) {
