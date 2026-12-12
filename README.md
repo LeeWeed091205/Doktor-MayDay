@@ -10,7 +10,7 @@ App Expo / React Native cho Bệnh viện Da liễu Trung ương, tập trung v�
 
 > **Phần Quản trị (admin) chưa có trong repo này.** Mục dưới đây mô tả phần admin đang được làm ở máy phát triển và sẽ được đưa lên sau. Hiện repo chứa phần Bác sĩ và Bệnh nhân; tài khoản bác sĩ và bệnh nhân dùng được ngay.
 
-> **Quan trọng:** hiện **chưa có backend**. Toàn bộ dữ liệu là **dữ liệu giả (mock)** nằm trong `src/api/*`, tên và số liệu là hư cấu. Không dùng dữ liệu thật.
+> **Quan trọng:** hiện **chưa có backend**. Toàn bộ dữ liệu là **dữ liệu giả (mock)** nằm trong `src/*/api/`, tên và số liệu là hư cấu. Không dùng dữ liệu thật.
 
 ## Yêu cầu
 
@@ -71,7 +71,7 @@ Sao chép `.env.example` thành `.env` nếu muốn trỏ tới backend thật q
 
 ## Tài khoản và mã giả lập
 
-Tất cả là dữ liệu hư cấu để chạy thử (`.example` là tên miền dành riêng, không có người dùng thật). Mật khẩu và mã nằm sẵn trong `src/api/auth.ts`, `patient-auth.ts`, `admin-auth.ts`, `patient-intake.ts`.
+Tất cả là dữ liệu hư cấu để chạy thử (`.example` là tên miền dành riêng, không có người dùng thật). Mật khẩu và mã nằm sẵn trong `src/doctor/api/auth.ts`, `src/patient/api/auth.ts`, `src/admin/api/auth.ts`, `src/patient/api/intake.ts`.
 
 ### Bác sĩ
 
@@ -128,24 +128,30 @@ Thư mục `src/app/dev/` chứa các trang công cụ, **không phải sản ph
 
 ```
 src/
-  app/                 Màn hình theo file (expo-router). Mỗi vai trò một nhóm
+  app/                 CHỈ có màn hình (expo-router, mỗi file là một URL)
     (doctor)/          Bác sĩ: (auth), (tabs), worklist, patient, record, account, notification
     (patient)/         Bệnh nhân: đăng nhập OTP, khai báo, tab Hôm nay..., record (khai báo bệnh án)
     admin/             Quản trị (URL bắt đầu bằng /admin)
     dev/               Trang công cụ phát triển
-  components/          Thành phần giao diện (KHÔNG phải màn hình)
-    shared/            Dùng chung nhiều vai trò: ui, icons, auth (màn đăng nhập chung), tab-bar, themed-*
-    doctor/            Thành phần của màn bác sĩ
-    patient/           Thành phần của màn bệnh nhân
-    admin/             Thành phần của màn quản trị
-  api/                 Lớp dữ liệu giả, mỗi mảng nghiệp vụ một file (patient-*.ts, admin-*.ts, còn lại của bác sĩ)
-  auth/                Phiên đăng nhập (SecureStore), vai trò doctor / patient / admin
-  patient/, admin/     Logic không phải giao diện của từng vai trò (hook, quy tắc, cổng phiên)
-  constants/           Màu, font, khoảng cách (theme)
-  hooks/               Hook dùng chung
+  doctor/              Mọi thứ của bác sĩ, ngoài màn hình
+    components/        Thành phần giao diện
+    api/               Dữ liệu giả (worklist, patients, records, ...)
+  patient/             Mọi thứ của bệnh nhân, ngoài màn hình
+    components/        Thành phần giao diện
+    api/               Dữ liệu giả (auth, home, intake, record)
+    logic/             Không phải giao diện: tính UAS7, nguy cơ, sàng lọc, bản nháp, khai báo bệnh án (record/)
+  admin/               Mọi thứ của quản trị, ngoài màn hình
+    components/        Thành phần giao diện
+    api/               Dữ liệu giả (auth, users, audit, ...)
+    logic/             Không phải giao diện: thử lại, che PII, kiểm tra tài khoản, hook tải dữ liệu, cổng phiên
+  shared/              Dùng chung từ hai vai trò trở lên
+    components/        ui, icons, auth (màn đăng nhập chung), tab-bar, themed-*
+    api/               client.ts (gọi HTTP)
+    auth/              Phiên đăng nhập (SecureStore), vai trò doctor / patient / admin
+    hooks/, constants/ Hook dùng chung; theme (màu, font, khoảng cách) và routes.ts (danh sách URL)
 ```
 
-Quy ước: màn hình đặt trong `src/app/`, mọi thứ khác (thành phần, hook, hàm) đặt ngoài thư mục này. Nhóm `(doctor)` và `(patient)` trong ngoặc **không thêm tiền tố URL** (ví dụ `/worklist`, `/today`), còn `admin/` là thư mục thật nên URL có tiền tố `/admin`. Thành phần dùng ở từ hai vai trò trở lên thì đặt trong `components/shared/`. Màu, font, khoảng cách lấy từ `src/constants/theme.ts`, không viết mã hex rải rác. Route có kiểu (`typedRoutes`): thêm file route mới thì cần sinh lại `.expo/types/router.d.ts` bằng cách chạy `npx expo start` một lần, nếu không `tsc` sẽ báo route không tồn tại.
+Quy ước: màn hình đặt trong `src/app/`, mọi thứ khác nằm trong thư mục của vai trò (`doctor`, `patient`, `admin`) hoặc `shared`. Import dùng bí danh `@/` (ví dụ `@/patient/logic/uas7`). Nhóm `(doctor)` và `(patient)` trong ngoặc **không thêm tiền tố URL** (ví dụ `/worklist`, `/today`), còn `admin/` là thư mục thật nên URL có tiền tố `/admin`. Danh sách URL nằm ở `src/shared/constants/routes.ts`. Màu, font, khoảng cách lấy từ `src/shared/constants/theme.ts`, không viết mã hex rải rác. Route có kiểu (`typedRoutes`): thêm file route mới thì cần sinh lại `.expo/types/router.d.ts` bằng cách chạy `npx expo start` một lần, nếu không `tsc` sẽ báo route không tồn tại.
 ## Xử lý sự cố
 
 - **Màn hình hiện bản cũ / code mới không có tác dụng:** `npx expo start --clear`, đóng hẳn Expo Go rồi mở lại.
@@ -156,7 +162,7 @@ Quy ước: màn hình đặt trong `src/app/`, mọi thứ khác (thành phần
 
 ## Trạng thái hiện tại và giới hạn
 
-- **Dữ liệu giả hoàn toàn**: chờ backend gửi tài liệu API (chưa có contract). Nhánh gọi server thật có sẵn ở một số file `src/api/*` nhưng là giả định, chưa thử với server thật.
+- **Dữ liệu giả hoàn toàn**: chờ backend gửi tài liệu API (chưa có contract). Nhánh gọi server thật có sẵn ở một số file `src/*/api/` nhưng là giả định, chưa thử với server thật.
 - **Chưa kiểm hết trên máy thật:** phần lớn màn đã chạy qua `tsc` và `lint`; một phần màn bệnh nhân đã được kiểm trên Android Emulator, các phần còn lại (khai báo bệnh án nhánh A và B, toàn bộ phía admin, và nhiều màn bác sĩ) **chưa chạy trên thiết bị**. Có thể còn lỗi giao diện và logic.
 - **Chữ do agent soạn và giả định nghiệp vụ** (thang điểm UAS7, câu hỏi AAS7, ngưỡng cảnh báo nguy cơ cao, câu chữ pháp lý, thời hạn lưu nhật ký...) chưa được bác sĩ lâm sàng, BA và designer duyệt.
 - **Thanh chọn Bác sĩ / Bệnh nhân** ở màn đăng nhập không có trong thiết kế gốc, là phần thêm theo yêu cầu.

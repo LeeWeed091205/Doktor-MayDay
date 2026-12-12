@@ -9,15 +9,15 @@ import {
   saveNotificationSettings,
   type PatientSettings,
   type ReminderTime,
-} from '@/api/patient-home';
-import { AuthBackground } from '@/components/shared/auth/auth-background';
-import { AntIcon } from '@/components/shared/icons/ant-icon';
-import { ChoiceRow } from '@/components/patient/choice-row';
-import { RecordRow } from '@/components/patient/record-row';
-import { SettingSwitch } from '@/components/shared/profile/setting-switch';
-import { ThemedText } from '@/components/shared/themed-text';
-import { Colors } from '@/constants/theme';
-import { usePatientGate } from '@/patient/session-gate';
+} from '@/patient/api/home';
+import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { AntIcon } from '@/shared/components/icons/ant-icon';
+import { ChoiceRow } from '@/patient/components/choice-row';
+import { RecordRow } from '@/patient/components/record-row';
+import { SettingSwitch } from '@/shared/components/profile/setting-switch';
+import { ThemedText } from '@/shared/components/themed-text';
+import { Colors } from '@/shared/constants/theme';
+import { usePatientGate } from '@/patient/logic/session-gate';
 
 /**
  * BN-67: reminders for the diary and the visit, news from the doctor, and the safety alerts that cannot be turned off.

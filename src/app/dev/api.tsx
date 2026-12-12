@@ -3,14 +3,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { getApiBaseUrl } from '@/api/client';
-import { getWorklist, type WorklistResult, type WorklistStatus } from '@/api/worklist';
-import { ThemedText } from '@/components/shared/themed-text';
-import { ThemedView } from '@/components/shared/themed-view';
-import { AlertBanner } from '@/components/shared/ui/alert-banner';
-import { Button } from '@/components/shared/ui/button';
-import { StatusBadge, type StatusTone } from '@/components/shared/ui/status-badge';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { getApiBaseUrl } from '@/shared/api/client';
+import { getWorklist, type WorklistResult, type WorklistStatus } from '@/doctor/api/worklist';
+import { ThemedText } from '@/shared/components/themed-text';
+import { ThemedView } from '@/shared/components/themed-view';
+import { AlertBanner } from '@/shared/components/ui/alert-banner';
+import { Button } from '@/shared/components/ui/button';
+import { StatusBadge, type StatusTone } from '@/shared/components/ui/status-badge';
+import { Colors, Radius, Spacing } from '@/shared/constants/theme';
 
 type LoadState =
   | { status: 'loading' }

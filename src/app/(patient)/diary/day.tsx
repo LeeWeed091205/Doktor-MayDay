@@ -3,15 +3,15 @@ import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { getDiaryWeek, saveDiaryDay, type DiaryWeek } from '@/api/patient-home';
-import { AuthBackground } from '@/components/shared/auth/auth-background';
-import { PatientDiaryIllustration } from '@/components/patient/illustrations/patient-diary';
-import { DayStrip } from '@/components/patient/day-strip';
-import { IntakeHeader } from '@/components/patient/intake-header';
-import { ChipGrid, ScoreChoiceRow } from '@/components/patient/score-choice';
-import { RecordTag } from '@/components/shared/records/record-tag';
-import { ThemedText } from '@/components/shared/themed-text';
-import { Button } from '@/components/shared/ui/button';
+import { getDiaryWeek, saveDiaryDay, type DiaryWeek } from '@/patient/api/home';
+import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { PatientDiaryIllustration } from '@/patient/components/illustrations/patient-diary';
+import { DayStrip } from '@/patient/components/day-strip';
+import { IntakeHeader } from '@/patient/components/intake-header';
+import { ChipGrid, ScoreChoiceRow } from '@/patient/components/score-choice';
+import { RecordTag } from '@/shared/components/records/record-tag';
+import { ThemedText } from '@/shared/components/themed-text';
+import { Button } from '@/shared/components/ui/button';
 import {
   DAY_KEYS,
   DAY_NAMES,
@@ -19,7 +19,7 @@ import {
   PAPULE_OPTIONS,
   type DayKey,
   type Rating,
-} from '@/patient/uas7';
+} from '@/patient/logic/uas7';
 
 function isDayKey(value: unknown): value is DayKey {
   return typeof value === 'string' && (DAY_KEYS as readonly string[]).includes(value);

@@ -3,18 +3,18 @@ import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { getMyRecords, type MyRecords } from '@/api/patient-home';
-import { getRecordBranch } from '@/api/patient-record';
-import { AuthBackground } from '@/components/shared/auth/auth-background';
-import { AntIcon } from '@/components/shared/icons/ant-icon';
-import { PatientLoadFailedIllustration } from '@/components/patient/illustrations/patient-load-failed';
-import { RecordCard } from '@/components/patient/record-card';
-import { RecordRow } from '@/components/patient/record-row';
-import { SkeletonRows } from '@/components/patient/skeleton-block';
-import { ThemedText } from '@/components/shared/themed-text';
-import { Button } from '@/components/shared/ui/button';
-import { MedicalRecordIllustration } from '@/components/shared/worklist/illustrations/medical-record';
-import { Colors, FontFamily } from '@/constants/theme';
+import { getMyRecords, type MyRecords } from '@/patient/api/home';
+import { getRecordBranch } from '@/patient/api/record';
+import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { AntIcon } from '@/shared/components/icons/ant-icon';
+import { PatientLoadFailedIllustration } from '@/patient/components/illustrations/patient-load-failed';
+import { RecordCard } from '@/patient/components/record-card';
+import { RecordRow } from '@/patient/components/record-row';
+import { SkeletonRows } from '@/patient/components/skeleton-block';
+import { ThemedText } from '@/shared/components/themed-text';
+import { Button } from '@/shared/components/ui/button';
+import { MedicalRecordIllustration } from '@/shared/components/worklist/illustrations/medical-record';
+import { Colors, FontFamily } from '@/shared/constants/theme';
 
 type State = { kind: 'loading' } | { kind: 'error' } | { kind: 'empty' } | { kind: 'data'; records: MyRecords };
 

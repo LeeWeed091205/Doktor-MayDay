@@ -2,15 +2,15 @@ import { Redirect, useRouter } from 'expo-router';
 import { Linking, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AuthBackground } from '@/components/shared/auth/auth-background';
-import { AntIcon } from '@/components/shared/icons/ant-icon';
-import { IntakeHeader } from '@/components/patient/intake-header';
-import { PillButton } from '@/components/patient/pill-button';
-import { RiskHeadline, RiskReasons, RiskThresholdNote } from '@/components/patient/risk-card';
-import { Colors } from '@/constants/theme';
-import { branchFor } from '@/patient/branching';
-import { useAutosave, useIntakeDraft } from '@/patient/intake-draft';
-import { assessRisk } from '@/patient/risk';
+import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { AntIcon } from '@/shared/components/icons/ant-icon';
+import { IntakeHeader } from '@/patient/components/intake-header';
+import { PillButton } from '@/patient/components/pill-button';
+import { RiskHeadline, RiskReasons, RiskThresholdNote } from '@/patient/components/risk-card';
+import { Colors } from '@/shared/constants/theme';
+import { branchFor } from '@/patient/logic/branching';
+import { useAutosave, useIntakeDraft } from '@/patient/logic/intake-draft';
+import { assessRisk } from '@/patient/logic/risk';
 
 /**
  * BN-19 (P1): step 3/4, the warning "Bạn có yếu tố nguy cơ cao" with the grounds it rests on (never a black box). It is only

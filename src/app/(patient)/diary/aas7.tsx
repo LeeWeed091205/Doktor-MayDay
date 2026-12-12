@@ -3,16 +3,16 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AAS_DAY_NUMBER, saveAasDay, type AasEntry } from '@/api/patient-home';
-import { AuthBackground } from '@/components/shared/auth/auth-background';
-import { AntIcon } from '@/components/shared/icons/ant-icon';
-import { PatientDiaryIllustration } from '@/components/patient/illustrations/patient-diary';
-import { IntakeHeader } from '@/components/patient/intake-header';
-import { ChipGrid } from '@/components/patient/score-choice';
-import { RecordTag } from '@/components/shared/records/record-tag';
-import { ThemedText } from '@/components/shared/themed-text';
-import { Button } from '@/components/shared/ui/button';
-import { Colors } from '@/constants/theme';
+import { AAS_DAY_NUMBER, saveAasDay, type AasEntry } from '@/patient/api/home';
+import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { AntIcon } from '@/shared/components/icons/ant-icon';
+import { PatientDiaryIllustration } from '@/patient/components/illustrations/patient-diary';
+import { IntakeHeader } from '@/patient/components/intake-header';
+import { ChipGrid } from '@/patient/components/score-choice';
+import { RecordTag } from '@/shared/components/records/record-tag';
+import { ThemedText } from '@/shared/components/themed-text';
+import { Button } from '@/shared/components/ui/button';
+import { Colors } from '@/shared/constants/theme';
 
 type Scale = 0 | 1 | 2 | 3;
 

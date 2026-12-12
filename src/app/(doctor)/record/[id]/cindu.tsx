@@ -1,18 +1,18 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import type { CinduTest } from '@/api/records';
-import { AntIcon } from '@/components/shared/icons/ant-icon';
-import { AddRowButton } from '@/components/doctor/records/add-row-button';
-import { ChildFields } from '@/components/doctor/records/child-fields';
-import { ChoiceGroup, type ChoiceOption } from '@/components/doctor/records/choice-group';
-import { FieldInput } from '@/components/doctor/records/field-input';
-import { FieldRow } from '@/components/doctor/records/field-row';
-import { RecordStepScreen } from '@/components/doctor/records/record-step-screen';
-import { RecordTag } from '@/components/shared/records/record-tag';
-import { useRecordForm } from '@/components/doctor/records/use-record-form';
-import { ThemedText } from '@/components/shared/themed-text';
-import { Colors } from '@/constants/theme';
+import type { CinduTest } from '@/doctor/api/records';
+import { AntIcon } from '@/shared/components/icons/ant-icon';
+import { AddRowButton } from '@/doctor/components/records/add-row-button';
+import { ChildFields } from '@/doctor/components/records/child-fields';
+import { ChoiceGroup, type ChoiceOption } from '@/doctor/components/records/choice-group';
+import { FieldInput } from '@/doctor/components/records/field-input';
+import { FieldRow } from '@/doctor/components/records/field-row';
+import { RecordStepScreen } from '@/doctor/components/records/record-step-screen';
+import { RecordTag } from '@/shared/components/records/record-tag';
+import { useRecordForm } from '@/doctor/components/records/use-record-form';
+import { ThemedText } from '@/shared/components/themed-text';
+import { Colors } from '@/shared/constants/theme';
 
 const YES_NO: ChoiceOption<'yes' | 'no'>[] = [
   { value: 'yes', label: 'Có' },

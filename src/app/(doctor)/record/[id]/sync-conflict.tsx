@@ -3,19 +3,19 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ApiError } from '@/api/client';
-import { getRecord, type MedicalRecord } from '@/api/records';
-import { getSyncConflicts, resolveSyncConflicts, type SyncChoice, type SyncConflictsResult } from '@/api/sync';
-import { resetNotice, type ResetNotice } from '@/auth/reset-error';
-import { AttachmentEmpty, AttachmentError, AttachmentLoading } from '@/components/doctor/attachments/attachment-states';
-import { AuthNoticeCard } from '@/components/shared/auth/auth-notice-card';
-import { RecordHeader } from '@/components/doctor/records/record-header';
-import { RecordPatientBar } from '@/components/doctor/records/record-patient-bar';
-import { RecordScreen } from '@/components/doctor/records/record-screen';
-import { ConflictNotice } from '@/components/doctor/sync/conflict-notice';
-import { ConflictOption } from '@/components/doctor/sync/conflict-option';
-import { ThemedText } from '@/components/shared/themed-text';
-import { Button } from '@/components/shared/ui/button';
+import { ApiError } from '@/shared/api/client';
+import { getRecord, type MedicalRecord } from '@/doctor/api/records';
+import { getSyncConflicts, resolveSyncConflicts, type SyncChoice, type SyncConflictsResult } from '@/doctor/api/sync';
+import { resetNotice, type ResetNotice } from '@/shared/auth/reset-error';
+import { AttachmentEmpty, AttachmentError, AttachmentLoading } from '@/doctor/components/attachments/attachment-states';
+import { AuthNoticeCard } from '@/shared/components/auth/auth-notice-card';
+import { RecordHeader } from '@/doctor/components/records/record-header';
+import { RecordPatientBar } from '@/doctor/components/records/record-patient-bar';
+import { RecordScreen } from '@/doctor/components/records/record-screen';
+import { ConflictNotice } from '@/doctor/components/sync/conflict-notice';
+import { ConflictOption } from '@/doctor/components/sync/conflict-option';
+import { ThemedText } from '@/shared/components/themed-text';
+import { Button } from '@/shared/components/ui/button';
 
 type LoadState =
   | { kind: 'loading' }

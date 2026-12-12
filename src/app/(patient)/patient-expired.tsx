@@ -1,8 +1,8 @@
 import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
 
-import { clearSession } from '@/auth/session';
-import { StateScreen } from '@/components/patient/state-screen';
+import { clearSession } from '@/shared/auth/session';
+import { StateScreen } from '@/patient/components/state-screen';
 
 /**
  * BN-07: 401, the session has ended. The design file has no screen for it (the index lists "401 Phiên hết hạn" but no cell

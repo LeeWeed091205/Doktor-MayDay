@@ -2,15 +2,15 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import type { PreviousTreatment } from '@/api/records';
-import { AccordionCard } from '@/components/doctor/records/accordion-card';
-import { AddRowButton } from '@/components/doctor/records/add-row-button';
-import { DrugRow } from '@/components/doctor/records/drug-row';
-import { FieldInput } from '@/components/doctor/records/field-input';
-import { FieldRow } from '@/components/doctor/records/field-row';
-import { RecordStepScreen } from '@/components/doctor/records/record-step-screen';
-import { useRecordForm } from '@/components/doctor/records/use-record-form';
-import { ThemedText } from '@/components/shared/themed-text';
+import type { PreviousTreatment } from '@/doctor/api/records';
+import { AccordionCard } from '@/doctor/components/records/accordion-card';
+import { AddRowButton } from '@/doctor/components/records/add-row-button';
+import { DrugRow } from '@/doctor/components/records/drug-row';
+import { FieldInput } from '@/doctor/components/records/field-input';
+import { FieldRow } from '@/doctor/components/records/field-row';
+import { RecordStepScreen } from '@/doctor/components/records/record-step-screen';
+import { useRecordForm } from '@/doctor/components/records/use-record-form';
+import { ThemedText } from '@/shared/components/themed-text';
 
 /** Digits only, at most `length` of them. */
 function digits(text: string, length: number): string {

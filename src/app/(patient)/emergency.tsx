@@ -3,12 +3,12 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AntIcon } from '@/components/shared/icons/ant-icon';
-import { PatientEmergencyIllustration } from '@/components/patient/illustrations/patient-emergency';
-import { PillButton } from '@/components/patient/pill-button';
-import { ThemedText } from '@/components/shared/themed-text';
-import { Colors } from '@/constants/theme';
-import { dialHotline, hotlineLabel } from '@/patient/emergency';
+import { AntIcon } from '@/shared/components/icons/ant-icon';
+import { PatientEmergencyIllustration } from '@/patient/components/illustrations/patient-emergency';
+import { PillButton } from '@/patient/components/pill-button';
+import { ThemedText } from '@/shared/components/themed-text';
+import { Colors } from '@/shared/constants/theme';
+import { dialHotline, hotlineLabel } from '@/patient/logic/emergency';
 
 // The four tips of BN-03, worded as the design has them.
 const TIPS = [

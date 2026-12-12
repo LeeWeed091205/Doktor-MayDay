@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 
-import { StateScreen } from '@/components/patient/state-screen';
+import { StateScreen } from '@/patient/components/state-screen';
 
 /**
  * BN-08: 403, the record belongs to another account. The design draws it in the cell titled "BN-06 Nhập mã OTP" (the cell

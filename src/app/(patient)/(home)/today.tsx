@@ -4,19 +4,19 @@ import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { getDiaryWeek, getTodayOverview, type DiaryWeek, type TodayOverview } from '@/api/patient-home';
-import { getRecordBranch } from '@/api/patient-record';
-import { AuthBackground } from '@/components/shared/auth/auth-background';
-import { AntIcon } from '@/components/shared/icons/ant-icon';
-import { PatientDiaryIllustration } from '@/components/patient/illustrations/patient-diary';
-import { DayStrip } from '@/components/patient/day-strip';
-import { TodoCard } from '@/components/patient/todo-card';
-import { ThemedText } from '@/components/shared/themed-text';
-import { Button } from '@/components/shared/ui/button';
-import { MedicalRecordIllustration } from '@/components/shared/worklist/illustrations/medical-record';
-import { Colors, FontFamily } from '@/constants/theme';
-import { getCurrentSession } from '@/auth/session';
-import { DAY_KEYS } from '@/patient/uas7';
+import { getDiaryWeek, getTodayOverview, type DiaryWeek, type TodayOverview } from '@/patient/api/home';
+import { getRecordBranch } from '@/patient/api/record';
+import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { AntIcon } from '@/shared/components/icons/ant-icon';
+import { PatientDiaryIllustration } from '@/patient/components/illustrations/patient-diary';
+import { DayStrip } from '@/patient/components/day-strip';
+import { TodoCard } from '@/patient/components/todo-card';
+import { ThemedText } from '@/shared/components/themed-text';
+import { Button } from '@/shared/components/ui/button';
+import { MedicalRecordIllustration } from '@/shared/components/worklist/illustrations/medical-record';
+import { Colors, FontFamily } from '@/shared/constants/theme';
+import { getCurrentSession } from '@/shared/auth/session';
+import { DAY_KEYS } from '@/patient/logic/uas7';
 
 /** "Chào buổi sáng / trưa / chiều / tối" by the hour of the phone's clock. */
 function greeting(now: Date): string {

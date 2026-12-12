@@ -3,18 +3,18 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ApiError } from '@/api/client';
-import { changePassword } from '@/api/profile';
-import { resetNotice, type ResetNotice } from '@/auth/reset-error';
-import { AuthBackground } from '@/components/shared/auth/auth-background';
-import { AuthNoticeCard } from '@/components/shared/auth/auth-notice-card';
-import { AntIcon } from '@/components/shared/icons/ant-icon';
-import { checkChangePassword, isChangePasswordValid } from '@/components/doctor/profile/change-password-rules';
-import { PasswordField } from '@/components/doctor/profile/password-field';
-import { PasswordRulesCard } from '@/components/doctor/profile/password-rules-card';
-import { ThemedText } from '@/components/shared/themed-text';
-import { Button } from '@/components/shared/ui/button';
-import { Colors } from '@/constants/theme';
+import { ApiError } from '@/shared/api/client';
+import { changePassword } from '@/doctor/api/profile';
+import { resetNotice, type ResetNotice } from '@/shared/auth/reset-error';
+import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { AuthNoticeCard } from '@/shared/components/auth/auth-notice-card';
+import { AntIcon } from '@/shared/components/icons/ant-icon';
+import { checkChangePassword, isChangePasswordValid } from '@/doctor/components/profile/change-password-rules';
+import { PasswordField } from '@/doctor/components/profile/password-field';
+import { PasswordRulesCard } from '@/doctor/components/profile/password-rules-card';
+import { ThemedText } from '@/shared/components/themed-text';
+import { Button } from '@/shared/components/ui/button';
+import { Colors } from '@/shared/constants/theme';
 
 /** BS-61: change password. The three fields start empty; the rules and the red states follow what is typed. */
 export default function ChangePasswordScreen() {

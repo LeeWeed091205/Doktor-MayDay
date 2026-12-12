@@ -3,15 +3,15 @@ import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { getPhoto, listPhotos, type Photo } from '@/api/attachments';
-import { ApiError } from '@/api/client';
-import { AiCard } from '@/components/doctor/attachments/ai-card';
-import { AttachmentError, AttachmentLoading } from '@/components/doctor/attachments/attachment-states';
-import { PhotoSurface } from '@/components/doctor/attachments/photo-tile';
-import { RecordHeader } from '@/components/doctor/records/record-header';
-import { RecordScreen } from '@/components/doctor/records/record-screen';
-import { ThemedText } from '@/components/shared/themed-text';
-import { Button } from '@/components/shared/ui/button';
+import { getPhoto, listPhotos, type Photo } from '@/doctor/api/attachments';
+import { ApiError } from '@/shared/api/client';
+import { AiCard } from '@/doctor/components/attachments/ai-card';
+import { AttachmentError, AttachmentLoading } from '@/doctor/components/attachments/attachment-states';
+import { PhotoSurface } from '@/doctor/components/attachments/photo-tile';
+import { RecordHeader } from '@/doctor/components/records/record-header';
+import { RecordScreen } from '@/doctor/components/records/record-screen';
+import { ThemedText } from '@/shared/components/themed-text';
+import { Button } from '@/shared/components/ui/button';
 
 type LoadState =
   | { kind: 'loading' }

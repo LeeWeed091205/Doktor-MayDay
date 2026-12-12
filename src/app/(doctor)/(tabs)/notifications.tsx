@@ -3,14 +3,14 @@ import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ApiError } from '@/api/client';
-import { listNotifications, NotificationApiError, type NotificationItem } from '@/api/notifications';
-import { AuthBackground } from '@/components/shared/auth/auth-background';
-import { InboxFilter, type InboxFilterValue } from '@/components/doctor/notifications/inbox-filter';
-import { InboxHeader } from '@/components/doctor/notifications/inbox-header';
-import { InboxEmpty, InboxError, InboxSkeleton } from '@/components/doctor/notifications/inbox-states';
-import { NotificationRow } from '@/components/doctor/notifications/notification-row';
-import { ThemedText } from '@/components/shared/themed-text';
+import { ApiError } from '@/shared/api/client';
+import { listNotifications, NotificationApiError, type NotificationItem } from '@/doctor/api/notifications';
+import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { InboxFilter, type InboxFilterValue } from '@/doctor/components/notifications/inbox-filter';
+import { InboxHeader } from '@/doctor/components/notifications/inbox-header';
+import { InboxEmpty, InboxError, InboxSkeleton } from '@/doctor/components/notifications/inbox-states';
+import { NotificationRow } from '@/doctor/components/notifications/notification-row';
+import { ThemedText } from '@/shared/components/themed-text';
 
 type LoadState = { kind: 'loading' } | { kind: 'ready'; items: NotificationItem[] } | { kind: 'error'; error: unknown };
 

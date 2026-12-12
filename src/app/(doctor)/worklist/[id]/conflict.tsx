@@ -1,10 +1,10 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 
-import { getWorklistItem, type WorklistItem } from '@/api/worklist';
-import { AuthBackground } from '@/components/shared/auth/auth-background';
-import { ConflictCard } from '@/components/doctor/worklist/conflict-card';
-import { DetailSkeleton } from '@/components/doctor/worklist/detail-skeleton';
+import { getWorklistItem, type WorklistItem } from '@/doctor/api/worklist';
+import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { ConflictCard } from '@/doctor/components/worklist/conflict-card';
+import { DetailSkeleton } from '@/doctor/components/worklist/detail-skeleton';
 
 /** BS-13: another doctor took the record first. Back to the worklist, or open the record without the accept button. */
 export default function ConflictRecordScreen() {

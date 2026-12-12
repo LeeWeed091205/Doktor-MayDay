@@ -1,14 +1,14 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { CheckGroup } from '@/components/doctor/records/check-group';
-import { ChildFields } from '@/components/doctor/records/child-fields';
-import { ChoiceGroup, type ChoiceOption } from '@/components/doctor/records/choice-group';
-import { FieldRow } from '@/components/doctor/records/field-row';
-import { NoteBox } from '@/components/doctor/records/note-box';
-import { RecordStepScreen } from '@/components/doctor/records/record-step-screen';
-import { useRecordForm } from '@/components/doctor/records/use-record-form';
-import { Colors } from '@/constants/theme';
+import { CheckGroup } from '@/doctor/components/records/check-group';
+import { ChildFields } from '@/doctor/components/records/child-fields';
+import { ChoiceGroup, type ChoiceOption } from '@/doctor/components/records/choice-group';
+import { FieldRow } from '@/doctor/components/records/field-row';
+import { NoteBox } from '@/doctor/components/records/note-box';
+import { RecordStepScreen } from '@/doctor/components/records/record-step-screen';
+import { useRecordForm } from '@/doctor/components/records/use-record-form';
+import { Colors } from '@/shared/constants/theme';
 
 type Main = 'csu' | 'cindu' | 'both';
 

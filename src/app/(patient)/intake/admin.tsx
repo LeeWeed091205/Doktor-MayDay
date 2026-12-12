@@ -3,23 +3,23 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { isValidPhone } from '@/api/patient-auth';
-import { checkPhoneInUse } from '@/api/patient-intake';
-import type { PatientGender } from '@/api/patients';
-import { resetNotice, type ResetNotice } from '@/auth/reset-error';
-import { AuthBackground } from '@/components/shared/auth/auth-background';
-import { AuthNoticeCard } from '@/components/shared/auth/auth-notice-card';
-import { AntIcon } from '@/components/shared/icons/ant-icon';
-import { BnInput } from '@/components/patient/bn-input';
-import { BnToggle } from '@/components/patient/bn-toggle';
-import { InUseSheet } from '@/components/patient/in-use-sheet';
-import { IntakeHeader } from '@/components/patient/intake-header';
-import { formatPhone } from '@/components/shared/patients/validate';
-import { RecordTag } from '@/components/shared/records/record-tag';
-import { ThemedText } from '@/components/shared/themed-text';
-import { Button } from '@/components/shared/ui/button';
-import { Colors } from '@/constants/theme';
-import { useAutosave, useIntakeDraft } from '@/patient/intake-draft';
+import { isValidPhone } from '@/patient/api/auth';
+import { checkPhoneInUse } from '@/patient/api/intake';
+import type { PatientGender } from '@/doctor/api/patients';
+import { resetNotice, type ResetNotice } from '@/shared/auth/reset-error';
+import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { AuthNoticeCard } from '@/shared/components/auth/auth-notice-card';
+import { AntIcon } from '@/shared/components/icons/ant-icon';
+import { BnInput } from '@/patient/components/bn-input';
+import { BnToggle } from '@/patient/components/bn-toggle';
+import { InUseSheet } from '@/patient/components/in-use-sheet';
+import { IntakeHeader } from '@/patient/components/intake-header';
+import { formatPhone } from '@/shared/components/patients/validate';
+import { RecordTag } from '@/shared/components/records/record-tag';
+import { ThemedText } from '@/shared/components/themed-text';
+import { Button } from '@/shared/components/ui/button';
+import { Colors } from '@/shared/constants/theme';
+import { useAutosave, useIntakeDraft } from '@/patient/logic/intake-draft';
 
 const GENDERS: readonly { value: PatientGender; label: string }[] = [
   { value: 'male', label: 'Nam' },

@@ -2,11 +2,11 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
-import { acceptWorklistItem, getWorklistItem, WorklistApiError, type WorklistItem } from '@/api/worklist';
-import { resetNotice, type ResetNotice } from '@/auth/reset-error';
-import { AuthBackground } from '@/components/shared/auth/auth-background';
-import { AcceptSheet } from '@/components/doctor/worklist/accept-sheet';
-import { DetailSkeleton } from '@/components/doctor/worklist/detail-skeleton';
+import { acceptWorklistItem, getWorklistItem, WorklistApiError, type WorklistItem } from '@/doctor/api/worklist';
+import { resetNotice, type ResetNotice } from '@/shared/auth/reset-error';
+import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { AcceptSheet } from '@/doctor/components/worklist/accept-sheet';
+import { DetailSkeleton } from '@/doctor/components/worklist/detail-skeleton';
 
 type LoadedRecord = { item: WorklistItem; now: Date };
 

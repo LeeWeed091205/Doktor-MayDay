@@ -2,9 +2,9 @@ import { Redirect } from 'expo-router';
 import { ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ThemedText } from '@/components/shared/themed-text';
-import { ThemedView } from '@/components/shared/themed-view';
-import { Spacing } from '@/constants/theme';
+import { ThemedText } from '@/shared/components/themed-text';
+import { ThemedView } from '@/shared/components/themed-view';
+import { Spacing } from '@/shared/constants/theme';
 
 const SAMPLE = 'Đặng Thị Hồng Nhung – Mày đay mạn';
 const DIACRITICS = 'ắằẳẵặ ếềểễệ ốồổỗộ ớờởỡợ ứừửữự ỳỷỹỵ đ Đ';

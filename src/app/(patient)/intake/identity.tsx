@@ -3,19 +3,19 @@ import { useRef, useState, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { lookupHis } from '@/api/patient-intake';
-import { resetNotice, type ResetNotice } from '@/auth/reset-error';
-import { AuthBackground } from '@/components/shared/auth/auth-background';
-import { AuthNoticeCard } from '@/components/shared/auth/auth-notice-card';
-import { BnInput } from '@/components/patient/bn-input';
-import { ChoiceRow } from '@/components/patient/choice-row';
-import { PatientCheckupIllustration } from '@/components/patient/illustrations/patient-checkup';
-import { IntakeHeader } from '@/components/patient/intake-header';
-import { PhotoPlaceholder } from '@/components/patient/photo-placeholder';
-import { ThemedText } from '@/components/shared/themed-text';
-import { Button } from '@/components/shared/ui/button';
-import { Colors } from '@/constants/theme';
-import { useIntakeDraft } from '@/patient/intake-draft';
+import { lookupHis } from '@/patient/api/intake';
+import { resetNotice, type ResetNotice } from '@/shared/auth/reset-error';
+import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { AuthNoticeCard } from '@/shared/components/auth/auth-notice-card';
+import { BnInput } from '@/patient/components/bn-input';
+import { ChoiceRow } from '@/patient/components/choice-row';
+import { PatientCheckupIllustration } from '@/patient/components/illustrations/patient-checkup';
+import { IntakeHeader } from '@/patient/components/intake-header';
+import { PhotoPlaceholder } from '@/patient/components/photo-placeholder';
+import { ThemedText } from '@/shared/components/themed-text';
+import { Button } from '@/shared/components/ui/button';
+import { Colors } from '@/shared/constants/theme';
+import { useIntakeDraft } from '@/patient/logic/intake-draft';
 
 /** BN-10: step 1/4, "have you been examined at the hospital before?". A HIS code fills the next screen; no code means a new record. */
 export default function IdentityScreen() {

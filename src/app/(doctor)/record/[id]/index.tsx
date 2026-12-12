@@ -2,22 +2,22 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Fragment, useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
-import { getRecord, summarizeParts, type MedicalRecord, type PartStatus } from '@/api/records';
-import { resetNotice } from '@/auth/reset-error';
-import { AuthBackground } from '@/components/shared/auth/auth-background';
-import { AuthNoticeCard } from '@/components/shared/auth/auth-notice-card';
-import { AntIcon } from '@/components/shared/icons/ant-icon';
-import type { AntIconName } from '@/components/shared/icons/ant-icon-paths';
-import { RecordActionBar } from '@/components/doctor/records/record-action-bar';
-import { RecordHeader } from '@/components/doctor/records/record-header';
-import { RecordPatientBar } from '@/components/doctor/records/record-patient-bar';
-import { RecordScreen } from '@/components/doctor/records/record-screen';
-import { RecordTag } from '@/components/shared/records/record-tag';
-import { SaveChip } from '@/components/doctor/records/save-chip';
-import { ThemedText } from '@/components/shared/themed-text';
-import { Button } from '@/components/shared/ui/button';
-import { MedicalRecordIllustration } from '@/components/shared/worklist/illustrations/medical-record';
-import { Colors, Radius } from '@/constants/theme';
+import { getRecord, summarizeParts, type MedicalRecord, type PartStatus } from '@/doctor/api/records';
+import { resetNotice } from '@/shared/auth/reset-error';
+import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { AuthNoticeCard } from '@/shared/components/auth/auth-notice-card';
+import { AntIcon } from '@/shared/components/icons/ant-icon';
+import type { AntIconName } from '@/shared/components/icons/ant-icon-paths';
+import { RecordActionBar } from '@/doctor/components/records/record-action-bar';
+import { RecordHeader } from '@/doctor/components/records/record-header';
+import { RecordPatientBar } from '@/doctor/components/records/record-patient-bar';
+import { RecordScreen } from '@/doctor/components/records/record-screen';
+import { RecordTag } from '@/shared/components/records/record-tag';
+import { SaveChip } from '@/doctor/components/records/save-chip';
+import { ThemedText } from '@/shared/components/themed-text';
+import { Button } from '@/shared/components/ui/button';
+import { MedicalRecordIllustration } from '@/shared/components/worklist/illustrations/medical-record';
+import { Colors, Radius } from '@/shared/constants/theme';
 
 type LoadState =
   | { kind: 'loading' }

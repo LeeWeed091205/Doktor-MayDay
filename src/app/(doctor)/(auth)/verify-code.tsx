@@ -3,17 +3,17 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { getResetChannels, sendResetCode, verifyResetCode, type ResetChannelId } from '@/api/auth';
-import { AuthBackground } from '@/components/shared/auth/auth-background';
-import { AuthHeader } from '@/components/shared/auth/auth-header';
-import { AuthNoticeCard } from '@/components/shared/auth/auth-notice-card';
-import { CodeInput } from '@/components/shared/auth/code-input';
-import { AntIcon } from '@/components/shared/icons/ant-icon';
-import { ThemedText } from '@/components/shared/themed-text';
-import { Button } from '@/components/shared/ui/button';
-import { useCountdown } from '@/auth/use-countdown';
-import { resetNotice, type ResetNotice } from '@/auth/reset-error';
-import { Colors } from '@/constants/theme';
+import { getResetChannels, sendResetCode, verifyResetCode, type ResetChannelId } from '@/doctor/api/auth';
+import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { AuthHeader } from '@/shared/components/auth/auth-header';
+import { AuthNoticeCard } from '@/shared/components/auth/auth-notice-card';
+import { CodeInput } from '@/shared/components/auth/code-input';
+import { AntIcon } from '@/shared/components/icons/ant-icon';
+import { ThemedText } from '@/shared/components/themed-text';
+import { Button } from '@/shared/components/ui/button';
+import { useCountdown } from '@/shared/auth/use-countdown';
+import { resetNotice, type ResetNotice } from '@/shared/auth/reset-error';
+import { Colors } from '@/shared/constants/theme';
 
 const RESEND_SECONDS = 45;
 const CODE_LENGTH = 6;

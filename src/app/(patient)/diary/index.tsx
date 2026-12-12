@@ -3,15 +3,15 @@ import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { getDiaryWeek, type DiaryWeek } from '@/api/patient-home';
-import { AuthBackground } from '@/components/shared/auth/auth-background';
-import { AntIcon } from '@/components/shared/icons/ant-icon';
-import { DayStrip } from '@/components/patient/day-strip';
-import { ScoreRing } from '@/components/patient/score-ring';
-import { ThemedText } from '@/components/shared/themed-text';
-import { Button } from '@/components/shared/ui/button';
-import { Colors } from '@/constants/theme';
-import { DAY_KEYS, DAY_NAMES, dayState } from '@/patient/uas7';
+import { getDiaryWeek, type DiaryWeek } from '@/patient/api/home';
+import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { AntIcon } from '@/shared/components/icons/ant-icon';
+import { DayStrip } from '@/patient/components/day-strip';
+import { ScoreRing } from '@/patient/components/score-ring';
+import { ThemedText } from '@/shared/components/themed-text';
+import { Button } from '@/shared/components/ui/button';
+import { Colors } from '@/shared/constants/theme';
+import { DAY_KEYS, DAY_NAMES, dayState } from '@/patient/logic/uas7';
 
 /** BN-62: the week of the UAS7 diary: score, the seven days, a late-entry offer for a forgotten day, earlier weeks. */
 export default function DiaryScreen() {

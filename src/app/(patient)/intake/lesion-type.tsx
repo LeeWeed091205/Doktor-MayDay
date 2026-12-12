@@ -2,14 +2,14 @@ import { useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { LesionType } from '@/api/patient-intake';
-import { AuthBackground } from '@/components/shared/auth/auth-background';
-import { PatientInjuryIllustration } from '@/components/patient/illustrations/patient-injury';
-import { IntakeHeader } from '@/components/patient/intake-header';
-import { LesionTypeCard } from '@/components/patient/lesion-type-card';
-import { ThemedText } from '@/components/shared/themed-text';
-import { Button } from '@/components/shared/ui/button';
-import { useAutosave, useIntakeDraft } from '@/patient/intake-draft';
+import type { LesionType } from '@/patient/api/intake';
+import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { PatientInjuryIllustration } from '@/patient/components/illustrations/patient-injury';
+import { IntakeHeader } from '@/patient/components/intake-header';
+import { LesionTypeCard } from '@/patient/components/lesion-type-card';
+import { ThemedText } from '@/shared/components/themed-text';
+import { Button } from '@/shared/components/ui/button';
+import { useAutosave, useIntakeDraft } from '@/patient/logic/intake-draft';
 
 const TYPES: readonly { value: LesionType; title: string; description: string; photoLabel: string }[] = [
   { value: 'urticaria', title: 'Mày đay', description: 'Sẩn đỏ, gồ lên, rất ngứa', photoLabel: 'ảnh sẩn phù' },

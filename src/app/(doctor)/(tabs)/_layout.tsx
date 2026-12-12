@@ -1,8 +1,8 @@
 import { Redirect } from 'expo-router';
 import { useEffect, useState } from 'react';
 
-import { getCurrentSession, isDoctorSession, loadSession } from '@/auth/session';
-import AppTabs from '@/components/doctor/app-tabs';
+import { getCurrentSession, isDoctorSession, loadSession } from '@/shared/auth/session';
+import AppTabs from '@/doctor/components/app-tabs';
 
 type Gate = 'checking' | 'allowed' | 'denied';
 

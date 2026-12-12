@@ -3,15 +3,15 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { getWorklistItem, type WorklistItem } from '@/api/worklist';
-import { resetNotice } from '@/auth/reset-error';
-import { AuthBackground } from '@/components/shared/auth/auth-background';
-import { AuthNoticeCard } from '@/components/shared/auth/auth-notice-card';
-import { AntIcon } from '@/components/shared/icons/ant-icon';
-import { ThemedText } from '@/components/shared/themed-text';
-import { Button } from '@/components/shared/ui/button';
-import { RecordDetail } from '@/components/doctor/worklist/record-detail';
-import { Colors, FontFamily } from '@/constants/theme';
+import { getWorklistItem, type WorklistItem } from '@/doctor/api/worklist';
+import { resetNotice } from '@/shared/auth/reset-error';
+import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { AuthNoticeCard } from '@/shared/components/auth/auth-notice-card';
+import { AntIcon } from '@/shared/components/icons/ant-icon';
+import { ThemedText } from '@/shared/components/themed-text';
+import { Button } from '@/shared/components/ui/button';
+import { RecordDetail } from '@/doctor/components/worklist/record-detail';
+import { Colors, FontFamily } from '@/shared/constants/theme';
 
 type LoadState =
   | { kind: 'loading' }

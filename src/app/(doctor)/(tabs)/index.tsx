@@ -3,18 +3,18 @@ import { useCallback, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ApiError } from '@/api/client';
-import { getWorklist, WorklistApiError, type WorklistItem } from '@/api/worklist';
-import { AuthBackground } from '@/components/shared/auth/auth-background';
-import { ThemedText } from '@/components/shared/themed-text';
-import { searchKey } from '@/components/doctor/worklist/format';
-import { RecordCard } from '@/components/doctor/worklist/record-card';
-import { WorklistEmpty } from '@/components/doctor/worklist/worklist-empty';
-import { WorklistFilter, type WorklistFilterValue } from '@/components/doctor/worklist/worklist-filter';
-import { CompactHeader, WorklistHeader, WorklistSearch } from '@/components/doctor/worklist/worklist-header';
-import { WorklistLoadError } from '@/components/doctor/worklist/worklist-load-error';
-import { WorklistSummary } from '@/components/doctor/worklist/worklist-summary';
-import { Colors } from '@/constants/theme';
+import { ApiError } from '@/shared/api/client';
+import { getWorklist, WorklistApiError, type WorklistItem } from '@/doctor/api/worklist';
+import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { ThemedText } from '@/shared/components/themed-text';
+import { searchKey } from '@/doctor/components/worklist/format';
+import { RecordCard } from '@/doctor/components/worklist/record-card';
+import { WorklistEmpty } from '@/doctor/components/worklist/worklist-empty';
+import { WorklistFilter, type WorklistFilterValue } from '@/doctor/components/worklist/worklist-filter';
+import { CompactHeader, WorklistHeader, WorklistSearch } from '@/doctor/components/worklist/worklist-header';
+import { WorklistLoadError } from '@/doctor/components/worklist/worklist-load-error';
+import { WorklistSummary } from '@/doctor/components/worklist/worklist-summary';
+import { Colors } from '@/shared/constants/theme';
 
 // There is no profile or notification data yet (later phases): the greeting and the bell use the design's sample values.
 const DOCTOR_NAME = 'BS. Nguyễn Văn An';

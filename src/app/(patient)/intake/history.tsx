@@ -2,20 +2,20 @@ import { useRouter } from 'expo-router';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { AllergyHistory, ConditionId } from '@/api/patient-intake';
-import { AuthBackground } from '@/components/shared/auth/auth-background';
-import { PillBottleIllustration } from '@/components/shared/auth/illustrations/pill-bottle';
-import { BnChip } from '@/components/patient/bn-chip';
-import { BnInput } from '@/components/patient/bn-input';
-import { BnToggle } from '@/components/patient/bn-toggle';
-import { IntakeHeader } from '@/components/patient/intake-header';
-import { RecordTag } from '@/components/shared/records/record-tag';
-import { ThemedText } from '@/components/shared/themed-text';
-import { Button } from '@/components/shared/ui/button';
-import { Colors } from '@/constants/theme';
-import { branchFor } from '@/patient/branching';
-import { useAutosave, useIntakeDraft } from '@/patient/intake-draft';
-import { assessRisk, CONDITIONS } from '@/patient/risk';
+import type { AllergyHistory, ConditionId } from '@/patient/api/intake';
+import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { PillBottleIllustration } from '@/shared/components/auth/illustrations/pill-bottle';
+import { BnChip } from '@/patient/components/bn-chip';
+import { BnInput } from '@/patient/components/bn-input';
+import { BnToggle } from '@/patient/components/bn-toggle';
+import { IntakeHeader } from '@/patient/components/intake-header';
+import { RecordTag } from '@/shared/components/records/record-tag';
+import { ThemedText } from '@/shared/components/themed-text';
+import { Button } from '@/shared/components/ui/button';
+import { Colors } from '@/shared/constants/theme';
+import { branchFor } from '@/patient/logic/branching';
+import { useAutosave, useIntakeDraft } from '@/patient/logic/intake-draft';
+import { assessRisk, CONDITIONS } from '@/patient/logic/risk';
 
 const HISTORY: readonly { value: AllergyHistory; label: string }[] = [
   { value: 'none', label: 'Không' },

@@ -3,19 +3,19 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { getPreviousPhoto, type PapuleDuration } from '@/api/patient-intake';
-import { AuthBackground } from '@/components/shared/auth/auth-background';
-import { BnToggle } from '@/components/patient/bn-toggle';
-import { BranchBadge } from '@/components/patient/branch-badge';
-import { RadioDot } from '@/components/patient/choice-row';
-import { PatientQuestionIllustration } from '@/components/patient/illustrations/patient-question';
-import { IntakeHeader } from '@/components/patient/intake-header';
-import { RecordTag } from '@/components/shared/records/record-tag';
-import { ThemedText } from '@/components/shared/themed-text';
-import { Button } from '@/components/shared/ui/button';
-import { Colors } from '@/constants/theme';
-import { branchFor } from '@/patient/branching';
-import { useAutosave, useIntakeDraft } from '@/patient/intake-draft';
+import { getPreviousPhoto, type PapuleDuration } from '@/patient/api/intake';
+import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { BnToggle } from '@/patient/components/bn-toggle';
+import { BranchBadge } from '@/patient/components/branch-badge';
+import { RadioDot } from '@/patient/components/choice-row';
+import { PatientQuestionIllustration } from '@/patient/components/illustrations/patient-question';
+import { IntakeHeader } from '@/patient/components/intake-header';
+import { RecordTag } from '@/shared/components/records/record-tag';
+import { ThemedText } from '@/shared/components/themed-text';
+import { Button } from '@/shared/components/ui/button';
+import { Colors } from '@/shared/constants/theme';
+import { branchFor } from '@/patient/logic/branching';
+import { useAutosave, useIntakeDraft } from '@/patient/logic/intake-draft';
 
 const DURATIONS: readonly { value: PapuleDuration; label: string }[] = [
   { value: 'under1h', label: 'Dưới 1 giờ' },

@@ -3,18 +3,18 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { acknowledgeNotification, getNotification, type NotificationDetail } from '@/api/notifications';
-import { resetNotice } from '@/auth/reset-error';
-import { AuthBackground } from '@/components/shared/auth/auth-background';
-import { AuthNoticeCard } from '@/components/shared/auth/auth-notice-card';
-import { AntIcon } from '@/components/shared/icons/ant-icon';
-import { AlertActionBar } from '@/components/doctor/notifications/alert-action-bar';
-import { AlertDetail, EmergencyNotice } from '@/components/doctor/notifications/alert-detail';
-import { CountdownCard } from '@/components/doctor/notifications/countdown-card';
-import { NotificationStatusTag } from '@/components/doctor/notifications/status-tag';
-import { ThemedText } from '@/components/shared/themed-text';
-import { Button } from '@/components/shared/ui/button';
-import { Colors, FontFamily } from '@/constants/theme';
+import { acknowledgeNotification, getNotification, type NotificationDetail } from '@/doctor/api/notifications';
+import { resetNotice } from '@/shared/auth/reset-error';
+import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { AuthNoticeCard } from '@/shared/components/auth/auth-notice-card';
+import { AntIcon } from '@/shared/components/icons/ant-icon';
+import { AlertActionBar } from '@/doctor/components/notifications/alert-action-bar';
+import { AlertDetail, EmergencyNotice } from '@/doctor/components/notifications/alert-detail';
+import { CountdownCard } from '@/doctor/components/notifications/countdown-card';
+import { NotificationStatusTag } from '@/doctor/components/notifications/status-tag';
+import { ThemedText } from '@/shared/components/themed-text';
+import { Button } from '@/shared/components/ui/button';
+import { Colors, FontFamily } from '@/shared/constants/theme';
 
 type LoadState = { kind: 'loading' } | { kind: 'ready'; detail: NotificationDetail } | { kind: 'error'; error: unknown };
 

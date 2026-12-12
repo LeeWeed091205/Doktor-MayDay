@@ -1,13 +1,13 @@
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 
-import { PlaceholderScreen } from '@/components/shared/placeholder-screen';
-import { DraftQuestion } from '@/components/patient/record/question-view';
-import { ConflictSheet } from '@/components/patient/record/conflict-sheet';
-import { StepFrame } from '@/components/patient/record/step-frame';
-import { nextSection, SECTIONS, visibleSections } from '@/patient/record/flow';
-import { useRecordDraft } from '@/patient/record/record-draft';
-import { findStep, pageCount } from '@/patient/record/steps';
-import type { Question } from '@/patient/record/types';
+import { PlaceholderScreen } from '@/shared/components/placeholder-screen';
+import { DraftQuestion } from '@/patient/components/record/question-view';
+import { ConflictSheet } from '@/patient/components/record/conflict-sheet';
+import { StepFrame } from '@/patient/components/record/step-frame';
+import { nextSection, SECTIONS, visibleSections } from '@/patient/logic/record/flow';
+import { useRecordDraft } from '@/patient/logic/record/record-draft';
+import { findStep, pageCount } from '@/patient/logic/record/steps';
+import type { Question } from '@/patient/logic/record/types';
 
 /** Ids of the questions of a step and of their fields, to read the save state of the whole step. */
 function questionIds(questions: Question[]): string[] {

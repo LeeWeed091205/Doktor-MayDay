@@ -3,17 +3,17 @@ import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ApiError } from '@/api/client';
-import { getProfile, ProfileApiError, type DoctorProfile } from '@/api/profile';
-import { clearSession } from '@/auth/session';
-import { AuthBackground } from '@/components/shared/auth/auth-background';
-import { InfoCard } from '@/components/doctor/profile/info-card';
-import { LogoutSheet } from '@/components/doctor/profile/logout-sheet';
-import { MenuRow } from '@/components/doctor/profile/menu-row';
-import { ProfileHero } from '@/components/doctor/profile/profile-hero';
-import { ProfileError, ProfileLoading } from '@/components/doctor/profile/profile-states';
-import { ThemedText } from '@/components/shared/themed-text';
-import { FontFamily } from '@/constants/theme';
+import { ApiError } from '@/shared/api/client';
+import { getProfile, ProfileApiError, type DoctorProfile } from '@/doctor/api/profile';
+import { clearSession } from '@/shared/auth/session';
+import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { InfoCard } from '@/doctor/components/profile/info-card';
+import { LogoutSheet } from '@/doctor/components/profile/logout-sheet';
+import { MenuRow } from '@/doctor/components/profile/menu-row';
+import { ProfileHero } from '@/doctor/components/profile/profile-hero';
+import { ProfileError, ProfileLoading } from '@/doctor/components/profile/profile-states';
+import { ThemedText } from '@/shared/components/themed-text';
+import { FontFamily } from '@/shared/constants/theme';
 
 type LoadState = { kind: 'loading' } | { kind: 'ready'; profile: DoctorProfile } | { kind: 'error'; error: unknown };
 

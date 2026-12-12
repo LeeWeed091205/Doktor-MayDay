@@ -2,19 +2,19 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 
-import { getPatient, type Patient } from '@/api/patients';
-import { resetNotice } from '@/auth/reset-error';
-import { AuthBackground } from '@/components/shared/auth/auth-background';
-import { AuthNoticeCard } from '@/components/shared/auth/auth-notice-card';
-import { AntIcon } from '@/components/shared/icons/ant-icon';
-import { BottomActionBar } from '@/components/doctor/patients/bottom-action-bar';
-import { HistoryTimeline } from '@/components/doctor/patients/history-timeline';
-import { PatientHeader, patientHeaderStyles } from '@/components/doctor/patients/patient-header';
-import { PatientHero } from '@/components/doctor/patients/patient-hero';
-import { ProfileTabs, type ProfileTab } from '@/components/doctor/patients/profile-tabs';
-import { ThemedText } from '@/components/shared/themed-text';
-import { Button } from '@/components/shared/ui/button';
-import { Colors } from '@/constants/theme';
+import { getPatient, type Patient } from '@/doctor/api/patients';
+import { resetNotice } from '@/shared/auth/reset-error';
+import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { AuthNoticeCard } from '@/shared/components/auth/auth-notice-card';
+import { AntIcon } from '@/shared/components/icons/ant-icon';
+import { BottomActionBar } from '@/doctor/components/patients/bottom-action-bar';
+import { HistoryTimeline } from '@/doctor/components/patients/history-timeline';
+import { PatientHeader, patientHeaderStyles } from '@/doctor/components/patients/patient-header';
+import { PatientHero } from '@/doctor/components/patients/patient-hero';
+import { ProfileTabs, type ProfileTab } from '@/doctor/components/patients/profile-tabs';
+import { ThemedText } from '@/shared/components/themed-text';
+import { Button } from '@/shared/components/ui/button';
+import { Colors } from '@/shared/constants/theme';
 
 type LoadState =
   | { kind: 'loading' }

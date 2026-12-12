@@ -3,11 +3,11 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { getProfileScenario, resetProfileMock, setProfileScenario, type ProfileScenario } from '@/api/profile';
-import { ThemedText } from '@/components/shared/themed-text';
-import { ThemedView } from '@/components/shared/themed-view';
-import { Button } from '@/components/shared/ui/button';
-import { Spacing } from '@/constants/theme';
+import { getProfileScenario, resetProfileMock, setProfileScenario, type ProfileScenario } from '@/doctor/api/profile';
+import { ThemedText } from '@/shared/components/themed-text';
+import { ThemedView } from '@/shared/components/themed-view';
+import { Button } from '@/shared/components/ui/button';
+import { Spacing } from '@/shared/constants/theme';
 
 const SCENARIOS: { id: ProfileScenario; label: string; hint: string }[] = [
   { id: 'normal', label: 'Bình thường', hint: 'Hồ sơ, 6 công tắc và 4 mẫu bệnh án; mật khẩu hiện tại đúng là Demo@2026' },

@@ -3,20 +3,20 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { listPhotos, retryPhoto, uploadPhoto, type Photo } from '@/api/attachments';
-import { ApiError } from '@/api/client';
-import { getRecord, type MedicalRecord } from '@/api/records';
-import { resetNotice, type ResetNotice } from '@/auth/reset-error';
-import { AttachmentError, AttachmentLoading } from '@/components/doctor/attachments/attachment-states';
-import { PhotoPickerBar } from '@/components/doctor/attachments/photo-picker-bar';
-import { PhotoTile } from '@/components/doctor/attachments/photo-tile';
-import { AuthNoticeCard } from '@/components/shared/auth/auth-notice-card';
-import { RecordActionBar } from '@/components/doctor/records/record-action-bar';
-import { RecordHeader } from '@/components/doctor/records/record-header';
-import { RecordPatientBar } from '@/components/doctor/records/record-patient-bar';
-import { RecordScreen } from '@/components/doctor/records/record-screen';
-import { SaveChip } from '@/components/doctor/records/save-chip';
-import { SectionChips } from '@/components/doctor/records/section-chips';
+import { listPhotos, retryPhoto, uploadPhoto, type Photo } from '@/doctor/api/attachments';
+import { ApiError } from '@/shared/api/client';
+import { getRecord, type MedicalRecord } from '@/doctor/api/records';
+import { resetNotice, type ResetNotice } from '@/shared/auth/reset-error';
+import { AttachmentError, AttachmentLoading } from '@/doctor/components/attachments/attachment-states';
+import { PhotoPickerBar } from '@/doctor/components/attachments/photo-picker-bar';
+import { PhotoTile } from '@/doctor/components/attachments/photo-tile';
+import { AuthNoticeCard } from '@/shared/components/auth/auth-notice-card';
+import { RecordActionBar } from '@/doctor/components/records/record-action-bar';
+import { RecordHeader } from '@/doctor/components/records/record-header';
+import { RecordPatientBar } from '@/doctor/components/records/record-patient-bar';
+import { RecordScreen } from '@/doctor/components/records/record-screen';
+import { SaveChip } from '@/doctor/components/records/save-chip';
+import { SectionChips } from '@/doctor/components/records/section-chips';
 
 type LoadState =
   | { kind: 'loading' }

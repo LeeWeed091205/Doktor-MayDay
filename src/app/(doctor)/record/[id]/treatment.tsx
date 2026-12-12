@@ -1,15 +1,15 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { CheckGroup } from '@/components/doctor/records/check-group';
-import { ChildFields } from '@/components/doctor/records/child-fields';
-import type { ChoiceOption } from '@/components/doctor/records/choice-group';
-import { FieldInput } from '@/components/doctor/records/field-input';
-import { FieldRow } from '@/components/doctor/records/field-row';
-import { NoteBox } from '@/components/doctor/records/note-box';
-import { RecordStepScreen } from '@/components/doctor/records/record-step-screen';
-import { useRecordForm } from '@/components/doctor/records/use-record-form';
-import { ThemedText } from '@/components/shared/themed-text';
+import { CheckGroup } from '@/doctor/components/records/check-group';
+import { ChildFields } from '@/doctor/components/records/child-fields';
+import type { ChoiceOption } from '@/doctor/components/records/choice-group';
+import { FieldInput } from '@/doctor/components/records/field-input';
+import { FieldRow } from '@/doctor/components/records/field-row';
+import { NoteBox } from '@/doctor/components/records/note-box';
+import { RecordStepScreen } from '@/doctor/components/records/record-step-screen';
+import { useRecordForm } from '@/doctor/components/records/use-record-form';
+import { ThemedText } from '@/shared/components/themed-text';
 
 /** The only group that opens drug fields in the design. */
 const H1 = 'Kháng histamine H1 thế hệ 2';

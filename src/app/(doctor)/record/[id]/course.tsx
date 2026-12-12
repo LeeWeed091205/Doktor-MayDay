@@ -2,15 +2,15 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 
-import { AccordionCard } from '@/components/doctor/records/accordion-card';
-import { ChildFields } from '@/components/doctor/records/child-fields';
-import { ChoiceGroup, type ChoiceOption } from '@/components/doctor/records/choice-group';
-import { FieldInput } from '@/components/doctor/records/field-input';
-import { FieldRow } from '@/components/doctor/records/field-row';
-import { RecordStepScreen } from '@/components/doctor/records/record-step-screen';
-import { RecordTag } from '@/components/shared/records/record-tag';
-import { useRecordForm } from '@/components/doctor/records/use-record-form';
-import { ThemedText } from '@/components/shared/themed-text';
+import { AccordionCard } from '@/doctor/components/records/accordion-card';
+import { ChildFields } from '@/doctor/components/records/child-fields';
+import { ChoiceGroup, type ChoiceOption } from '@/doctor/components/records/choice-group';
+import { FieldInput } from '@/doctor/components/records/field-input';
+import { FieldRow } from '@/doctor/components/records/field-row';
+import { RecordStepScreen } from '@/doctor/components/records/record-step-screen';
+import { RecordTag } from '@/shared/components/records/record-tag';
+import { useRecordForm } from '@/doctor/components/records/use-record-form';
+import { ThemedText } from '@/shared/components/themed-text';
 
 const MANIFESTATIONS = [
   { value: 'wheals', label: 'Chỉ sẩn phù' },

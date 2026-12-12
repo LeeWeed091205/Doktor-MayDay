@@ -2,16 +2,16 @@ import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { getLabOrders, type LabOrdersResult } from '@/api/attachments';
-import { ApiError } from '@/api/client';
-import { getRecord, type MedicalRecord } from '@/api/records';
-import { AttachmentEmpty, AttachmentError, AttachmentLoading } from '@/components/doctor/attachments/attachment-states';
-import { HisValues, LabResultCard } from '@/components/doctor/attachments/lab-result-card';
-import { LabStatusTag } from '@/components/doctor/attachments/lab-status-tag';
-import { RecordHeader } from '@/components/doctor/records/record-header';
-import { RecordPatientBar } from '@/components/doctor/records/record-patient-bar';
-import { RecordScreen } from '@/components/doctor/records/record-screen';
-import { ThemedText } from '@/components/shared/themed-text';
+import { getLabOrders, type LabOrdersResult } from '@/doctor/api/attachments';
+import { ApiError } from '@/shared/api/client';
+import { getRecord, type MedicalRecord } from '@/doctor/api/records';
+import { AttachmentEmpty, AttachmentError, AttachmentLoading } from '@/doctor/components/attachments/attachment-states';
+import { HisValues, LabResultCard } from '@/doctor/components/attachments/lab-result-card';
+import { LabStatusTag } from '@/doctor/components/attachments/lab-status-tag';
+import { RecordHeader } from '@/doctor/components/records/record-header';
+import { RecordPatientBar } from '@/doctor/components/records/record-patient-bar';
+import { RecordScreen } from '@/doctor/components/records/record-screen';
+import { ThemedText } from '@/shared/components/themed-text';
 
 type LoadState =
   | { kind: 'loading' }

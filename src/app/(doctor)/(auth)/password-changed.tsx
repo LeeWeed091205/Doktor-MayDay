@@ -2,13 +2,13 @@ import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AuthBackground } from '@/components/shared/auth/auth-background';
-import { AuthHeader } from '@/components/shared/auth/auth-header';
-import { PatientPermissionIllustration } from '@/components/shared/auth/illustrations/patient-permission';
-import { SkeletonBackdrop } from '@/components/shared/auth/skeleton-backdrop';
-import { ThemedText } from '@/components/shared/themed-text';
-import { Button } from '@/components/shared/ui/button';
-import { Colors } from '@/constants/theme';
+import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { AuthHeader } from '@/shared/components/auth/auth-header';
+import { PatientPermissionIllustration } from '@/shared/components/auth/illustrations/patient-permission';
+import { SkeletonBackdrop } from '@/shared/components/auth/skeleton-backdrop';
+import { ThemedText } from '@/shared/components/themed-text';
+import { Button } from '@/shared/components/ui/button';
+import { Colors } from '@/shared/constants/theme';
 
 export default function PasswordChangedScreen() {
   const router = useRouter();

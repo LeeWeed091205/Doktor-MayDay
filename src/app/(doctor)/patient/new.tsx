@@ -2,23 +2,23 @@ import { useRouter } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 
-import { ApiError } from '@/api/client';
+import { ApiError } from '@/shared/api/client';
 import {
   createPatient,
   lookupHis,
   PatientApiError,
   searchPatients,
   type PatientGender,
-} from '@/api/patients';
-import { resetNotice, type ResetNotice } from '@/auth/reset-error';
-import { AuthBackground } from '@/components/shared/auth/auth-background';
-import { AuthNoticeCard } from '@/components/shared/auth/auth-notice-card';
-import { AntIcon } from '@/components/shared/icons/ant-icon';
-import { BottomActionBar } from '@/components/doctor/patients/bottom-action-bar';
-import { GenderToggle } from '@/components/doctor/patients/gender-toggle';
-import { PatientIllustration } from '@/components/shared/patients/illustrations/patient';
-import { PatientHeader } from '@/components/doctor/patients/patient-header';
-import { PatientInput } from '@/components/doctor/patients/patient-input';
+} from '@/doctor/api/patients';
+import { resetNotice, type ResetNotice } from '@/shared/auth/reset-error';
+import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { AuthNoticeCard } from '@/shared/components/auth/auth-notice-card';
+import { AntIcon } from '@/shared/components/icons/ant-icon';
+import { BottomActionBar } from '@/doctor/components/patients/bottom-action-bar';
+import { GenderToggle } from '@/doctor/components/patients/gender-toggle';
+import { PatientIllustration } from '@/shared/components/patients/illustrations/patient';
+import { PatientHeader } from '@/doctor/components/patients/patient-header';
+import { PatientInput } from '@/doctor/components/patients/patient-input';
 import {
   formatDobInput,
   formatPhone,
@@ -28,10 +28,10 @@ import {
   parseDob,
   validateNewPatient,
   type NewPatientForm,
-} from '@/components/shared/patients/validate';
-import { ThemedText } from '@/components/shared/themed-text';
-import { Button } from '@/components/shared/ui/button';
-import { Colors } from '@/constants/theme';
+} from '@/shared/components/patients/validate';
+import { ThemedText } from '@/shared/components/themed-text';
+import { Button } from '@/shared/components/ui/button';
+import { Colors } from '@/shared/constants/theme';
 
 type Owner = { id: string; code: string; name: string };
 

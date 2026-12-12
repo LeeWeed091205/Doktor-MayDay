@@ -2,18 +2,18 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
-import type { StopRow } from '@/api/records';
-import { formatDobInput, isoToDob, parseDob } from '@/components/shared/patients/validate';
-import { AddRowButton } from '@/components/doctor/records/add-row-button';
-import { ChildFields } from '@/components/doctor/records/child-fields';
-import { ChoiceGroup, type ChoiceOption } from '@/components/doctor/records/choice-group';
-import { FieldInput } from '@/components/doctor/records/field-input';
-import { FieldRow } from '@/components/doctor/records/field-row';
-import { RecordStepScreen } from '@/components/doctor/records/record-step-screen';
-import { useRecordForm } from '@/components/doctor/records/use-record-form';
-import { ThemedText } from '@/components/shared/themed-text';
-import { Button } from '@/components/shared/ui/button';
-import { Colors, FontFamily } from '@/constants/theme';
+import type { StopRow } from '@/doctor/api/records';
+import { formatDobInput, isoToDob, parseDob } from '@/shared/components/patients/validate';
+import { AddRowButton } from '@/doctor/components/records/add-row-button';
+import { ChildFields } from '@/doctor/components/records/child-fields';
+import { ChoiceGroup, type ChoiceOption } from '@/doctor/components/records/choice-group';
+import { FieldInput } from '@/doctor/components/records/field-input';
+import { FieldRow } from '@/doctor/components/records/field-row';
+import { RecordStepScreen } from '@/doctor/components/records/record-step-screen';
+import { useRecordForm } from '@/doctor/components/records/use-record-form';
+import { ThemedText } from '@/shared/components/themed-text';
+import { Button } from '@/shared/components/ui/button';
+import { Colors, FontFamily } from '@/shared/constants/theme';
 
 const WEEKDAYS = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
 

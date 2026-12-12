@@ -3,14 +3,14 @@ import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ThemedText } from '@/components/shared/themed-text';
-import { ThemedView } from '@/components/shared/themed-view';
-import { AlertBanner } from '@/components/shared/ui/alert-banner';
-import { Button, type ButtonSize, type ButtonVariant } from '@/components/shared/ui/button';
-import { FilterChip } from '@/components/shared/ui/filter-chip';
-import { StatusBadge, type StatusTone } from '@/components/shared/ui/status-badge';
-import { TextField } from '@/components/shared/ui/text-field';
-import { Spacing } from '@/constants/theme';
+import { ThemedText } from '@/shared/components/themed-text';
+import { ThemedView } from '@/shared/components/themed-view';
+import { AlertBanner } from '@/shared/components/ui/alert-banner';
+import { Button, type ButtonSize, type ButtonVariant } from '@/shared/components/ui/button';
+import { FilterChip } from '@/shared/components/ui/filter-chip';
+import { StatusBadge, type StatusTone } from '@/shared/components/ui/status-badge';
+import { TextField } from '@/shared/components/ui/text-field';
+import { Spacing } from '@/shared/constants/theme';
 
 const VARIANTS: ButtonVariant[] = ['primary', 'secondary', 'destructive'];
 const SIZES: ButtonSize[] = ['cta', 'default'];

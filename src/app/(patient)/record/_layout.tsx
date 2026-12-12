@@ -1,9 +1,9 @@
 import { Redirect, Stack, useGlobalSearchParams } from 'expo-router';
 
-import { getRecordBranch } from '@/api/patient-record';
-import type { IntakeBranch } from '@/patient/branching';
-import { RecordDraftProvider } from '@/patient/record/record-draft';
-import { usePatientGate } from '@/patient/session-gate';
+import { getRecordBranch } from '@/patient/api/record';
+import type { IntakeBranch } from '@/patient/logic/branching';
+import { RecordDraftProvider } from '@/patient/logic/record/record-draft';
+import { usePatientGate } from '@/patient/logic/session-gate';
 
 /** The branch a record screen was opened for ("A" or "B"), or undefined when the parameter is missing or wrong. */
 function parseBranch(value: string | string[] | undefined): IntakeBranch | undefined {

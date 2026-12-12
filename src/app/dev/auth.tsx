@@ -9,12 +9,12 @@ import {
   MOCK_OFFLINE_EMAIL,
   MOCK_RESET_CODE,
   simulateSessionExpiry,
-} from '@/api/auth';
-import { ApiError } from '@/api/client';
-import { ThemedText } from '@/components/shared/themed-text';
-import { ThemedView } from '@/components/shared/themed-view';
-import { Button } from '@/components/shared/ui/button';
-import { Spacing } from '@/constants/theme';
+} from '@/doctor/api/auth';
+import { ApiError } from '@/shared/api/client';
+import { ThemedText } from '@/shared/components/themed-text';
+import { ThemedView } from '@/shared/components/themed-view';
+import { Button } from '@/shared/components/ui/button';
+import { Spacing } from '@/shared/constants/theme';
 
 /** Dev-only entry to the auth screens and their mock scenarios. Not part of the product. */
 export default function AuthDevScreen() {

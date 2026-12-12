@@ -2,19 +2,19 @@ import { useRouter } from 'expo-router';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { SimilarReaction, TriggerGroup } from '@/api/patient-intake';
-import { AuthBackground } from '@/components/shared/auth/auth-background';
-import { CapsulesIllustration } from '@/components/shared/auth/illustrations/capsules';
-import type { AntIconName } from '@/components/shared/icons/ant-icon-paths';
-import { BnToggle } from '@/components/patient/bn-toggle';
-import { IntakeHeader } from '@/components/patient/intake-header';
-import { TriggerGroupCard } from '@/components/patient/trigger-group-card';
-import { RecordTag } from '@/components/shared/records/record-tag';
-import { ThemedText } from '@/components/shared/themed-text';
-import { Button } from '@/components/shared/ui/button';
-import type { ThemeColor } from '@/constants/theme';
-import { branchFor } from '@/patient/branching';
-import { useAutosave, useIntakeDraft } from '@/patient/intake-draft';
+import type { SimilarReaction, TriggerGroup } from '@/patient/api/intake';
+import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { CapsulesIllustration } from '@/shared/components/auth/illustrations/capsules';
+import type { AntIconName } from '@/shared/components/icons/ant-icon-paths';
+import { BnToggle } from '@/patient/components/bn-toggle';
+import { IntakeHeader } from '@/patient/components/intake-header';
+import { TriggerGroupCard } from '@/patient/components/trigger-group-card';
+import { RecordTag } from '@/shared/components/records/record-tag';
+import { ThemedText } from '@/shared/components/themed-text';
+import { Button } from '@/shared/components/ui/button';
+import type { ThemeColor } from '@/shared/constants/theme';
+import { branchFor } from '@/patient/logic/branching';
+import { useAutosave, useIntakeDraft } from '@/patient/logic/intake-draft';
 
 type GroupSpec = {
   id: TriggerGroup;

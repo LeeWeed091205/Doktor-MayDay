@@ -2,21 +2,21 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-import { getPatient, type Patient } from '@/api/patients';
-import { createRecord, listTemplates, type RecordPatient, type RecordTemplate } from '@/api/records';
-import { resetNotice, type ResetNotice } from '@/auth/reset-error';
-import { AuthBackground } from '@/components/shared/auth/auth-background';
-import { AuthNoticeCard } from '@/components/shared/auth/auth-notice-card';
-import { AntIcon } from '@/components/shared/icons/ant-icon';
-import { genderLabel } from '@/components/doctor/patients/format';
-import { RecordActionBar } from '@/components/doctor/records/record-action-bar';
-import { RecordHeader } from '@/components/doctor/records/record-header';
-import { RecordPatientBar } from '@/components/doctor/records/record-patient-bar';
-import { RecordScreen } from '@/components/doctor/records/record-screen';
-import { TemplateCard } from '@/components/doctor/records/template-card';
-import { ThemedText } from '@/components/shared/themed-text';
-import { Button } from '@/components/shared/ui/button';
-import { Colors } from '@/constants/theme';
+import { getPatient, type Patient } from '@/doctor/api/patients';
+import { createRecord, listTemplates, type RecordPatient, type RecordTemplate } from '@/doctor/api/records';
+import { resetNotice, type ResetNotice } from '@/shared/auth/reset-error';
+import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { AuthNoticeCard } from '@/shared/components/auth/auth-notice-card';
+import { AntIcon } from '@/shared/components/icons/ant-icon';
+import { genderLabel } from '@/doctor/components/patients/format';
+import { RecordActionBar } from '@/doctor/components/records/record-action-bar';
+import { RecordHeader } from '@/doctor/components/records/record-header';
+import { RecordPatientBar } from '@/doctor/components/records/record-patient-bar';
+import { RecordScreen } from '@/doctor/components/records/record-screen';
+import { TemplateCard } from '@/doctor/components/records/template-card';
+import { ThemedText } from '@/shared/components/themed-text';
+import { Button } from '@/shared/components/ui/button';
+import { Colors } from '@/shared/constants/theme';
 
 type LoadState =
   | { kind: 'loading' }

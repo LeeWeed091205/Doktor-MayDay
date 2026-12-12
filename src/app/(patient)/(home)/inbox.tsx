@@ -8,12 +8,12 @@ import {
   markAllRead,
   type PatientNotification,
   type PatientNotificationKind,
-} from '@/api/patient-home';
-import { AuthBackground } from '@/components/shared/auth/auth-background';
-import { AntIcon } from '@/components/shared/icons/ant-icon';
-import { InboxRow } from '@/components/patient/inbox-row';
-import { ThemedText } from '@/components/shared/themed-text';
-import { Colors, FontFamily } from '@/constants/theme';
+} from '@/patient/api/home';
+import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { AntIcon } from '@/shared/components/icons/ant-icon';
+import { InboxRow } from '@/patient/components/inbox-row';
+import { ThemedText } from '@/shared/components/themed-text';
+import { Colors, FontFamily } from '@/shared/constants/theme';
 
 type Filter = 'all' | Extract<PatientNotificationKind, 'reminder' | 'doctor'>;
 

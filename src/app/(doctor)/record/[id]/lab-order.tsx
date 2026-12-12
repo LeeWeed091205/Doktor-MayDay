@@ -3,19 +3,19 @@ import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { getLabOrders, listLabCatalog, submitLabOrders, type LabCatalogItem } from '@/api/attachments';
-import { ApiError } from '@/api/client';
-import { getRecord, type MedicalRecord } from '@/api/records';
-import { resetNotice, type ResetNotice } from '@/auth/reset-error';
-import { AttachmentError, AttachmentLoading } from '@/components/doctor/attachments/attachment-states';
-import { LabOrderRow } from '@/components/doctor/attachments/lab-order-row';
-import { AuthNoticeCard } from '@/components/shared/auth/auth-notice-card';
-import { PatientInput } from '@/components/doctor/patients/patient-input';
-import { RecordHeader } from '@/components/doctor/records/record-header';
-import { RecordPatientBar } from '@/components/doctor/records/record-patient-bar';
-import { RecordScreen } from '@/components/doctor/records/record-screen';
-import { ThemedText } from '@/components/shared/themed-text';
-import { Button } from '@/components/shared/ui/button';
+import { getLabOrders, listLabCatalog, submitLabOrders, type LabCatalogItem } from '@/doctor/api/attachments';
+import { ApiError } from '@/shared/api/client';
+import { getRecord, type MedicalRecord } from '@/doctor/api/records';
+import { resetNotice, type ResetNotice } from '@/shared/auth/reset-error';
+import { AttachmentError, AttachmentLoading } from '@/doctor/components/attachments/attachment-states';
+import { LabOrderRow } from '@/doctor/components/attachments/lab-order-row';
+import { AuthNoticeCard } from '@/shared/components/auth/auth-notice-card';
+import { PatientInput } from '@/doctor/components/patients/patient-input';
+import { RecordHeader } from '@/doctor/components/records/record-header';
+import { RecordPatientBar } from '@/doctor/components/records/record-patient-bar';
+import { RecordScreen } from '@/doctor/components/records/record-screen';
+import { ThemedText } from '@/shared/components/themed-text';
+import { Button } from '@/shared/components/ui/button';
 
 type LoadState =
   | { kind: 'loading' }

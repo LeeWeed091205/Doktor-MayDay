@@ -2,14 +2,14 @@ import { Redirect, useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { MAX_OTP_REQUESTS, MOCK_OFFLINE_PHONE, MOCK_PATIENT_OTP } from '@/api/patient-auth';
-import { setRecordsScenario } from '@/api/patient-home';
-import { setUploadScenario } from '@/api/patient-intake';
-import { setRecordSaveScenario } from '@/api/patient-record';
-import { ThemedText } from '@/components/shared/themed-text';
-import { ThemedView } from '@/components/shared/themed-view';
-import { Button } from '@/components/shared/ui/button';
-import { Spacing } from '@/constants/theme';
+import { MAX_OTP_REQUESTS, MOCK_OFFLINE_PHONE, MOCK_PATIENT_OTP } from '@/patient/api/auth';
+import { setRecordsScenario } from '@/patient/api/home';
+import { setUploadScenario } from '@/patient/api/intake';
+import { setRecordSaveScenario } from '@/patient/api/record';
+import { ThemedText } from '@/shared/components/themed-text';
+import { ThemedView } from '@/shared/components/themed-view';
+import { Button } from '@/shared/components/ui/button';
+import { Spacing } from '@/shared/constants/theme';
 
 /** Dev-only entry to the patient screens and their mock scenarios. Not part of the product. */
 export default function PatientDevScreen() {

@@ -8,11 +8,11 @@ import {
   resetWorklistMock,
   setWorklistScenario,
   type WorklistScenario,
-} from '@/api/worklist';
-import { ThemedText } from '@/components/shared/themed-text';
-import { ThemedView } from '@/components/shared/themed-view';
-import { Button } from '@/components/shared/ui/button';
-import { Spacing } from '@/constants/theme';
+} from '@/doctor/api/worklist';
+import { ThemedText } from '@/shared/components/themed-text';
+import { ThemedView } from '@/shared/components/themed-view';
+import { Button } from '@/shared/components/ui/button';
+import { Spacing } from '@/shared/constants/theme';
 
 const SCENARIOS: { id: WorklistScenario; label: string; hint: string }[] = [
   { id: 'normal', label: 'Bình thường', hint: '8 hồ sơ: 3 chờ nhận, 5 đang xử lý' },

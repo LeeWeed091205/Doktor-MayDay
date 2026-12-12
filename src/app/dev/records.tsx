@@ -3,11 +3,11 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { getRecordsScenario, resetRecordsMock, setRecordsScenario, type RecordsScenario } from '@/api/records';
-import { ThemedText } from '@/components/shared/themed-text';
-import { ThemedView } from '@/components/shared/themed-view';
-import { Button } from '@/components/shared/ui/button';
-import { Spacing } from '@/constants/theme';
+import { getRecordsScenario, resetRecordsMock, setRecordsScenario, type RecordsScenario } from '@/doctor/api/records';
+import { ThemedText } from '@/shared/components/themed-text';
+import { ThemedView } from '@/shared/components/themed-view';
+import { Button } from '@/shared/components/ui/button';
+import { Spacing } from '@/shared/constants/theme';
 
 const SCENARIOS: { id: RecordsScenario; label: string; hint: string }[] = [
   { id: 'normal', label: 'Bình thường', hint: '3 bệnh án: HS-2026-00412 đang điền, HS-2026-00301 và HS-2026-00188 đã hoàn tất' },

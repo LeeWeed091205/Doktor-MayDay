@@ -1,9 +1,9 @@
 import { Redirect } from 'expo-router';
 import { Tabs, type BottomTabBarProps } from 'expo-router/js-tabs';
 
-import { TabBar, type TabConfig } from '@/components/shared/tab-bar';
-import { usePatientGate } from '@/patient/session-gate';
-import { usePatientUnread } from '@/patient/use-unread';
+import { TabBar, type TabConfig } from '@/shared/components/tab-bar';
+import { usePatientGate } from '@/patient/logic/session-gate';
+import { usePatientUnread } from '@/patient/logic/use-unread';
 
 // Tab names match the route files in this group. Same icon rule as the doctor bar: Home and Bell turn solid when
 // selected; the design draws the records and user icons outlined in both states.

@@ -3,19 +3,19 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AuthBackground } from '@/components/shared/auth/auth-background';
-import { AntIcon } from '@/components/shared/icons/ant-icon';
-import { PatientEmergencyIllustration } from '@/components/patient/illustrations/patient-emergency';
-import { PatientRedAlertIllustration } from '@/components/patient/illustrations/patient-red-alert';
-import { AnaphylaxisSheet } from '@/components/patient/anaphylaxis-sheet';
-import { OfflineNotice } from '@/components/patient/offline-notice';
-import { SignCheckRow } from '@/components/patient/sign-check-row';
-import { RecordTag } from '@/components/shared/records/record-tag';
-import { ThemedText } from '@/components/shared/themed-text';
-import { Button } from '@/components/shared/ui/button';
-import { Colors } from '@/constants/theme';
-import { SCREENING_SIGNS, hasDangerSign } from '@/patient/screening';
-import { useOnline } from '@/patient/use-online';
+import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { AntIcon } from '@/shared/components/icons/ant-icon';
+import { PatientEmergencyIllustration } from '@/patient/components/illustrations/patient-emergency';
+import { PatientRedAlertIllustration } from '@/patient/components/illustrations/patient-red-alert';
+import { AnaphylaxisSheet } from '@/patient/components/anaphylaxis-sheet';
+import { OfflineNotice } from '@/patient/components/offline-notice';
+import { SignCheckRow } from '@/patient/components/sign-check-row';
+import { RecordTag } from '@/shared/components/records/record-tag';
+import { ThemedText } from '@/shared/components/themed-text';
+import { Button } from '@/shared/components/ui/button';
+import { Colors } from '@/shared/constants/theme';
+import { SCREENING_SIGNS, hasDangerSign } from '@/patient/logic/screening';
+import { useOnline } from '@/patient/logic/use-online';
 
 /**
  * BN-01: the red-flag screening, with no login. BN-02 is the popup over it when a sign is ticked; BN-04 is the same

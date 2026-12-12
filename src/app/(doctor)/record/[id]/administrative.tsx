@@ -1,16 +1,16 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { AccordionCard } from '@/components/doctor/records/accordion-card';
-import { FieldInput } from '@/components/doctor/records/field-input';
-import { FieldRow } from '@/components/doctor/records/field-row';
-import { RecordStepScreen } from '@/components/doctor/records/record-step-screen';
-import { RecordTag } from '@/components/shared/records/record-tag';
-import { useRecordForm } from '@/components/doctor/records/use-record-form';
-import { AntIcon } from '@/components/shared/icons/ant-icon';
-import { ThemedText } from '@/components/shared/themed-text';
-import { formatDate } from '@/components/doctor/worklist/format';
-import { Colors } from '@/constants/theme';
+import { AccordionCard } from '@/doctor/components/records/accordion-card';
+import { FieldInput } from '@/doctor/components/records/field-input';
+import { FieldRow } from '@/doctor/components/records/field-row';
+import { RecordStepScreen } from '@/doctor/components/records/record-step-screen';
+import { RecordTag } from '@/shared/components/records/record-tag';
+import { useRecordForm } from '@/doctor/components/records/use-record-form';
+import { AntIcon } from '@/shared/components/icons/ant-icon';
+import { ThemedText } from '@/shared/components/themed-text';
+import { formatDate } from '@/doctor/components/worklist/format';
+import { Colors } from '@/shared/constants/theme';
 
 /** BS-32 "A. Hành chính": the patient's data from the HIS (read only) and the doctor's own occupation field. */
 export default function AdministrativeScreen() {

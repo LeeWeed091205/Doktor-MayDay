@@ -3,14 +3,14 @@ import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AuthBackground } from '@/components/shared/auth/auth-background';
-import { PatientPermissionIllustration } from '@/components/shared/auth/illustrations/patient-permission';
-import { SkeletonBackdrop } from '@/components/shared/auth/skeleton-backdrop';
-import { AntIcon } from '@/components/shared/icons/ant-icon';
-import { ThemedText } from '@/components/shared/themed-text';
-import { Button } from '@/components/shared/ui/button';
-import { clearSession } from '@/auth/session';
-import { Colors } from '@/constants/theme';
+import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { PatientPermissionIllustration } from '@/shared/components/auth/illustrations/patient-permission';
+import { SkeletonBackdrop } from '@/shared/components/auth/skeleton-backdrop';
+import { AntIcon } from '@/shared/components/icons/ant-icon';
+import { ThemedText } from '@/shared/components/themed-text';
+import { Button } from '@/shared/components/ui/button';
+import { clearSession } from '@/shared/auth/session';
+import { Colors } from '@/shared/constants/theme';
 
 export default function SessionExpiredScreen() {
   const router = useRouter();

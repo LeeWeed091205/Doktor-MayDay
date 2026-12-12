@@ -3,17 +3,17 @@ import { useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { Comparison } from '@/api/patient-intake';
-import { AuthBackground } from '@/components/shared/auth/auth-background';
-import { AntIcon } from '@/components/shared/icons/ant-icon';
-import { ChoiceRow } from '@/components/patient/choice-row';
-import { PatientInjuryPhotoIllustration } from '@/components/patient/illustrations/patient-injury-photo';
-import { IntakeHeader } from '@/components/patient/intake-header';
-import { PhotoPlaceholder } from '@/components/patient/photo-placeholder';
-import { ThemedText } from '@/components/shared/themed-text';
-import { Button } from '@/components/shared/ui/button';
-import { Colors } from '@/constants/theme';
-import { useAutosave, useIntakeDraft } from '@/patient/intake-draft';
+import type { Comparison } from '@/patient/api/intake';
+import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { AntIcon } from '@/shared/components/icons/ant-icon';
+import { ChoiceRow } from '@/patient/components/choice-row';
+import { PatientInjuryPhotoIllustration } from '@/patient/components/illustrations/patient-injury-photo';
+import { IntakeHeader } from '@/patient/components/intake-header';
+import { PhotoPlaceholder } from '@/patient/components/photo-placeholder';
+import { ThemedText } from '@/shared/components/themed-text';
+import { Button } from '@/shared/components/ui/button';
+import { Colors } from '@/shared/constants/theme';
+import { useAutosave, useIntakeDraft } from '@/patient/logic/intake-draft';
 
 const ANSWERS: readonly { value: Comparison; label: string; danger?: boolean }[] = [
   { value: 'better', label: 'Đỡ hơn' },

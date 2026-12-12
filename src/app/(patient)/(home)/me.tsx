@@ -8,15 +8,15 @@ import {
   getNotificationSettings,
   saveNotificationSettings,
   type PatientProfile,
-} from '@/api/patient-home';
-import { AuthBackground } from '@/components/shared/auth/auth-background';
-import { PatientUserIllustration } from '@/components/patient/illustrations/patient-user';
-import { LogoutSheet } from '@/components/patient/logout-sheet';
-import { RecordRow } from '@/components/patient/record-row';
-import { SettingSwitch } from '@/components/shared/profile/setting-switch';
-import { ThemedText } from '@/components/shared/themed-text';
-import { Button } from '@/components/shared/ui/button';
-import { Colors, FontFamily } from '@/constants/theme';
+} from '@/patient/api/home';
+import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { PatientUserIllustration } from '@/patient/components/illustrations/patient-user';
+import { LogoutSheet } from '@/patient/components/logout-sheet';
+import { RecordRow } from '@/patient/components/record-row';
+import { SettingSwitch } from '@/shared/components/profile/setting-switch';
+import { ThemedText } from '@/shared/components/themed-text';
+import { Button } from '@/shared/components/ui/button';
+import { Colors, FontFamily } from '@/shared/constants/theme';
 
 /**
  * BN-66 "Cá nhân": who the patient is (from the HIS, read-only), the settings and the sign-out, which opens BN-69.

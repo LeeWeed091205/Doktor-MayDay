@@ -2,17 +2,17 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { completeRecord, type MedicalRecord } from '@/api/records';
-import { resetNotice, type ResetNotice } from '@/auth/reset-error';
-import { AuthNoticeCard } from '@/components/shared/auth/auth-notice-card';
-import { AntIcon } from '@/components/shared/icons/ant-icon';
-import type { AntIconName } from '@/components/shared/icons/ant-icon-paths';
-import { CheckGroup } from '@/components/doctor/records/check-group';
-import { RecordStepScreen } from '@/components/doctor/records/record-step-screen';
-import { useRecordForm } from '@/components/doctor/records/use-record-form';
-import { ThemedText } from '@/components/shared/themed-text';
-import { formatDate } from '@/components/doctor/worklist/format';
-import { Colors, Radius } from '@/constants/theme';
+import { completeRecord, type MedicalRecord } from '@/doctor/api/records';
+import { resetNotice, type ResetNotice } from '@/shared/auth/reset-error';
+import { AuthNoticeCard } from '@/shared/components/auth/auth-notice-card';
+import { AntIcon } from '@/shared/components/icons/ant-icon';
+import type { AntIconName } from '@/shared/components/icons/ant-icon-paths';
+import { CheckGroup } from '@/doctor/components/records/check-group';
+import { RecordStepScreen } from '@/doctor/components/records/record-step-screen';
+import { useRecordForm } from '@/doctor/components/records/use-record-form';
+import { ThemedText } from '@/shared/components/themed-text';
+import { formatDate } from '@/doctor/components/worklist/format';
+import { Colors, Radius } from '@/shared/constants/theme';
 
 type ReviewRoute = '/record/[id]/diagnosis' | '/record/[id]/treatment' | '/record/[id]/lab-order' | '/record/[id]/follow-up';
 

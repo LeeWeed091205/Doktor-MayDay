@@ -3,22 +3,22 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ApiError } from '@/api/client';
+import { ApiError } from '@/shared/api/client';
 import {
   getNotificationSettings,
   ProfileApiError,
   setNotificationSetting,
   type NotificationSetting,
-} from '@/api/profile';
-import { resetNotice, type ResetNotice } from '@/auth/reset-error';
-import { AuthBackground } from '@/components/shared/auth/auth-background';
-import { AuthNoticeCard } from '@/components/shared/auth/auth-notice-card';
-import { AntIcon } from '@/components/shared/icons/ant-icon';
-import { ProfileError, ProfileLoading } from '@/components/doctor/profile/profile-states';
-import { SettingRow } from '@/components/doctor/profile/setting-row';
-import { SystemOffCard } from '@/components/doctor/profile/system-off-card';
-import { ThemedText } from '@/components/shared/themed-text';
-import { Colors } from '@/constants/theme';
+} from '@/doctor/api/profile';
+import { resetNotice, type ResetNotice } from '@/shared/auth/reset-error';
+import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { AuthNoticeCard } from '@/shared/components/auth/auth-notice-card';
+import { AntIcon } from '@/shared/components/icons/ant-icon';
+import { ProfileError, ProfileLoading } from '@/doctor/components/profile/profile-states';
+import { SettingRow } from '@/doctor/components/profile/setting-row';
+import { SystemOffCard } from '@/doctor/components/profile/system-off-card';
+import { ThemedText } from '@/shared/components/themed-text';
+import { Colors } from '@/shared/constants/theme';
 
 type LoadState = { kind: 'loading' } | { kind: 'ready' } | { kind: 'error'; error: unknown };
 

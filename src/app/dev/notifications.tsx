@@ -8,11 +8,11 @@ import {
   resetNotificationsMock,
   setNotificationsScenario,
   type NotificationsScenario,
-} from '@/api/notifications';
-import { ThemedText } from '@/components/shared/themed-text';
-import { ThemedView } from '@/components/shared/themed-view';
-import { Button } from '@/components/shared/ui/button';
-import { Spacing } from '@/constants/theme';
+} from '@/doctor/api/notifications';
+import { ThemedText } from '@/shared/components/themed-text';
+import { ThemedView } from '@/shared/components/themed-view';
+import { Button } from '@/shared/components/ui/button';
+import { Spacing } from '@/shared/constants/theme';
 
 const SCENARIOS: { id: NotificationsScenario; label: string; hint: string }[] = [
   { id: 'normal', label: 'Bình thường', hint: '5 thông báo: 1 khẩn chưa xem, 1 cần xem, 3 thông tin' },

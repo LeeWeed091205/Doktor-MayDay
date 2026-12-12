@@ -3,21 +3,21 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { searchPatients } from '@/api/patients';
-import { getRecord, type MedicalRecord } from '@/api/records';
-import { resetNotice } from '@/auth/reset-error';
-import { AuthBackground } from '@/components/shared/auth/auth-background';
-import { AuthNoticeCard } from '@/components/shared/auth/auth-notice-card';
-import { AntIcon } from '@/components/shared/icons/ant-icon';
-import { MedicalCrossIllustration } from '@/components/doctor/patients/illustrations/medical-cross';
-import { RecordHeader } from '@/components/doctor/records/record-header';
-import { RecordPatientBar } from '@/components/doctor/records/record-patient-bar';
-import { RecordScreen } from '@/components/doctor/records/record-screen';
-import { ReadOnlyChip } from '@/components/doctor/records/save-chip';
-import { ThemedText } from '@/components/shared/themed-text';
-import { Button } from '@/components/shared/ui/button';
-import { formatDate, formatDateTime } from '@/components/doctor/worklist/format';
-import { Colors } from '@/constants/theme';
+import { searchPatients } from '@/doctor/api/patients';
+import { getRecord, type MedicalRecord } from '@/doctor/api/records';
+import { resetNotice } from '@/shared/auth/reset-error';
+import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { AuthNoticeCard } from '@/shared/components/auth/auth-notice-card';
+import { AntIcon } from '@/shared/components/icons/ant-icon';
+import { MedicalCrossIllustration } from '@/doctor/components/patients/illustrations/medical-cross';
+import { RecordHeader } from '@/doctor/components/records/record-header';
+import { RecordPatientBar } from '@/doctor/components/records/record-patient-bar';
+import { RecordScreen } from '@/doctor/components/records/record-screen';
+import { ReadOnlyChip } from '@/doctor/components/records/save-chip';
+import { ThemedText } from '@/shared/components/themed-text';
+import { Button } from '@/shared/components/ui/button';
+import { formatDate, formatDateTime } from '@/doctor/components/worklist/format';
+import { Colors } from '@/shared/constants/theme';
 
 type LoadState =
   | { kind: 'loading' }

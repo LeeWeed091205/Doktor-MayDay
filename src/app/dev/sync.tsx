@@ -3,12 +3,12 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { resetRecordsMock } from '@/api/records';
-import { getSyncScenario, resetSyncMock, setSyncScenario, type SyncScenario } from '@/api/sync';
-import { ThemedText } from '@/components/shared/themed-text';
-import { ThemedView } from '@/components/shared/themed-view';
-import { Button } from '@/components/shared/ui/button';
-import { Spacing } from '@/constants/theme';
+import { resetRecordsMock } from '@/doctor/api/records';
+import { getSyncScenario, resetSyncMock, setSyncScenario, type SyncScenario } from '@/doctor/api/sync';
+import { ThemedText } from '@/shared/components/themed-text';
+import { ThemedView } from '@/shared/components/themed-view';
+import { Button } from '@/shared/components/ui/button';
+import { Spacing } from '@/shared/constants/theme';
 
 const SCENARIOS: { id: SyncScenario; label: string; hint: string }[] = [
   {

@@ -3,19 +3,19 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { resetPassword } from '@/api/auth';
-import { AuthBackground } from '@/components/shared/auth/auth-background';
-import { AuthHeader } from '@/components/shared/auth/auth-header';
-import { AuthInput } from '@/components/shared/auth/auth-input';
-import { AuthNoticeCard } from '@/components/shared/auth/auth-notice-card';
-import { ResetPasswordIllustration } from '@/components/shared/auth/illustrations/reset-password';
-import { PurpleHeroCard } from '@/components/shared/auth/purple-hero-card';
-import { AntIcon } from '@/components/shared/icons/ant-icon';
-import { ThemedText } from '@/components/shared/themed-text';
-import { Button } from '@/components/shared/ui/button';
-import { checkPassword, isPasswordValid } from '@/auth/password-rules';
-import { resetNotice, type ResetNotice } from '@/auth/reset-error';
-import { Colors } from '@/constants/theme';
+import { resetPassword } from '@/doctor/api/auth';
+import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { AuthHeader } from '@/shared/components/auth/auth-header';
+import { AuthInput } from '@/shared/components/auth/auth-input';
+import { AuthNoticeCard } from '@/shared/components/auth/auth-notice-card';
+import { ResetPasswordIllustration } from '@/shared/components/auth/illustrations/reset-password';
+import { PurpleHeroCard } from '@/shared/components/auth/purple-hero-card';
+import { AntIcon } from '@/shared/components/icons/ant-icon';
+import { ThemedText } from '@/shared/components/themed-text';
+import { Button } from '@/shared/components/ui/button';
+import { checkPassword, isPasswordValid } from '@/shared/auth/password-rules';
+import { resetNotice, type ResetNotice } from '@/shared/auth/reset-error';
+import { Colors } from '@/shared/constants/theme';
 
 export default function NewPasswordScreen() {
   const router = useRouter();

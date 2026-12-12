@@ -3,15 +3,15 @@ import { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ApiError } from '@/api/client';
-import { listRecordTemplates, ProfileApiError, type RecordTemplateSummary } from '@/api/profile';
-import { AuthBackground } from '@/components/shared/auth/auth-background';
-import { AntIcon } from '@/components/shared/icons/ant-icon';
-import { ProfileError, ProfileLoading } from '@/components/doctor/profile/profile-states';
-import { TemplateFilter, type TemplateFilterValue } from '@/components/doctor/profile/template-filter';
-import { TemplateRow } from '@/components/doctor/profile/template-row';
-import { ThemedText } from '@/components/shared/themed-text';
-import { Colors, FontFamily } from '@/constants/theme';
+import { ApiError } from '@/shared/api/client';
+import { listRecordTemplates, ProfileApiError, type RecordTemplateSummary } from '@/doctor/api/profile';
+import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { AntIcon } from '@/shared/components/icons/ant-icon';
+import { ProfileError, ProfileLoading } from '@/doctor/components/profile/profile-states';
+import { TemplateFilter, type TemplateFilterValue } from '@/doctor/components/profile/template-filter';
+import { TemplateRow } from '@/doctor/components/profile/template-row';
+import { ThemedText } from '@/shared/components/themed-text';
+import { Colors, FontFamily } from '@/shared/constants/theme';
 
 type LoadState = { kind: 'loading' } | { kind: 'ready'; items: RecordTemplateSummary[] } | { kind: 'error'; error: unknown };
 

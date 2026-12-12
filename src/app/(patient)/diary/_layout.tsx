@@ -1,6 +1,6 @@
 import { Redirect, Stack } from 'expo-router';
 
-import { usePatientGate } from '@/patient/session-gate';
+import { usePatientGate } from '@/patient/logic/session-gate';
 
 // The diary screens (BN-61 to BN-63) sit outside the tab group so the tab bar is hidden on them; they share its gate.
 export default function DiaryLayout() {

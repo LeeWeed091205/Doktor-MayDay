@@ -4,15 +4,15 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { addVisitPhoto, listVisitPhotos, type LesionType, type Visit } from '@/api/patient-record';
-import { AuthBackground } from '@/components/shared/auth/auth-background';
-import { IntakeHeader } from '@/components/patient/intake-header';
-import { PhotoLibrary } from '@/components/patient/record/photo-library';
-import { SourceTag } from '@/components/patient/record/question-view';
-import { ThemedText } from '@/components/shared/themed-text';
-import { Button } from '@/components/shared/ui/button';
-import { Colors } from '@/constants/theme';
-import { useRecordDraft } from '@/patient/record/record-draft';
+import { addVisitPhoto, listVisitPhotos, type LesionType, type Visit } from '@/patient/api/record';
+import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { IntakeHeader } from '@/patient/components/intake-header';
+import { PhotoLibrary } from '@/patient/components/record/photo-library';
+import { SourceTag } from '@/patient/components/record/question-view';
+import { ThemedText } from '@/shared/components/themed-text';
+import { Button } from '@/shared/components/ui/button';
+import { Colors } from '@/shared/constants/theme';
+import { useRecordDraft } from '@/patient/logic/record/record-draft';
 
 // The lesion type chosen for the visit of today is kept with the other answers of the record (B.10 has no other question).
 const LESION_TYPE_ID = 'B10.lesionType';
