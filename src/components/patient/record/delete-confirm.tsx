@@ -4,8 +4,8 @@ import { KeyboardAvoidingView, Modal, StyleSheet, View } from 'react-native';
 import { TrashIllustration } from '@/components/patient/illustrations/trash';
 import { BnInput } from '@/components/patient/bn-input';
 import { PillButton } from '@/components/patient/pill-button';
-import { ThemedText } from '@/components/themed-text';
-import { Button } from '@/components/ui/button';
+import { ThemedText } from '@/components/shared/themed-text';
+import { Button } from '@/components/shared/ui/button';
 import { Colors } from '@/constants/theme';
 
 // ASSUMPTION: BN-74 says the second step asks for a confirm word but does not name it; "XOÁ" matches the button's verb.

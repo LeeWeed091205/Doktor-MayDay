@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
-import { AntIcon } from '@/components/icons/ant-icon';
-import type { AntIconName } from '@/components/icons/ant-icon-paths';
-import { ThemedText } from '@/components/themed-text';
+import { AntIcon } from '@/components/shared/icons/ant-icon';
+import type { AntIconName } from '@/components/shared/icons/ant-icon-paths';
+import { ThemedText } from '@/components/shared/themed-text';
 import { Colors, FontFamily, Radius } from '@/constants/theme';
 
 export type BnInputProps = Omit<TextInputProps, 'style'> & {

@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
+import { ThemedText } from '@/components/shared/themed-text';
 import { Colors } from '@/constants/theme';
 
 /** The round radio of the patient design: a white disc inside a 7 px primary ring when chosen, a thin grey ring when not. */

@@ -4,12 +4,12 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { NEUTRAL_OTP_MESSAGE, OtpLimitError, isValidPhone, requestOtp } from '@/api/patient-auth';
 import { resetNotice, type ResetNotice } from '@/auth/reset-error';
-import { AuthNoticeCard } from '@/components/auth/auth-notice-card';
-import { AntIcon } from '@/components/icons/ant-icon';
+import { AuthNoticeCard } from '@/components/shared/auth/auth-notice-card';
+import { AntIcon } from '@/components/shared/icons/ant-icon';
 import { BnInput } from '@/components/patient/bn-input';
-import { formatPhone, normalizePhone } from '@/components/patients/validate';
-import { ThemedText } from '@/components/themed-text';
-import { Button } from '@/components/ui/button';
+import { formatPhone, normalizePhone } from '@/components/shared/patients/validate';
+import { ThemedText } from '@/components/shared/themed-text';
+import { Button } from '@/components/shared/ui/button';
 import { Colors, FontFamily } from '@/constants/theme';
 
 /**

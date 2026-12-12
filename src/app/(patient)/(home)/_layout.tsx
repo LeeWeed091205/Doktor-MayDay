@@ -1,7 +1,7 @@
 import { Redirect } from 'expo-router';
 import { Tabs, type BottomTabBarProps } from 'expo-router/js-tabs';
 
-import { TabBar, type TabConfig } from '@/components/tab-bar';
+import { TabBar, type TabConfig } from '@/components/shared/tab-bar';
 import { usePatientGate } from '@/patient/session-gate';
 import { usePatientUnread } from '@/patient/use-unread';
 

@@ -2,8 +2,8 @@ import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 
 import type { IntakePhoto } from '@/api/patient-intake';
-import { AntIcon } from '@/components/icons/ant-icon';
-import { ThemedText } from '@/components/themed-text';
+import { AntIcon } from '@/components/shared/icons/ant-icon';
+import { ThemedText } from '@/components/shared/themed-text';
 import { Colors } from '@/constants/theme';
 
 /** One photo of BN-14: the picture, faded with "Đang tải 64%" and a bar while it uploads, "Lỗi tải" when it failed. */

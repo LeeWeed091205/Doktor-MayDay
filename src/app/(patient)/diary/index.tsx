@@ -4,12 +4,12 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getDiaryWeek, type DiaryWeek } from '@/api/patient-home';
-import { AuthBackground } from '@/components/auth/auth-background';
-import { AntIcon } from '@/components/icons/ant-icon';
+import { AuthBackground } from '@/components/shared/auth/auth-background';
+import { AntIcon } from '@/components/shared/icons/ant-icon';
 import { DayStrip } from '@/components/patient/day-strip';
 import { ScoreRing } from '@/components/patient/score-ring';
-import { ThemedText } from '@/components/themed-text';
-import { Button } from '@/components/ui/button';
+import { ThemedText } from '@/components/shared/themed-text';
+import { Button } from '@/components/shared/ui/button';
 import { Colors } from '@/constants/theme';
 import { DAY_KEYS, DAY_NAMES, dayState } from '@/patient/uas7';
 

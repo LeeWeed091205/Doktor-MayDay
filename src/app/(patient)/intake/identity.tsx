@@ -5,15 +5,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { lookupHis } from '@/api/patient-intake';
 import { resetNotice, type ResetNotice } from '@/auth/reset-error';
-import { AuthBackground } from '@/components/auth/auth-background';
-import { AuthNoticeCard } from '@/components/auth/auth-notice-card';
+import { AuthBackground } from '@/components/shared/auth/auth-background';
+import { AuthNoticeCard } from '@/components/shared/auth/auth-notice-card';
 import { BnInput } from '@/components/patient/bn-input';
 import { ChoiceRow } from '@/components/patient/choice-row';
 import { PatientCheckupIllustration } from '@/components/patient/illustrations/patient-checkup';
 import { IntakeHeader } from '@/components/patient/intake-header';
 import { PhotoPlaceholder } from '@/components/patient/photo-placeholder';
-import { ThemedText } from '@/components/themed-text';
-import { Button } from '@/components/ui/button';
+import { ThemedText } from '@/components/shared/themed-text';
+import { Button } from '@/components/shared/ui/button';
 import { Colors } from '@/constants/theme';
 import { useIntakeDraft } from '@/patient/intake-draft';
 

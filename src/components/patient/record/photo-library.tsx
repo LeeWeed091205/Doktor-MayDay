@@ -3,11 +3,11 @@ import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { removeVisitPhotos, type LesionType, type Visit } from '@/api/patient-record';
-import { AntIcon } from '@/components/icons/ant-icon';
+import { AntIcon } from '@/components/shared/icons/ant-icon';
 import { PhotoPlaceholder } from '@/components/patient/photo-placeholder';
 import { ChoicePill } from '@/components/patient/record/date-chips';
 import { DeleteConfirm } from '@/components/patient/record/delete-confirm';
-import { ThemedText } from '@/components/themed-text';
+import { ThemedText } from '@/components/shared/themed-text';
 import { Colors } from '@/constants/theme';
 
 const COLUMNS = 3;

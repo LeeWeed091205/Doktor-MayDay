@@ -8,13 +8,13 @@ import { NEUTRAL_OTP_MESSAGE, OtpLimitError, requestOtp, verifyOtp } from '@/api
 import { resetNotice, type ResetNotice } from '@/auth/reset-error';
 import { saveSession } from '@/auth/session';
 import { useCountdown } from '@/auth/use-countdown';
-import { AuthBackground } from '@/components/auth/auth-background';
-import { AuthHeader } from '@/components/auth/auth-header';
-import { AuthNoticeCard } from '@/components/auth/auth-notice-card';
-import { CodeInput } from '@/components/auth/code-input';
-import { AntIcon } from '@/components/icons/ant-icon';
-import { ThemedText } from '@/components/themed-text';
-import { Button } from '@/components/ui/button';
+import { AuthBackground } from '@/components/shared/auth/auth-background';
+import { AuthHeader } from '@/components/shared/auth/auth-header';
+import { AuthNoticeCard } from '@/components/shared/auth/auth-notice-card';
+import { CodeInput } from '@/components/shared/auth/code-input';
+import { AntIcon } from '@/components/shared/icons/ant-icon';
+import { ThemedText } from '@/components/shared/themed-text';
+import { Button } from '@/components/shared/ui/button';
 import { Colors } from '@/constants/theme';
 
 const RESEND_SECONDS = 45;

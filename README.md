@@ -128,21 +128,24 @@ Thư mục `src/app/dev/` chứa các trang công cụ, **không phải sản ph
 
 ```
 src/
-  app/            Màn hình theo file (expo-router)
-    (auth)/       Đăng nhập, quên mật khẩu của bác sĩ
-    (tabs)/       4 tab của bác sĩ
-    (patient)/    Màn của bệnh nhân (đăng nhập OTP, khai báo, tab Hôm nay...)
-    admin/        Màn của quản trị, URL bắt đầu bằng /admin
-    dev/          Trang công cụ phát triển
-  api/            Lớp dữ liệu giả (một file mỗi mảng nghiệp vụ)
-  components/     Thành phần giao diện, chia theo vai trò (admin/, patient/, ...)
-  auth/           Phiên đăng nhập (SecureStore), vai trò doctor / patient / admin
-  constants/      Màu, font, khoảng cách (theme)
-  patient/, admin/   Logic riêng của từng vai trò
+  app/                 Màn hình theo file (expo-router). Mỗi vai trò một nhóm
+    (doctor)/          Bác sĩ: (auth), (tabs), worklist, patient, record, account, notification
+    (patient)/         Bệnh nhân: đăng nhập OTP, khai báo, tab Hôm nay..., record (khai báo bệnh án)
+    admin/             Quản trị (URL bắt đầu bằng /admin)
+    dev/               Trang công cụ phát triển
+  components/          Thành phần giao diện (KHÔNG phải màn hình)
+    shared/            Dùng chung nhiều vai trò: ui, icons, auth (màn đăng nhập chung), tab-bar, themed-*
+    doctor/            Thành phần của màn bác sĩ
+    patient/           Thành phần của màn bệnh nhân
+    admin/             Thành phần của màn quản trị
+  api/                 Lớp dữ liệu giả, mỗi mảng nghiệp vụ một file (patient-*.ts, admin-*.ts, còn lại của bác sĩ)
+  auth/                Phiên đăng nhập (SecureStore), vai trò doctor / patient / admin
+  patient/, admin/     Logic không phải giao diện của từng vai trò (hook, quy tắc, cổng phiên)
+  constants/           Màu, font, khoảng cách (theme)
+  hooks/               Hook dùng chung
 ```
 
-Quy ước: màn hình đặt trong `src/app/`, mọi thứ khác (thành phần, hook, hàm) đặt ngoài thư mục này. Màu, font, khoảng cách lấy từ `src/constants/theme.ts`, không viết mã hex rải rác. Route có kiểu (`typedRoutes`): thêm file route mới thì cần sinh lại `.expo/types/router.d.ts` bằng cách chạy `npx expo start` một lần, nếu không `tsc` sẽ báo route không tồn tại.
-
+Quy ước: màn hình đặt trong `src/app/`, mọi thứ khác (thành phần, hook, hàm) đặt ngoài thư mục này. Nhóm `(doctor)` và `(patient)` trong ngoặc **không thêm tiền tố URL** (ví dụ `/worklist`, `/today`), còn `admin/` là thư mục thật nên URL có tiền tố `/admin`. Thành phần dùng ở từ hai vai trò trở lên thì đặt trong `components/shared/`. Màu, font, khoảng cách lấy từ `src/constants/theme.ts`, không viết mã hex rải rác. Route có kiểu (`typedRoutes`): thêm file route mới thì cần sinh lại `.expo/types/router.d.ts` bằng cách chạy `npx expo start` một lần, nếu không `tsc` sẽ báo route không tồn tại.
 ## Xử lý sự cố
 
 - **Màn hình hiện bản cũ / code mới không có tác dụng:** `npx expo start --clear`, đóng hẳn Expo Go rồi mở lại.

@@ -3,15 +3,15 @@ import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { SimilarReaction, TriggerGroup } from '@/api/patient-intake';
-import { AuthBackground } from '@/components/auth/auth-background';
-import { CapsulesIllustration } from '@/components/auth/illustrations/capsules';
-import type { AntIconName } from '@/components/icons/ant-icon-paths';
+import { AuthBackground } from '@/components/shared/auth/auth-background';
+import { CapsulesIllustration } from '@/components/shared/auth/illustrations/capsules';
+import type { AntIconName } from '@/components/shared/icons/ant-icon-paths';
 import { BnToggle } from '@/components/patient/bn-toggle';
 import { IntakeHeader } from '@/components/patient/intake-header';
 import { TriggerGroupCard } from '@/components/patient/trigger-group-card';
-import { RecordTag } from '@/components/records/record-tag';
-import { ThemedText } from '@/components/themed-text';
-import { Button } from '@/components/ui/button';
+import { RecordTag } from '@/components/shared/records/record-tag';
+import { ThemedText } from '@/components/shared/themed-text';
+import { Button } from '@/components/shared/ui/button';
 import type { ThemeColor } from '@/constants/theme';
 import { branchFor } from '@/patient/branching';
 import { useAutosave, useIntakeDraft } from '@/patient/intake-draft';

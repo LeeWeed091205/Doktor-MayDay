@@ -6,15 +6,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { UPLOAD_RETRIES, uploadPhotoWithRetry, type IntakePhoto } from '@/api/patient-intake';
 import { resetNotice, type ResetNotice } from '@/auth/reset-error';
-import { AuthBackground } from '@/components/auth/auth-background';
-import { AuthNoticeCard } from '@/components/auth/auth-notice-card';
-import { AntIcon } from '@/components/icons/ant-icon';
-import type { AntIconName } from '@/components/icons/ant-icon-paths';
+import { AuthBackground } from '@/components/shared/auth/auth-background';
+import { AuthNoticeCard } from '@/components/shared/auth/auth-notice-card';
+import { AntIcon } from '@/components/shared/icons/ant-icon';
+import type { AntIconName } from '@/components/shared/icons/ant-icon-paths';
 import { PatientInjuryPhotoIllustration } from '@/components/patient/illustrations/patient-injury-photo';
 import { IntakeHeader } from '@/components/patient/intake-header';
 import { PhotoTile } from '@/components/patient/photo-tile';
-import { ThemedText } from '@/components/themed-text';
-import { Button } from '@/components/ui/button';
+import { ThemedText } from '@/components/shared/themed-text';
+import { Button } from '@/components/shared/ui/button';
 import { Colors } from '@/constants/theme';
 import { useAutosave, useIntakeDraft } from '@/patient/intake-draft';
 

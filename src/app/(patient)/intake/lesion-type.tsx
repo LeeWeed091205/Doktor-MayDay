@@ -3,12 +3,12 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { LesionType } from '@/api/patient-intake';
-import { AuthBackground } from '@/components/auth/auth-background';
+import { AuthBackground } from '@/components/shared/auth/auth-background';
 import { PatientInjuryIllustration } from '@/components/patient/illustrations/patient-injury';
 import { IntakeHeader } from '@/components/patient/intake-header';
 import { LesionTypeCard } from '@/components/patient/lesion-type-card';
-import { ThemedText } from '@/components/themed-text';
-import { Button } from '@/components/ui/button';
+import { ThemedText } from '@/components/shared/themed-text';
+import { Button } from '@/components/shared/ui/button';
 import { useAutosave, useIntakeDraft } from '@/patient/intake-draft';
 
 const TYPES: readonly { value: LesionType; title: string; description: string; photoLabel: string }[] = [

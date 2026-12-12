@@ -5,12 +5,12 @@ import { ActivityIndicator, Alert, ScrollView, StyleSheet, View } from 'react-na
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { addVisitPhoto, listVisitPhotos, type LesionType, type Visit } from '@/api/patient-record';
-import { AuthBackground } from '@/components/auth/auth-background';
+import { AuthBackground } from '@/components/shared/auth/auth-background';
 import { IntakeHeader } from '@/components/patient/intake-header';
 import { PhotoLibrary } from '@/components/patient/record/photo-library';
 import { SourceTag } from '@/components/patient/record/question-view';
-import { ThemedText } from '@/components/themed-text';
-import { Button } from '@/components/ui/button';
+import { ThemedText } from '@/components/shared/themed-text';
+import { Button } from '@/components/shared/ui/button';
 import { Colors } from '@/constants/theme';
 import { useRecordDraft } from '@/patient/record/record-draft';
 

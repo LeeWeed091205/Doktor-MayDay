@@ -4,11 +4,11 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getAppointment, type Appointment } from '@/api/patient-home';
-import { AuthBackground } from '@/components/auth/auth-background';
-import { AntIcon } from '@/components/icons/ant-icon';
+import { AuthBackground } from '@/components/shared/auth/auth-background';
+import { AntIcon } from '@/components/shared/icons/ant-icon';
 import { AppointmentCard } from '@/components/patient/appointment-card';
-import { ThemedText } from '@/components/themed-text';
-import { Button } from '@/components/ui/button';
+import { ThemedText } from '@/components/shared/themed-text';
+import { Button } from '@/components/shared/ui/button';
 import { Colors } from '@/constants/theme';
 import { usePatientGate } from '@/patient/session-gate';
 

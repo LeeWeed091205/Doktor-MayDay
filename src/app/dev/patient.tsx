@@ -6,9 +6,9 @@ import { MAX_OTP_REQUESTS, MOCK_OFFLINE_PHONE, MOCK_PATIENT_OTP } from '@/api/pa
 import { setRecordsScenario } from '@/api/patient-home';
 import { setUploadScenario } from '@/api/patient-intake';
 import { setRecordSaveScenario } from '@/api/patient-record';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Button } from '@/components/ui/button';
+import { ThemedText } from '@/components/shared/themed-text';
+import { ThemedView } from '@/components/shared/themed-view';
+import { Button } from '@/components/shared/ui/button';
 import { Spacing } from '@/constants/theme';
 
 /** Dev-only entry to the patient screens and their mock scenarios. Not part of the product. */

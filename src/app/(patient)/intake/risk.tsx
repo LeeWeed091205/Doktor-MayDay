@@ -2,8 +2,8 @@ import { Redirect, useRouter } from 'expo-router';
 import { Linking, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AuthBackground } from '@/components/auth/auth-background';
-import { AntIcon } from '@/components/icons/ant-icon';
+import { AuthBackground } from '@/components/shared/auth/auth-background';
+import { AntIcon } from '@/components/shared/icons/ant-icon';
 import { IntakeHeader } from '@/components/patient/intake-header';
 import { PillButton } from '@/components/patient/pill-button';
 import { RiskHeadline, RiskReasons, RiskThresholdNote } from '@/components/patient/risk-card';

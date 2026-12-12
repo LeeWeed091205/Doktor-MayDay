@@ -5,11 +5,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { getApiBaseUrl } from '@/api/client';
 import { getWorklist, type WorklistResult, type WorklistStatus } from '@/api/worklist';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { AlertBanner } from '@/components/ui/alert-banner';
-import { Button } from '@/components/ui/button';
-import { StatusBadge, type StatusTone } from '@/components/ui/status-badge';
+import { ThemedText } from '@/components/shared/themed-text';
+import { ThemedView } from '@/components/shared/themed-view';
+import { AlertBanner } from '@/components/shared/ui/alert-banner';
+import { Button } from '@/components/shared/ui/button';
+import { StatusBadge, type StatusTone } from '@/components/shared/ui/status-badge';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 
 type LoadState =

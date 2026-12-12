@@ -2,12 +2,12 @@ import { useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AuthBackground } from '@/components/auth/auth-background';
+import { AuthBackground } from '@/components/shared/auth/auth-background';
 import { IntakeHeader } from '@/components/patient/intake-header';
 import { SourceTag, type SourceTagTone } from '@/components/patient/record/question-view';
-import { MicroscopeIllustration } from '@/components/patients/illustrations/microscope';
-import { ThemedText } from '@/components/themed-text';
-import { Button } from '@/components/ui/button';
+import { MicroscopeIllustration } from '@/components/shared/patients/illustrations/microscope';
+import { ThemedText } from '@/components/shared/themed-text';
+import { Button } from '@/components/shared/ui/button';
 import { Colors } from '@/constants/theme';
 
 type ExtraRow = { code: string; name: string; detail: string; status: string; tone: SourceTagTone };

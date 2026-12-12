@@ -1,5 +1,5 @@
 import type { PatientGender } from '@/api/patients';
-import { normalizePhone } from '@/components/patients/validate';
+import { normalizePhone } from '@/components/shared/patients/validate';
 
 // ASSUMPTION: the backend has not published a contract yet (B2), so this module is mock-only, like `auth.ts` and `patients.ts`.
 // Fictional data only: the HIS record below is the sample of the patient design (BN-11).

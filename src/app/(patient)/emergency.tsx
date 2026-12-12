@@ -3,10 +3,10 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AntIcon } from '@/components/icons/ant-icon';
+import { AntIcon } from '@/components/shared/icons/ant-icon';
 import { PatientEmergencyIllustration } from '@/components/patient/illustrations/patient-emergency';
 import { PillButton } from '@/components/patient/pill-button';
-import { ThemedText } from '@/components/themed-text';
+import { ThemedText } from '@/components/shared/themed-text';
 import { Colors } from '@/constants/theme';
 import { dialHotline, hotlineLabel } from '@/patient/emergency';
 

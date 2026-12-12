@@ -9,9 +9,9 @@ import {
   setWorklistScenario,
   type WorklistScenario,
 } from '@/api/worklist';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Button } from '@/components/ui/button';
+import { ThemedText } from '@/components/shared/themed-text';
+import { ThemedView } from '@/components/shared/themed-view';
+import { Button } from '@/components/shared/ui/button';
 import { Spacing } from '@/constants/theme';
 
 const SCENARIOS: { id: WorklistScenario; label: string; hint: string }[] = [

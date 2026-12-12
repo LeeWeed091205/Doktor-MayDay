@@ -3,13 +3,13 @@ import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { AlertBanner } from '@/components/ui/alert-banner';
-import { Button, type ButtonSize, type ButtonVariant } from '@/components/ui/button';
-import { FilterChip } from '@/components/ui/filter-chip';
-import { StatusBadge, type StatusTone } from '@/components/ui/status-badge';
-import { TextField } from '@/components/ui/text-field';
+import { ThemedText } from '@/components/shared/themed-text';
+import { ThemedView } from '@/components/shared/themed-view';
+import { AlertBanner } from '@/components/shared/ui/alert-banner';
+import { Button, type ButtonSize, type ButtonVariant } from '@/components/shared/ui/button';
+import { FilterChip } from '@/components/shared/ui/filter-chip';
+import { StatusBadge, type StatusTone } from '@/components/shared/ui/status-badge';
+import { TextField } from '@/components/shared/ui/text-field';
 import { Spacing } from '@/constants/theme';
 
 const VARIANTS: ButtonVariant[] = ['primary', 'secondary', 'destructive'];

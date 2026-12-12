@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ChoicePill } from '@/components/patient/record/date-chips';
 import { AddButton, ChipRows } from '@/components/patient/record/grid-question';
-import { ThemedText } from '@/components/themed-text';
+import { ThemedText } from '@/components/shared/themed-text';
 import { Colors } from '@/constants/theme';
 import type { AnswerValue, QuestionOption } from '@/patient/record/types';
 

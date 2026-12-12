@@ -2,11 +2,11 @@ import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AuthBackground } from '@/components/auth/auth-background';
-import { AntIcon } from '@/components/icons/ant-icon';
+import { AuthBackground } from '@/components/shared/auth/auth-background';
+import { AntIcon } from '@/components/shared/icons/ant-icon';
 import { IntakeHeader } from '@/components/patient/intake-header';
 import { OfflineQueue } from '@/components/patient/record/offline-queue';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/shared/ui/button';
 import { Colors } from '@/constants/theme';
 
 type StepFrameProps = {

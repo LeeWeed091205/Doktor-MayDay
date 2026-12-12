@@ -9,10 +9,10 @@ import {
   type PatientNotification,
   type PatientNotificationKind,
 } from '@/api/patient-home';
-import { AuthBackground } from '@/components/auth/auth-background';
-import { AntIcon } from '@/components/icons/ant-icon';
+import { AuthBackground } from '@/components/shared/auth/auth-background';
+import { AntIcon } from '@/components/shared/icons/ant-icon';
 import { InboxRow } from '@/components/patient/inbox-row';
-import { ThemedText } from '@/components/themed-text';
+import { ThemedText } from '@/components/shared/themed-text';
 import { Colors, FontFamily } from '@/constants/theme';
 
 type Filter = 'all' | Extract<PatientNotificationKind, 'reminder' | 'doctor'>;

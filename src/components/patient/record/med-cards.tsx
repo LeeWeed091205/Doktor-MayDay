@@ -2,9 +2,9 @@ import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
-import { AntIcon } from '@/components/icons/ant-icon';
+import { AntIcon } from '@/components/shared/icons/ant-icon';
 import { AddButton, ChipRows, LineInput } from '@/components/patient/record/grid-question';
-import { ThemedText } from '@/components/themed-text';
+import { ThemedText } from '@/components/shared/themed-text';
 import { Colors } from '@/constants/theme';
 import type { AnswerValue, Question, QuestionOption } from '@/patient/record/types';
 

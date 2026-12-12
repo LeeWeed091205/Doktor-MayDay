@@ -3,10 +3,10 @@ import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { AnswerConflict, ConflictChoice } from '@/api/patient-record';
-import { AntIcon } from '@/components/icons/ant-icon';
+import { AntIcon } from '@/components/shared/icons/ant-icon';
 import { RadioDot } from '@/components/patient/choice-row';
-import { ThemedText } from '@/components/themed-text';
-import { Button } from '@/components/ui/button';
+import { ThemedText } from '@/components/shared/themed-text';
+import { Button } from '@/components/shared/ui/button';
 import { Colors } from '@/constants/theme';
 
 type ConflictSheetProps = {

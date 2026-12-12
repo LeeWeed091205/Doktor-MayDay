@@ -1,8 +1,8 @@
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
-import { AntIcon } from '@/components/icons/ant-icon';
-import type { AntIconName } from '@/components/icons/ant-icon-paths';
-import { ThemedText } from '@/components/themed-text';
+import { AntIcon } from '@/components/shared/icons/ant-icon';
+import type { AntIconName } from '@/components/shared/icons/ant-icon-paths';
+import { ThemedText } from '@/components/shared/themed-text';
 import { Colors, FontFamily, Radius, type ThemeColor } from '@/constants/theme';
 
 type TriggerGroupCardProps = {

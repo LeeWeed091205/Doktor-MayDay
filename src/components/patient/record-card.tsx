@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { Ellipse } from 'react-native-svg';
 
 import { PatientUserIllustration } from '@/components/patient/illustrations/patient-user';
-import { ThemedText } from '@/components/themed-text';
+import { ThemedText } from '@/components/shared/themed-text';
 import { Colors } from '@/constants/theme';
 
 type RecordCardProps = {

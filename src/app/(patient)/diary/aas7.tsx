@@ -4,14 +4,14 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AAS_DAY_NUMBER, saveAasDay, type AasEntry } from '@/api/patient-home';
-import { AuthBackground } from '@/components/auth/auth-background';
-import { AntIcon } from '@/components/icons/ant-icon';
+import { AuthBackground } from '@/components/shared/auth/auth-background';
+import { AntIcon } from '@/components/shared/icons/ant-icon';
 import { PatientDiaryIllustration } from '@/components/patient/illustrations/patient-diary';
 import { IntakeHeader } from '@/components/patient/intake-header';
 import { ChipGrid } from '@/components/patient/score-choice';
-import { RecordTag } from '@/components/records/record-tag';
-import { ThemedText } from '@/components/themed-text';
-import { Button } from '@/components/ui/button';
+import { RecordTag } from '@/components/shared/records/record-tag';
+import { ThemedText } from '@/components/shared/themed-text';
+import { Button } from '@/components/shared/ui/button';
 import { Colors } from '@/constants/theme';
 
 type Scale = 0 | 1 | 2 | 3;

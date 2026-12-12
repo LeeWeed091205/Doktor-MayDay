@@ -3,15 +3,15 @@ import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { AllergyHistory, ConditionId } from '@/api/patient-intake';
-import { AuthBackground } from '@/components/auth/auth-background';
-import { PillBottleIllustration } from '@/components/auth/illustrations/pill-bottle';
+import { AuthBackground } from '@/components/shared/auth/auth-background';
+import { PillBottleIllustration } from '@/components/shared/auth/illustrations/pill-bottle';
 import { BnChip } from '@/components/patient/bn-chip';
 import { BnInput } from '@/components/patient/bn-input';
 import { BnToggle } from '@/components/patient/bn-toggle';
 import { IntakeHeader } from '@/components/patient/intake-header';
-import { RecordTag } from '@/components/records/record-tag';
-import { ThemedText } from '@/components/themed-text';
-import { Button } from '@/components/ui/button';
+import { RecordTag } from '@/components/shared/records/record-tag';
+import { ThemedText } from '@/components/shared/themed-text';
+import { Button } from '@/components/shared/ui/button';
 import { Colors } from '@/constants/theme';
 import { branchFor } from '@/patient/branching';
 import { useAutosave, useIntakeDraft } from '@/patient/intake-draft';

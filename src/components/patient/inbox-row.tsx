@@ -1,8 +1,8 @@
 import { StyleSheet, View } from 'react-native';
 
 import type { PatientNotification, PatientNotificationTone } from '@/api/patient-home';
-import { AntIcon } from '@/components/icons/ant-icon';
-import { ThemedText } from '@/components/themed-text';
+import { AntIcon } from '@/components/shared/icons/ant-icon';
+import { ThemedText } from '@/components/shared/themed-text';
 import { Colors } from '@/constants/theme';
 
 const TONES: Record<PatientNotificationTone, { background: string; ink: string }> = {

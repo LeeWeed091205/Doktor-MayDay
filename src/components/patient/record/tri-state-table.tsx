@@ -1,8 +1,8 @@
 import { StyleSheet, View } from 'react-native';
 
-import { AntIcon } from '@/components/icons/ant-icon';
+import { AntIcon } from '@/components/shared/icons/ant-icon';
 import { BnToggle } from '@/components/patient/bn-toggle';
-import { ThemedText } from '@/components/themed-text';
+import { ThemedText } from '@/components/shared/themed-text';
 import { Colors } from '@/constants/theme';
 import type { AnswerValue, Question, QuestionOption } from '@/patient/record/types';
 

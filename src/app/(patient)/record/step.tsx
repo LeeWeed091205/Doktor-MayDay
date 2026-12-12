@@ -1,6 +1,6 @@
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 
-import { PlaceholderScreen } from '@/components/placeholder-screen';
+import { PlaceholderScreen } from '@/components/shared/placeholder-screen';
 import { DraftQuestion } from '@/components/patient/record/question-view';
 import { ConflictSheet } from '@/components/patient/record/conflict-sheet';
 import { StepFrame } from '@/components/patient/record/step-frame';

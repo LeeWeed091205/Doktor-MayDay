@@ -2,16 +2,16 @@ import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AnimatedIllustration } from '@/components/auth/animated-illustration';
-import { HeroFigure } from '@/components/auth/hero-figure';
-import { CapsulesIllustration } from '@/components/auth/illustrations/capsules';
-import { MedicalCrossIllustration } from '@/components/auth/illustrations/medical-cross';
-import { PillBottleIllustration } from '@/components/auth/illustrations/pill-bottle';
-import { AntIcon } from '@/components/icons/ant-icon';
+import { AnimatedIllustration } from '@/components/shared/auth/animated-illustration';
+import { HeroFigure } from '@/components/shared/auth/hero-figure';
+import { CapsulesIllustration } from '@/components/shared/auth/illustrations/capsules';
+import { MedicalCrossIllustration } from '@/components/shared/auth/illustrations/medical-cross';
+import { PillBottleIllustration } from '@/components/shared/auth/illustrations/pill-bottle';
+import { AntIcon } from '@/components/shared/icons/ant-icon';
 import { FirstAidKitIllustration } from '@/components/patient/illustrations/first-aid-kit';
-import { PatientIllustration } from '@/components/patients/illustrations/patient';
-import { ThemedText } from '@/components/themed-text';
-import { Button } from '@/components/ui/button';
+import { PatientIllustration } from '@/components/shared/patients/illustrations/patient';
+import { ThemedText } from '@/components/shared/themed-text';
+import { Button } from '@/components/shared/ui/button';
 import { Colors, FontFamily } from '@/constants/theme';
 
 /** BN-00: the welcome screen. It always opens first, with no login, and leads to the safety check. */

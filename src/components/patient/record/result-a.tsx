@@ -2,14 +2,14 @@ import { useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AuthBackground } from '@/components/auth/auth-background';
-import { AntIcon } from '@/components/icons/ant-icon';
+import { AuthBackground } from '@/components/shared/auth/auth-background';
+import { AntIcon } from '@/components/shared/icons/ant-icon';
 import { IntakeHeader } from '@/components/patient/intake-header';
 import { PillButton } from '@/components/patient/pill-button';
 import { SourceTag } from '@/components/patient/record/question-view';
-import { PatientIllustration } from '@/components/patients/illustrations/patient';
-import { ThemedText } from '@/components/themed-text';
-import { Button } from '@/components/ui/button';
+import { PatientIllustration } from '@/components/shared/patients/illustrations/patient';
+import { ThemedText } from '@/components/shared/themed-text';
+import { Button } from '@/components/shared/ui/button';
 import { Colors } from '@/constants/theme';
 
 const WARNINGS = [

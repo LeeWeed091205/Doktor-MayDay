@@ -3,10 +3,10 @@ import * as ImagePicker from 'expo-image-picker';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { getSavedDraft } from '@/api/patient-intake';
-import { AntIcon } from '@/components/icons/ant-icon';
+import { AntIcon } from '@/components/shared/icons/ant-icon';
 import { RadioDot } from '@/components/patient/choice-row';
 import { PhotoPlaceholder } from '@/components/patient/photo-placeholder';
-import { ThemedText } from '@/components/themed-text';
+import { ThemedText } from '@/components/shared/themed-text';
 import { Colors } from '@/constants/theme';
 import type { AnswerValue } from '@/patient/record/types';
 

@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
-import { AntIcon } from '@/components/icons/ant-icon';
-import { ThemedText } from '@/components/themed-text';
+import { AntIcon } from '@/components/shared/icons/ant-icon';
+import { ThemedText } from '@/components/shared/themed-text';
 import { Colors } from '@/constants/theme';
 
 type OfflineNoticeProps = {

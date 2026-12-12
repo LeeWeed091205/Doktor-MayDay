@@ -2,13 +2,13 @@ import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { PatientPermissionIllustration } from '@/components/auth/illustrations/patient-permission';
-import { AuthBackground } from '@/components/auth/auth-background';
-import { AntIcon } from '@/components/icons/ant-icon';
-import type { AntIconName } from '@/components/icons/ant-icon-paths';
+import { PatientPermissionIllustration } from '@/components/shared/auth/illustrations/patient-permission';
+import { AuthBackground } from '@/components/shared/auth/auth-background';
+import { AntIcon } from '@/components/shared/icons/ant-icon';
+import type { AntIconName } from '@/components/shared/icons/ant-icon-paths';
 import { PillButton } from '@/components/patient/pill-button';
-import { ThemedText } from '@/components/themed-text';
-import { Button } from '@/components/ui/button';
+import { ThemedText } from '@/components/shared/themed-text';
+import { Button } from '@/components/shared/ui/button';
 import { Colors } from '@/constants/theme';
 
 type StateScreenProps = {

@@ -6,8 +6,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getPendingCount, syncPending } from '@/api/patient-home';
 import { clearSession } from '@/auth/session';
 import { PillButton } from '@/components/patient/pill-button';
-import { ThemedText } from '@/components/themed-text';
-import { Button } from '@/components/ui/button';
+import { ThemedText } from '@/components/shared/themed-text';
+import { Button } from '@/components/shared/ui/button';
 import { Colors } from '@/constants/theme';
 
 type LogoutSheetProps = {

@@ -1,7 +1,7 @@
 import { AuthError } from '@/api/auth';
 import { ApiError } from '@/api/client';
 import type { Session } from '@/auth/session';
-import { normalizePhone } from '@/components/patients/validate';
+import { normalizePhone } from '@/components/shared/patients/validate';
 
 // ASSUMPTION: the backend has not published an auth contract yet (B2), so this module is mock-only, like `auth.ts`. The
 // design asks for a send limit and for an answer that never says whether a number is registered; the real limit

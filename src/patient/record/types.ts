@@ -1,4 +1,4 @@
-import type { AntIconName } from '@/components/icons/ant-icon-paths';
+import type { AntIconName } from '@/components/shared/icons/ant-icon-paths';
 import type { IntakeBranch } from '@/patient/branching';
 
 /** One stored answer. The shape is not a contract yet: the backend has not published one (B2). */

@@ -9,13 +9,13 @@ import {
   saveNotificationSettings,
   type PatientProfile,
 } from '@/api/patient-home';
-import { AuthBackground } from '@/components/auth/auth-background';
+import { AuthBackground } from '@/components/shared/auth/auth-background';
 import { PatientUserIllustration } from '@/components/patient/illustrations/patient-user';
 import { LogoutSheet } from '@/components/patient/logout-sheet';
 import { RecordRow } from '@/components/patient/record-row';
-import { SettingSwitch } from '@/components/profile/setting-switch';
-import { ThemedText } from '@/components/themed-text';
-import { Button } from '@/components/ui/button';
+import { SettingSwitch } from '@/components/shared/profile/setting-switch';
+import { ThemedText } from '@/components/shared/themed-text';
+import { Button } from '@/components/shared/ui/button';
 import { Colors, FontFamily } from '@/constants/theme';
 
 /**

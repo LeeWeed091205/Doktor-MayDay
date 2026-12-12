@@ -4,14 +4,14 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getDiaryWeek, saveDiaryDay, type DiaryWeek } from '@/api/patient-home';
-import { AuthBackground } from '@/components/auth/auth-background';
+import { AuthBackground } from '@/components/shared/auth/auth-background';
 import { PatientDiaryIllustration } from '@/components/patient/illustrations/patient-diary';
 import { DayStrip } from '@/components/patient/day-strip';
 import { IntakeHeader } from '@/components/patient/intake-header';
 import { ChipGrid, ScoreChoiceRow } from '@/components/patient/score-choice';
-import { RecordTag } from '@/components/records/record-tag';
-import { ThemedText } from '@/components/themed-text';
-import { Button } from '@/components/ui/button';
+import { RecordTag } from '@/components/shared/records/record-tag';
+import { ThemedText } from '@/components/shared/themed-text';
+import { Button } from '@/components/shared/ui/button';
 import {
   DAY_KEYS,
   DAY_NAMES,

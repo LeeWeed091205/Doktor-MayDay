@@ -10,12 +10,12 @@ import {
   type PatientSettings,
   type ReminderTime,
 } from '@/api/patient-home';
-import { AuthBackground } from '@/components/auth/auth-background';
-import { AntIcon } from '@/components/icons/ant-icon';
+import { AuthBackground } from '@/components/shared/auth/auth-background';
+import { AntIcon } from '@/components/shared/icons/ant-icon';
 import { ChoiceRow } from '@/components/patient/choice-row';
 import { RecordRow } from '@/components/patient/record-row';
-import { SettingSwitch } from '@/components/profile/setting-switch';
-import { ThemedText } from '@/components/themed-text';
+import { SettingSwitch } from '@/components/shared/profile/setting-switch';
+import { ThemedText } from '@/components/shared/themed-text';
 import { Colors } from '@/constants/theme';
 import { usePatientGate } from '@/patient/session-gate';
 
