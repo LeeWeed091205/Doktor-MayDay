@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { adminLogin } from '@/admin/api/auth';
 import { AuthError } from '@/doctor/api/auth';
 import { resetNotice, type ResetNotice } from '@/shared/auth/reset-error';
+import { saveSession } from '@/shared/auth/session';
 import { AdminNoBgIllustration } from '@/admin/components/illustrations/admin-nobg';
 import { AuthInput } from '@/shared/components/auth/auth-input';
 import { AuthNoticeCard } from '@/shared/components/auth/auth-notice-card';
@@ -36,19 +37,25 @@ function useKeyboardVisible() {
 // Copy drafted by the agent: the design has no failure state for AD-01. Needs designer sign-off.
 function noticeFor(error: unknown): ResetNotice {
   if (error instanceof AuthError) {
-    return error.kind === 'locked'
-      ? { title: 'Tài khoản đã bị khoá tạm thời', message: 'Thử lại sau 15 phút.' }
-      : {
-          title: 'Tên đăng nhập hoặc mật khẩu chưa đúng',
-          message: `Còn ${error.attemptsLeft ?? 0} lần thử.`,
-        };
+    if (error.kind === 'locked') {
+      return { title: 'Tài khoản đã bị khoá tạm thời', message: 'Thử lại sau 15 phút.' };
+    }
+    if (error.kind === 'wrong_role') {
+      return { title: 'Tài khoản này không phải tài khoản quản trị', message: 'Bác sĩ và bệnh nhân đăng nhập trong ứng dụng chính.' };
+    }
+    return {
+      title: 'Tên đăng nhập hoặc mật khẩu chưa đúng',
+      // The backend has no attempt counter, so the count is shown only when the mock gives one.
+      message: error.attemptsLeft === undefined ? 'Kiểm tra lại rồi thử lần nữa.' : `Còn ${error.attemptsLeft} lần thử.`,
+    };
   }
   return resetNotice(error, 'Không thể đăng nhập');
 }
 
 /**
  * AD-01: admin sign-in, step 1 of 2 (the 2FA code is `two-factor.tsx`). Its own screen, not the shared `UnifiedLogin`: the admin
- * has no role tab and no "remember me" (the design draws none). The session is saved only after the 2FA step.
+ * has no role tab and no "remember me" (the design draws none). With the mock the session is saved only after the 2FA step;
+ * with the backend, which has no 2FA, it is saved here.
  */
 export default function AdminLoginScreen() {
   const router = useRouter();
@@ -68,8 +75,17 @@ export default function AdminLoginScreen() {
     setNotice(null);
     setWrongPassword(false);
     try {
-      await adminLogin(username, password);
-      router.push({ pathname: '/admin/two-factor', params: { username } });
+      const result = await adminLogin(username, password);
+      if (result.kind === 'two_factor') {
+        router.push({ pathname: '/admin/two-factor', params: { username } });
+        return;
+      }
+      // The backend has no 2FA, so its session comes here. Kept in memory only, as after the 2FA step.
+      await saveSession(result.session, false);
+      if (router.canDismiss()) {
+        router.dismissAll();
+      }
+      router.replace('/admin/overview');
     } catch (error) {
       setNotice(noticeFor(error));
       setWrongPassword(error instanceof AuthError && error.kind === 'invalid_credentials');

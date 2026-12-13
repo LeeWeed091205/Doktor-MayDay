@@ -1,9 +1,11 @@
-import { ApiError, getApiBaseUrl, request } from '@/shared/api/client';
+import { ApiError, getApiBaseUrl } from '@/shared/api/client';
+import type { LoginResponse } from '@/shared/api/generated/schema';
+import * as authService from '@/shared/api/services/auth';
 import type { Session } from '@/shared/auth/session';
 import { normalizePhone } from '@/shared/components/patients/validate';
 
-// With EXPO_PUBLIC_API_URL set, these calls follow the spec (file "API Design - IT4788.xlsx", AUTH_*). Without it the
-// mock below answers, scripted by the identifier typed in. Attempt counting and the lock are not in the spec.
+// With EXPO_PUBLIC_API_URL set, these calls go to the backend (AUTH_*). Without it the mock below answers, scripted by
+// the identifier typed in. Attempt counting and the lock are not in the spec.
 export type AuthErrorKind = 'invalid_credentials' | 'locked' | 'invalid_code' | 'wrong_role';
 
 export class AuthError extends Error {
@@ -33,66 +35,74 @@ function wait(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-/** `data` of AUTH_LOGIN. */
-type LoginResponse = {
-  access_token: string;
-  token_type: string;
-  expires_in: number;
-  user: {
-    user_id: number;
-    username: string;
-    full_name: string;
-    phone_number: string;
-    role_id: number;
-    role_name: string;
-    is_active: boolean;
-  };
-};
-
 /** Code of a wrong identifier, wrong password or inactive account: the backend answers all three alike (401, 9995). */
 const BAD_CREDENTIAL_CODES = new Set(['9995']);
 
-/** Maps `role_name` of the backend to the role of the app. ASSUMPTION: the role names are not listed in the spec. */
-export function toSessionRole(roleName: string): Session['role'] {
+/**
+ * Maps `role_name` of the backend to the role of the app. The backend seeds `admin`, `bac_si`, `dieu_duong` and
+ * `benh_nhan` (backend/sql/init.sql); a nurse uses the doctor app.
+ */
+export function toSessionRole(roleName: string): NonNullable<Session['role']> {
   const name = roleName.trim().toUpperCase();
   if (name.includes('ADMIN') || name.includes('QUAN_TRI') || name.includes('QUẢN TRỊ')) return 'admin';
   if (name.includes('PATIENT') || name.includes('BENH_NHAN') || name.includes('BỆNH NHÂN')) return 'patient';
   return 'doctor';
 }
 
+/** The session of a login or refresh answer. Throws when a field the app cannot work without is missing. */
+export function toSession(data: LoginResponse): Session {
+  const user = data.user;
+  if (!data.access_token || !user?.role_name) {
+    throw new ApiError('Phản hồi đăng nhập của máy chủ thiếu dữ liệu.');
+  }
+  const role = toSessionRole(user.role_name);
+  const name = user.full_name ?? '';
+  return {
+    token: data.access_token,
+    refreshToken: data.refresh_token,
+    userId: user.user_id,
+    personId: user.person_id,
+    role,
+    doctorName: role === 'doctor' ? name : '',
+    patientName: role === 'patient' ? name : undefined,
+    adminName: role === 'admin' ? name : undefined,
+  };
+}
+
 /**
  * Spec AUTH_LOGIN. `identifier` is a username or a phone number. Throws `AuthError('invalid_credentials')` for a wrong
  * login and `AuthError('wrong_role')` when the account is not of `expectedRole`.
  */
-export async function loginWithApi(identifier: string, password: string, expectedRole: Session['role']): Promise<Session> {
+export async function loginWithApi(
+  identifier: string,
+  password: string,
+  expectedRole: NonNullable<Session['role']>,
+): Promise<Session> {
   let data: LoginResponse;
   try {
-    data = await request<LoginResponse>('/auth/login', {
-      method: 'POST',
-      anonymous: true,
-      body: { login_identifier: identifier.trim(), password },
-    });
+    data = await authService.login({ body: { login_identifier: identifier.trim(), password } });
   } catch (error) {
     if (error instanceof ApiError && (error.status === 401 || (error.code && BAD_CREDENTIAL_CODES.has(error.code)))) {
       throw new AuthError('invalid_credentials');
     }
     throw error;
   }
-  if (!data.user.is_active) {
+  // The backend answers an inactive account like a wrong password; this only guards a change on its side.
+  if (data.user?.is_active === false) {
     throw new AuthError('locked');
   }
-  const role = toSessionRole(data.user.role_name);
-  if (role !== expectedRole) {
+  const session = toSession(data);
+  if (session.role !== expectedRole) {
+    // Signed in with the wrong tab: revoke the refresh token the backend just issued, then refuse.
+    void authService
+      .logout(
+        { body: { refresh_token: data.refresh_token } },
+        { anonymous: true, headers: { Authorization: `Bearer ${session.token}` } },
+      )
+      .catch(() => undefined);
     throw new AuthError('wrong_role');
   }
-  const name = data.user.full_name;
-  return {
-    token: data.access_token,
-    role,
-    doctorName: role === 'doctor' ? name : '',
-    patientName: role === 'patient' ? name : undefined,
-    adminName: role === 'admin' ? name : undefined,
-  };
+  return session;
 }
 
 /**
@@ -143,11 +153,7 @@ export async function sendResetCode(phone: string): Promise<void> {
   resetFlow.phone = normalized;
   resetFlow.code = '';
   if (getApiBaseUrl()) {
-    await request<unknown>('/auth/forgot-password', {
-      method: 'POST',
-      anonymous: true,
-      body: { phone_number: normalized },
-    });
+    await authService.forgotPassword({ body: { phone_number: normalized } });
     return;
   }
   // Mock: the code is always `MOCK_RESET_CODE` and never expires.
@@ -174,9 +180,7 @@ export async function verifyResetCode(code: string): Promise<void> {
 export async function resetPassword(newPassword: string): Promise<void> {
   if (getApiBaseUrl()) {
     try {
-      await request<unknown>('/auth/reset-password', {
-        method: 'POST',
-        anonymous: true,
+      await authService.resetPassword({
         body: {
           phone_number: resetFlow.phone,
           reset_token: resetFlow.code,

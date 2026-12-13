@@ -1,5 +1,7 @@
 import { MOCK_ACCOUNT } from '@/doctor/api/auth';
 import { ApiError, getApiBaseUrl, request } from '@/shared/api/client';
+import * as authService from '@/shared/api/services/auth';
+import { clearSession } from '@/shared/auth/session';
 
 // ASSUMPTION (blocker B2): the backend contract is not published yet. The paths (/profile, /profile/notification-settings,
 // /record-templates, POST /profile/password) and the field names below are placeholders until the real API is agreed.
@@ -213,21 +215,27 @@ export async function listRecordTemplates(): Promise<RecordTemplateSummary[]> {
 }
 
 /**
- * BS-61. The mock only checks the current password against the mock account (`Demo@2026`); a wrong one is an
- * `ApiError` with status 401. It does not change the mock account, so signing in still takes `Demo@2026`.
+ * BS-61. A wrong current password is an `ApiError` with status 401. Resolves to true when the user must sign in again.
+ *
+ * Backend (AUTH_CHANGE_PASSWORD): a wrong current password answers 401 with code 9995, which does not open the
+ * "session expired" screen. A success revokes every token of the account, this one included, and gives no new one, so
+ * the session is cleared here and the screen sends the user to sign in.
+ *
+ * Mock: checks the current password against the mock account (`Demo@2026`) and keeps the session. It does not change
+ * the mock account, so signing in still takes `Demo@2026`.
  */
-export async function changePassword(current: string, next: string): Promise<void> {
+export async function changePassword(current: string, next: string): Promise<boolean> {
   if (!getApiBaseUrl()) {
     failIfErrorScenario();
     if (current !== MOCK_ACCOUNT.password) {
       throw new ApiError('Mật khẩu hiện tại không đúng.', 401);
     }
-    return;
+    return false;
   }
 
-  // Spec AUTH_CHANGE_PASSWORD. A wrong current password answers HTTP 401 (code 9995), which the screen already handles.
-  await request<unknown>('/auth/change-password', {
-    method: 'PUT',
+  await authService.changePassword({
     body: { current_password: current, new_password: next, confirm_password: next },
   });
+  await clearSession();
+  return true;
 }

@@ -35,8 +35,13 @@ export default function ChangePasswordScreen() {
     setNotice(null);
     setCurrentWrong(false);
     try {
-      await changePassword(current, next);
-      router.back();
+      const mustSignIn = await changePassword(current, next);
+      if (mustSignIn) {
+        // The backend signed every session out; the screen says so and leads to sign-in.
+        router.replace('/password-changed');
+      } else {
+        router.back();
+      }
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {
         setCurrentWrong(true);
