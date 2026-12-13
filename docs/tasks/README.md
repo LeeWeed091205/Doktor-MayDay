@@ -91,7 +91,7 @@ Lớp gọi API sinh từ backend (`src/shared/api/services/`), refresh token, k
 
 ## Thứ tự và chia người
 
-Xem `CHECKLIST.md`: 4 làn (Admin, Bệnh nhân, Bác sĩ kèm điều phối, Backend), thứ tự trong từng làn, thứ tự merge để tránh conflict, và checklist review PR.
+Xem `CHECKLIST.md`: 5 làn (Admin, Bệnh nhân, Hồ sơ bệnh án kèm điều phối, Phiên khám, Backend), thứ tự trong từng làn, thứ tự merge để tránh conflict, và checklist review PR.
 
 ## Giữ mock, chờ BE hoặc không có trong spec
 

@@ -4,16 +4,17 @@ File này là **nơi duy nhất** ghi ai làm gì và đã xong chưa. Nhận ta
 
 ## Chia người
 
-Nhóm có 4 người, chia 4 làn. Mỗi làn đi theo thứ tự từ trên xuống. Các làn gần như không đụng file của nhau, nên làm song song được ngay.
+Nhóm có 5 người, chia 5 làn. Mỗi làn đi theo thứ tự từ trên xuống. Các làn gần như không đụng file của nhau, nên làm song song được ngay.
 
-Ghép người dưới đây là **gợi ý dựa theo lịch sử commit**. Cả nhóm đổi lại nếu không hợp.
+Ghép người dưới đây là **gợi ý**: 4 người đầu dựa theo lịch sử commit, lycalm chưa có commit nên nhận làn mới. Cả nhóm đổi lại nếu không hợp.
 
-| Làn | Gợi ý | Phạm vi | Khối lượng |
+| Làn | Người | Phạm vi | Khối lượng |
 |---|---|---|---|
-| **A: Admin** | LeeWeed091205 (đã dựng các màn admin) | `src/admin/**` | ~16 điểm |
-| **P: Bệnh nhân** | thuyhang511-lt (đã làm auth bệnh nhân) | `src/patient/**` | ~15 điểm |
-| **D: Bác sĩ, điều phối** | NguyenDucManh | `src/doctor/**`, hồ sơ bệnh án, review và merge | ~16 điểm + điều phối |
-| **B: Backend** | dinhngoctuyen4125 (đã đưa `backend/` vào) | `backend/**`, sinh lại API, sau đó 3.7 và 3.9 | việc BE + ~5 điểm |
+| **A: Admin** | LeeWeed091205 (đã dựng các màn admin) | `src/admin/**`: 2.3, 5.4, 2.1, 2.2, 2.4, 5.3, 5.2 | ~14 điểm |
+| **P: Bệnh nhân** | thuyhang511-lt (đã làm auth bệnh nhân) | `src/patient/**`: 1.5, 4.4, 4.3, 1.4, 1.6, 4.1 | ~13 điểm |
+| **D: Hồ sơ bệnh án, điều phối** | NguyenDucManh | 0.5, 1.1, 3.1, 3.4a/b/c, review và merge | ~10 điểm + điều phối |
+| **K: Phiên khám** | lycalm | 5.1, 3.8, 3.5, 3.6, 3.7, 3.9 | ~14 điểm |
+| **B: Backend** | dinhngoctuyen4125 (đã đưa `backend/` vào) | `backend/**`, sinh lại API; sau đó 3.2, 3.3, 4.2 | việc BE + ~6 điểm |
 
 Điểm: dễ = 1, trung bình = 2, khó = 3, rất khó = 5. Một điểm khoảng một phiên Claude (1–2 giờ, tính cả thử trên máy).
 
@@ -62,7 +63,7 @@ Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, 
 
 ## Việc của người điều phối (làm trước khi chia task)
 
-- [ ] Push 5 commit giai đoạn 0 và bộ task lên `master`, để mọi người có `services/`, `api:show` và `docs/tasks/`.
+- [x] Push lớp API, giai đoạn 0 và bộ task lên `master` (2026-12-13).
 - [ ] Gửi `BE-requests.md` cho làn B. Ưu tiên **BE-2** (danh sách lỗi 1005), **BE-1** (CORS), **BE-7** (seed quyền).
 - [ ] Chốt **3.0** (mục 3.0 trong `3-bac-si-ho-so.md`): bỏ worklist, dựng màn hồ sơ theo D1–D8.
 - [ ] Chốt 3 điểm còn treo:
@@ -99,10 +100,11 @@ Thử app trên máy ảo: đăng nhập, mở vài màn của cả 3 vai trò.
   Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, báo cáo theo mục 6 của RULES.
   ```
 
-- [ ] **5.1 Chi nhánh và phòng khám** (A8, A9, màn admin mới). 2 điểm · Người làm: ______
-  Làm sớm, ngay sau 2.3: phiên khám của làn D (3.5) cần phòng khám. Làm xong thì tạo sẵn 1–2 phòng khám.
+- [ ] **5.4 Danh mục y khoa** (A11, màn mới: Thuốc · Loại nghiệm pháp · Đặc điểm sẩn phù). 2 điểm · Người làm: ______
+  Làm sớm, ngay sau 2.3. Làm xong thì nhập sẵn vài thuốc, để làn K kê đơn (3.7) có dữ liệu.
   ```
-  Làm mục 5.1 trong docs/tasks/5-admin-man-moi.md (đọc phần đầu file và mục 5.1). Đọc docs/tasks/RULES.md và docs/tasks/2.0-quy-uoc-admin.md trước.
+  Làm mục 5.4 trong docs/tasks/5-admin-man-moi.md (đọc phần đầu file và mục 5.4). Đọc docs/tasks/RULES.md và docs/tasks/2.0-quy-uoc-admin.md trước.
+  Màn mới: dùng lại component trong src/admin/components, không dựng component mới nếu đã có cái tương tự.
   Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, báo cáo theo mục 6 của RULES.
   ```
 
@@ -133,14 +135,6 @@ Thử app trên máy ảo: đăng nhập, mở vài màn của cả 3 vai trò.
 - [ ] **5.3 Thêm, sửa, xoá vai trò; sửa quyền hạn** (A6, A10). 1 điểm · Người làm: ______
   ```
   Làm mục 5.3 trong docs/tasks/5-admin-man-moi.md (đọc phần đầu file và mục 5.3). Đọc docs/tasks/RULES.md và docs/tasks/2.0-quy-uoc-admin.md trước.
-  Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, báo cáo theo mục 6 của RULES.
-  ```
-
-- [ ] **5.4 Danh mục y khoa** (A11, màn mới: Thuốc · Loại nghiệm pháp · Đặc điểm sẩn phù). 2 điểm · Người làm: ______
-  Làm xong thì nhập sẵn vài thuốc, để làn D và làn B kê đơn (3.7) có dữ liệu.
-  ```
-  Làm mục 5.4 trong docs/tasks/5-admin-man-moi.md (đọc phần đầu file và mục 5.4). Đọc docs/tasks/RULES.md và docs/tasks/2.0-quy-uoc-admin.md trước.
-  Màn mới: dùng lại component trong src/admin/components, không dựng component mới nếu đã có cái tương tự.
   Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, báo cáo theo mục 6 của RULES.
   ```
 
@@ -199,28 +193,13 @@ Thử app trên máy ảo: đăng nhập, mở vài màn của cả 3 vai trò.
   Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, báo cáo theo mục 6 của RULES.
   ```
 
-- [ ] **4.2 Hồ sơ của tôi** (P11–P14, chỉ xem). 2 điểm · Người làm: ______
-  Hồ sơ chưa có phiên khám thì không hiện (BE-4). Làm sau khi làn D có phiên khám thật để thử.
-  ```
-  Làm mục 4.2 trong docs/tasks/4-benh-nhan.md (đọc phần đầu file và mục 4.2). Đọc docs/tasks/RULES.md trước.
-  Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, báo cáo theo mục 6 của RULES.
-  ```
-
-## Làn D: Bác sĩ (kèm điều phối)
+## Làn D: Hồ sơ bệnh án (kèm điều phối)
 
 - [ ] **1.1 Hồ sơ cá nhân 3 vai trò** (C1). 1 điểm · Người làm: ______
   Làm đầu tiên: thêm `username` vào `Session`, mà làn A và P đều cần.
   ```
   Làm task docs/tasks/1.1-ho-so-ca-nhan.md. Đọc docs/tasks/RULES.md trước.
   Chỉ sửa getProfile, getMyProfile, getAdminProfile và các file task nêu. Trường BE không có thì cho thành optional và ẩn dòng.
-  Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, báo cáo theo mục 6 của RULES.
-  ```
-
-- [ ] **3.8 Diễn biến tại nhà** (D7). 2 điểm · Người làm: ______
-  Không phụ thuộc 3.0. Màn đã có, chỉ đổi nguồn dữ liệu.
-  ```
-  Làm mục 3.8 trong docs/tasks/3-bac-si-ho-so.md (đọc phần "Quy ước riêng" và mục 3.8). Đọc docs/tasks/RULES.md trước.
-  Giữ giao diện src/doctor/pages/patient/*, chỉ đổi nguồn dữ liệu. Cách tính tuần UAS7 lấy theo task 1.5.
   Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, báo cáo theo mục 6 của RULES.
   ```
 
@@ -235,6 +214,7 @@ Thử app trên máy ảo: đăng nhập, mở vài màn của cả 3 vai trò.
 - [ ] **3.4a Chi tiết hồ sơ** (D3). 2 điểm · Người làm: ______
 - [ ] **3.4b Form bệnh án CAP** (D4: chẩn đoán cấp, nhiễm trùng, tiền sử, dị ứng). 2 điểm · Người làm: ______
 - [ ] **3.4c Form bệnh án MAN** (D4: chẩn đoán mạn, các đợt trước, tiền sử, dị ứng). 2 điểm · Người làm: ______
+  3.4a làm trước, và để sẵn tab "Phiên khám" và "Tệp" (nội dung rỗng) cho làn K gắn vào.
   Một prompt cho mỗi phần (thay a, b, c):
   ```
   Làm mục 3.4, phần 3.4b (form CAP), trong docs/tasks/3-bac-si-ho-so.md (đọc phần "Quy ước riêng" và mục 3.4). Đọc docs/tasks/RULES.md trước.
@@ -242,11 +222,39 @@ Thử app trên máy ảo: đăng nhập, mở vài màn của cả 3 vai trò.
   Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, báo cáo theo mục 6 của RULES.
   ```
 
-- [ ] **3.5 Phiên khám: danh sách và tổng quan** (D5, D6). 2 điểm · Người làm: ______
-- [ ] **3.6 Tab khám lâm sàng, sinh tồn, chi tiết tổn thương** (D6a–c). 3 điểm · Người làm: ______
-  Prompt giống 3.4, thay số mục. Task 3 điểm thì bật plan mode trước.
+## Làn K: Phiên khám và các tab
 
-- [ ] **3.2 Tab Bệnh nhân** và **3.3 Tạo hồ sơ** (D2). **Chặn bởi BE-3**: chờ làn B.
+Làn này làm phần trong một lần khám: tạo phiên, rồi các tab nhập liệu. Module mới: `src/doctor/api/exams.ts`, `src/doctor/api/catalogs.ts`. Màn chi tiết hồ sơ (3.4a) là của làn D. Làn K chỉ gắn nội dung vào tab "Phiên khám" và tab "Tệp" mà 3.4a để sẵn.
+
+- [ ] **5.1 Chi nhánh và phòng khám** (A8, A9, màn admin mới). 2 điểm · Người làm: ______
+  Làm đầu tiên: phiên khám (3.5) cần phòng khám, mà DB seed chưa có. Làm xong thì tạo sẵn 1–2 phòng khám.
+  ```
+  Làm mục 5.1 trong docs/tasks/5-admin-man-moi.md (đọc phần đầu file và mục 5.1). Đọc docs/tasks/RULES.md và docs/tasks/2.0-quy-uoc-admin.md trước.
+  Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, báo cáo theo mục 6 của RULES.
+  ```
+
+- [ ] **3.8 Diễn biến tại nhà** (D7). 2 điểm · Người làm: ______
+  Không phụ thuộc 3.0. Màn đã có, chỉ đổi nguồn dữ liệu. Làm trong lúc chờ 3.0 và 3.4a.
+  ```
+  Làm mục 3.8 trong docs/tasks/3-bac-si-ho-so.md (đọc phần "Quy ước riêng" và mục 3.8). Đọc docs/tasks/RULES.md trước.
+  Giữ giao diện src/doctor/pages/patient/*, chỉ đổi nguồn dữ liệu. Cách tính tuần UAS7 lấy theo task 1.5.
+  Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, báo cáo theo mục 6 của RULES.
+  ```
+
+- [ ] **3.5 Phiên khám: danh sách và tổng quan** (D5, D6). 2 điểm · Người làm: ______
+  Cần 3.4a (màn chi tiết hồ sơ có sẵn tab "Phiên khám" để gắn vào) và có phòng khám (5.1).
+- [ ] **3.6 Tab khám lâm sàng, sinh tồn, chi tiết tổn thương** (D6a–c). 3 điểm · Người làm: ______
+- [ ] **3.7 Tab cận lâm sàng, test kích thích, đơn thuốc** (D6e–g). 3 điểm · Người làm: ______
+  Phụ thuộc 3.5 và 5.4 (danh mục thuốc của làn A).
+- [ ] **3.9 Tệp đính kèm hồ sơ** (D8). 2 điểm · Người làm: ______
+  Phụ thuộc 3.4a.
+
+Prompt cho 3.5, 3.6, 3.7, 3.9 (thay số mục; task 3 điểm thì bật plan mode trước):
+```
+Làm mục 3.6 trong docs/tasks/3-bac-si-ho-so.md (đọc phần "Quy ước riêng" và mục 3.6). Đọc docs/tasks/RULES.md trước.
+Code gọi BE đặt trong src/doctor/api/exams.ts; danh mục (thuốc, nghiệm pháp, sẩn phù, phòng khám) trong src/doctor/api/catalogs.ts. Không sửa worklist.ts hay records.ts.
+Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, báo cáo theo mục 6 của RULES.
+```
 
 ## Làn B: Backend
 
@@ -266,14 +274,20 @@ Sửa mục BE-2 trong docs/tasks/BE-requests.md, ở backend/. Chỉ đọc cá
 Sửa xong thì chạy lại BE (cd backend && docker compose up -d --build) và thử bằng curl như mục đó mô tả. Không đổi contract API.
 ```
 
-Xong việc BE thì làn B làm tiếp hai task FE dùng nhiều API của BE:
+Xong việc BE thì làn B làm tiếp các task FE dùng chính API mình vừa làm:
 
-- [ ] **3.7 Tab cận lâm sàng, test kích thích, đơn thuốc** (D6e–g). 3 điểm · Người làm: ______
-  Phụ thuộc 3.5, 5.4.
-- [ ] **3.9 Tệp đính kèm hồ sơ** (D8). 2 điểm · Người làm: ______
-  Phụ thuộc 3.4a.
+- [ ] **3.2 Tab Bệnh nhân** (tìm và xem bệnh nhân). 2 điểm · Người làm: ______
+  Làm ngay sau BE-3.
+- [ ] **3.3 Tạo hồ sơ** (D2). 2 điểm · Người làm: ______
+  Sau 3.2 và 3.1 (danh sách hồ sơ của làn D).
+- [ ] **4.2 Hồ sơ của tôi** (P11–P14, chỉ xem). 2 điểm · Người làm: ______
+  Hồ sơ chưa có phiên khám thì không hiện (BE-4). Làm sau khi làn K có phiên khám thật để thử.
+  ```
+  Làm mục 4.2 trong docs/tasks/4-benh-nhan.md (đọc phần đầu file và mục 4.2). Đọc docs/tasks/RULES.md trước.
+  Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, báo cáo theo mục 6 của RULES.
+  ```
 
-Prompt giống 3.4, thay số mục.
+Prompt cho 3.2 và 3.3: dùng prompt của 3.1 (làn D), thay số mục. Nhớ cập nhật mục 3.2 và 3.3 trong `3-bac-si-ho-so.md` theo API vừa làm ở BE-3.
 
 ---
 
@@ -282,7 +296,9 @@ Prompt giống 3.4, thay số mục.
 - `src/admin/api/users.ts`: chỉ làn A đụng vào. Code mới của làn A nằm trong `src/admin/api/backend/`.
 - `src/patient/api/home.ts`: làn D (1.1, hàm `getMyProfile`) và làn P (1.5) cùng sửa. **1.1 merge trước**, sau đó làn P rebase.
 - `src/shared/auth/session.ts`: chỉ 1.1 sửa (thêm `username`).
-- `src/routes.ts`: làn A, làn D và làn P đều thêm route. Conflict ở đây chỉ là vài dòng thêm vào: khi rebase thì giữ cả hai bên.
+- Màn chi tiết hồ sơ (3.4a, làn D) và các tab phiên khám (làn K): 3.4a merge trước, để sẵn tab "Phiên khám" và "Tệp". Làn K chỉ thêm nội dung vào hai tab đó.
+- `src/doctor/api/medical-records.ts` là của làn D; `exams.ts`, `catalogs.ts` là của làn K. Cần hàm của làn kia thì import, không chép lại.
+- `src/routes.ts`: làn A, D, K và P đều thêm route. Conflict ở đây chỉ là vài dòng thêm vào: khi rebase thì giữ cả hai bên.
 - `generated/` và `services/`: chỉ làn B.
 
 ## Review PR (người điều phối)
