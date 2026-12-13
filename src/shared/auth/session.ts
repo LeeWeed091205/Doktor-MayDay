@@ -17,6 +17,11 @@ export type Session = {
   userId?: number;
   /** `person_id` of the backend; for a patient it is also the `patient_id` the patient APIs take. Absent for mock sessions. */
   personId?: number;
+  /**
+   * `username` of the backend account, kept from the login answer because no profile API returns it. Absent for mock
+   * sessions and for sessions saved before this field existed.
+   */
+  username?: string;
 };
 
 /** True for a doctor session, including one saved before `role` existed. */

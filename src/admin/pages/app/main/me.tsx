@@ -53,7 +53,7 @@ export default function AdminMeScreen() {
                 <AdminMenuRow
                   icon="MobileOutlined"
                   label="Phiên & thiết bị"
-                  hint={`${profile.deviceCount} thiết bị`}
+                  hint={profile.deviceCount === undefined ? undefined : `${profile.deviceCount} thiết bị`}
                   onPress={() => router.push(Routes.admin.devices)}
                 />
                 <AdminMenuRow
@@ -66,7 +66,7 @@ export default function AdminMeScreen() {
                 <AdminMenuRow
                   icon="HistoryOutlined"
                   label="Nhật ký của tôi"
-                  hint={`${profile.actionsToday} thao tác hôm nay`}
+                  hint={profile.actionsToday === undefined ? undefined : `${profile.actionsToday} thao tác hôm nay`}
                   tile={{ background: Colors.peachSoft, ink: Colors.peachInk }}
                   // ASSUMPTION [Inference]: opens AD-50 with its default filter, not filtered to this admin; AD-50 lists events of everyone.
                   // The generated route types list this index route as "/admin/logs/index" (as they do "/admin/index"), so

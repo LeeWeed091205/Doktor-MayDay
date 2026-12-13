@@ -11,6 +11,7 @@ const ARTWORK = 132;
 
 type ProfileHeroProps = {
   name: string;
+  /** Not shown when ''. */
   email: string;
 };
 
@@ -27,9 +28,11 @@ export function ProfileHero({ name, email }: ProfileHeroProps) {
         </View>
       </View>
       <ThemedText style={styles.name}>{name}</ThemedText>
-      <ThemedText themeColor="inkSecondary" style={styles.email}>
-        {email}
-      </ThemedText>
+      {email ? (
+        <ThemedText themeColor="inkSecondary" style={styles.email}>
+          {email}
+        </ThemedText>
+      ) : null}
     </View>
   );
 }

@@ -62,6 +62,7 @@ export function toSession(data: LoginResponse): Session {
     refreshToken: data.refresh_token,
     userId: user.user_id,
     personId: user.person_id,
+    username: user.username,
     role,
     doctorName: role === 'doctor' ? name : '',
     patientName: role === 'patient' ? name : undefined,

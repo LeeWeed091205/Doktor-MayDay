@@ -1,18 +1,24 @@
 import { MOCK_ACCOUNT } from '@/doctor/api/auth';
-import { ApiError, getApiBaseUrl, request } from '@/shared/api/client';
+import { ApiError, getApiBaseUrl } from '@/shared/api/client';
 import * as authService from '@/shared/api/services/auth';
-import { clearSession } from '@/shared/auth/session';
+import { clearSession, getCurrentSession } from '@/shared/auth/session';
+import { getStaffProfile } from '@/shared/auth/staff-profile';
 
-// ASSUMPTION (blocker B2): the backend contract is not published yet. The paths (/profile, /profile/notification-settings,
-// /record-templates, POST /profile/password) and the field names below are placeholders until the real API is agreed.
+// The profile and the password change use the backend once EXPO_PUBLIC_API_URL is set. The notification settings (BS-62)
+// and the record templates (BS-64) have no backend API yet (BE-5), so they stay mock in both modes.
 
 export type DoctorProfile = {
   name: string;
+  /** '' when the account signs in with something other than an email (the backend has no email field). */
   email: string;
-  /** "Khoa / phòng". Assigned by the hospital administrator: the doctor cannot edit it. */
+  /**
+   * "Khoa / phòng". Assigned by the hospital administrator: the doctor cannot edit it. The backend has no department
+   * (BE-6), so with the backend this is the name of the doctor's branch.
+   */
   department: string;
   role: string;
-  staffId: string;
+  /** Absent with the backend, which has no staff code (BE-6): the row is hidden. */
+  staffId?: string;
 };
 
 export type ProfileResult = {
@@ -166,7 +172,14 @@ export async function getProfile(): Promise<ProfileResult> {
     return { source: 'mock', profile: { ...MOCK_PROFILE } };
   }
 
-  const profile = await request<DoctorProfile>('/profile');
+  const { person, branchName } = await getStaffProfile();
+  const username = getCurrentSession()?.username ?? '';
+  const profile: DoctorProfile = {
+    name: person.full_name ?? '',
+    email: username.includes('@') ? username : '',
+    department: branchName,
+    role: 'Bác sĩ',
+  };
   return { source: 'http', profile };
 }
 
@@ -174,10 +187,9 @@ export async function getProfile(): Promise<ProfileResult> {
 export async function getNotificationSettings(): Promise<NotificationSetting[]> {
   if (!getApiBaseUrl()) {
     failIfErrorScenario();
-    return copySettings();
   }
-
-  return request<NotificationSetting[]>('/profile/notification-settings');
+  // BE chưa có API (BE-5): both modes answer from the mock.
+  return copySettings();
 }
 
 /**
@@ -187,31 +199,26 @@ export async function getNotificationSettings(): Promise<NotificationSetting[]> 
 export async function setNotificationSetting(id: string, on: boolean): Promise<NotificationSetting[]> {
   if (!getApiBaseUrl()) {
     failIfErrorScenario();
-    const setting = mockSettings.find((candidate) => candidate.id === id);
-    if (!setting) {
-      throw new ApiError('Không tìm thấy cài đặt.', 404);
-    }
-    if (setting.locked) {
-      throw new ApiError('Cài đặt này do bệnh viện quy định, không đổi được.', 403);
-    }
-    setting.on = on;
-    return copySettings();
   }
-
-  return request<NotificationSetting[]>(`/profile/notification-settings/${encodeURIComponent(id)}`, {
-    method: 'PATCH',
-    body: { on },
-  });
+  // BE chưa có API (BE-5): both modes change the mock.
+  const setting = mockSettings.find((candidate) => candidate.id === id);
+  if (!setting) {
+    throw new ApiError('Không tìm thấy cài đặt.', 404);
+  }
+  if (setting.locked) {
+    throw new ApiError('Cài đặt này do bệnh viện quy định, không đổi được.', 403);
+  }
+  setting.on = on;
+  return copySettings();
 }
 
 /** Record templates of BS-64 (read only). */
 export async function listRecordTemplates(): Promise<RecordTemplateSummary[]> {
   if (!getApiBaseUrl()) {
     failIfErrorScenario();
-    return MOCK_TEMPLATES.map((template) => ({ ...template }));
   }
-
-  return request<RecordTemplateSummary[]>('/record-templates');
+  // BE chưa có API (BE-5): both modes answer from the mock.
+  return MOCK_TEMPLATES.map((template) => ({ ...template }));
 }
 
 /**

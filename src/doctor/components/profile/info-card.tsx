@@ -5,13 +5,16 @@ import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Colors } from '@/shared/constants/theme';
 
-/** The three read-only fields of BS-60 and the note that the hospital administrator assigns them. */
+/**
+ * The three read-only fields of BS-60 and the note that the hospital administrator assigns them. A field without a value
+ * (the backend has no staff code) is not shown.
+ */
 export function InfoCard({ profile }: { profile: DoctorProfile }) {
   const rows = [
     { label: 'Khoa / phòng', value: profile.department },
     { label: 'Vai trò', value: profile.role },
     { label: 'Mã nhân viên', value: profile.staffId },
-  ];
+  ].filter((row) => row.value);
 
   return (
     <View style={styles.card}>

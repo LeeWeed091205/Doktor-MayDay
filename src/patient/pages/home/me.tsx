@@ -74,11 +74,13 @@ export default function MeScreen() {
               </ThemedText>
             </View>
 
-            <View style={styles.card}>
-              <InfoLine label="Năm sinh" value={profile.birthYear} />
-              <InfoLine label="Giới tính" value={profile.gender} />
-              <InfoLine label="Địa chỉ" value={profile.addressLine} />
-            </View>
+            {profile.birthYear || profile.gender || profile.addressLine ? (
+              <View style={styles.card}>
+                <InfoLine label="Năm sinh" value={profile.birthYear} />
+                <InfoLine label="Giới tính" value={profile.gender} />
+                <InfoLine label="Địa chỉ" value={profile.addressLine} />
+              </View>
+            ) : null}
 
             <View>
               <RecordRow
@@ -119,7 +121,11 @@ export default function MeScreen() {
   );
 }
 
+/** Not shown when `value` is '' (the backend has no such data for this patient). */
 function InfoLine({ label, value }: { label: string; value: string }) {
+  if (!value) {
+    return null;
+  }
   return (
     <View style={styles.line}>
       <ThemedText themeColor="textSecondary" style={styles.lineText}>

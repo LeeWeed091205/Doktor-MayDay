@@ -28,16 +28,22 @@ export function AdminProfileCard({ profile }: AdminProfileCardProps) {
         </ThemedText>
       </View>
 
-      <View style={styles.card}>
-        <InfoLine label="Tên đăng nhập" value={profile.username} />
-        <InfoLine label="Khoa / phòng" value={`${profile.unit} · chỉ đọc`} />
-        <InfoLine label="Cấp bởi" value={profile.grantedBy} />
-      </View>
+      {profile.username || profile.unit || profile.grantedBy ? (
+        <View style={styles.card}>
+          <InfoLine label="Tên đăng nhập" value={profile.username} />
+          <InfoLine label="Khoa / phòng" value={profile.unit ? `${profile.unit} · chỉ đọc` : ''} />
+          <InfoLine label="Cấp bởi" value={profile.grantedBy} />
+        </View>
+      ) : null}
     </>
   );
 }
 
-function InfoLine({ label, value }: { label: string; value: string }) {
+/** Not shown without a value (the backend has no such data). */
+function InfoLine({ label, value }: { label: string; value?: string }) {
+  if (!value) {
+    return null;
+  }
   return (
     <View style={styles.line}>
       <ThemedText themeColor="textSecondary" style={[styles.lineText, styles.lineLabel]}>

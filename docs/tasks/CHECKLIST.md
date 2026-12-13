@@ -195,7 +195,7 @@ Thử app trên máy ảo: đăng nhập, mở vài màn của cả 3 vai trò.
 
 ## Làn D: Hồ sơ bệnh án (kèm điều phối)
 
-- [ ] **1.1 Hồ sơ cá nhân 3 vai trò** (C1). 1 điểm · Người làm: ______
+- [x] **1.1 Hồ sơ cá nhân 3 vai trò** (C1). 1 điểm · Người làm: NguyenDucManh
   Làm đầu tiên: thêm `username` vào `Session`, mà làn A và P đều cần.
   ```
   Làm task docs/tasks/1.1-ho-so-ca-nhan.md. Đọc docs/tasks/RULES.md trước.

@@ -44,7 +44,7 @@ function toX(dto: PersonProfileResponse): X {
 - **Nhánh mock giữ nguyên.** App chạy không có `EXPO_PUBLIC_API_URL` thì vẫn phải như cũ, kể cả màn `/dev/...` chọn tình huống (scenario).
   - Module admin bọc mock trong `adminRequest(data, empty)`. Viết: `if (!getApiBaseUrl()) return adminRequest(mockData, emptyData);`, rồi mới đến phần gọi BE.
 - **Không để snake_case lọt ra màn hình.** Viết hàm `toX()` trong file api, giữ type FE mà màn đang dùng. Chỉ đổi type khi BE thật sự không có dữ liệu. Khi đó cho field thành optional và để màn ẩn dòng đó, không bịa dữ liệu.
-- Mọi field của **response** đều optional (`?`), nên map với `?? ''`, `?? 0`, `?? []`. Field của **request** dùng đúng tên TypeScript báo:
+- Mọi field của **response** đều optional (`?`), nên map với `?? ''`, `?? 0`, `?? []`. Field trống BE gửi là `null` chứ không bỏ đi, dù type ghi `?`: kiểm tra bằng `== null`, **không** dùng `=== undefined`. Field của **request** dùng đúng tên TypeScript báo:
   - nhóm hồ sơ bệnh án dùng tên tiếng Việt (`loai_benh_an`...);
   - không gửi `valid_update` và `phone_number_provided`. Hai field này là getter của Java lọt vào spec, không phải field thật.
 - ID: phần lớn là `number`, nhưng một số DTO dùng `string` (UAS7, đơn thuốc, tổn thương). Cứ theo type. FE dùng id kiểu `string` thì map bằng `String(id)`, gửi lại bằng `Number(id)`.

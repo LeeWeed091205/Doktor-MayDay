@@ -1,5 +1,7 @@
 import { getSavedDraft } from '@/patient/api/intake';
 import { dayPoints, scoreLevel, type DayKey, type DiaryEntry } from '@/patient/logic/uas7';
+import { getApiBaseUrl } from '@/shared/api/client';
+import * as profileService from '@/shared/api/services/profile';
 
 // ASSUMPTION (blocker B2): the backend contract is not published yet, so this module is mock-only like `patient-intake.ts`.
 // Fictional data only. The weekly UAS7 score is computed by the backend in the real product; the mock keeps a score that the
@@ -247,15 +249,50 @@ export async function listPatientNotifications(): Promise<PatientNotification[]>
 
 export type PatientProfile = {
   fullName: string;
-  /** Phone with the middle hidden, then the HIS code: "0912 ••• 421 · DL-2026-04127" */
+  /**
+   * Phone with the middle hidden, then the HIS code: "0912 ••• 421 · DL-2026-04127". With the backend the second part is
+   * the health insurance number, when there is one.
+   */
   contactLine: string;
+  /** '' when unknown: the screen hides the row. */
   birthYear: string;
+  /** "Nam" or "Nữ"; '' when unknown: the screen hides the row. */
   gender: string;
-  /** The address comes from the HIS and cannot be edited here. */
+  /** The address comes from the HIS and cannot be edited here. '' when unknown: the screen hides the row. */
   addressLine: string;
 };
 
+/** "0912345678" -> "0912 ••• 678". A number too short to mask is shown as it is. */
+function maskPhone(phone: string): string {
+  return phone.length < 8 ? phone : `${phone.slice(0, 4)} ••• ${phone.slice(-3)}`;
+}
+
+/** The backend stores the gender without diacritics: "Nam" or "Nu". */
+function genderLabel(gender: string | undefined): string {
+  if (gender === 'Nam') return 'Nam';
+  if (gender === 'Nu') return 'Nữ';
+  return '';
+}
+
+/** PROFILE_PERSON_GET and PROFILE_PATIENT_GET with the backend; the mock below without it. */
 export async function getMyProfile(): Promise<PatientProfile> {
+  if (getApiBaseUrl()) {
+    const [person, patient] = await Promise.all([
+      profileService.getPersonProfile(),
+      profileService.getPatientProfile(),
+    ]);
+    const contact = [maskPhone(person.phone_number ?? ''), patient.health_insurance_number ?? ''];
+    const address = [person.street_address, person.ward_commune, person.province_city];
+    return {
+      fullName: person.full_name ?? '',
+      contactLine: contact.filter(Boolean).join(' · '),
+      // `date_of_birth` of PROFILE_PERSON_GET is the year of birth, not a date.
+      birthYear: person.date_of_birth ? String(person.date_of_birth) : '',
+      gender: genderLabel(person.gender),
+      addressLine: address.filter((part) => part?.trim()).join(', '),
+    };
+  }
+
   await wait(MOCK_LATENCY_MS / 2);
   return {
     fullName: 'Nguyễn Thị M.',
