@@ -25,9 +25,9 @@ const PARTS: ExamPart[] = [
   { key: 'vitals', label: 'Sinh tồn', icon: 'DashboardOutlined', href: Routes.doctor.examVitals },
   { key: 'lesions', label: 'Chi tiết tổn thương', icon: 'PictureOutlined', href: Routes.doctor.examLesions },
   { key: 'activity', label: 'Mức độ hoạt động (PROMs)', icon: 'LineChartOutlined', pending: 'Chờ BE-5' },
-  { key: 'labs', label: 'Cận lâm sàng', icon: 'ExperimentOutlined', pending: 'Task 3.7' },
-  { key: 'stimulation', label: 'Test kích thích', icon: 'BulbFilled', pending: 'Task 3.7' },
-  { key: 'prescriptions', label: 'Đơn thuốc', icon: 'FileTextOutlined', pending: 'Task 3.7' },
+  { key: 'labs', label: 'Cận lâm sàng', icon: 'ExperimentOutlined', href: Routes.doctor.examLabs },
+  { key: 'stimulation', label: 'Test kích thích', icon: 'BulbFilled', href: Routes.doctor.examStimulation },
+  { key: 'prescriptions', label: 'Đơn thuốc', icon: 'FileTextOutlined', href: Routes.doctor.examPrescriptions },
 ];
 
 type ExamPartsProps = {

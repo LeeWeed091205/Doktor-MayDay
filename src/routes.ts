@@ -61,6 +61,10 @@ export const Routes = {
     examClinical: (recordId: string, examId: string) => `/medical-record/${recordId}/exams/${examId}/clinical` as Href,
     examVitals: (recordId: string, examId: string) => `/medical-record/${recordId}/exams/${examId}/vitals` as Href,
     examLesions: (recordId: string, examId: string) => `/medical-record/${recordId}/exams/${examId}/lesions` as Href,
+    /** D6e–D6g of an exam (task 3.7). */
+    examLabs: (recordId: string, examId: string) => `/medical-record/${recordId}/exams/${examId}/labs` as Href,
+    examStimulation: (recordId: string, examId: string) => `/medical-record/${recordId}/exams/${examId}/stimulation` as Href,
+    examPrescriptions: (recordId: string, examId: string) => `/medical-record/${recordId}/exams/${examId}/prescriptions` as Href,
   },
   patient: {
     welcome: '/welcome',
