@@ -155,7 +155,7 @@ Thử app trên máy ảo: đăng nhập, mở vài màn của cả 3 vai trò.
   Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, báo cáo theo mục 6 của RULES.
   ```
 
-- [ ] **4.4 Trang chủ bệnh nhân** (P1). 1 điểm · Người làm: ______
+- [x] **4.4 Trang chủ bệnh nhân** (P1). 1 điểm · Người làm: thuyhang511-lt
   Phụ thuộc 1.1, 1.5. Thẻ UAS7 hôm nay (`scored_today`, ngày thứ mấy của chu kỳ), cảnh báo sàng lọc gần nhất.
   ```
   Làm mục 4.4 trong docs/tasks/4-benh-nhan.md (đọc phần đầu file và mục 4.4). Đọc docs/tasks/RULES.md trước.
