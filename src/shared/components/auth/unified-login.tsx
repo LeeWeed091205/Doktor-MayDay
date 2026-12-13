@@ -13,9 +13,9 @@ import { PatientLoginBody } from '@/patient/components/patient-login-body';
 
 function toFailure(error: unknown): LoginFailure {
   if (error instanceof AuthError) {
-    return error.kind === 'locked'
-      ? { kind: 'locked' }
-      : { kind: 'invalid_credentials', attemptsLeft: error.attemptsLeft ?? 0 };
+    if (error.kind === 'locked') return { kind: 'locked' };
+    if (error.kind === 'wrong_role') return { kind: 'wrong_role' };
+    return { kind: 'invalid_credentials', attemptsLeft: error.attemptsLeft };
   }
   // ApiError without a status means the request never reached the server.
   if (error instanceof ApiError && error.status === undefined) {

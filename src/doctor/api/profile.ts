@@ -198,8 +198,7 @@ export async function setNotificationSetting(id: string, on: boolean): Promise<N
 
   return request<NotificationSetting[]>(`/profile/notification-settings/${encodeURIComponent(id)}`, {
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ on }),
+    body: { on },
   });
 }
 
@@ -226,9 +225,9 @@ export async function changePassword(current: string, next: string): Promise<voi
     return;
   }
 
-  await request<unknown>('/profile/password', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ current, next }),
+  // Spec AUTH_CHANGE_PASSWORD. A wrong current password answers HTTP 401 (code 3008), which the screen already handles.
+  await request<unknown>('/auth/change-password', {
+    method: 'PUT',
+    body: { current_password: current, new_password: next, confirm_password: next },
   });
 }

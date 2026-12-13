@@ -1,13 +1,14 @@
-import { ApiError } from '@/shared/api/client';
+import { ApiError, getApiBaseUrl, request } from '@/shared/api/client';
 import type { Session } from '@/shared/auth/session';
+import { normalizePhone } from '@/shared/components/patients/validate';
 
-// ASSUMPTION: the backend has not published an auth contract yet, so this module is mock-only and scripted by the
-// email typed in. Real attempt counting and the 15-minute lock are deliberately not implemented (core logic is deferred).
-export type AuthErrorKind = 'invalid_credentials' | 'locked' | 'invalid_code';
+// With EXPO_PUBLIC_API_URL set, these calls follow the spec (file "API Design - IT4788.xlsx", AUTH_*). Without it the
+// mock below answers, scripted by the identifier typed in. Attempt counting and the lock are not in the spec.
+export type AuthErrorKind = 'invalid_credentials' | 'locked' | 'invalid_code' | 'wrong_role';
 
 export class AuthError extends Error {
   readonly kind: AuthErrorKind;
-  /** Only set for `invalid_credentials`. */
+  /** Only set for `invalid_credentials`, and only by the mock: the spec has no attempt counter. */
   readonly attemptsLeft?: number;
 
   constructor(kind: AuthErrorKind, attemptsLeft?: number) {
@@ -32,14 +33,80 @@ function wait(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+/** `data` of AUTH_LOGIN. */
+type LoginResponse = {
+  access_token: string;
+  token_type: string;
+  expires_in: number;
+  user: {
+    user_id: number;
+    username: string;
+    full_name: string;
+    phone_number: string;
+    role_id: number;
+    role_name: string;
+    is_active: boolean;
+  };
+};
+
+/** Codes of a wrong identifier or password. The two sheets of the spec disagree (3003/3004 vs 3007/3008), so both count. */
+const BAD_CREDENTIAL_CODES = new Set(['3003', '3004', '3007', '3008']);
+
+/** Maps `role_name` of the backend to the role of the app. ASSUMPTION: the role names are not listed in the spec. */
+export function toSessionRole(roleName: string): Session['role'] {
+  const name = roleName.trim().toUpperCase();
+  if (name.includes('ADMIN') || name.includes('QUAN_TRI') || name.includes('QUẢN TRỊ')) return 'admin';
+  if (name.includes('PATIENT') || name.includes('BENH_NHAN') || name.includes('BỆNH NHÂN')) return 'patient';
+  return 'doctor';
+}
+
 /**
- * Scenarios: the mock account succeeds, `MOCK_OFFLINE_EMAIL` simulates no network, `MOCK_LOCKED_EMAIL` simulates a
- * locked account, anything else is a wrong login.
+ * Spec AUTH_LOGIN. `identifier` is a username or a phone number. Throws `AuthError('invalid_credentials')` for a wrong
+ * login and `AuthError('wrong_role')` when the account is not of `expectedRole`.
  */
-export async function login(email: string, password: string): Promise<Session> {
+export async function loginWithApi(identifier: string, password: string, expectedRole: Session['role']): Promise<Session> {
+  let data: LoginResponse;
+  try {
+    data = await request<LoginResponse>('/auth/login', {
+      method: 'POST',
+      anonymous: true,
+      body: { login_identifier: identifier.trim(), password },
+    });
+  } catch (error) {
+    if (error instanceof ApiError && (error.status === 401 || (error.code && BAD_CREDENTIAL_CODES.has(error.code)))) {
+      throw new AuthError('invalid_credentials');
+    }
+    throw error;
+  }
+  if (!data.user.is_active) {
+    throw new AuthError('locked');
+  }
+  const role = toSessionRole(data.user.role_name);
+  if (role !== expectedRole) {
+    throw new AuthError('wrong_role');
+  }
+  const name = data.user.full_name;
+  return {
+    token: data.access_token,
+    role,
+    doctorName: role === 'doctor' ? name : '',
+    patientName: role === 'patient' ? name : undefined,
+    adminName: role === 'admin' ? name : undefined,
+  };
+}
+
+/**
+ * Doctor sign-in. Mock scenarios: the mock account succeeds, `MOCK_OFFLINE_EMAIL` simulates no network,
+ * `MOCK_LOCKED_EMAIL` simulates a locked account, anything else is a wrong login.
+ */
+export async function login(identifier: string, password: string): Promise<Session> {
+  if (getApiBaseUrl()) {
+    return loginWithApi(identifier, password, 'doctor');
+  }
+
   await wait(MOCK_LATENCY_MS);
 
-  const normalized = email.trim().toLowerCase();
+  const normalized = identifier.trim().toLowerCase();
 
   if (normalized === MOCK_OFFLINE_EMAIL) {
     throw new ApiError('Không có kết nối. Kiểm tra mạng và thử lại.');
@@ -48,45 +115,86 @@ export async function login(email: string, password: string): Promise<Session> {
     throw new AuthError('locked');
   }
   if (normalized === MOCK_ACCOUNT.email && password === MOCK_ACCOUNT.password) {
-    return { token: 'mock-token', doctorName: 'BS. Trần Minh Anh' };
+    return { token: 'mock-token', doctorName: 'BS. Trần Minh Anh', role: 'doctor' };
   }
   throw new AuthError('invalid_credentials', MOCK_ATTEMPTS_LEFT);
 }
 
-export type ResetChannelId = 'sms' | 'email';
-
-export type ResetChannel = {
-  id: ResetChannelId;
-  label: string;
-  /** Masked destination as the design shows it. */
-  masked: string;
-};
-
 export const MOCK_RESET_CODE = '482716';
 
-const RESET_CHANNELS: ResetChannel[] = [
-  { id: 'sms', label: 'Qua SMS', masked: '+84 ••• ••• 289' },
-  { id: 'email', label: 'Qua email công vụ', masked: 'ng•••••a@bvdl.vn' },
-];
+// The reset flow spans three screens. The spec (AUTH_FORGOT_PASSWORD, AUTH_RESET_PASSWORD) needs the phone number and
+// the code together at the last step, so both are kept here between screens. Cleared once the password is reset.
+const resetFlow: { phone: string; code: string } = { phone: '', code: '' };
 
-export function getResetChannels(): ResetChannel[] {
-  return RESET_CHANNELS;
+/** The phone number the code was sent to, masked as "••• ••• 289" for the screen. */
+export function getResetDestination(): string {
+  const digits = resetFlow.phone;
+  return digits ? `••• ••• ${digits.slice(-3)}` : '';
 }
 
-/** Pretends to send a code. The code is always `MOCK_RESET_CODE`, and it never expires in this mock. */
-export async function sendResetCode(_channel: ResetChannelId): Promise<void> {
+/** The phone number of the current reset flow, for "send again". */
+export function getResetPhone(): string {
+  return resetFlow.phone;
+}
+
+/** Spec AUTH_FORGOT_PASSWORD: sends a code by SMS to `phone`. The answer is the same whether the number is registered. */
+export async function sendResetCode(phone: string): Promise<void> {
+  const normalized = normalizePhone(phone);
+  resetFlow.phone = normalized;
+  resetFlow.code = '';
+  if (getApiBaseUrl()) {
+    await request<unknown>('/auth/forgot-password', {
+      method: 'POST',
+      anonymous: true,
+      body: { phone_number: normalized },
+    });
+    return;
+  }
+  // Mock: the code is always `MOCK_RESET_CODE` and never expires.
   await wait(MOCK_LATENCY_MS);
 }
 
+/**
+ * Keeps the code for the last step. The spec has no separate check, so with the backend a wrong code is only found by
+ * `resetPassword` (code 3021). The mock checks it here, as the design shows the error on the code screen.
+ */
 export async function verifyResetCode(code: string): Promise<void> {
+  if (getApiBaseUrl()) {
+    resetFlow.code = code;
+    return;
+  }
   await wait(MOCK_LATENCY_MS);
   if (code !== MOCK_RESET_CODE) {
     throw new AuthError('invalid_code');
   }
+  resetFlow.code = code;
 }
 
-export async function resetPassword(_newPassword: string): Promise<void> {
-  await wait(MOCK_LATENCY_MS);
+/** Spec AUTH_RESET_PASSWORD. A wrong or expired code throws `AuthError('invalid_code')`. */
+export async function resetPassword(newPassword: string): Promise<void> {
+  if (getApiBaseUrl()) {
+    try {
+      await request<unknown>('/auth/reset-password', {
+        method: 'POST',
+        anonymous: true,
+        body: {
+          phone_number: resetFlow.phone,
+          reset_token: resetFlow.code,
+          new_password: newPassword,
+          confirm_password: newPassword,
+        },
+      });
+    } catch (error) {
+      if (error instanceof ApiError && (error.code === '3021' || error.status === 401)) {
+        throw new AuthError('invalid_code');
+      }
+      throw error;
+    }
+  } else {
+    await wait(MOCK_LATENCY_MS);
+  }
+  resetFlow.phone = '';
+  resetFlow.code = '';
 }
 
 // One-shot flag: `simulateSessionExpiry` arms it, the next `checkSession` consumes it.

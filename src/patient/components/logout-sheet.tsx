@@ -4,7 +4,7 @@ import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getPendingCount, syncPending } from '@/patient/api/home';
-import { clearSession } from '@/shared/auth/session';
+import { logout } from '@/shared/auth/logout';
 import { PillButton } from '@/patient/components/pill-button';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
@@ -46,7 +46,7 @@ export function LogoutSheet({ visible, onClose }: LogoutSheetProps) {
   }
 
   async function signOut() {
-    await clearSession();
+    await logout();
     close();
     router.replace('/welcome');
   }
