@@ -39,3 +39,9 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## Backend API
+
+- Call the backend only through the generated functions in `src/shared/api/services/` (never hand-written `request()`/`fetch`, never guessed endpoints). Never edit `src/shared/api/generated/` or `services/` by hand; regenerate with `npm run api:fetch && npm run api:types`.
+- Do not read `src/shared/api/generated/schema.ts`, `openapi.json`, `window_navigation_new.html` or the whole `backend/` folder: look an endpoint or DTO up with `npm run -s api:show -- <API_ID | function | /path | DtoType>`.
+- Integration tasks live in `docs/tasks/`; read `docs/tasks/RULES.md` before working on one.

@@ -51,7 +51,8 @@
     "lint": "expo lint",
     "api:fetch": "node ./scripts/api/fetch-openapi.mjs",
     "api:types": "node ./scripts/api/generate-types.mjs && node ./scripts/api/generate-services.mjs",
-    "backend:seed": "docker exec -i drmayday-postgres psql -U postgres -d drmayday -v ON_ERROR_STOP=1 < scripts/dev-seed.sql"
+    "backend:seed": "docker exec -i drmayday-postgres psql -U postgres -d drmayday -v ON_ERROR_STOP=1 < scripts/dev-seed.sql",
+    "api:show": "node ./scripts/api/show.mjs"
   },
   "private": true
 }
