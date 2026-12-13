@@ -33,12 +33,13 @@ export type SpringPage<T> = {
   totalPages: number;
 };
 
-/** Codes of the sheet "MÃ LỖI TỔNG HỢP" that mean success. */
-const SUCCESS_CODES = new Set(['1000', '1001']);
+// Response codes follow the backend (backend/.../common/exception/StandardResponseCode.java), not the older sheet
+// "MÃ LỖI TỔNG HỢP": only 1000 is success, and 1001 means the backend cannot reach its database.
+const SUCCESS_CODES = new Set(['1000']);
 
 /**
  * `status` is the HTTP status when the server answered; it is undefined for network failures and bad config.
- * `code` is the backend's own response code (sheet "MÃ LỖI TỔNG HỢP"), for example '3008' for a wrong password.
+ * `code` is the backend's own response code (StandardResponseCode), for example '9995' for a wrong password.
  */
 export class ApiError extends Error {
   readonly status?: number;
@@ -52,8 +53,8 @@ export class ApiError extends Error {
   }
 }
 
-/** Codes of an expired or invalid token. The two sheets of the spec use 3000-3002 for these. */
-const SESSION_EXPIRED_CODES = new Set(['3000', '3001', '3002']);
+/** Code of an expired, invalid or missing token (TOKEN_INVALID). */
+const SESSION_EXPIRED_CODES = new Set(['9998']);
 
 type SessionExpiredHandler = () => void;
 
@@ -68,7 +69,7 @@ export function setSessionExpiredHandler(handler: SessionExpiredHandler | null):
 
 /**
  * True when the server rejected the token itself. A 401 that carries another code is not one: for example a wrong
- * current password on AUTH_CHANGE_PASSWORD answers 401 with code 3008, and the user must stay signed in.
+ * current password on AUTH_CHANGE_PASSWORD answers 401 with code 9995, and the user must stay signed in.
  */
 function isSessionExpired(status: number, code: string | undefined): boolean {
   if (code !== undefined) {

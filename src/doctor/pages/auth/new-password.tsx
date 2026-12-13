@@ -34,7 +34,7 @@ export default function NewPasswordScreen() {
       await resetPassword(password);
       router.replace('/password-changed');
     } catch (error) {
-      // With the backend a wrong or expired code is only found here (spec AUTH_RESET_PASSWORD, code 3021).
+      // With the backend a wrong or expired code is only found here (spec AUTH_RESET_PASSWORD, code 9993).
       setNotice(
         error instanceof AuthError && error.kind === 'invalid_code'
           ? { title: 'Mã xác thực sai hoặc đã hết hạn', message: 'Quay lại để nhập lại mã hoặc gửi mã mới.' }

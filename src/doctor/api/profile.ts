@@ -225,7 +225,7 @@ export async function changePassword(current: string, next: string): Promise<voi
     return;
   }
 
-  // Spec AUTH_CHANGE_PASSWORD. A wrong current password answers HTTP 401 (code 3008), which the screen already handles.
+  // Spec AUTH_CHANGE_PASSWORD. A wrong current password answers HTTP 401 (code 9995), which the screen already handles.
   await request<unknown>('/auth/change-password', {
     method: 'PUT',
     body: { current_password: current, new_password: next, confirm_password: next },

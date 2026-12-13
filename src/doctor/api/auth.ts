@@ -49,8 +49,8 @@ type LoginResponse = {
   };
 };
 
-/** Codes of a wrong identifier or password. The two sheets of the spec disagree (3003/3004 vs 3007/3008), so both count. */
-const BAD_CREDENTIAL_CODES = new Set(['3003', '3004', '3007', '3008']);
+/** Code of a wrong identifier, wrong password or inactive account: the backend answers all three alike (401, 9995). */
+const BAD_CREDENTIAL_CODES = new Set(['9995']);
 
 /** Maps `role_name` of the backend to the role of the app. ASSUMPTION: the role names are not listed in the spec. */
 export function toSessionRole(roleName: string): Session['role'] {
@@ -156,7 +156,7 @@ export async function sendResetCode(phone: string): Promise<void> {
 
 /**
  * Keeps the code for the last step. The spec has no separate check, so with the backend a wrong code is only found by
- * `resetPassword` (code 3021). The mock checks it here, as the design shows the error on the code screen.
+ * `resetPassword` (code 9993). The mock checks it here, as the design shows the error on the code screen.
  */
 export async function verifyResetCode(code: string): Promise<void> {
   if (getApiBaseUrl()) {
@@ -185,7 +185,7 @@ export async function resetPassword(newPassword: string): Promise<void> {
         },
       });
     } catch (error) {
-      if (error instanceof ApiError && (error.code === '3021' || error.status === 401)) {
+      if (error instanceof ApiError && (error.code === '9993' || error.status === 401)) {
         throw new AuthError('invalid_code');
       }
       throw error;
