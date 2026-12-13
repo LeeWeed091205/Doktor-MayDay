@@ -249,7 +249,7 @@ Làn này làm phần trong một lần khám: tạo phiên, rồi các tab nh�
 - [ ] **3.6 Tab khám lâm sàng, sinh tồn, chi tiết tổn thương** (D6a–c). 3 điểm · Người làm: ______
 - [ ] **3.7 Tab cận lâm sàng, test kích thích, đơn thuốc** (D6e–g). 3 điểm · Người làm: ______
   Phụ thuộc 3.5 và 5.4 (danh mục thuốc của làn A).
-- [ ] **3.9 Tệp đính kèm hồ sơ** (D8). 2 điểm · Người làm: ______
+- [ ] **3.9 Tệp đính kèm hồ sơ** (D8). 2 điểm · Người làm: lycalm
   Phụ thuộc 3.4a.
 
 Prompt cho 3.5, 3.6, 3.7, 3.9 (thay số mục; task 3 điểm thì bật plan mode trước):
