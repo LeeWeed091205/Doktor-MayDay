@@ -8,7 +8,7 @@ App Expo / React Native cho Bệnh viện Da liễu Trung ương, tập trung v�
 | **Bệnh nhân** | Màn chào `/welcome` rồi sàng lọc, hoặc `/phone-login` (tab "Bệnh nhân") | Sàng lọc báo động đỏ, đăng nhập SĐT + OTP, khai báo ban đầu, Hôm nay, nhật ký UAS7 / AAS7, hồ sơ, thông báo, khai báo bệnh án nhánh A và B |
 | **Quản trị (admin)** | `/admin/login` (không có tab trên màn đăng nhập chung) | Tổng quan, nhật ký, người dùng, template, quy tắc, HIS, xuất dữ liệu |
 
-> **Quan trọng:** hiện **chưa có backend**. Toàn bộ dữ liệu là **dữ liệu giả (mock)** nằm trong `src/*/api/`, tên và số liệu là hư cấu. Không dùng dữ liệu thật.
+> **Quan trọng:** backend (Spring Boot) nằm ở `backend/` và đang được nối dần vào app. Khi chưa đặt `EXPO_PUBLIC_API_URL`, toàn bộ dữ liệu là **dữ liệu giả (mock)** trong `src/*/api/`, tên và số liệu là hư cấu. Khi đã đặt, phần đã nối (hiện là đăng nhập, quên/đổi mật khẩu, đăng xuất, giữ phiên) gọi backend thật, phần còn lại vẫn dùng mock. Không dùng dữ liệu thật.
 
 ## Yêu cầu
 
@@ -67,6 +67,41 @@ Dự án **chưa có test runner**.
 
 Sao chép `.env.example` thành `.env` nếu muốn trỏ tới backend thật qua `EXPO_PUBLIC_API_URL`. **Để trống** thì app dùng dữ liệu giả. Không để bí mật trong biến `EXPO_PUBLIC_*` vì chúng đọc được bên trong app.
 
+### Chạy với backend thật
+
+Cần Docker Desktop đang chạy. Lần đầu build mất vài phút.
+
+```bash
+cd backend && docker compose up -d --build && cd ..   # Postgres, Redis, MinIO và API ở cổng 8080
+npm run backend:seed                                   # thêm tài khoản bác sĩ và admin của README (chạy lại không sao)
+```
+
+Rồi đặt trong `.env` (có tiền tố `/api/v1`), và khởi động lại Metro:
+
+| Chạy app trên | `EXPO_PUBLIC_API_URL` |
+|---|---|
+| Android Emulator | `http://10.0.2.2:8080/api/v1` |
+| Điện thoại thật (cùng Wi-Fi) | `http://<IP LAN của máy tính>:8080/api/v1` |
+| Web (`npm run web`) | Chưa được: backend chưa bật CORS nên trình duyệt chặn |
+
+Tài khoản khi chạy với backend:
+
+| Vai trò | Đăng nhập | Mật khẩu | Nguồn |
+|---|---|---|---|
+| Bác sĩ | `bacsi@mayday.example` | `Demo@2026` | `scripts/dev-seed.sql` |
+| Admin | `tran.thu.ha` | `Admin@2026` | `scripts/dev-seed.sql` (không có bước 2FA: backend không hỗ trợ) |
+| Admin | `0900000001` | `Admin@123` | Backend tự tạo khi khởi động |
+| Bệnh nhân | `0912345678` | `Patient@123` | Backend tự tạo khi khởi động |
+
+### Lớp gọi API
+
+- `src/shared/api/client.ts`: fetch chung (baseURL từ `.env`, gắn token, đọc envelope `BaseResponse`, tự refresh token khi hết hạn, mở màn hết phiên).
+- `src/shared/api/generated/`: `openapi.json` lấy từ backend và `schema.ts` (type của mọi request/response) sinh ra từ nó. **Không sửa tay.**
+- `src/shared/api/services/`: mỗi endpoint của backend là một hàm (sinh ra, **không sửa tay**), comment ghi mã API trong sheet. `tsc` báo lỗi nếu gọi sai path, method, tham số hoặc body.
+- `src/<vai trò>/api/`: nơi màn hình gọi tới. Giữ mock khi chưa có URL, gọi `services` khi có, và đổi tên trường snake_case của backend sang type của app.
+
+Khi backend đổi API: chạy backend rồi `npm run api:fetch && npm run api:types`, sau đó `npx tsc --noEmit` để xem chỗ nào phải sửa. Đối chiếu sheet đặc tả với backend: `python scripts/api/check-spec.py "API Design - IT4788.xlsx"` (cần `pip install openpyxl`; ghi báo cáo vào `.planning/api-contract-check.md`).
+
 ## Tài khoản và mã giả lập
 
 Tất cả là dữ liệu hư cấu để chạy thử (`.example` là tên miền dành riêng, không có người dùng thật). Mật khẩu và mã nằm sẵn trong `src/doctor/api/auth.ts`, `src/patient/api/auth.ts`, `src/admin/api/auth.ts`, `src/patient/api/intake.ts`.
@@ -105,7 +140,7 @@ Vào thẳng route `/admin/login` (mở bằng deep link, ví dụ `exp://<IP>:8
 |---|---|
 | Tên đăng nhập | `tran.thu.ha` |
 | Mật khẩu | `Admin@2026` |
-| Mã xác thực 2 bước | `246810` |
+| Mã xác thực 2 bước | `246810` (chỉ với dữ liệu giả; với backend thì vào thẳng, vì backend không có 2FA) |
 | Giả lập mất mạng | tên đăng nhập `matmang.admin` |
 | Giả lập tài khoản bị khoá | tên đăng nhập `khoa.admin` |
 
@@ -146,7 +181,7 @@ src/
     logic/             Không phải giao diện: thử lại, che PII, kiểm tra tài khoản, hook tải dữ liệu, cổng phiên
   shared/              Dùng chung từ hai vai trò trở lên
     components/        ui, icons, auth (màn đăng nhập chung), tab-bar, themed-*
-    api/               client.ts (gọi HTTP)
+    api/               client.ts (gọi HTTP), typed.ts, generated/ và services/ (sinh từ OpenAPI của backend)
     auth/              Phiên đăng nhập (SecureStore), vai trò doctor / patient / admin
     hooks/, constants/ Hook dùng chung; theme (màu, font, khoảng cách)
   routes.ts            Danh sách mọi URL của 3 vai trò
@@ -163,7 +198,7 @@ Quy ước: đường dẫn file trong `src/app/` quyết định URL, nội dun
 
 ## Trạng thái hiện tại và giới hạn
 
-- **Dữ liệu giả hoàn toàn**: chờ backend gửi tài liệu API (chưa có contract). Nhánh gọi server thật có sẵn ở một số file `src/*/api/` nhưng là giả định, chưa thử với server thật.
+- **Đang nối backend dần dần**: đã nối và thử với backend chạy local: đăng nhập 3 vai trò, quên/đặt lại/đổi mật khẩu, đăng xuất, refresh token, giữ phiên khi mở lại app. Các màn còn lại vẫn dùng mock; một số file `src/doctor/api/` còn gọi endpoint đoán từ trước khi có backend (`/worklist`, `/records`...) và sẽ được viết lại theo `services`.
 - **Chưa kiểm hết trên máy thật:** phần lớn màn đã chạy qua `tsc` và `lint`. Đã mở trên Android Emulator và thấy hiển thị: các màn đăng nhập của ba vai trò, các màn đầu của bệnh nhân, và khoảng 40 màn admin (đăng nhập admin có 2FA, bốn tab, các màn danh sách, chi tiết, cấu hình, HIS, xuất dữ liệu). **Chưa kiểm:** các luồng thao tác (xuất bản template, xử lý xung đột bản nháp, đồng bộ HIS, chặn PII, thử lại khi lỗi mạng), khai báo bệnh án nhánh A và B của bệnh nhân, nhiều màn bác sĩ, và việc đối chiếu giao diện admin với thiết kế từng màn. Có thể còn lỗi giao diện và logic.
 - **Chữ do agent soạn và giả định nghiệp vụ** (thang điểm UAS7, câu hỏi AAS7, ngưỡng cảnh báo nguy cơ cao, câu chữ pháp lý, thời hạn lưu nhật ký...) chưa được bác sĩ lâm sàng, BA và designer duyệt.
 - **Thanh chọn Bác sĩ / Bệnh nhân** ở màn đăng nhập không có trong thiết kế gốc, là phần thêm theo yêu cầu.
