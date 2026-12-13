@@ -207,7 +207,17 @@ async function loadHistory(): Promise<Uas7History> {
   for (const score of scores) {
     if (score.score_date != null) totals.set(score.score_date, scoreTotal(score));
   }
-  const list = cycles.map(fromBackendCycle).sort((a, b) => b.startDate.localeCompare(a.startDate));
+  // `eligible_day_count` only counts the scores tied to the cycle itself, so a day scored before the cycle was created does not
+  // count (BE-14). Count the scored days inside the cycle's dates instead, the same way the cycle screen does.
+  const list = cycles
+    .map(fromBackendCycle)
+    .map((cycle) => ({
+      ...cycle,
+      validDays: scores.filter(
+        (score) => score.score_date != null && score.score_date >= cycle.startDate && score.score_date <= cycle.endDate,
+      ).length,
+    }))
+    .sort((a, b) => b.startDate.localeCompare(a.startDate));
   return {
     points: buildPoints(totals, startOfDay(new Date())),
     cycles: list,
@@ -231,27 +241,49 @@ async function createCycleOnBackend(startDate: string): Promise<Uas7Cycle> {
 }
 
 async function loadCycleDetail(id: string): Promise<Uas7CycleDetail> {
-  const detail = await uas7Service.getUas7CycleDetail({ params: { id } });
+  const [detail, patientScores] = await Promise.all([
+    uas7Service.getUas7CycleDetail({ params: { id } }),
+    scoresOfPatient(),
+  ]);
   const entries = new Map<string, DiaryEntry>();
   const totals = new Map<string, number>();
-  for (const log of detail.logs ?? []) {
-    if (log.score_date == null) continue;
+  const addLog = (log: Uas7ScoreResponse) => {
+    if (log.score_date == null) return;
     entries.set(log.score_date, { papules: toRating(log.hss_score), itch: toRating(log.iss_score) });
     totals.set(log.score_date, scoreTotal(log));
+  };
+  for (const log of detail.logs ?? []) addLog(log);
+  // The backend ties a score to the cycle that was running when it was written, and a day has only one score. A day scored
+  // before this cycle was created (for example in a cycle that was then cancelled) is not among this cycle's logs, but it is
+  // still the patient's score for that date, so it is shown here too (BE-14).
+  const start = detail.start_date ?? '';
+  const end = detail.end_date ?? '';
+  for (const log of patientScores) {
+    if (log.score_date != null && log.score_date >= start && log.score_date <= end && !entries.has(log.score_date)) {
+      addLog(log);
+    }
   }
   const cycle = fromBackendCycle({ ...detail, cycle_id: detail.cycle_id ?? id });
-  return buildDetail(cycle, entries, totals, startOfDay(new Date()));
+  const built = buildDetail(cycle, entries, totals, startOfDay(new Date()));
+  // `eligible_day_count` only counts this cycle's own logs: count the days shown instead.
+  built.cycle = { ...built.cycle, validDays: built.days.filter((day) => day.entry != null).length };
+  return built;
 }
 
-async function findLogId(cycleId: string, date: string): Promise<string | null> {
-  const detail = await uas7Service.getUas7CycleDetail({ params: { id: cycleId } });
-  const log = (detail.logs ?? []).find((item) => item.score_date === date);
+async function scoresOfPatient(): Promise<Uas7ScoreResponse[]> {
+  // No from_date / to_date (BE-11).
+  return uas7Service.getUas7ScoresByPatient({ params: { patient_id: patientId() } });
+}
+
+/** The id of the patient's score for `date`, whichever cycle it belongs to (a day has one score only). */
+async function findLogId(date: string): Promise<string | null> {
+  const log = (await scoresOfPatient()).find((item) => item.score_date === date);
   return log?.uas7_id == null ? null : String(log.uas7_id);
 }
 
 async function saveDayOnBackend(cycleId: string, date: string, entry: DiaryEntry): Promise<Uas7CycleDetail> {
   const body = { hss_score: entry.papules, iss_score: entry.itch };
-  const existingId = await findLogId(cycleId, date);
+  const existingId = await findLogId(date);
   if (existingId != null) {
     await uas7Service.updateDailyScore({ params: { uas7_score_id: Number(existingId) }, body });
     return loadCycleDetail(cycleId);
@@ -275,7 +307,7 @@ async function saveDayOnBackend(cycleId: string, date: string, entry: DiaryEntry
       throw error;
     }
     // The day was scored elsewhere meanwhile: read again and update it instead.
-    const id = await findLogId(cycleId, date);
+    const id = await findLogId(date);
     if (id == null) {
       throw error;
     }
