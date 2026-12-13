@@ -1,10 +1,13 @@
 import { getSavedDraft } from '@/patient/api/intake';
-import { dayPoints, scoreLevel, type DayKey, type DiaryEntry } from '@/patient/logic/uas7';
-import { getApiBaseUrl } from '@/shared/api/client';
+import { DAY_KEYS, dayPoints, scoreLevel, type DayKey, type DiaryEntry, type Rating } from '@/patient/logic/uas7';
+import { ApiError, getApiBaseUrl } from '@/shared/api/client';
+import type { Uas7EligibilityResponse, Uas7ScoreResponse } from '@/shared/api/generated/schema';
 import * as profileService from '@/shared/api/services/profile';
+import * as uas7Service from '@/shared/api/services/uas7';
+import { getCurrentSession } from '@/shared/auth/session';
 
-// ASSUMPTION (blocker B2): the backend contract is not published yet, so this module is mock-only like `patient-intake.ts`.
-// Fictional data only. The weekly UAS7 score is computed by the backend in the real product; the mock keeps a score that the
+// With EXPO_PUBLIC_API_URL the UAS7 diary (getDiaryWeek, saveDiaryDay) and the profile read the backend; everything else
+// here is still mock. Without the URL the module is mock-only: fictional data, and the mock keeps a weekly score that the
 // "server" owns and moves it by the points of the day that is saved.
 
 export type PreviousWeek = {
@@ -76,17 +79,208 @@ function snapshot(): DiaryWeek {
 }
 
 export async function getDiaryWeek(): Promise<DiaryWeek> {
+  if (getApiBaseUrl()) {
+    return loadDiaryWeek();
+  }
   await wait(MOCK_LATENCY_MS);
   return snapshot();
 }
 
 /** Stores one day (today, or a missed day filled in afterwards) and returns the week with the score moved by its points. */
 export async function saveDiaryDay(day: DayKey, entry: DiaryEntry): Promise<DiaryWeek> {
+  if (getApiBaseUrl()) {
+    return saveDiaryDayToBackend(day, entry);
+  }
   await wait(MOCK_LATENCY_MS);
   const before = week.entries[day];
   week.score += dayPoints(entry) - (before ? dayPoints(before) : 0);
   week.entries[day] = entry;
   return snapshot();
+}
+
+// ---- UAS7 với backend (task 1.5) ----
+
+/** What the diary screens show while the patient has no chronic record to score against. */
+export const NO_CHRONIC_RECORD_MESSAGE = 'Bạn chưa có hồ sơ theo dõi mày đay mạn. Bác sĩ sẽ tạo hồ sơ sau lần khám.';
+
+/** The patient has no active chronic (MAN) record yet, so the backend refuses UAS7 (9994 UAS7_NO_ACTIVE_RECORD). */
+export class NoChronicRecordError extends ApiError {
+  constructor(source: ApiError) {
+    super(source.message, source.status, source.code, source.errorKey);
+    this.name = 'NoChronicRecordError';
+  }
+}
+
+export function isNoChronicRecordError(error: unknown): error is NoChronicRecordError {
+  return error instanceof NoChronicRecordError;
+}
+
+const NO_ACTIVE_RECORD_KEY = 'UAS7_NO_ACTIVE_RECORD';
+const ALREADY_SCORED_KEY = 'UAS7_RECORD_ALREADY_EXISTS_TODAY';
+/**
+ * A missed day before the start of the active 7-day cycle: the backend would open a new cycle for it, which overlaps the
+ * active one (BE-12). Its own message speaks of cycles, so the diary says it in the patient's words.
+ */
+const OVERLAPPING_CYCLE_KEY = 'UAS7_OVERLAPPING_CYCLE';
+const OVERLAPPING_CYCLE_MESSAGE = 'Ngày này nằm trước chu kỳ theo dõi hiện tại nên chưa điền bù được.';
+
+function isNoActiveRecord(error: unknown): error is ApiError {
+  return error instanceof ApiError && (error.errorKey === NO_ACTIVE_RECORD_KEY || error.code === '9994');
+}
+
+/** 'YYYY-MM-DD' of the phone's own calendar day. Not `toISOString()`, which is UTC and can move to another day. */
+export function ymd(date: Date): string {
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+function addDays(date: Date, days: number): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+}
+
+/** Monday 00:00 (phone time) of the week that holds `date`. */
+export function mondayOf(date: Date): Date {
+  const fromMonday = (date.getDay() + 6) % 7;
+  return addDays(date, -fromMonday);
+}
+
+function dayMonth(date: Date): string {
+  return `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}`;
+}
+
+/** "06–12/10" inside one month, "29/09–05/10" across two. */
+export function weekRange(monday: Date): string {
+  const sunday = addDays(monday, 6);
+  if (monday.getMonth() === sunday.getMonth()) {
+    return `${String(monday.getDate()).padStart(2, '0')}–${dayMonth(sunday)}`;
+  }
+  return `${dayMonth(monday)}–${dayMonth(sunday)}`;
+}
+
+/** How many earlier weeks "Các tuần trước" reads. */
+const PREVIOUS_WEEK_COUNT = 4;
+
+/** `score_date` -> `uas7_id` of the scores read last, so saving a day knows whether to create or update it. */
+let scoreIds = new Map<string, string>();
+/** `active_record_id` of the last eligibility check: the record a new score belongs to. */
+let activeRecordId: number | null = null;
+
+function patientId(): string {
+  const personId = getCurrentSession()?.personId;
+  if (personId == null) {
+    throw new ApiError('Phiên đăng nhập không có mã bệnh nhân. Hãy đăng nhập lại.');
+  }
+  return String(personId);
+}
+
+async function loadDiaryWeek(now: Date = new Date()): Promise<DiaryWeek> {
+  let eligibility: Uas7EligibilityResponse;
+  try {
+    eligibility = await uas7Service.checkUas7Eligibility();
+  } catch (error) {
+    throw isNoActiveRecord(error) ? new NoChronicRecordError(error) : error;
+  }
+  activeRecordId = eligibility.active_record_id == null ? null : Number(eligibility.active_record_id);
+
+  // TODO(BE-11): send `from_date` = Monday 4 weeks back and `to_date` = this Sunday once the backend accepts them. Today any
+  // date filter answers 1005, so the whole list is read; toDiaryWeek only looks at the 5 weeks it needs.
+  const monday = mondayOf(now);
+  const scores = await uas7Service.getUas7ScoresByPatient({ params: { patient_id: patientId() } });
+  return toDiaryWeek(scores, monday, now);
+}
+
+function toDiaryWeek(scores: Uas7ScoreResponse[], monday: Date, now: Date): DiaryWeek {
+  const ids = new Map<string, string>();
+  const byDate = new Map<string, Uas7ScoreResponse>();
+  for (const score of scores) {
+    if (score.score_date == null) continue;
+    byDate.set(score.score_date, score);
+    if (score.uas7_id != null) ids.set(score.score_date, String(score.uas7_id));
+  }
+  scoreIds = ids;
+
+  const entries: Partial<Record<DayKey, DiaryEntry>> = {};
+  let total = 0;
+  DAY_KEYS.forEach((key, index) => {
+    const score = byDate.get(ymd(addDays(monday, index)));
+    if (!score) return;
+    entries[key] = { papules: toRating(score.hss_score), itch: toRating(score.iss_score) };
+    total += score.total_score ?? 0;
+  });
+
+  const previousWeeks: PreviousWeek[] = [];
+  for (let back = 1; back <= PREVIOUS_WEEK_COUNT; back++) {
+    const start = addDays(monday, -7 * back);
+    let sum = 0;
+    let count = 0;
+    for (let index = 0; index < 7; index++) {
+      const score = byDate.get(ymd(addDays(start, index)));
+      if (score) {
+        sum += score.total_score ?? 0;
+        count++;
+      }
+    }
+    if (count > 0) {
+      previousWeeks.push({ range: weekRange(start), levelLabel: scoreLevel(sum), score: sum });
+    }
+  }
+
+  const todayIndex = (now.getDay() + 6) % 7;
+  const lesionType = getSavedDraft()?.lesionType;
+  return {
+    weekLabel: weekRange(monday),
+    dayNumber: todayIndex + 1,
+    todayIndex,
+    entries,
+    score: total,
+    levelLabel: scoreLevel(total),
+    sentToDoctor: true,
+    previousWeeks,
+    aas7Enabled: lesionType === 'angioedema' || lesionType === 'both',
+  };
+}
+
+function toRating(value: number | undefined): Rating {
+  const rating = Math.min(3, Math.max(0, Math.round(value ?? 0)));
+  return rating as Rating;
+}
+
+async function saveDiaryDayToBackend(day: DayKey, entry: DiaryEntry): Promise<DiaryWeek> {
+  if (activeRecordId == null) {
+    // Saving straight after a cold start: read the week first, which also checks the patient has a MAN record.
+    await loadDiaryWeek();
+  }
+  const date = ymd(addDays(mondayOf(new Date()), DAY_KEYS.indexOf(day)));
+  const body = { hss_score: entry.papules, iss_score: entry.itch };
+
+  const existingId = scoreIds.get(date);
+  if (existingId != null) {
+    await uas7Service.updateDailyScore({ params: { uas7_score_id: Number(existingId) }, body });
+    return loadDiaryWeek();
+  }
+
+  try {
+    await uas7Service.createUas7Score({ body: { record_id: activeRecordId ?? undefined, date, ...body } });
+  } catch (error) {
+    if (isNoActiveRecord(error)) {
+      throw new NoChronicRecordError(error);
+    }
+    if (error instanceof ApiError && error.errorKey === OVERLAPPING_CYCLE_KEY) {
+      throw new ApiError(OVERLAPPING_CYCLE_MESSAGE, error.status, error.code, error.errorKey);
+    }
+    if (!(error instanceof ApiError) || error.errorKey !== ALREADY_SCORED_KEY) {
+      throw error;
+    }
+    // The day was scored elsewhere (another phone, or the list was stale): read again and update it instead.
+    await loadDiaryWeek();
+    const id = scoreIds.get(date);
+    if (id == null) {
+      throw error;
+    }
+    await uas7Service.updateDailyScore({ params: { uas7_score_id: Number(id) }, body });
+  }
+  return loadDiaryWeek();
 }
 
 export type TodayOverview = {

@@ -4,7 +4,14 @@ import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { getDiaryWeek, getTodayOverview, type DiaryWeek, type TodayOverview } from '@/patient/api/home';
+import {
+  getDiaryWeek,
+  getTodayOverview,
+  isNoChronicRecordError,
+  NO_CHRONIC_RECORD_MESSAGE,
+  type DiaryWeek,
+  type TodayOverview,
+} from '@/patient/api/home';
 import { getRecordBranch } from '@/patient/api/record';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { AntIcon } from '@/shared/components/icons/ant-icon';
@@ -49,12 +56,21 @@ export default function TodayScreen() {
   const [week, setWeek] = useState<DiaryWeek | null>(null);
   const [overview, setOverview] = useState<TodayOverview | null>(null);
   const [failed, setFailed] = useState(false);
+  /** No chronic (MAN) record yet: the diary card gives way to a note, the rest of the tab still shows. */
+  const [noRecord, setNoRecord] = useState(false);
 
   const load = useCallback(() => {
     setFailed(false);
-    Promise.all([getDiaryWeek(), getTodayOverview()])
+    const diary = getDiaryWeek().catch((error: unknown) => {
+      if (isNoChronicRecordError(error)) {
+        return null;
+      }
+      throw error;
+    });
+    Promise.all([diary, getTodayOverview()])
       .then(([nextWeek, nextOverview]) => {
         setWeek(nextWeek);
+        setNoRecord(nextWeek === null);
         setOverview(nextOverview);
       })
       .catch(() => setFailed(true));
@@ -104,6 +120,15 @@ export default function TodayScreen() {
           </View>
         ) : null}
 
+        {noRecord ? (
+          <View style={styles.failed}>
+            <ThemedText style={styles.failedTitle}>Nhật ký UAS7</ThemedText>
+            <ThemedText themeColor="textSecondary" style={styles.failedText}>
+              {NO_CHRONIC_RECORD_MESSAGE}
+            </ThemedText>
+          </View>
+        ) : null}
+
         {week ? (
           <View style={styles.hero}>
             <View pointerEvents="none" style={styles.heroClip}>
@@ -135,7 +160,7 @@ export default function TodayScreen() {
           </View>
         ) : null}
 
-        {week && overview ? (
+        {overview && (week || noRecord) ? (
           <View style={styles.todos}>
             <ThemedText accessibilityRole="header" style={styles.todosTitle}>
               Việc cần làm
@@ -170,7 +195,7 @@ export default function TodayScreen() {
               subtitle={overview.appointmentLine}
               onPress={() => router.push('/appointment')}
             />
-            {week.aas7Enabled ? (
+            {week?.aas7Enabled ? (
               <TodoCard
                 icon="FormOutlined"
                 title="Nhật ký AAS7"
