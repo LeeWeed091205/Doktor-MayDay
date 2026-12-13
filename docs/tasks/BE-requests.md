@@ -1,0 +1,70 @@
+# Việc cần backend làm
+
+Gửi file này cho người làm BE. FE ghi thêm vào đây khi gặp việc mới. Mỗi mục ghi: việc gì, chặn task nào, đã thử thế nào.
+
+| Mã | Việc | Chặn task | Trạng thái |
+|---|---|---|---|
+| BE-1 | CORS cho bản web | thử trên web | chưa |
+| BE-2 | Danh sách có `keyword` rỗng trả 1005 | 2.x, 5.x | chưa |
+| BE-3 | API tìm bệnh nhân cho bác sĩ (gap #1) | 3.1, cả giai đoạn 3 | chưa |
+| BE-4 | API "hồ sơ của tôi" cho bệnh nhân (gap #4) | 4.2 | chưa |
+| BE-5 | Thông báo (gap #9); AAS7, PROMs, mức độ hoạt động (gap #8) | thông báo, `/diary/aas7`, D6d | chưa |
+| BE-6 | Hồ sơ nhân viên thiếu khoa, chức danh, mã nhân viên, email | 1.1 (một phần) | chưa |
+| BE-7 | Seed quyền và gán quyền cho vai trò | 2.1 (thử ma trận quyền) | chưa |
+| BE-8 | Bệnh nhân có được ghi khai báo bệnh án không | 4.3, 1.6 (phần khai báo) | chưa |
+| BE-9 | 2FA cho admin (nếu design bắt buộc) | 0.4 | chưa |
+
+---
+
+### BE-1. CORS
+
+Preflight trả 200 nhưng không có `Access-Control-Allow-Origin`, nên trình duyệt chặn Expo web. App native thì không bị.
+
+Cần một `CorsConfigurationSource`. Môi trường dev cho phép `http://localhost:8081`, các method `GET POST PUT DELETE OPTIONS` và header `Authorization, Content-Type`.
+
+### BE-2. `keyword` rỗng làm hỏng truy vấn danh sách
+
+Gọi không kèm `keyword`, hoặc `keyword=` rỗng, thì trả `1005 UNKNOWN_ERROR`. Log:
+
+```
+ERROR: function lower(bytea) does not exist
+... where (? is null or lower(p2_0.ho_ten) like lower(('%'||?||'%')) ...
+```
+
+- Nguyên nhân: Hibernate bind tham số `null` thành `bytea`, nên Postgres không chạy được `LOWER(...)`.
+- Repository bị lỗi: `BranchRepository`, `EmployeeRepository`, `PatientRepository`, `PermissionRepository`, `PersonRepository`, `RoleRepository`, `UserAccountRepository`. Tức là các endpoint `/admin/users|staff|persons|patients`, `/roles`, `/permissions` (lỗi cả khi thiếu `permission_group`) và `/branches`.
+- Sửa: ép kiểu tham số, ví dụ `LOWER(CONCAT('%', CAST(:keyword AS string), '%'))` hoặc `COALESCE(:keyword, '')`. Cách khác: service đổi `keyword` rỗng thành `""` thay vì `null`.
+- Thử lại: `GET /api/v1/admin/patients` (token admin, không có query) phải trả 1000.
+
+### BE-3. Tìm bệnh nhân cho bác sĩ (gap #1)
+
+Hiện chỉ có `/admin/patients/**`, mà bác sĩ gọi thì nhận 1009 `ADMIN_ROLE_REQUIRED`. Tab Bệnh nhân và luồng tạo hồ sơ của bác sĩ cần:
+- `GET /patients?keyword=&page=&page_size=` (tìm theo tên, SĐT, mã HIS);
+- `GET /patients/{id}`;
+- có thể thêm `POST /patients` để bác sĩ tạo bệnh nhân mới.
+
+### BE-4. "Hồ sơ của tôi" (gap #4)
+
+Bệnh nhân gọi `GET /medical-records` thì nhận 1009. `GET /patients/{id}/medical-records/history` chỉ trả hồ sơ đã có phiên khám, nên hồ sơ mới tạo không hiện. Cần một API liệt kê mọi hồ sơ của bệnh nhân đang đăng nhập.
+
+### BE-5. Thông báo, AAS7, PROMs, mức độ hoạt động
+
+- `NotificationController` nằm ở nhánh `feat/api-100-103-notifications`, chưa có trong repo này.
+- AAS7, PROMs và activity mới có entity, chưa có controller, dù sheet ghi Done.
+- Cho FE biết ngày dự kiến để xếp task.
+
+### BE-6. Hồ sơ nhân viên
+
+`GET /profile/employee` chỉ trả `{person_id, branch_id}`. Màn cá nhân bác sĩ (theo design) có khoa/phòng, chức danh, mã nhân viên, email. Cần BE trả thêm, hoặc team chốt bỏ các dòng đó.
+
+### BE-7. Dữ liệu quyền
+
+DB sau khi seed chỉ có 2 quyền (`quyenhan`), và `vaitroquyenhan` không có dòng nào. Ma trận quyền (A7) không có gì để hiển thị. Cần seed đủ danh mục quyền và quyền mặc định cho từng vai trò.
+
+### BE-8. Bệnh nhân khai báo bệnh án
+
+App bệnh nhân có luồng tự khai báo (`/intake/*`, `/record/step`), nhưng BE chỉ cho bệnh nhân **xem** hồ sơ. Cần chốt: BE mở API ghi cho bệnh nhân, hay bỏ luồng này khỏi app.
+
+### BE-9. 2FA admin
+
+BE không có 2FA. FE đang bỏ qua bước 2FA khi có BE, còn mock vẫn giữ. Nếu design bắt buộc 2FA thì BE phải làm.

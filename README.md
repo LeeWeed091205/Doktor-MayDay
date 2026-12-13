@@ -100,6 +100,10 @@ Tài khoản khi chạy với backend:
 - `src/shared/api/services/`: mỗi endpoint của backend là một hàm (sinh ra, **không sửa tay**), comment ghi mã API trong sheet. `tsc` báo lỗi nếu gọi sai path, method, tham số hoặc body.
 - `src/<vai trò>/api/`: nơi màn hình gọi tới. Giữ mock khi chưa có URL, gọi `services` khi có, và đổi tên trường snake_case của backend sang type của app.
 
+Xem một API nhận gì và trả gì mà không phải đọc cả `schema.ts`: `npm run -s api:show -- PROFILE_PERSON_GET`. Tham số nhận mã API, tên hàm, path, tên DTO hoặc một từ khoá.
+
+Việc còn lại của quá trình nối backend, chia theo task cho từng người: [docs/tasks/README.md](docs/tasks/README.md).
+
 Khi backend đổi API: chạy backend rồi `npm run api:fetch && npm run api:types`, sau đó `npx tsc --noEmit` để xem chỗ nào phải sửa. Đối chiếu sheet đặc tả với backend: `python scripts/api/check-spec.py "API Design - IT4788.xlsx"` (cần `pip install openpyxl`; ghi báo cáo vào `.planning/api-contract-check.md`).
 
 ## Tài khoản và mã giả lập
