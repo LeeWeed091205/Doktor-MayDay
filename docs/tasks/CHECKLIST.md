@@ -212,8 +212,8 @@ Thử app trên máy ảo: đăng nhập, mở vài màn của cả 3 vai trò.
   ```
 
 - [x] **3.4a Chi tiết hồ sơ** (D3). 2 điểm · Người làm: NguyenDucManh
-- [ ] **3.4b Form bệnh án CAP** (D4: chẩn đoán cấp, nhiễm trùng, tiền sử, dị ứng). 2 điểm · Người làm: ______
-- [ ] **3.4c Form bệnh án MAN** (D4: chẩn đoán mạn, các đợt trước, tiền sử, dị ứng). 2 điểm · Người làm: ______
+- [x] **3.4b Form bệnh án CAP** (D4: chẩn đoán cấp, nhiễm trùng, tiền sử, dị ứng). 2 điểm · Người làm: NguyenDucManh
+- [x] **3.4c Form bệnh án MAN** (D4: chẩn đoán mạn, các đợt trước, tiền sử, dị ứng). 2 điểm · Người làm: NguyenDucManh
   3.4a làm trước, và để sẵn tab "Phiên khám" và "Tệp" (nội dung rỗng) cho làn K gắn vào.
   Một prompt cho mỗi phần (thay a, b, c):
   ```

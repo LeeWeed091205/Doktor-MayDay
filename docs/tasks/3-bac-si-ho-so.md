@@ -107,6 +107,15 @@ Route đã có: `/medical-record/new` (D2, đang là màn chờ của task 3.3) 
 - Ngày: `src/doctor/components/medical-record/dates.ts` đổi "DD/MM/YYYY" qua lại với dạng của BE.
 - BE không chặn sửa hồ sơ đã đóng; FE tự khoá. Chi tiết hồ sơ của BE thiếu tên bệnh nhân (BE-10): khi mở D3, truyền tên qua `Routes.doctor.medicalRecord(id, patientName)`.
 
+**3.4b và 3.4c đã làm.** Màn D4 `src/doctor/pages/medical-record/clinical.tsx`: mỗi phần một thẻ, nút "Lưu phần này" riêng.
+- Field của 6 phần khai báo dạng bảng trong `src/doctor/api/record-sections.ts` (tên field request và response được `tsc` kiểm theo type sinh ra). Một component `section-form.tsx` vẽ mọi phần. Sửa hay thêm field thì sửa bảng, không sửa form.
+- Upsert **ghi đè cả phần**: field không gửi thành null. Form luôn gửi đủ; field bị ẩn theo điều kiện thì gửi null (ví dụ "ghi rõ" khi chưa chọn "Có").
+- Thời gian của chẩn đoán cấp là ISO 8601 ("PT2H", "P3D"; BE trả "P3D" thành "PT72H"). Form cho nhập số + phút/giờ/ngày.
+- **Cần chốt với design** (đang là giả định, ghi `ASSUMPTION` trong code):
+  - đơn vị các số thời gian BE không ghi: nhiễm trùng tính theo ngày, tiếp xúc dị nguyên tính theo giờ, đợt gần nhất (MAN) tính theo tháng;
+  - BE không kiểm giá trị của `tien_su_benh_nen_*` (chẩn đoán cấp): đang dùng `CO/KHONG/KHONG_RO` như tiền sử bản thân; `nhom_yeu_to_nghi_ngo` đang dùng 4 nhóm Thức ăn, Thuốc, Côn trùng, Khác;
+  - điều kiện hiện field: thể cảm ứng chỉ hiện khi chẩn đoán có CIndU, phân nhóm CSU khi có CSU, chi tiết các đợt trước khi "Đã từng có đợt tương tự" = Có.
+
 ## 3.5 D5 Danh sách phiên khám và D6 Tổng quan phiên khám
 
 **Phụ thuộc:** 3.4, có ít nhất một phòng khám.
