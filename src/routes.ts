@@ -53,6 +53,10 @@ export const Routes = {
     /** D4; `section` is the part to open first (a RecordSectionKey of src/doctor/api/medical-records.ts). */
     medicalRecordClinical: (id: string, section?: string) =>
       (section ? `/medical-record/${id}/clinical?section=${section}` : `/medical-record/${id}/clinical`) as Href,
+    /** D5 "Tạo phiên khám" of a record (task 3.5). */
+    newExam: (recordId: string) => `/medical-record/${recordId}/exams/new` as Href,
+    /** D6, one exam session of a record (task 3.5); its parts D6a–D6g hang under it. */
+    exam: (recordId: string, examId: string) => `/medical-record/${recordId}/exams/${examId}` as Href,
   },
   patient: {
     welcome: '/welcome',

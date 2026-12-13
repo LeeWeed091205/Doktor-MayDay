@@ -244,7 +244,7 @@ Làn này làm phần trong một lần khám: tạo phiên, rồi các tab nh�
   Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, báo cáo theo mục 6 của RULES.
   ```
 
-- [ ] **3.5 Phiên khám: danh sách và tổng quan** (D5, D6). 2 điểm · Người làm: ______
+- [ ] **3.5 Phiên khám: danh sách và tổng quan** (D5, D6). 2 điểm · Người làm: lycalm
   Cần 3.4a (màn chi tiết hồ sơ có sẵn tab "Phiên khám" để gắn vào) và có phòng khám (5.1).
 - [ ] **3.6 Tab khám lâm sàng, sinh tồn, chi tiết tổn thương** (D6a–c). 3 điểm · Người làm: ______
 - [ ] **3.7 Tab cận lâm sàng, test kích thích, đơn thuốc** (D6e–g). 3 điểm · Người làm: ______
