@@ -49,3 +49,6 @@ example
 # stray files
 *.stackdump
 .playwright-mcp/
+
+# backend/ uses the Java package com.example, which the "example" rule above would hide
+!backend/**/example/

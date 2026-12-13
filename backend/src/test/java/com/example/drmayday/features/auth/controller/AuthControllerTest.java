@@ -1,0 +1,640 @@
+package com.example.drmayday.features.auth.controller;
+
+import com.example.drmayday.common.exception.AppException;
+import com.example.drmayday.common.exception.ErrorCode;
+import com.example.drmayday.common.exception.GlobalExceptionHandler;
+import com.example.drmayday.features.auth.dto.ChangePasswordRequest;
+import com.example.drmayday.features.auth.dto.ForgotPasswordRequest;
+import com.example.drmayday.features.auth.dto.LoginRequest;
+import com.example.drmayday.features.auth.dto.LoginResponse;
+import com.example.drmayday.features.auth.dto.RefreshTokenRequest;
+import com.example.drmayday.features.auth.dto.RegisterPatientRequest;
+import com.example.drmayday.features.auth.dto.RegisterPatientResponse;
+import com.example.drmayday.features.auth.dto.ResetPasswordRequest;
+import com.example.drmayday.features.auth.service.AuthService;
+import com.example.drmayday.features.auth.service.PatientRegistrationService;
+import com.example.drmayday.features.security.JwtAuthenticationFilter;
+import com.example.drmayday.features.security.SecurityConfig;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.FilterType;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+import static org.hamcrest.Matchers.matchesPattern;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@WebMvcTest(
+        controllers = AuthController.class,
+        excludeFilters = @ComponentScan.Filter(
+                type = FilterType.ASSIGNABLE_TYPE,
+                classes = {JwtAuthenticationFilter.class, SecurityConfig.class}))
+@Import(AuthControllerTest.TestWebConfiguration.class)
+class AuthControllerTest {
+
+    @TestConfiguration(proxyBeanMethods = false)
+    @EnableWebSecurity
+    @Import({AuthController.class, GlobalExceptionHandler.class})
+    static class TestWebConfiguration {
+
+        @Bean
+        SecurityFilterChain testSecurityFilterChain(HttpSecurity http) throws Exception {
+            return http
+                    .csrf(csrf -> csrf.disable())
+                    .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
+                    .build();
+        }
+    }
+
+    private static final String BASE_URL = "/api/v1/auth";
+    private static final String PHONE = "0912345678";
+    private static final String BEARER_TOKEN = "Bearer test-token";
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockitoBean
+    private AuthService authService;
+
+    @MockitoBean
+    private PatientRegistrationService patientRegistrationService;
+
+    @Nested
+    @DisplayName("AUTH_REGISTER_PATIENT")
+    class RegisterPatientTests {
+
+        private static final String VALID_BODY = """
+                {"full_name":"Nguyễn Văn A","phone_number":"0912345678","username":"patient.a",
+                 "password":"Secret123","confirm_password":"Secret123",
+                 "date_of_birth":"1990-01-02","gender":"Nam"}
+                """;
+
+        @Test
+        @DisplayName("[Happy Path] Valid sign-up — returns 201 with the created patient account")
+        void registerPatient_validRequest_returnsCreated() throws Exception {
+            when(patientRegistrationService.registerPatient(any(RegisterPatientRequest.class)))
+                    .thenReturn(new RegisterPatientResponse(7L, 42L, "patient.a", "Nguyễn Văn A", PHONE,
+                            "benh_nhan", true, null));
+
+            mockMvc.perform(post(BASE_URL + "/register")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(VALID_BODY))
+                    .andExpect(status().isCreated())
+                    .andExpect(jsonPath("$.code").value("1000"))
+                    .andExpect(jsonPath("$.data.user_id").value(7))
+                    .andExpect(jsonPath("$.data.person_id").value(42))
+                    .andExpect(jsonPath("$.data.role_name").value("benh_nhan"))
+                    .andExpect(jsonPath("$.data.access_token").doesNotExist());
+        }
+
+        @Test
+        @DisplayName("[Alternate Path] Client sends a staff role — role fields are ignored by the request DTO")
+        void registerPatient_roleSupplied_isIgnored() throws Exception {
+            when(patientRegistrationService.registerPatient(any(RegisterPatientRequest.class)))
+                    .thenReturn(new RegisterPatientResponse(7L, 42L, "patient.a", "Nguyễn Văn A", PHONE,
+                            "benh_nhan", true, null));
+
+            mockMvc.perform(post(BASE_URL + "/register")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"full_name":"Nguyễn Văn A","phone_number":"0912345678","username":"patient.a",
+                                     "password":"Secret123","confirm_password":"Secret123",
+                                     "role_id":2,"role_name":"bac_si"}
+                                    """))
+                    .andExpect(status().isCreated())
+                    .andExpect(jsonPath("$.data.role_name").value("benh_nhan"));
+        }
+
+        @Test
+        @DisplayName("[Unhappy Path] Missing username — returns 400 without calling the service")
+        void registerPatient_missingUsername_returnsBadRequest() throws Exception {
+            mockMvc.perform(post(BASE_URL + "/register")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"full_name":"Nguyễn Văn A","phone_number":"0912345678",
+                                     "password":"Secret123","confirm_password":"Secret123"}
+                                    """))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("1002"));
+
+            verify(patientRegistrationService, never()).registerPatient(any());
+        }
+
+        @Test
+        @DisplayName("[Unhappy Path] Invalid phone and too-short password — returns 400 without calling the service")
+        void registerPatient_invalidValues_returnsBadRequest() throws Exception {
+            mockMvc.perform(post(BASE_URL + "/register")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"full_name":"Nguyễn Văn A","phone_number":"09123","username":"patient.a",
+                                     "password":"123","confirm_password":"123"}
+                                    """))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("1004"));
+
+            verify(patientRegistrationService, never()).registerPatient(any());
+        }
+
+        @Test
+        @DisplayName("[Unhappy Path] Username already exists — returns 409 conflict")
+        void registerPatient_duplicateUsername_returnsConflict() throws Exception {
+            when(patientRegistrationService.registerPatient(any(RegisterPatientRequest.class)))
+                    .thenThrow(new AppException(ErrorCode.USERNAME_ALREADY_EXISTS));
+
+            mockMvc.perform(post(BASE_URL + "/register")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(VALID_BODY))
+                    .andExpect(status().isConflict())
+                    .andExpect(jsonPath("$.code").value("9996"))
+                    .andExpect(jsonPath("$.data.error_key").value("USERNAME_ALREADY_EXISTS"));
+        }
+    }
+
+    @Nested
+    @DisplayName("AUTH_LOGIN")
+    class LoginTests {
+
+        @Test
+        @DisplayName("[Happy Path] Phone-number identifier — returns the expanded access-token response")
+        void login_validRequest_returnsTokenResponse() throws Exception {
+            when(authService.login(new LoginRequest(PHONE, "Password123!")))
+                    .thenReturn(new LoginResponse(
+                            "signed-token",
+                            "Bearer",
+                            3600,
+                            new LoginResponse.UserInfo(
+                                    42L, 9L, "test-user", "Test User", PHONE, 7L, "admin", true)
+                    ));
+
+            mockMvc.perform(post(BASE_URL + "/login")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"login_identifier":"0912345678","password":"Password123!"}
+                                    """))
+                    .andExpect(status().isOk())
+                    .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                    .andExpect(jsonPath("$.code").value("1000"))
+                    .andExpect(jsonPath("$.message").value("Thành công"))
+                    .andExpect(jsonPath("$.data.access_token").value("signed-token"))
+                    .andExpect(jsonPath("$.data.token_type").value("Bearer"))
+                    .andExpect(jsonPath("$.data.expires_in").value(3600))
+                    .andExpect(jsonPath("$.data.user.user_id").value(42))
+                    .andExpect(jsonPath("$.data.user.person_id").value(9))
+                    .andExpect(jsonPath("$.data.user.username").value("test-user"))
+                    .andExpect(jsonPath("$.data.user.full_name").value("Test User"))
+                    .andExpect(jsonPath("$.data.user.phone_number").value(PHONE))
+                    .andExpect(jsonPath("$.data.user.role_id").value(7))
+                    .andExpect(jsonPath("$.data.user.role_name").value("admin"))
+                    .andExpect(jsonPath("$.data.user.is_active").value(true));
+
+            verify(authService).login(new LoginRequest(PHONE, "Password123!"));
+        }
+
+        @Test
+        @DisplayName("[Alternate Path] Username identifier — accepts a username request")
+        void login_usernameIdentifier_acceptsRequest() throws Exception {
+            when(authService.login(new LoginRequest("test-user", "Password123!")))
+                    .thenReturn(new LoginResponse("signed-token", "Bearer", 3600, null));
+
+            mockMvc.perform(post(BASE_URL + "/login")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"login_identifier":"test-user","password":"Password123!"}
+                                    """))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.access_token").value("signed-token"));
+
+            verify(authService).login(new LoginRequest("test-user", "Password123!"));
+        }
+
+        @Test
+        @DisplayName("[Unhappy Path] Missing login identifier — returns required parameter error")
+        void login_missingIdentifier_returnsRequiredParameterError() throws Exception {
+            mockMvc.perform(post(BASE_URL + "/login")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"password":"Password123!"}
+                                    """))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("1002"))
+                    .andExpect(jsonPath("$.message").value("Parameter is not enough"))
+                    .andExpect(jsonPath("$.data.error_key").value("MISSING_REQUIRED_PARAMETER"))
+                    .andExpect(jsonPath("$.data.detail").value("Thiếu tham số bắt buộc"));
+
+            verify(authService, never()).login(any(LoginRequest.class));
+        }
+
+        @Test
+        @DisplayName("[Unhappy Path] Missing password — returns required parameter error")
+        void login_missingPassword_returnsRequiredParameterError() throws Exception {
+            mockMvc.perform(post(BASE_URL + "/login")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"login_identifier":"0912345678"}
+                                    """))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("1002"))
+                    .andExpect(jsonPath("$.message").value("Parameter is not enough"))
+                    .andExpect(jsonPath("$.data.detail").value("Thiếu tham số bắt buộc"));
+
+            verify(authService, never()).login(any(LoginRequest.class));
+        }
+
+        @Test
+        @DisplayName("[Unhappy Path] Invalid credentials — returns generic authentication error")
+        void login_invalidCredentials_returnsGenericAuthenticationError() throws Exception {
+            when(authService.login(new LoginRequest(PHONE, "wrong-password")))
+                    .thenThrow(new AppException(ErrorCode.PASSWORD_INCORRECT));
+
+            mockMvc.perform(post(BASE_URL + "/login")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"login_identifier":"0912345678","password":"wrong-password"}
+                                    """))
+                    .andExpect(status().isUnauthorized())
+                    .andExpect(jsonPath("$.code").value("9995"));
+        }
+
+        @Test
+        @DisplayName("[Exception Path] Service throws unexpected exception — returns standard server error")
+        void login_serviceThrows_returnsStandardServerError() throws Exception {
+            when(authService.login(new LoginRequest(PHONE, "Password123!")))
+                    .thenThrow(new IllegalStateException("service unavailable"));
+
+            mockMvc.perform(post(BASE_URL + "/login")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"login_identifier":"0912345678","password":"Password123!"}
+                                    """))
+                    .andExpect(status().isInternalServerError())
+                    .andExpect(jsonPath("$.code").value("1005"))
+                    .andExpect(jsonPath("$.message").value("Unknown error."))
+                    .andExpect(jsonPath("$.data.error_key").value("UNKNOWN_ERROR"))
+                    .andExpect(jsonPath("$.data.detail").value(
+                            matchesPattern("^Lỗi không xác định \\(Mã tra cứu: [0-9a-f]{8}\\)$")));
+        }
+    }
+
+    @Nested
+    @DisplayName("AUTH_REFRESH_TOKEN")
+    class RefreshTokenTests {
+
+        @Test
+        @DisplayName("[Happy Path] Valid refresh token — returns new access and refresh tokens")
+        void refreshToken_valid_returnsNewTokens() throws Exception {
+            when(authService.refreshToken(new RefreshTokenRequest("refresh-token-1")))
+                    .thenReturn(new LoginResponse("new-access", "Bearer", 3600, "refresh-token-2", 604800,
+                            new LoginResponse.UserInfo(42L, 9L, "test-user", "Test User", PHONE, 7L, "admin", true)));
+
+            mockMvc.perform(post(BASE_URL + "/refresh-token")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"refresh_token\":\"refresh-token-1\"}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.code").value("1000"))
+                    .andExpect(jsonPath("$.data.access_token").value("new-access"))
+                    .andExpect(jsonPath("$.data.refresh_token").value("refresh-token-2"))
+                    .andExpect(jsonPath("$.data.refresh_expires_in").value(604800))
+                    .andExpect(jsonPath("$.data.user.user_id").value(42));
+        }
+
+        @Test
+        @DisplayName("[Unhappy Path] Missing refresh_token — returns 400 without calling the service")
+        void refreshToken_missingToken_returnsBadRequest() throws Exception {
+            mockMvc.perform(post(BASE_URL + "/refresh-token")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{}"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("1002"));
+
+            verify(authService, never()).refreshToken(any());
+        }
+
+        @Test
+        @DisplayName("[Unhappy Path] Invalid or reused refresh token — returns 401")
+        void refreshToken_invalidToken_returnsUnauthorized() throws Exception {
+            when(authService.refreshToken(any(RefreshTokenRequest.class)))
+                    .thenThrow(new AppException(ErrorCode.REFRESH_TOKEN_INVALID));
+
+            mockMvc.perform(post(BASE_URL + "/refresh-token")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"refresh_token\":\"used-token\"}"))
+                    .andExpect(status().isUnauthorized())
+                    .andExpect(jsonPath("$.code").value("9998"))
+                    .andExpect(jsonPath("$.data.error_key").value("REFRESH_TOKEN_INVALID"));
+        }
+    }
+
+    @Nested
+    @DisplayName("AUTH_LOGOUT")
+    class LogoutTests {
+
+        @Test
+        @DisplayName("[Happy Path] Authorization header provided — forwards header and returns success")
+        void logout_authorizationHeaderProvided_forwardsHeaderAndReturnsSuccess() throws Exception {
+            mockMvc.perform(post(BASE_URL + "/logout")
+                            .header("Authorization", BEARER_TOKEN))
+                    .andExpect(status().isOk())
+                    .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                    .andExpect(jsonPath("$.code").value("1000"))
+                    .andExpect(jsonPath("$.message").value("Đăng xuất thành công"))
+                    .andExpect(jsonPath("$.data").doesNotExist());
+
+            verify(authService).logout(BEARER_TOKEN, null);
+        }
+
+        @Test
+        @DisplayName("[Alternate Path] Refresh token in body — forwarded so it is revoked too")
+        void logout_refreshTokenInBody_forwardsRefreshToken() throws Exception {
+            mockMvc.perform(post(BASE_URL + "/logout")
+                            .header("Authorization", BEARER_TOKEN)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"refresh_token\":\"refresh-token-1\"}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.code").value("1000"));
+
+            verify(authService).logout(BEARER_TOKEN, "refresh-token-1");
+        }
+
+        @Test
+        @DisplayName("[Unhappy Path] Authorization header omitted — returns authentication error")
+        void logout_authorizationHeaderOmitted_returnsAuthenticationError() throws Exception {
+            doThrow(new AppException(ErrorCode.USER_NOT_AUTHENTICATED))
+                    .when(authService).logout(null, null);
+
+            mockMvc.perform(post(BASE_URL + "/logout"))
+                    .andExpect(status().isUnauthorized())
+                    .andExpect(jsonPath("$.code").value("9998"));
+
+            verify(authService).logout(null, null);
+        }
+
+        @Test
+        @DisplayName("[Exception Path] Service throws unexpected exception — returns standard server error")
+        void logout_serviceThrows_returnsStandardServerError() throws Exception {
+            doThrow(new IllegalStateException("service unavailable"))
+                    .when(authService).logout(BEARER_TOKEN, null);
+
+            mockMvc.perform(post(BASE_URL + "/logout")
+                            .header("Authorization", BEARER_TOKEN))
+                    .andExpect(status().isInternalServerError())
+                    .andExpect(jsonPath("$.code").value("1005"))
+                    .andExpect(jsonPath("$.message").value("Unknown error."))
+                    .andExpect(jsonPath("$.data.detail").value(
+                            matchesPattern("^Lỗi không xác định \\(Mã tra cứu: [0-9a-f]{8}\\)$")));
+        }
+    }
+
+    @Nested
+    @DisplayName("AUTH_FORGOT_PASSWORD")
+    class ForgotPasswordTests {
+
+        @Test
+        @DisplayName("[Happy Path] Valid phone — returns recovery confirmation")
+        void forgotPassword_validPhone_returnsRecoveryConfirmation() throws Exception {
+            mockMvc.perform(post(BASE_URL + "/forgot-password")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"phone_number":"0912345678"}
+                                    """))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.code").value("1000"))
+                    .andExpect(jsonPath("$.message").value("Đã gửi hướng dẫn khôi phục mật khẩu"))
+                    .andExpect(jsonPath("$.data").doesNotExist());
+
+            verify(authService).forgotPassword(new ForgotPasswordRequest(PHONE));
+        }
+
+        @Test
+        @DisplayName("[Unhappy Path] Invalid phone — returns validation error without service call")
+        void forgotPassword_invalidPhone_returnsValidationErrorWithoutServiceCall() throws Exception {
+            mockMvc.perform(post(BASE_URL + "/forgot-password")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"phone_number":"not-a-phone"}
+                                    """))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("1004"))
+                    .andExpect(jsonPath("$.message").value("Parameter value is invalid."))
+                    .andExpect(jsonPath("$.data.error_key").value("INVALID_PHONE_NUMBER_FORMAT"))
+                    .andExpect(jsonPath("$.data.detail").value("Định dạng số điện thoại không hợp lệ"));
+
+            verify(authService, never()).forgotPassword(any(ForgotPasswordRequest.class));
+        }
+
+        @Test
+        @DisplayName("[Alternate Path] Rate limit exceeded — returns too-many-requests response")
+        void forgotPassword_rateLimitExceeded_returnsTooManyRequests() throws Exception {
+            doThrow(new AppException(ErrorCode.PASSWORD_RESET_RATE_LIMIT_EXCEEDED))
+                    .when(authService).forgotPassword(new ForgotPasswordRequest(PHONE));
+
+            mockMvc.perform(post(BASE_URL + "/forgot-password")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"phone_number":"0912345678"}
+                                    """))
+                    .andExpect(status().isTooManyRequests())
+                    .andExpect(jsonPath("$.code").value("1010"));
+        }
+
+        @Test
+        @DisplayName("[Exception Path] Service throws unexpected exception — returns standard server error")
+        void forgotPassword_serviceThrows_returnsStandardServerError() throws Exception {
+            doThrow(new IllegalStateException("service unavailable"))
+                    .when(authService).forgotPassword(new ForgotPasswordRequest(PHONE));
+
+            mockMvc.perform(post(BASE_URL + "/forgot-password")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"phone_number":"0912345678"}
+                                    """))
+                    .andExpect(status().isInternalServerError())
+                    .andExpect(jsonPath("$.code").value("1005"));
+        }
+    }
+
+    @Nested
+    @DisplayName("AUTH_RESET_PASSWORD")
+    class ResetPasswordTests {
+
+        @Test
+        @DisplayName("[Happy Path] Valid reset payload — returns reset confirmation")
+        void resetPassword_validPayload_returnsResetConfirmation() throws Exception {
+            mockMvc.perform(post(BASE_URL + "/reset-password")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {
+                                      "phone_number":"0912345678",
+                                      "reset_token":"123456",
+                                      "new_password":"NewPassword123!",
+                                      "confirm_password":"NewPassword123!"
+                                    }
+                                    """))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.code").value("1000"))
+                    .andExpect(jsonPath("$.message").value("Đặt lại mật khẩu thành công"))
+                    .andExpect(jsonPath("$.data").isMap())
+                    .andExpect(jsonPath("$.data").isEmpty());
+
+            verify(authService).resetPassword(new ResetPasswordRequest(
+                    PHONE, "123456", "NewPassword123!", "NewPassword123!"));
+        }
+
+        @Test
+        @DisplayName("[Unhappy Path] Missing reset token — returns required parameter error")
+        void resetPassword_missingToken_returnsRequiredParameterError() throws Exception {
+            mockMvc.perform(post(BASE_URL + "/reset-password")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {
+                                      "phone_number":"0912345678",
+                                      "new_password":"NewPassword123!",
+                                      "confirm_password":"NewPassword123!"
+                                    }
+                                    """))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("1002"))
+                    .andExpect(jsonPath("$.message").value("Parameter is not enough"))
+                    .andExpect(jsonPath("$.data.detail").value("Thiếu tham số bắt buộc"));
+
+            verify(authService, never()).resetPassword(any(ResetPasswordRequest.class));
+        }
+
+        @Test
+        @DisplayName("[Unhappy Path] Invalid or expired reset token — returns unauthorized response")
+        void resetPassword_invalidToken_returnsUnauthorized() throws Exception {
+            doThrow(new AppException(ErrorCode.PASSWORD_RESET_TOKEN_INVALID))
+                    .when(authService).resetPassword(new ResetPasswordRequest(
+                            PHONE, "123456", "NewPassword123!", "NewPassword123!"));
+
+            mockMvc.perform(post(BASE_URL + "/reset-password")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {
+                                      "phone_number":"0912345678",
+                                      "reset_token":"123456",
+                                      "new_password":"NewPassword123!",
+                                      "confirm_password":"NewPassword123!"
+                                    }
+                                    """))
+                    .andExpect(status().isUnauthorized())
+                    .andExpect(jsonPath("$.code").value("9993"));
+        }
+
+        @Test
+        @DisplayName("[Exception Path] Service throws unexpected exception — returns standard server error")
+        void resetPassword_serviceThrows_returnsStandardServerError() throws Exception {
+            doThrow(new IllegalStateException("service unavailable"))
+                    .when(authService).resetPassword(new ResetPasswordRequest(
+                            PHONE, "123456", "NewPassword123!", "NewPassword123!"));
+
+            mockMvc.perform(post(BASE_URL + "/reset-password")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {
+                                      "phone_number":"0912345678",
+                                      "reset_token":"123456",
+                                      "new_password":"NewPassword123!",
+                                      "confirm_password":"NewPassword123!"
+                                    }
+                                    """))
+                    .andExpect(status().isInternalServerError())
+                    .andExpect(jsonPath("$.code").value("1005"));
+        }
+    }
+
+    @Nested
+    @DisplayName("AUTH_CHANGE_PASSWORD")
+    class ChangePasswordTests {
+
+        @Test
+        @DisplayName("[Happy Path] Authorization header and payload — forwards header and returns success")
+        void changePassword_authorizationHeaderAndPayload_forwardsHeaderAndReturnsSuccess() throws Exception {
+            mockMvc.perform(put(BASE_URL + "/change-password")
+                            .header("Authorization", BEARER_TOKEN)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {
+                                      "current_password":"OldPassword123!",
+                                      "new_password":"NewPassword123!",
+                                      "confirm_password":"NewPassword123!"
+                                    }
+                                    """))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.code").value("1000"))
+                    .andExpect(jsonPath("$.message").value("Đổi mật khẩu thành công"))
+                    .andExpect(jsonPath("$.data").doesNotExist());
+
+            verify(authService).changePassword(
+                    BEARER_TOKEN,
+                    new ChangePasswordRequest(
+                            "OldPassword123!", "NewPassword123!", "NewPassword123!"));
+        }
+
+        @Test
+        @DisplayName("[Unhappy Path] Blank required field — returns validation error without service call")
+        void changePassword_blankRequiredField_returnsValidationErrorWithoutServiceCall() throws Exception {
+            mockMvc.perform(put(BASE_URL + "/change-password")
+                            .header("Authorization", BEARER_TOKEN)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {
+                                      "current_password":"",
+                                      "new_password":"NewPassword123!",
+                                      "confirm_password":"NewPassword123!"
+                                    }
+                                    """))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("1002"))
+                    .andExpect(jsonPath("$.message").value("Parameter is not enough"))
+                    .andExpect(jsonPath("$.data.detail").value("Thiếu tham số bắt buộc"));
+
+            verify(authService, never()).changePassword(
+                    anyString(), any(ChangePasswordRequest.class));
+        }
+
+        @Test
+        @DisplayName("[Exception Path] Service throws unexpected exception — returns standard server error")
+        void changePassword_serviceThrows_returnsStandardServerError() throws Exception {
+            doThrow(new IllegalStateException("service unavailable"))
+                    .when(authService).changePassword(
+                            BEARER_TOKEN,
+                            new ChangePasswordRequest(
+                                    "OldPassword123!", "NewPassword123!", "NewPassword123!"));
+
+            mockMvc.perform(put(BASE_URL + "/change-password")
+                            .header("Authorization", BEARER_TOKEN)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {
+                                      "current_password":"OldPassword123!",
+                                      "new_password":"NewPassword123!",
+                                      "confirm_password":"NewPassword123!"
+                                    }
+                                    """))
+                    .andExpect(status().isInternalServerError())
+                    .andExpect(jsonPath("$.code").value("1005"));
+        }
+    }
+
+}

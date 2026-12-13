@@ -1,0 +1,96 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: drmayday-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-drmayday}
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+    ports:
+      - "${DB_HOST_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-drmayday}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    container_name: drmayday-redis
+    restart: unless-stopped
+    ports:
+      - "${REDIS_HOST_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  minio:
+    # minio/minio was removed from Docker Hub (minio/minio#21647); alpine/minio rebuilds the official source.
+    image: alpine/minio:RELEASE.2025-10-15T17-29-55Z
+    # The image runs as user "minio" but the named volume is created root-owned; run as root like the old official image.
+    user: root
+    container_name: drmayday-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+    ports:
+      - "${MINIO_API_HOST_PORT:-9000}:9000"
+      - "${MINIO_CONSOLE_HOST_PORT:-9001}:9001"
+    volumes:
+      - minio_data:/data
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: drmayday-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_started
+    environment:
+      DB_URL: ${DB_URL:-jdbc:postgresql://postgres:5432/${DB_NAME:-drmayday}}
+      SPRING_DATASOURCE_URL: ${DB_URL:-jdbc:postgresql://postgres:5432/${DB_NAME:-drmayday}}
+      SPRING_DATASOURCE_USERNAME: ${DB_USER:-postgres}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-postgres}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      STORAGE_PROVIDER: ${STORAGE_PROVIDER:-minio}
+      STORAGE_UPLOAD_DIR: /app/uploads/attachments
+      # Host used in local signed download URLs; blank = the host of the incoming request.
+      STORAGE_PUBLIC_BASE_URL: ${STORAGE_PUBLIC_BASE_URL:-}
+      STORAGE_SIGNED_URL_EXPIRY_MINUTES: ${STORAGE_SIGNED_URL_EXPIRY_MINUTES:-15}
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      MINIO_BUCKET: ${MINIO_BUCKET:-drmayday}
+      MINIO_PUBLIC_URL_PREFIX: ${MINIO_PUBLIC_URL_PREFIX:-http://localhost:9000/drmayday}
+      # Host used in presigned download URLs; must be reachable by API clients (not the in-Docker "minio" name).
+      MINIO_PUBLIC_ENDPOINT: ${MINIO_PUBLIC_ENDPOINT:-http://localhost:9000}
+      MINIO_PRESIGNED_URL_EXPIRY_MINUTES: ${MINIO_PRESIGNED_URL_EXPIRY_MINUTES:-15}
+      JWT_SECRET: ${JWT_SECRET:-change-this-secret-in-production-please-use-env-var}
+      SERVER_PORT: 8080
+    ports:
+      - "${APP_HOST_PORT:-8080}:8080"
+    volumes:
+      - app_uploads:/app/uploads
+
+volumes:
+  postgres_data:
+  redis_data:
+  minio_data:
+  app_uploads:

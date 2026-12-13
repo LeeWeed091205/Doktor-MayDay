@@ -1,0 +1,68 @@
+package com.example.drmayday.repository;
+
+import com.example.drmayday.entity.UserAccount;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.Optional;
+
+public interface UserAccountRepository extends JpaRepository<UserAccount, Long> {
+    /**
+     * Load the account's person and role together with the account. Callers of
+     * this lookup use both associations after the repository transaction has
+     * ended (for example, profile/admin flows), so leaving them lazy here can
+     * cause LazyInitializationException.
+     */
+    @EntityGraph(attributePaths = {"person", "role"})
+    Optional<UserAccount> findByUsername(String username);
+
+    @EntityGraph(attributePaths = {"person", "role"})
+    Optional<UserAccount> findByPerson_PhoneNumber(String phoneNumber);
+
+    boolean existsByUsername(String username);
+
+    boolean existsByUsernameIgnoreCase(String username);
+
+    boolean existsByUsernameIgnoreCaseAndAccountIdNot(String username, Long accountId);
+
+    boolean existsByPerson_PersonId(Long personId);
+
+    boolean existsByPerson_PhoneNumber(String phoneNumber);
+
+    @Override
+    @EntityGraph(attributePaths = {"person", "role"})
+    Optional<UserAccount> findById(Long accountId);
+
+    @Query(value = """
+            SELECT u FROM UserAccount u
+            JOIN FETCH u.person p
+            JOIN FETCH u.role r
+            WHERE (:keyword IS NULL
+                OR LOWER(u.username) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                OR LOWER(p.fullName) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                OR p.phoneNumber LIKE CONCAT('%', :keyword, '%'))
+              AND (:roleId IS NULL OR r.roleId = :roleId)
+              AND (:active IS NULL OR u.active = :active)
+            """,
+            countQuery = """
+            SELECT COUNT(u) FROM UserAccount u
+            JOIN u.person p
+            JOIN u.role r
+            WHERE (:keyword IS NULL
+                OR LOWER(u.username) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                OR LOWER(p.fullName) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                OR p.phoneNumber LIKE CONCAT('%', :keyword, '%'))
+              AND (:roleId IS NULL OR r.roleId = :roleId)
+              AND (:active IS NULL OR u.active = :active)
+            """)
+    Page<UserAccount> searchAdminUsers(
+            @Param("keyword") String keyword,
+            @Param("roleId") Long roleId,
+            @Param("active") Boolean active,
+            Pageable pageable);
+
+}
