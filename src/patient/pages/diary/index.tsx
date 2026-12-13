@@ -115,6 +115,14 @@ export default function DiaryScreen() {
                   </ThemedText>
                 </View>
               ))}
+              <Pressable
+                accessibilityRole="link"
+                onPress={() => router.push('/diary/history')}
+                style={({ pressed }) => [styles.historyLink, pressed && styles.pressed]}>
+                <ThemedText themeColor="primary" style={styles.historyLinkText}>
+                  Xem lịch sử và chu kỳ UAS7
+                </ThemedText>
+              </Pressable>
             </View>
           </>
         ) : null}
@@ -224,6 +232,15 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.85,
+  },
+  historyLink: {
+    minHeight: 44,
+    justifyContent: 'center',
+  },
+  historyLinkText: {
+    fontSize: 14,
+    lineHeight: 22,
+    fontWeight: 600,
   },
   previousTitle: {
     marginBottom: 4,

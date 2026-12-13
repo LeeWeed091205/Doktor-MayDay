@@ -16,6 +16,7 @@ Gửi file này cho người làm BE. FE ghi thêm vào đây khi gặp việc m
 | BE-10 | Chi tiết hồ sơ thiếu tên bệnh nhân; không đổi được tiền sử gia đình từ "Có" về giá trị khác | 3.4a | chưa |
 | BE-11 | Danh sách điểm UAS7 có `from_date`/`to_date` trả 1005 | 1.5, 4.3 | chưa |
 | BE-12 | Không điền bù được ngày UAS7 trước ngày bắt đầu chu kỳ đang chạy | 1.5 | chưa |
+| BE-14 | Điểm UAS7 đã gắn vào chu kỳ cũ không chuyển sang chu kỳ mới tạo trùng ngày | 4.3 | chưa |
 
 ---
 
@@ -106,3 +107,13 @@ Bệnh nhân chấm hôm nay (Chủ nhật) thì BE tạo chu kỳ 7 ngày bắt
 - Bệnh nhân đã chấm ngày 14/12 (giờ máy), lúc 03:20 sáng 14/12, `GET /uas7-scores/eligibility` trả `scored_today = false` và không có `current_day_in_cycle` (BE tìm chu kỳ chứa ngày 13/12).
 - Sửa đề xuất: thêm `TZ: Asia/Ho_Chi_Minh` vào `environment` của service `app` trong `backend/docker-compose.yml` (và trên server deploy), hoặc dùng `LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh"))`.
 - FE (task 4.4) không dựa vào `scored_today`: tự xét theo danh sách điểm và ngày của điện thoại. `current_day_in_cycle` vẫn dùng, nên trong khung giờ trên có thể lệch 1 ngày.
+
+### BE-14. Chu kỳ mới không nhận điểm đã chấm trong khoảng ngày của nó
+
+Mỗi ngày bệnh nhân chỉ có một điểm (`uq_nhatkyuas_benhnhan_ngay`), và điểm gắn cứng vào chu kỳ đang chạy lúc ghi. Ví dụ: chấm hôm nay (BE tự tạo chu kỳ A), huỷ hoặc hoàn thành A, rồi `POST /patients/{id}/uas7-cycles` tạo chu kỳ B bắt đầu hôm nay. Khi đó:
+
+- `GET /uas7-cycles/{B}` không có điểm hôm nay trong `logs`, `eligible_day_count` của B cũng không tính ngày đó;
+- chấm lại hôm nay thì nhận `1010 UAS7_RECORD_ALREADY_EXISTS_TODAY`.
+
+- Cần chốt: khi tạo chu kỳ, BE gắn lại các điểm chưa thuộc chu kỳ đang chạy nào trong khoảng ngày đó vào chu kỳ mới (và tính lại `cycle_day_number`), hay chặn tạo chu kỳ trùng ngày đã có điểm.
+- FE (task 4.3) tạm thời: màn chi tiết chu kỳ ghép thêm điểm của bệnh nhân theo ngày (từ `getUas7ScoresByPatient`), và khi lưu thì sửa điểm sẵn có của ngày đó bằng `updateDailyScore`, bất kể nó thuộc chu kỳ nào.

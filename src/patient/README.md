@@ -18,7 +18,7 @@ Quy ước: file trong `src/app/(patient)/...` chỉ có một dòng `export { d
 | 4 tab chính | `home/today`, `home/records`, `home/inbox`, `home/me` | `/today`, `/records`, `/inbox`, `/me` |
 | Khai báo ban đầu | `intake/` (identity, history, duration, lesion-type, triggers, photos, admin, compare, risk) | `/intake/<bước>` |
 | Khai báo bệnh án | `record/` (map, step, result, done, photos) | `/record/map`, `/record/step`, `/record/result`, `/record/done`, `/record/photos` |
-| Nhật ký | `diary/` (index, day, aas7) | `/diary`, `/diary/day`, `/diary/aas7` |
+| Nhật ký | `diary/` (index, day, aas7, history, cycle) | `/diary`, `/diary/day`, `/diary/aas7`, `/diary/history`, `/diary/cycle` |
 | Khác | `appointment`, `notification-settings` | `/appointment`, `/notification-settings` |
 
 Màn đăng nhập thật nằm ở `src/shared/components/auth/unified-login.tsx`; `phone-login` chỉ mở nó trên tab Bệnh nhân.

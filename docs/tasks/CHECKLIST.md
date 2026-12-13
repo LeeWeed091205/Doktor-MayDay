@@ -162,7 +162,7 @@ Thử app trên máy ảo: đăng nhập, mở vài màn của cả 3 vai trò.
   Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, báo cáo theo mục 6 của RULES.
   ```
 
-- [ ] **4.3 Lịch sử và chu kỳ UAS7** (P3, P4). 2 điểm · Người làm: ______
+- [x] **4.3 Lịch sử và chu kỳ UAS7** (P3, P4). 2 điểm · Người làm: thuyhang511-lt
   Biểu đồ bằng `react-native-svg` (không thêm thư viện), danh sách chu kỳ, tạo chu kỳ, hoàn thành hoặc huỷ chu kỳ.
   ```
   Làm mục 4.3 trong docs/tasks/4-benh-nhan.md (đọc phần đầu file và mục 4.3). Đọc docs/tasks/RULES.md trước.
