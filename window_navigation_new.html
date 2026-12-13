@@ -1,0 +1,2780 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Window navigation DrMayDay (cập nhật theo backend 13/12/2026)</title>
+<meta name="claude:search" content="Sơ đồ điều hướng màn hình (window navigation) của ứng dụng theo dõi mề đay, tách theo vai trò Guest, User (bệnh nhân, bác sĩ) và Admin, cập nhật theo backend DrMayDayBackend ngày 13/12/2026. Mỗi màn hình có thẻ liệt kê API REST nó gọi, trạng thái từng API (mới, đổi, chưa có trên backend, chưa merge), bảng tra ngược API sang màn hình và danh sách lỗ hổng API.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: kỹ thuật, rõ ràng như bản vẽ sitemap trong tài liệu thiết kế.
+   IDEA: bản blueprint điều hướng — mỗi màn hình là một ô có mã, mũi tên là luồng chuyển trang.
+   PICTURE: sơ đồ luồng từng vai trò, bấm vào ô để nhảy tới thẻ API của màn đó.
+   COLOUR and TYPE: nền băng #dff1f7, mực #06222e, hồng #ff2e7e làm điểm nhấn; Space Grotesk + Inter.
+   LAYOUT: tổng quan ở trên, mỗi vai trò một băng: sơ đồ rồi lưới thẻ màn hình, cuối là tra ngược và lỗ hổng. */
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--card:light-dark(#fff,#0c2f3d);--ink:light-dark(#06222e,#e3f3f8);--mute:light-dark(#4a6470,#9bb7c2);--line:light-dark(#b9dbe6,#1d4a5a);--pink:#ff2e7e;--G:light-dark(#5d6f78,#a9bac2);--P:light-dark(#0b7d78,#4fd1c5);--D:light-dark(#245fa8,#7fb2ff);--A:light-dark(#d01f63,#ff6fa5);--C:light-dark(#7a5a00,#e8c25a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+h2{font-size:clamp(26px,3.4vw,36px)}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+pre,.scroll{overflow-x:auto}code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;overflow-wrap:anywhere}html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>
+.st{display:inline-block;font:600 10.5px/1 Inter,sans-serif;padding:3px 6px;border-radius:5px;vertical-align:2px;margin-left:4px;white-space:nowrap;color:#fff}
+.st.new{background:#1f7a4d}.st.chg{background:#a86a00}.st.miss{background:#c0283c}.st.wip{background:#5d6f78}
+.gs{display:inline-block;font:600 11px/1 Inter,sans-serif;padding:3px 7px;border-radius:5px;vertical-align:3px;margin-left:6px;color:#fff;background:#5d6f78}
+.gs.open{background:#c0283c}.gs.new{background:#1f7a4d}.gs.check{background:#a86a00}.gs.closed{background:#5d6f78}
+.gaps li.closed{opacity:.72;border-left-color:#5d6f78}
+#stlegend .st{margin:0 6px 0 0}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--ink);color:var(--bg)}
+.hero h1{font-size:clamp(32px,5vw,52px);max-width:16ch}
+.hero p{max-width:66ch;color:color-mix(in srgb,var(--bg) 80%,transparent);margin:14px 0 0}
+.kpis{display:flex;flex-wrap:wrap;gap:12px 36px;margin-top:28px}
+.kpi b{display:block;font:600 clamp(30px,4vw,44px)/1 "Space Grotesk",sans-serif;color:var(--pink)}
+.kpi span{font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:24px;font-size:14px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);background:var(--card);border-bottom:1px solid var(--line)}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;font-weight:500;padding:8px 12px;border-radius:8px;min-height:40px;display:flex;align-items:center}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--bg);outline:2px solid var(--pink)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+</style>
+<header class="band hero"><div class="wrap">
+  <h1>Window navigation cho DrMayDay, cập nhật theo backend</h1>
+  <p>Đề xuất luồng chuyển màn hình theo từng vai trò, dựng từ sheet <i>API Design – IT4788</i> và đối chiếu với backend <i>DrMayDayBackend</i> (nhánh main, commit e2d9603, 13/12/2026). So với bản trước: thêm Đăng ký bệnh nhân, Sàng lọc phản vệ và refresh token; mỗi API có nhãn trạng thái so với sheet. Vai trò <b>User</b> tách thành hai luồng Bệnh nhân và Bác sĩ, vì sheet phân quyền API theo hai vai trò này. Bấm vào một ô trên sơ đồ để nhảy tới thẻ màn hình và các API nó gọi.</p>
+  <div class="kpis">
+    <div class="kpi"><b id="k-scr">47</b><span>màn hình</span></div>
+    <div class="kpi"><b>132/143</b><span>API đã có trên backend main</span></div>
+    <div class="kpi"><b>4</b><span>luồng vai trò + nhóm dùng chung</span></div>
+    <div class="kpi"><b id="k-gap">7</b><span>lỗ hổng API cần xử lý</span></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="legend" id="stlegend"></div>
+</div></header>
+<nav class="scroll" aria-label="Mục lục">
+  <a href="#tong-quan">Tổng quan</a><a href="#guest">Guest</a><a href="#patient">User · Bệnh nhân</a><a href="#doctor">User · Bác sĩ</a><a href="#admin">Admin</a><a href="#common">Dùng chung</a><a href="#tra-nguoc">Tra API → màn hình</a><a href="#lo-hong">Lỗ hổng API</a>
+</nav>
+
+<style>
+.sec-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin-bottom:8px}
+.sec-head .tag{font-size:14px;font-weight:600;padding:4px 10px;border-radius:999px;color:#fff}
+.lead{max-width:72ch;color:var(--mute);margin:6px 0 20px}
+.diagram{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;overflow-x:auto;min-height:200px}
+.diagram .mermaid{min-width:640px;text-align:center}
+.diagram .mermaid .node{cursor:pointer}
+.loading{color:var(--mute);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px;margin-top:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px 12px;scroll-margin-top:80px;transition:box-shadow .3s}
+.card.hit{box-shadow:0 0 0 3px var(--pink)}
+.card h3{font-size:19px;display:flex;gap:10px;align-items:center}
+.card .id{font:600 13px/1 "JetBrains Mono",monospace;color:#fff;padding:5px 7px;border-radius:6px;flex:none}
+.card p{margin:8px 0;font-size:15px;color:var(--mute)}
+.to{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;margin:6px 0 10px}
+.to a{color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:2px 7px;text-decoration:none;font:500 12px "JetBrains Mono",monospace}
+.to a:hover,.to a:focus-visible{border-color:var(--pink);outline:none}
+.api{list-style:none;margin:0;padding:0;border-top:1px dashed var(--line)}
+.api li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:2px 10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.api li:last-child{border-bottom:0}
+.m{font:600 11px/1 "JetBrains Mono",monospace;padding:4px 0;border-radius:5px;text-align:center;align-self:start;color:#fff}
+.m.GET{background:#1f7a4d}.m.POST{background:#245fa8}.m.PUT{background:#a86a00}.m.DELETE{background:#c0283c}
+.api .c{font:600 12.5px "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.api .e{grid-column:2;font:12px "JetBrains Mono",monospace;color:var(--mute);overflow-wrap:anywhere}
+.api .n{grid-column:2;font-size:13.5px}
+.none{font-size:14px;color:var(--mute);border-top:1px dashed var(--line);padding-top:8px}
+</style>
+<main>
+<section class="band" id="tong-quan"><div class="wrap">
+  <div class="sec-head"><h2>Tổng quan điều hướng</h2></div>
+  <p class="lead">Mọi người dùng đi qua Splash. Nếu access token hết hạn, Splash thử <code>AUTH_REFRESH_TOKEN</code> trước khi bắt đăng nhập lại. Sau <code>AUTH_LOGIN</code>, ứng dụng đọc <code>user.role_name</code> để mở Home tương ứng. Bệnh nhân có thể tự đăng ký (<code>AUTH_REGISTER_PATIENT</code>) và làm sàng lọc phản vệ không cần tài khoản; tài khoản nhân viên vẫn do Admin tạo.</p>
+  <div class="diagram"><pre class="mermaid" id="mm-overview"></pre></div>
+</div></section>
+<div id="roles"></div>
+</main>
+
+<style>
+.search{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.search input{font:16px Inter,sans-serif;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;width:min(100%,420px)}
+.search input:focus-visible{outline:2px solid var(--pink)}
+.search small{color:var(--mute)}
+table.t{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;font-size:14px}
+.t th,.t td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.t th{font-weight:600;font-size:13px;color:var(--mute)}
+.t td a{color:var(--ink);font:600 12px "JetBrains Mono",monospace;margin-right:6px}
+.gaps{display:grid;gap:12px;margin-top:6px;padding:0;list-style:none;counter-reset:g}
+.gaps li{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--pink);border-radius:10px;padding:14px 16px}
+.gaps b{display:block;font-family:"Space Grotesk",sans-serif;font-size:17px;margin-bottom:4px}
+.gaps p{margin:4px 0 0;font-size:15px}
+.gaps .fix{color:var(--mute)}
+footer{color:var(--mute);font-size:13px}
+</style>
+<section class="band" id="tra-nguoc"><div class="wrap">
+  <div class="sec-head"><h2>Tra ngược: API nằm ở màn hình nào</h2></div>
+  <div class="search"><input id="q" type="search" placeholder="Gõ mã API, endpoint hoặc mã màn hình (vd. UAS7, /lesion, D6)" aria-label="Tìm API"><small id="cnt"></small></div>
+  <div class="scroll"><table class="t stack" id="tbl"><thead><tr><th>Mã API</th><th>Method</th><th>Endpoint</th><th>Phân quyền trong sheet</th><th>Trạng thái</th><th>Màn hình</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band" id="lo-hong"><div class="wrap">
+  <div class="sec-head"><h2>Lỗ hổng API phát hiện khi dựng luồng</h2></div>
+  <p class="lead">Những điểm mà luồng màn hình cần nhưng sheet hiện chưa hỗ trợ, hoặc phân quyền đang chặn. Nên xử lý trước khi code client.</p>
+  <ol class="gaps" id="gaps"></ol>
+  <footer><p>Nguồn: sheet <i>API Design – IT4788</i> (3 tab: Tổng quan hệ thống, Đặc tả API, Mã lỗi tổng hợp), đối chiếu với controller của backend DrMayDayBackend (nhánh main, commit e2d9603; thông báo lấy từ nhánh feat/api-100-103-notifications). Chưa chạy thử backend, nên trạng thái dựa trên đọc mã nguồn. Mã màn hình G/P/D/A/C là mã đề xuất, có thể đổi theo quy ước của nhóm.</p></footer>
+</div></section>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+{
+const S = [
+ {
+  "id": "G1",
+  "r": "G",
+  "n": "Splash",
+  "d": "Đọc access_token và refresh_token đã lưu. Access token còn hạn → gọi kiểm tra rồi vào Home theo vai trò. Hết hạn → đổi refresh_token lấy cặp token mới (refresh token dùng một lần, mỗi lần đổi nhận một refresh token mới); thành công thì lưu cặp mới và vào Home. Refresh lỗi hoặc chưa có token → Đăng nhập. Người chưa có tài khoản có thể mở thẳng sàng lọc phản vệ.",
+  "to": [
+   "G2",
+   "G6",
+   "P1",
+   "D1",
+   "A1"
+  ],
+  "api": [
+   {
+    "c": "PROFILE_PERSON_GET",
+    "note": "Kiểm tra token còn hợp lệ (401 → về Đăng nhập)",
+    "m": "GET",
+    "ep": "/api/v1/profile/person",
+    "sec": "Bearer Token (Authenticated User)",
+    "d": "API truy xuất thông tin của Người được liên kết với tài khoản đang đăng nhập",
+    "g": "Xác thực & Tài khoản",
+    "st": ""
+   },
+   {
+    "c": "AUTH_REFRESH_TOKEN",
+    "note": "Khi kiểm tra token trả 401: đổi refresh_token lấy cặp token mới",
+    "m": "POST",
+    "ep": "/api/v1/auth/refresh-token",
+    "sec": "Public (gửi kèm refresh_token)",
+    "d": "Đổi refresh token dùng một lần lấy access token mới và refresh token đã xoay vòng. Body: refresh_token.",
+    "g": "Xác thực & Tài khoản",
+    "st": "new"
+   }
+  ]
+ },
+ {
+  "id": "G2",
+  "r": "G",
+  "n": "Đăng nhập",
+  "d": "Nhập username/SĐT + mật khẩu. Điều hướng theo user.role_name trả về. Response có thêm refresh_token và refresh_expires_in: lưu cả hai. Có lối sang Đăng ký (bệnh nhân) và Quên mật khẩu.",
+  "to": [
+   "G3",
+   "G5",
+   "P1",
+   "D1",
+   "A1"
+  ],
+  "api": [
+   {
+    "c": "AUTH_LOGIN",
+    "note": "Nút \"Đăng nhập\". Lưu access_token + refresh_token (+ refresh_expires_in)",
+    "m": "POST",
+    "ep": "/api/v1/auth/login",
+    "sec": "Public",
+    "d": "Xác thực người dùng bằng username hoặc phone_number cùng password; kiểm tra trạng thái tài khoản và phát hành JWT access token",
+    "g": "Xác thực & Tài khoản",
+    "st": "chg"
+   },
+   {
+    "c": "NOTIFICATIONS_SET_DEVTOKEN",
+    "note": "Ngay sau khi login thành công, gửi FCM token",
+    "m": "POST",
+    "ep": "/api/v1/notifications/token",
+    "sec": "Bearer Token",
+    "d": "Đăng ký FCM device token của thiết bị",
+    "g": "Thông báo đẩy (FCM)",
+    "st": "wip"
+   },
+   {
+    "c": "TRIAGE_ATTACH_PATIENT",
+    "note": "Nếu bệnh nhân đã làm sàng lọc trước khi đăng nhập: gắn session_id vào tài khoản",
+    "m": "POST",
+    "ep": "/api/v1/triage/red-alert/{session_id}/attach-patient",
+    "sec": "Bearer Token (Patient)",
+    "d": "Gắn phiên sàng lọc ẩn danh vào bệnh nhân đang đăng nhập.",
+    "g": "Sàng lọc phản vệ (Triage)",
+    "st": "new"
+   }
+  ]
+ },
+ {
+  "id": "G3",
+  "r": "G",
+  "n": "Quên mật khẩu",
+  "d": "Nhập số điện thoại để nhận mã xác thực.",
+  "to": [
+   "G4"
+  ],
+  "api": [
+   {
+    "c": "AUTH_FORGOT_PASSWORD",
+    "note": "Nút \"Gửi mã\"",
+    "m": "POST",
+    "ep": "/api/v1/auth/forgot-password",
+    "sec": "Public",
+    "d": "Khởi tạo quy trình khôi phục mật khẩu cho tài khoản theo phone_number; gửi mã xác thực qua kênh đã cấu hình và không tiết lộ tài khoản có tồ",
+    "g": "Xác thực & Tài khoản",
+    "st": ""
+   }
+  ]
+ },
+ {
+  "id": "G4",
+  "r": "G",
+  "n": "Đặt lại mật khẩu",
+  "d": "Nhập mã/ reset_token + mật khẩu mới. Thành công → về Đăng nhập.",
+  "to": [
+   "G2"
+  ],
+  "api": [
+   {
+    "c": "AUTH_RESET_PASSWORD",
+    "note": "Nút \"Xác nhận\"",
+    "m": "POST",
+    "ep": "/api/v1/auth/reset-password",
+    "sec": "Public (reset_token phải hợp lệ, còn hạn và chỉ sử dụng một lần)",
+    "d": "Xác minh reset_token đã cấp ở AUTH_FORGOT_PASSWORD và đặt mật khẩu mới cho tài khoản tương ứng",
+    "g": "Xác thực & Tài khoản",
+    "st": ""
+   }
+  ]
+ },
+ {
+  "id": "G5",
+  "r": "G",
+  "n": "Đăng ký bệnh nhân",
+  "d": "Bệnh nhân tự tạo tài khoản: họ tên, SĐT 10 số, username, mật khẩu (8–72 ký tự) và nhập lại mật khẩu; tùy chọn ngày sinh, giới tính (Nam/Nu) và địa chỉ. Luôn tạo tài khoản Bệnh nhân; tài khoản nhân viên vẫn do Admin tạo. Thành công → về Đăng nhập.",
+  "to": [
+   "G2"
+  ],
+  "api": [
+   {
+    "c": "AUTH_REGISTER_PATIENT",
+    "note": "Nút \"Đăng ký\". Trả user_id, person_id, username, role_name, is_active",
+    "m": "POST",
+    "ep": "/api/v1/auth/register",
+    "sec": "Public",
+    "d": "Bệnh nhân tự đăng ký; luôn tạo tài khoản Patient.",
+    "g": "Xác thực & Tài khoản",
+    "st": "new"
+   }
+  ]
+ },
+ {
+  "id": "G6",
+  "r": "G",
+  "n": "Sàng lọc phản vệ (red alert)",
+  "d": "Bệnh nhân, kể cả chưa đăng nhập, trả lời bộ câu hỏi dấu hiệu nguy hiểm. Câu hỏi và số điện thoại cấp cứu lấy từ config; gửi kết quả sẽ tạo phiên sàng lọc (gửi lại cùng phiên thì cập nhật).",
+  "to": [
+   "G7",
+   "G2"
+  ],
+  "api": [
+   {
+    "c": "TRIAGE_GET_RED_ALERT_CONFIG",
+    "note": "Tải câu hỏi sàng lọc và thông tin liên hệ cấp cứu",
+    "m": "GET",
+    "ep": "/api/v1/triage/red-alert/config",
+    "sec": "Public",
+    "d": "Câu hỏi sàng lọc và cấu hình liên hệ cấp cứu.",
+    "g": "Sàng lọc phản vệ (Triage)",
+    "st": "new"
+   },
+   {
+    "c": "TRIAGE_SUBMIT_RED_ALERT",
+    "note": "Nút \"Gửi\" kết quả sàng lọc (idempotent theo phiên)",
+    "m": "POST",
+    "ep": "/api/v1/triage/red-alert",
+    "sec": "Public",
+    "d": "Gửi hoặc cập nhật một phiên sàng lọc.",
+    "g": "Sàng lọc phản vệ (Triage)",
+    "st": "new"
+   }
+  ]
+ },
+ {
+  "id": "G7",
+  "r": "G",
+  "n": "Cảnh báo và gọi cấp cứu",
+  "d": "Hiện khi sàng lọc có nguy cơ phản vệ: nút gọi cấp cứu. Ghi nhận xác nhận cuộc gọi và lần bấm nút theo phiên. Sau khi đăng nhập thì gắn phiên vào tài khoản (xem G2).",
+  "to": [
+   "G2"
+  ],
+  "api": [
+   {
+    "c": "TRIAGE_UPDATE_EMERGENCY_CALL",
+    "note": "Khi người dùng xác nhận gọi / bấm nút cấp cứu",
+    "m": "PUT",
+    "ep": "/api/v1/triage/red-alert/{session_id}/emergency-call",
+    "sec": "Public",
+    "d": "Ghi nhận xác nhận gọi cấp cứu cho phiên.",
+    "g": "Sàng lọc phản vệ (Triage)",
+    "st": "new"
+   }
+  ]
+ },
+ {
+  "id": "C1",
+  "r": "C",
+  "n": "Tài khoản / Hồ sơ cá nhân",
+  "d": "Thông tin Người + thông tin theo loại (Bệnh nhân hoặc Nhân viên). Nút sửa, đổi mật khẩu, đăng xuất.",
+  "to": [
+   "C2",
+   "C4",
+   "G2"
+  ],
+  "api": [
+   {
+    "c": "PROFILE_PERSON_GET",
+    "note": "Thông tin cá nhân",
+    "m": "GET",
+    "ep": "/api/v1/profile/person",
+    "sec": "Bearer Token (Authenticated User)",
+    "d": "API truy xuất thông tin của Người được liên kết với tài khoản đang đăng nhập",
+    "g": "Xác thực & Tài khoản",
+    "st": ""
+   },
+   {
+    "c": "PROFILE_PERSON_PUT",
+    "note": "Lưu thông tin cá nhân",
+    "m": "PUT",
+    "ep": "/api/v1/profile/person",
+    "sec": "Bearer Token (Authenticated User)",
+    "d": "API cập nhật thông tin cá nhân trong bảng nguoi của Người được liên kết với tài khoản đang đăng nhập",
+    "g": "Xác thực & Tài khoản",
+    "st": ""
+   },
+   {
+    "c": "PROFILE_PATIENT_GET",
+    "note": "Chỉ Bệnh nhân: thông tin hành chính y tế. Không còn his_code, chỉ trả năm sinh (theo commit eb7eb96)",
+    "m": "GET",
+    "ep": "/api/v1/profile/patient",
+    "sec": "Bearer Token (Authenticated User)",
+    "d": "API truy xuất thông tin Bệnh nhân gắn với Người của tài khoản đang đăng nhập; trả lỗi nếu Người đó không có bản ghi trong bảng benhnhan",
+    "g": "Xác thực & Tài khoản",
+    "st": "chg"
+   },
+   {
+    "c": "PROFILE_PATIENT_PUT",
+    "note": "Chỉ Bệnh nhân. Nhận citizen_id, bỏ his_code (theo commit eb7eb96)",
+    "m": "PUT",
+    "ep": "/api/v1/profile/patient",
+    "sec": "Bearer Token (Authenticated User)",
+    "d": "API cập nhật thông tin hành chính y tế trong bảng benhnhan; request bắt buộc có person_id và chỉ được cập nhật hồ sơ Bệnh nhân của Người thu",
+    "g": "Xác thực & Tài khoản",
+    "st": "chg"
+   },
+   {
+    "c": "PROFILE_EMPLOYEE_GET",
+    "note": "Chỉ Bác sĩ/Admin: chi nhánh công tác",
+    "m": "GET",
+    "ep": "/api/v1/profile/employee",
+    "sec": "Bearer Token (Authenticated User)",
+    "d": "API truy xuất thông tin Nhân viên gắn với Người của tài khoản đang đăng nhập; trả lỗi nếu Người đó không có bản ghi trong bảng nhanvien",
+    "g": "Xác thực & Tài khoản",
+    "st": ""
+   },
+   {
+    "c": "PROFILE_EMPLOYEE_PUT",
+    "note": "Chỉ Bác sĩ/Admin",
+    "m": "PUT",
+    "ep": "/api/v1/profile/employee",
+    "sec": "Bearer Token (Authenticated User)",
+    "d": "API cập nhật thông tin phân công chi nhánh trong bảng nhanvien; request bắt buộc có person_id và chỉ được cập nhật hồ sơ Nhân viên của Người",
+    "g": "Xác thực & Tài khoản",
+    "st": ""
+   },
+   {
+    "c": "TOPOLOGY_LIST_BRANCHES",
+    "note": "Dropdown chọn chi nhánh",
+    "m": "GET",
+    "ep": "/api/v1/branches",
+    "sec": "Bearer Token",
+    "d": "Admin lấy danh sách chi nhánh trong chinhanh",
+    "g": "Cơ sở vật chất & Hạ tầng",
+    "st": ""
+   },
+   {
+    "c": "AUTH_LOGOUT",
+    "note": "Nút \"Đăng xuất\" → xóa token → Đăng nhập. Gửi kèm refresh_token của thiết bị để thu hồi luôn",
+    "m": "POST",
+    "ep": "/api/v1/auth/logout",
+    "sec": "Bearer Token (Authenticated User)",
+    "d": "API thực hiện việc kết thúc phiên làm việc của người dùng trên thiết bị hiện tại",
+    "g": "Xác thực & Tài khoản",
+    "st": "chg"
+   }
+  ]
+ },
+ {
+  "id": "C2",
+  "r": "C",
+  "n": "Đổi mật khẩu",
+  "d": "Mật khẩu hiện tại + mật khẩu mới.",
+  "to": [
+   "C1"
+  ],
+  "api": [
+   {
+    "c": "AUTH_CHANGE_PASSWORD",
+    "note": "Nút \"Lưu\"",
+    "m": "PUT",
+    "ep": "/api/v1/auth/change-password",
+    "sec": "Bearer Token (authenticated user)",
+    "d": "Cho phép người dùng đang đăng nhập thay đổi mật khẩu; xác minh current_password và cập nhật mật khẩu đã hash trong taikhoan",
+    "g": "Xác thực & Tài khoản",
+    "st": ""
+   }
+  ]
+ },
+ {
+  "id": "C4",
+  "r": "C",
+  "n": "Thông báo",
+  "d": "Danh sách thông báo; chạm 1 thông báo → đánh dấu đã đọc và mở màn hình liên quan (deep link).",
+  "to": [
+   "P2",
+   "P12",
+   "D3"
+  ],
+  "api": [
+   {
+    "c": "NOTIFICATIONS_GET_NOTIFICATION",
+    "note": "Tải danh sách + badge số chưa đọc",
+    "m": "GET",
+    "ep": "/api/v1/notifications/",
+    "sec": "Bearer Token",
+    "d": "Lấy danh sách thông báo của người dùng",
+    "g": "Thông báo đẩy (FCM)",
+    "st": "wip"
+   },
+   {
+    "c": "NOTIFICATION_SET_READ_NOTIFICATION",
+    "note": "Khi chạm vào thông báo",
+    "m": "PUT",
+    "ep": "/api/v1/notifications/{id}/read",
+    "sec": "Bearer Token",
+    "d": "Đánh dấu thông báo đã đọc",
+    "g": "Thông báo đẩy (FCM)",
+    "st": "wip"
+   },
+   {
+    "c": "NOTIFICATION_DELETE_NOTIFICATION",
+    "note": "Vuốt để xóa",
+    "m": "DELETE",
+    "ep": "/api/v1/notifications/{id}",
+    "sec": "Bearer Token",
+    "d": "Xóa một thông báo",
+    "g": "Thông báo đẩy (FCM)",
+    "st": "wip"
+   }
+  ]
+ },
+ {
+  "id": "P1",
+  "r": "P",
+  "n": "Trang chủ bệnh nhân",
+  "d": "Thẻ \"Chấm điểm UAS7 hôm nay\" (ngày x/7 của chu kỳ), lối tắt Nhật ký AAS, Tổn thương da, Hồ sơ bệnh án. Bottom tab: Trang chủ · Nhật ký · Tổn thương · Bệnh án · Tài khoản.",
+  "to": [
+   "P2",
+   "P3",
+   "P5",
+   "P6",
+   "P11",
+   "C1",
+   "C4"
+  ],
+  "api": [
+   {
+    "c": "PROFILE_PATIENT_GET",
+    "note": "Lấy patient_id (= person_id) dùng cho các màn sau. Không còn his_code, chỉ trả năm sinh (theo commit eb7eb96)",
+    "m": "GET",
+    "ep": "/api/v1/profile/patient",
+    "sec": "Bearer Token (Authenticated User)",
+    "d": "API truy xuất thông tin Bệnh nhân gắn với Người của tài khoản đang đăng nhập; trả lỗi nếu Người đó không có bản ghi trong bảng benhnhan",
+    "g": "Xác thực & Tài khoản",
+    "st": "chg"
+   },
+   {
+    "c": "UAS7_SCORE_GET_ELIGIBILITY",
+    "note": "Hiện/ẩn thẻ chấm điểm, biết scored_today",
+    "m": "GET",
+    "ep": "/api/v1/uas7-scores/eligibility",
+    "sec": "Bearer Token (Patient)",
+    "d": "Kiểm tra bệnh nhân có đủ điều kiện (bệnh án active + chu kỳ DANG_THEO_DOI phủ hôm nay) để chấm điểm UAS7 hay không",
+    "g": "Thang điểm UAS7",
+    "st": ""
+   },
+   {
+    "c": "TRIAGE_LIST_RED_ALERTS",
+    "note": "Lịch sử sàng lọc phản vệ của chính bệnh nhân. Chưa có màn riêng, gợi ý đặt ở Trang chủ",
+    "m": "GET",
+    "ep": "/api/v1/triage/red-alert",
+    "sec": "Bearer Token (Patient / Doctor / Admin)",
+    "d": "",
+    "g": "Sàng lọc phản vệ (Triage)",
+    "st": "new"
+   }
+  ]
+ },
+ {
+  "id": "P2",
+  "r": "P",
+  "n": "Chấm điểm UAS7 trong ngày",
+  "d": "Form điểm sẩn (0–3), điểm ngứa (0–3), trạng thái dùng thuốc. Nếu scored_today = true thì mở ở chế độ sửa.",
+  "to": [
+   "P1",
+   "P4"
+  ],
+  "api": [
+   {
+    "c": "UAS7_SCORE_CREATE_DAILY_SCORE",
+    "note": "Lưu lần đầu trong ngày",
+    "m": "POST",
+    "ep": "/api/v1/uas7-scores",
+    "sec": "Bearer Token (Patient)",
+    "d": "Ghi nhận điểm sẩn (HSS7) + điểm ngứa (ISS7) trong ngày; tự resolve/tạo chu kỳ DANG_THEO_DOI nếu chưa có (spec mục 16)",
+    "g": "Thang điểm UAS7",
+    "st": ""
+   },
+   {
+    "c": "UAS7_SCORE_UPDATE_DAILY_SCORE",
+    "note": "Sửa điểm đã chấm (today_score_id)",
+    "m": "PUT",
+    "ep": "/api/v1/uas7-scores/{uas7_score_id}",
+    "sec": "Bearer Token (Patient chủ sở hữu / Doctor / Admin)",
+    "d": "Cập nhật điểm HSS/ISS và trạng thái dùng thuốc của nhật ký UAS7 trong ngày; daily_uas_score do DB tự tính",
+    "g": "Thang điểm UAS7",
+    "st": ""
+   }
+  ]
+ },
+ {
+  "id": "P3",
+  "r": "P",
+  "n": "Lịch sử UAS7 (tab Nhật ký)",
+  "d": "Biểu đồ điểm theo ngày + danh sách chu kỳ 7 ngày. Nút tạo chu kỳ mới.",
+  "to": [
+   "P4",
+   "P5"
+  ],
+  "api": [
+   {
+    "c": "UAS7_SCORE_LIST_PATIENT_SCORES",
+    "note": "Biểu đồ, lọc theo khoảng ngày",
+    "m": "GET",
+    "ep": "/api/v1/uas7-scores/patient/{patient_id}",
+    "sec": "Bearer Token",
+    "d": "Truy xuất lịch sử chấm điểm UAS7 của bệnh nhân; lọc được theo khoảng ngày và chu kỳ",
+    "g": "Thang điểm UAS7",
+    "st": ""
+   },
+   {
+    "c": "UAS7_SCORE_LIST_CYCLES",
+    "note": "Danh sách chu kỳ",
+    "m": "GET",
+    "ep": "/api/v1/patients/{patient_id}/uas7-cycles",
+    "sec": "Bearer Token",
+    "d": "Liệt kê các chu kỳ theo dõi UAS7 của bệnh nhân, kèm số ngày hợp lệ đã chấm (view v_chukytheodoiuas7)",
+    "g": "Thang điểm UAS7",
+    "st": ""
+   },
+   {
+    "c": "UAS7_SCORE_CREATE_CYCLE",
+    "note": "Nút \"Bắt đầu chu kỳ mới\"",
+    "m": "POST",
+    "ep": "/api/v1/patients/{patient_id}/uas7-cycles",
+    "sec": "Bearer Token (Patient/Admin)",
+    "d": "Tạo thủ công một chu kỳ theo dõi UAS7 mới (7 ngày) cho bệnh nhân",
+    "g": "Thang điểm UAS7",
+    "st": ""
+   }
+  ]
+ },
+ {
+  "id": "P4",
+  "r": "P",
+  "n": "Chi tiết chu kỳ UAS7",
+  "d": "7 ô ngày, tổng UAS7; sửa điểm từng ngày; hủy / hoàn thành chu kỳ.",
+  "to": [
+   "P2"
+  ],
+  "api": [
+   {
+    "c": "UAS7_SCORE_GET_CYCLE",
+    "note": "Tải chu kỳ + nhật ký",
+    "m": "GET",
+    "ep": "/api/v1/uas7-cycles/{cycle_id}",
+    "sec": "Bearer Token",
+    "d": "Chi tiết một chu kỳ theo dõi UAS7 kèm danh sách nhật ký chấm điểm trong chu kỳ",
+    "g": "Thang điểm UAS7",
+    "st": ""
+   },
+   {
+    "c": "UAS7_SCORE_UPDATE_CYCLE_STATUS",
+    "note": "HOAN_THANH / HUY",
+    "m": "PUT",
+    "ep": "/api/v1/uas7-cycles/{cycle_id}",
+    "sec": "Bearer Token (Patient/Admin)",
+    "d": "Cập nhật trạng thái chu kỳ (vd chuyển HOAN_THANH khi đủ 7 ngày, hoặc HUY)",
+    "g": "Thang điểm UAS7",
+    "st": ""
+   }
+  ]
+ },
+ {
+  "id": "P5",
+  "r": "P",
+  "n": "Nhật ký phù mạch AAS",
+  "d": "Danh sách theo ngày; bottom sheet nhập/sửa điểm của một ngày.",
+  "to": [
+   "P3"
+  ],
+  "api": [
+   {
+    "c": "AAS7_SCORE_LIST_PATIENT_SCORES",
+    "note": "Danh sách theo khoảng ngày",
+    "m": "GET",
+    "ep": "/api/v1/aas7-scores/patients/{patient_id}",
+    "sec": "Bearer Token (Patient chủ sở hữu / Doctor / Admin)",
+    "d": "Lấy danh sách nhật ký AAS7 theo Bệnh nhân, hỗ trợ lọc theo khoảng ngày",
+    "g": "Nhật ký AAS (Phù mạch)",
+    "st": "miss"
+   },
+   {
+    "c": "AAS7_SCORE_CREATE_DAILY_SCORE",
+    "note": "Thêm ngày mới",
+    "m": "POST",
+    "ep": "/api/v1/aas7-scores",
+    "sec": "Bearer Token (Patient)",
+    "d": "Ghi nhận nhật ký phù mạch (AAS) trong ngày của bệnh nhân → bảng nhatkyaashangngay",
+    "g": "Nhật ký AAS (Phù mạch)",
+    "st": "miss"
+   },
+   {
+    "c": "AAS7_SCORE_UPDATE_DAILY_SCORE",
+    "note": "Sửa ngày đã nhập",
+    "m": "PUT",
+    "ep": "/api/v1/aas7-scores/{aas7_score_id}",
+    "sec": "Bearer Token (Patient - chủ sở hữu bản ghi)",
+    "d": "Cập nhật/sửa nhật ký AAS của một ngày (sửa điểm, trạng thái đợt phù)",
+    "g": "Nhật ký AAS (Phù mạch)",
+    "st": "miss"
+   }
+  ]
+ },
+ {
+  "id": "P6",
+  "r": "P",
+  "n": "Đợt tổn thương da (tab Tổn thương)",
+  "d": "Danh sách đợt bùng phát; FAB \"+\" tạo đợt mới.",
+  "to": [
+   "P7",
+   "P8"
+  ],
+  "api": [
+   {
+    "c": "LESION_GET_MY_LESION_EPISODES",
+    "note": "Danh sách đợt của tôi",
+    "m": "GET",
+    "ep": "/api/v1/lesion-episodes",
+    "sec": "Bearer Token (Patient xem của mình / Doctor / Admin)",
+    "d": "Lấy danh sách đợt tổn thương của chính bệnh nhân (theo token); lọc tùy chọn theo hồ sơ MẠN",
+    "g": "Theo dõi Tổn thương da",
+    "st": ""
+   }
+  ]
+ },
+ {
+  "id": "P7",
+  "r": "P",
+  "n": "Tạo / sửa đợt tổn thương",
+  "d": "Form ngày khởi phát, mô tả, liên kết hồ sơ MẠN.",
+  "to": [
+   "P6",
+   "P8"
+  ],
+  "api": [
+   {
+    "c": "LESION_CREATE_LESION_EPISODE",
+    "note": "Tạo mới",
+    "m": "POST",
+    "ep": "/api/v1/lesion-episodes",
+    "sec": "Bearer Token (Patient)",
+    "d": "Tạo một đợt bùng phát tổn thương mề đay → dottonthuongda",
+    "g": "Theo dõi Tổn thương da",
+    "st": ""
+   },
+   {
+    "c": "LESION_EDIT_LESION_EPISODE",
+    "note": "Lưu khi sửa",
+    "m": "PUT",
+    "ep": "/api/v1/lesion-episodes/{lesion_episode_id}",
+    "sec": "Bearer Token (Patient chủ sở hữu)",
+    "d": "Cập nhật thông tin một đợt tổn thương",
+    "g": "Theo dõi Tổn thương da",
+    "st": ""
+   },
+   {
+    "c": "LESION_DELETE_LESION_EPISODE",
+    "note": "Nút xóa (bị chặn nếu còn vị trí/ảnh)",
+    "m": "DELETE",
+    "ep": "/api/v1/lesion-episodes/{lesion_episode_id}",
+    "sec": "Bearer Token (Patient chủ sở hữu)",
+    "d": "Xóa một đợt tổn thương",
+    "g": "Theo dõi Tổn thương da",
+    "st": ""
+   }
+  ]
+ },
+ {
+  "id": "P8",
+  "r": "P",
+  "n": "Chi tiết đợt – bản đồ vị trí",
+  "d": "Hình cơ thể; chạm để thêm vị trí, chạm vị trí để xem ảnh.",
+  "to": [
+   "P7",
+   "P9"
+  ],
+  "api": [
+   {
+    "c": "LESION_GET_LESION_EPISODE",
+    "note": "Thông tin đợt",
+    "m": "GET",
+    "ep": "/api/v1/lesion-episodes/{lesion_episode_id}",
+    "sec": "Bearer Token (Patient chủ sở hữu / Doctor / Admin)",
+    "d": "Lấy chi tiết một đợt tổn thương theo id",
+    "g": "Theo dõi Tổn thương da",
+    "st": ""
+   },
+   {
+    "c": "LESION_GET_LESION_LOCATIONS",
+    "note": "Các điểm trên bản đồ",
+    "m": "GET",
+    "ep": "/api/v1/lesion-locations",
+    "sec": "Bearer Token (Patient chủ sở hữu / Doctor / Admin)",
+    "d": "Lấy danh sách vị trí tổn thương của một đợt",
+    "g": "Theo dõi Tổn thương da",
+    "st": ""
+   },
+   {
+    "c": "LESION_CREATE_LESION_LOCATION",
+    "note": "Thêm vị trí",
+    "m": "POST",
+    "ep": "/api/v1/lesion-locations",
+    "sec": "Bearer Token (Patient chủ sở hữu đợt)",
+    "d": "Tạo một vị trí tổn thương thuộc một đợt → vitritonthuong",
+    "g": "Theo dõi Tổn thương da",
+    "st": ""
+   },
+   {
+    "c": "LESION_EDIT_LESION_LOCATION",
+    "note": "Sửa vị trí",
+    "m": "PUT",
+    "ep": "/api/v1/lesion-locations/{lesion_location_id}",
+    "sec": "Bearer Token (Patient chủ sở hữu)",
+    "d": "Cập nhật thông tin một vị trí tổn thương",
+    "g": "Theo dõi Tổn thương da",
+    "st": ""
+   },
+   {
+    "c": "LESION_DELETE_LESION_LOCATION",
+    "note": "Xóa vị trí",
+    "m": "DELETE",
+    "ep": "/api/v1/lesion-locations/{lesion_location_id}",
+    "sec": "Bearer Token (Patient chủ sở hữu)",
+    "d": "Xóa một vị trí tổn thương",
+    "g": "Theo dõi Tổn thương da",
+    "st": ""
+   }
+  ]
+ },
+ {
+  "id": "P9",
+  "r": "P",
+  "n": "Ảnh tổn thương theo vị trí",
+  "d": "Dòng thời gian ảnh, so sánh trước/sau, sửa điểm triệu chứng.",
+  "to": [
+   "P10"
+  ],
+  "api": [
+   {
+    "c": "LESION_GET_LESION_PHOTOS",
+    "note": "Dòng thời gian ảnh",
+    "m": "GET",
+    "ep": "/api/v1/lesion-photos",
+    "sec": "Bearer Token (Patient chủ sở hữu / Doctor / Admin)",
+    "d": "Lấy danh sách ảnh tổn thương theo vị trí (hoặc theo đợt)",
+    "g": "Theo dõi Tổn thương da",
+    "st": ""
+   },
+   {
+    "c": "LESION_EDIT_LESION_PHOTO",
+    "note": "Sửa mốc/điểm",
+    "m": "PUT",
+    "ep": "/api/v1/lesion-photos/{photo_id}",
+    "sec": "Bearer Token (Patient chủ sở hữu)",
+    "d": "Cập nhật mốc tiến triển và điểm triệu chứng của một ảnh tổn thương",
+    "g": "Theo dõi Tổn thương da",
+    "st": ""
+   },
+   {
+    "c": "LESION_DELETE_LESION_PHOTO",
+    "note": "Xóa bản ghi ảnh",
+    "m": "DELETE",
+    "ep": "/api/v1/lesion-photos/{photo_id}",
+    "sec": "Bearer Token (Patient chủ sở hữu)",
+    "d": "Xóa một bản ghi ảnh tổn thương",
+    "g": "Theo dõi Tổn thương da",
+    "st": ""
+   }
+  ]
+ },
+ {
+  "id": "P10",
+  "r": "P",
+  "n": "Chụp / tải ảnh tổn thương",
+  "d": "Camera hoặc thư viện → upload → gắn vào vị trí kèm điểm lâm sàng.",
+  "to": [
+   "P9"
+  ],
+  "api": [
+   {
+    "c": "MEDIA_CREATE_ATTACHMENT",
+    "note": "Bước 1: upload file lên MinIO, nhận attachment_id. file_url trả về là link presigned MinIO",
+    "m": "POST",
+    "ep": "/api/v1/attachments",
+    "sec": "Bearer Token (Patient chủ hồ sơ / Doctor / Admin)",
+    "d": "Tải tệp (ảnh/tài liệu) lên MinIO và ghi metadata vào tepdinhkem",
+    "g": "Media & Tệp đính kèm",
+    "st": "chg"
+   },
+   {
+    "c": "LESION_CREATE_LESION_PHOTO",
+    "note": "Bước 2: gắn attachment_id vào vị trí",
+    "m": "POST",
+    "ep": "/api/v1/lesion-photos",
+    "sec": "Bearer Token (Patient chủ sở hữu)",
+    "d": "Gắn một ảnh (đã upload qua img01) vào đợt/vị trí tổn thương kèm điểm lâm sàng → anhchuptonthuong",
+    "g": "Theo dõi Tổn thương da",
+    "st": ""
+   }
+  ]
+ },
+ {
+  "id": "P11",
+  "r": "P",
+  "n": "Hồ sơ bệnh án của tôi (tab Bệnh án)",
+  "d": "Danh sách các lần khám, nhóm theo hồ sơ (record_id).",
+  "to": [
+   "P12",
+   "P13"
+  ],
+  "api": [
+   {
+    "c": "MEDICAL_RECORDS_GET_PATIENT_RECORD_HISTORY",
+    "note": "Danh sách lần khám, có record_id + exam_id",
+    "m": "GET",
+    "ep": "/api/v1/patients/{patient_id}/medical-records/history",
+    "sec": "Bearer Token (Patient chủ sở hữu / Doctor / Admin)",
+    "d": "Lịch sử các lần khám (phiên khám) của một bệnh nhân",
+    "g": "Bệnh nhân & Hồ sơ bệnh án",
+    "st": ""
+   }
+  ]
+ },
+ {
+  "id": "P12",
+  "r": "P",
+  "n": "Chi tiết hồ sơ bệnh án",
+  "d": "Chẩn đoán, tiền sử (chỉ xem), danh sách phiên khám, tệp đính kèm (bệnh nhân được tải lên/xóa tệp của mình).",
+  "to": [
+   "P13",
+   "P14"
+  ],
+  "api": [
+   {
+    "c": "MEDICAL_RECORDS_GET_MEDICAL_RECORD",
+    "note": "Thông tin hồ sơ + 4 bảng tiền sử",
+    "m": "GET",
+    "ep": "/api/v1/medical-records/{record_id}",
+    "sec": "Bearer Token (Patient chủ hồ sơ / Doctor / Admin)",
+    "d": "Chi tiết 1 hồ sơ: supertype + subtype CAP/MAN + 4 bảng 1-1 cấp hồ sơ (tiền sử bản thân, hoàn cảnh dị ứng, bệnh sử đợt trước [MAN], tình trạn",
+    "g": "Bệnh nhân & Hồ sơ bệnh án",
+    "st": ""
+   },
+   {
+    "c": "MEDICAL_RECORDS_GET_LIST_EXAMS",
+    "note": "Danh sách phiên khám",
+    "m": "GET",
+    "ep": "/api/v1/exams",
+    "sec": "Bearer Token (Patient chủ sở hữu / Doctor / Admin)",
+    "d": "Truy xuất danh sách tất cả các phiên khám (lần khám) thuộc một hồ sơ bệnh án cụ thể, sắp xếp theo lần khám hoặc ngày khám",
+    "g": "Bệnh nhân & Hồ sơ bệnh án",
+    "st": ""
+   },
+   {
+    "c": "MEDIA_GET_ATTACHMENTS",
+    "note": "Tab Tệp đính kèm. file_url là link presigned MinIO",
+    "m": "GET",
+    "ep": "/api/v1/attachments",
+    "sec": "Bearer Token (Patient chủ hồ sơ / Doctor / Admin)",
+    "d": "Lấy danh sách tệp đính kèm của một hồ sơ bệnh án",
+    "g": "Media & Tệp đính kèm",
+    "st": "chg"
+   },
+   {
+    "c": "MEDIA_CREATE_ATTACHMENT",
+    "note": "Tải xét nghiệm/ảnh lên. file_url trả về là link presigned MinIO",
+    "m": "POST",
+    "ep": "/api/v1/attachments",
+    "sec": "Bearer Token (Patient chủ hồ sơ / Doctor / Admin)",
+    "d": "Tải tệp (ảnh/tài liệu) lên MinIO và ghi metadata vào tepdinhkem",
+    "g": "Media & Tệp đính kèm",
+    "st": "chg"
+   },
+   {
+    "c": "MEDIA_DELETE_ATTACHMENT",
+    "note": "Xóa tệp",
+    "m": "DELETE",
+    "ep": "/api/v1/attachments/{attachment_id}",
+    "sec": "Bearer Token (Patient chủ hồ sơ / Doctor / Admin)",
+    "d": "Xóa vĩnh viễn một tệp đính kèm (DB + file vật lý MinIO)",
+    "g": "Media & Tệp đính kèm",
+    "st": ""
+   },
+   {
+    "c": "MEDIA_DOWNLOAD_LOCAL_FILE",
+    "note": "Mở/tải tệp khi file_url trỏ về lưu trữ cục bộ; không cần Bearer, dùng link có chữ ký",
+    "m": "GET",
+    "ep": "/api/v1/files/attachments/{file_name}",
+    "sec": "Public (link có chữ ký)",
+    "d": "Phục vụ tệp lưu trên đĩa cục bộ (STORAGE_PROVIDER=local) qua link có chữ ký.",
+    "g": "Kho ảnh & tệp đính kèm",
+    "st": "new"
+   }
+  ]
+ },
+ {
+  "id": "P13",
+  "r": "P",
+  "n": "Chi tiết phiên khám (chỉ xem)",
+  "d": "Các tab: Tổng quan · Sinh tồn · Tổn thương · UAS7/PROMs · Cận lâm sàng · Test CIndU.",
+  "to": [
+   "P14"
+  ],
+  "api": [
+   {
+    "c": "MEDICAL_RECORDS_GET_EXAM_DETAILS",
+    "note": "Tab Tổng quan",
+    "m": "GET",
+    "ep": "/api/v1/exams/{exam_id}",
+    "sec": "Bearer Token (Patient chủ sở hữu / Doctor / Admin)",
+    "d": "Truy xuất toàn bộ thông tin chi tiết của một phiên khám cụ thể theo exam_id, bao gồm thông tin phiên khám chung (phienkham) và dữ liệu lâm s",
+    "g": "Bệnh nhân & Hồ sơ bệnh án",
+    "st": ""
+   },
+   {
+    "c": "MEDICAL_RECORDS_GET_LIST_VITAL_SIGNS",
+    "note": "Tab Sinh tồn",
+    "m": "GET",
+    "ep": "/api/v1/vital-signs",
+    "sec": "Bearer Token (Patient chủ hồ sơ / Doctor / Admin)",
+    "d": "Lấy danh sách các bản ghi dấu hiệu sinh tồn (dauhieusinhton) của một phiên khám, sắp xếp theo thời điểm đo",
+    "g": "Bệnh nhân & Hồ sơ bệnh án",
+    "st": ""
+   },
+   {
+    "c": "MEDICAL_RECORDS_GET_LIST_LESION_DETAILS",
+    "note": "Tab Tổn thương",
+    "m": "GET",
+    "ep": "/api/v1/lesion-details",
+    "sec": "Bearer Token (Patient chủ hồ sơ / Doctor / Admin)",
+    "d": "Lấy danh sách chi tiết tổn thương của một phiên khám (tự động truy vấn bảng chitiettonthuongcaptinh hoặc chitiettonthuongsanphu dựa theo loa",
+    "g": "Bệnh nhân & Hồ sơ bệnh án",
+    "st": ""
+   },
+   {
+    "c": "ACTIVITY_ASSESSMENT_GET",
+    "note": "Tab UAS7/PROMs (hồ sơ MẠN)",
+    "m": "GET",
+    "ep": "/api/v1/activity-assessments",
+    "sec": "Bearer Token",
+    "d": "Lấy bản đánh giá mức độ hoạt động bệnh của một phiên khám Mạn",
+    "g": "Đánh giá mức độ hoạt động bệnh",
+    "st": "miss"
+   },
+   {
+    "c": "PROMS_GET",
+    "note": "Tab UAS7/PROMs (hồ sơ MẠN)",
+    "m": "GET",
+    "ep": "/api/v1/proms",
+    "sec": "Bearer Token",
+    "d": "Lấy điểm PROMs của một phiên khám Mạn",
+    "g": "Kết quả PROMs",
+    "st": "miss"
+   },
+   {
+    "c": "LAB_GET_LAB_RESULTS",
+    "note": "Tab Cận lâm sàng",
+    "m": "GET",
+    "ep": "/api/v1/lab-results",
+    "sec": "Bearer Token",
+    "d": "Lấy kết quả cận lâm sàng của một phiên khám (thay cho lab02 cũ JOIN 3 bảng)",
+    "g": "Đơn thuốc & Cận lâm sàng",
+    "st": ""
+   },
+   {
+    "c": "STIM_TEST_SESSION_GET",
+    "note": "Tab Test CIndU",
+    "m": "GET",
+    "ep": "/api/v1/medical-records/{record_id}/exams/{exam_id}/stimulation-test-session",
+    "sec": "Bearer Token (Bác sĩ / Nhân viên y tế / Bệnh nhân liên quan)",
+    "d": "API lấy thông tin ngừng thuốc của phiên test kích thích kèm danh sách kết quả test đã nhập cho phiên khám MẠN",
+    "g": "Test kích thích đặc hiệu CIndU",
+    "st": "chg"
+   }
+  ]
+ },
+ {
+  "id": "P14",
+  "r": "P",
+  "n": "Đơn thuốc & chỉ dẫn ngừng thuốc",
+  "d": "Đơn thuốc của phiên khám; lịch ngừng thuốc trước lần khám/test; chạm thuốc xem chi tiết.",
+  "to": [],
+  "api": [
+   {
+    "c": "PRESCRIPTIONS_GET_PRESCRIPTIONS",
+    "note": "Danh sách đơn + thuốc",
+    "m": "GET",
+    "ep": "/api/v1/prescriptions",
+    "sec": "Bearer Token",
+    "d": "Lấy danh sách đơn thuốc (kèm chi tiết), lọc theo phiên khám hoặc hồ sơ",
+    "g": "Đơn thuốc & Cận lâm sàng",
+    "st": ""
+   },
+   {
+    "c": "PRESCRIPTIONS_GET_STOP_MEDICATION",
+    "note": "Chỉ dẫn ngừng thuốc",
+    "m": "GET",
+    "ep": "/api/v1/stop-instructions",
+    "sec": "Bearer Token",
+    "d": "Lấy danh sách chỉ dẫn ngừng thuốc của một đơn thuốc",
+    "g": "Đơn thuốc & Cận lâm sàng",
+    "st": ""
+   },
+   {
+    "c": "MEDICINE_GET",
+    "note": "Chi tiết một thuốc",
+    "m": "GET",
+    "ep": "/api/v1/medicines/{medicine_id}",
+    "sec": "Bearer Token (người dùng đã đăng nhập)",
+    "d": "API xem chi tiết một thuốc theo mã thuốc",
+    "g": "Danh mục thuốc",
+    "st": ""
+   }
+  ]
+ },
+ {
+  "id": "D1",
+  "r": "D",
+  "n": "Trang chủ bác sĩ – Danh sách hồ sơ",
+  "d": "Tìm/lọc hồ sơ theo bệnh nhân, loại CAP/MAN, trạng thái. Nút \"+ Hồ sơ mới\". Tab: Hồ sơ · Thông báo · Tài khoản.",
+  "to": [
+   "D2",
+   "D3",
+   "C1",
+   "C4"
+  ],
+  "api": [
+   {
+    "c": "MEDICAL_RECORDS_LIST_MEDICAL_RECORDS",
+    "note": "Danh sách + bộ lọc",
+    "m": "GET",
+    "ep": "/api/v1/medical-records",
+    "sec": "Bearer Token (Doctor/Admin)",
+    "d": "Danh sách hồ sơ bệnh án (bác sĩ/admin), lọc theo bệnh nhân/loại/trạng thái",
+    "g": "Bệnh nhân & Hồ sơ bệnh án",
+    "st": ""
+   }
+  ]
+ },
+ {
+  "id": "D2",
+  "r": "D",
+  "n": "Tạo hồ sơ bệnh án",
+  "d": "Chọn bệnh nhân, ngày khởi phát → hệ thống phân loại CAP/MAN (ngưỡng 6 tuần).",
+  "to": [
+   "D3"
+  ],
+  "api": [
+   {
+    "c": "MEDICAL_RECORDS_CREATE_MEDICAL_RECORD",
+    "note": "Nút \"Tạo hồ sơ\"",
+    "m": "POST",
+    "ep": "/api/v1/patients/{patient_id}/medical-records",
+    "sec": "Bearer Token (Doctor/Admin)",
+    "d": "Tạo hồ sơ bệnh án cho bệnh nhân",
+    "g": "Bệnh nhân & Hồ sơ bệnh án",
+    "st": ""
+   }
+  ]
+ },
+ {
+  "id": "D3",
+  "r": "D",
+  "n": "Chi tiết hồ sơ bệnh án",
+  "d": "Header bệnh nhân + các tab: Tổng quan · Bệnh án lâm sàng · Phiên khám · Diễn biến tại nhà · Tệp.",
+  "to": [
+   "D4",
+   "D5",
+   "D7",
+   "D8"
+  ],
+  "api": [
+   {
+    "c": "MEDICAL_RECORDS_GET_MEDICAL_RECORD",
+    "note": "Tải hồ sơ",
+    "m": "GET",
+    "ep": "/api/v1/medical-records/{record_id}",
+    "sec": "Bearer Token (Patient chủ hồ sơ / Doctor / Admin)",
+    "d": "Chi tiết 1 hồ sơ: supertype + subtype CAP/MAN + 4 bảng 1-1 cấp hồ sơ (tiền sử bản thân, hoàn cảnh dị ứng, bệnh sử đợt trước [MAN], tình trạn",
+    "g": "Bệnh nhân & Hồ sơ bệnh án",
+    "st": ""
+   },
+   {
+    "c": "MEDICAL_RECORDS_UPDATE_MEDICAL_RECORD",
+    "note": "Sửa thông tin hành chính",
+    "m": "PUT",
+    "ep": "/api/v1/medical-records/{record_id}",
+    "sec": "Bearer Token (Doctor/Admin)",
+    "d": "Cập nhật field hành chính/định hướng cấp hồ sơ trên hosobenhan (không đụng subtype lâm sàng)",
+    "g": "Bệnh nhân & Hồ sơ bệnh án",
+    "st": ""
+   },
+   {
+    "c": "MEDICAL_RECORDS_DELETE_MEDICAL_RECORD",
+    "note": "Xóa (bị chặn nếu còn dữ liệu con)",
+    "m": "DELETE",
+    "ep": "/api/v1/medical-records/{record_id}",
+    "sec": "Bearer Token (Doctor/Admin)",
+    "d": "Xóa hồ sơ bệnh án",
+    "g": "Bệnh nhân & Hồ sơ bệnh án",
+    "st": ""
+   },
+   {
+    "c": "MEDICAL_RECORDS_GET_PATIENT_RECORD_HISTORY",
+    "note": "Dòng thời gian các lần khám của BN",
+    "m": "GET",
+    "ep": "/api/v1/patients/{patient_id}/medical-records/history",
+    "sec": "Bearer Token (Patient chủ sở hữu / Doctor / Admin)",
+    "d": "Lịch sử các lần khám (phiên khám) của một bệnh nhân",
+    "g": "Bệnh nhân & Hồ sơ bệnh án",
+    "st": ""
+   }
+  ]
+ },
+ {
+  "id": "D4",
+  "r": "D",
+  "n": "Bệnh án lâm sàng (form CAP / MAN)",
+  "d": "Form hiển thị theo record_type. CAP: chẩn đoán cấp + nhiễm trùng. MAN: chẩn đoán mạn + bệnh sử đợt trước. Chung: tiền sử bản thân, hoàn cảnh dị ứng.",
+  "to": [
+   "D3"
+  ],
+  "api": [
+   {
+    "c": "MEDICAL_RECORDS_UPSERT_ACUTE_DIAGNOSIS",
+    "note": "Chỉ CAP",
+    "m": "PUT",
+    "ep": "/api/v1/acute-diagnosis",
+    "sec": "Bearer Token (Doctor/Admin)",
+    "d": "Ghi nội dung lâm sàng cấp hồ sơ CẤP (benhanmaydaycap): chẩn đoán, yếu tố nghi ngờ, tiền sử liên quan",
+    "g": "Bệnh nhân & Hồ sơ bệnh án",
+    "st": ""
+   },
+   {
+    "c": "MEDICAL_RECORDS_UPSERT_INFECTION_STATUS",
+    "note": "Chỉ CAP",
+    "m": "PUT",
+    "ep": "/api/v1/infection-status",
+    "sec": "Bearer Token (Doctor/Admin)",
+    "d": "Ghi nhận/cập nhật tình trạng nhiễm trùng liên quan của bệnh nhân mắc MÀY ĐAY CẤP TÍNH (triệu chứng hô hấp, tiết niệu, da, biểu hiện khác; li",
+    "g": "Bệnh nhân & Hồ sơ bệnh án",
+    "st": ""
+   },
+   {
+    "c": "MEDICAL_RECORDS_UPSERT_CHRONIC_DIAGNOSIS",
+    "note": "Chỉ MAN",
+    "m": "PUT",
+    "ep": "/api/v1/chronic-diagnosis",
+    "sec": "Bearer Token (Doctor/Admin)",
+    "d": "Ghi nội dung lâm sàng cấp hồ sơ MẠN (benhanmaydayman): chẩn đoán chính CSU/CIndU, phân nhóm, thể cảm ứng, biểu hiện quá trình bệnh",
+    "g": "Bệnh nhân & Hồ sơ bệnh án",
+    "st": ""
+   },
+   {
+    "c": "MEDICAL_RECORDS_UPSERT_PREVIOUS_EPISODES",
+    "note": "Chỉ MAN",
+    "m": "PUT",
+    "ep": "/api/v1/previous-episodes",
+    "sec": "Bearer Token (Doctor/Admin)",
+    "d": "Ghi nhận/cập nhật bệnh sử các đợt bệnh trước của bệnh nhân mắc MÀY ĐAY MẠN TÍNH (tuổi khởi phát, số đợt, kiểu diễn tiến, biểu hiện, tiền sử ",
+    "g": "Bệnh nhân & Hồ sơ bệnh án",
+    "st": ""
+   },
+   {
+    "c": "MEDICAL_RECORDS_UPSERT_SELF_HISTORY",
+    "note": "Cả hai",
+    "m": "PUT",
+    "ep": "/api/v1/self-history",
+    "sec": "Bearer Token (Doctor/Admin)",
+    "d": "Ghi nhận/cập nhật thông tin tiền sử bản thân của bệnh nhân (bệnh cơ địa, tuyến giáp, tự miễn, dị ứng, phản vệ, viêm nhiễm mạn, bệnh khác) gắ",
+    "g": "Bệnh nhân & Hồ sơ bệnh án",
+    "st": ""
+   },
+   {
+    "c": "MEDICAL_RECORDS_UPSERT_ALLERGY_CONTEXT",
+    "note": "Cả hai",
+    "m": "PUT",
+    "ep": "/api/v1/allergy-context",
+    "sec": "Bearer Token (Doctor/Admin)",
+    "d": "Ghi nhận/cập nhật thông tin hoàn cảnh khởi phát dị ứng (yếu tố nghi ngờ: thức ăn, thuốc, côn trùng đốt, yếu tố khác; thời gian từ tiếp xúc đ",
+    "g": "Bệnh nhân & Hồ sơ bệnh án",
+    "st": ""
+   }
+  ]
+ },
+ {
+  "id": "D5",
+  "r": "D",
+  "n": "Danh sách phiên khám",
+  "d": "Các lần khám của hồ sơ; nút \"+ Phiên khám mới\" (chọn phòng khám, ngày tái khám).",
+  "to": [
+   "D6"
+  ],
+  "api": [
+   {
+    "c": "MEDICAL_RECORDS_GET_LIST_EXAMS",
+    "note": "Danh sách",
+    "m": "GET",
+    "ep": "/api/v1/exams",
+    "sec": "Bearer Token (Patient chủ sở hữu / Doctor / Admin)",
+    "d": "Truy xuất danh sách tất cả các phiên khám (lần khám) thuộc một hồ sơ bệnh án cụ thể, sắp xếp theo lần khám hoặc ngày khám",
+    "g": "Bệnh nhân & Hồ sơ bệnh án",
+    "st": ""
+   },
+   {
+    "c": "MEDICAL_RECORDS_CREATE_EXAM",
+    "note": "Tạo phiên khám",
+    "m": "POST",
+    "ep": "/api/v1/exams",
+    "sec": "Bearer Token (Doctor/Admin)",
+    "d": "Khởi tạo một phiên khám mới (phienkham) thuộc hồ sơ bệnh án, đồng thời tự động khởi tạo subtype rỗng tương ứng (phienkhamcap hoặc phienkhamm",
+    "g": "Bệnh nhân & Hồ sơ bệnh án",
+    "st": ""
+   },
+   {
+    "c": "TOPOLOGY_LIST_CLINICS",
+    "note": "Dropdown phòng khám (xem mục Lỗ hổng)",
+    "m": "GET",
+    "ep": "/api/v1/branches/{branch_id}/clinics",
+    "sec": "Bearer Token (Admin)",
+    "d": "Lấy danh sách phòng khám của một chi nhánh",
+    "g": "Cơ sở vật chất & Hạ tầng",
+    "st": ""
+   }
+  ]
+ },
+ {
+  "id": "D6",
+  "r": "D",
+  "n": "Phiên khám – Tổng quan",
+  "d": "Màn chứa tab. Tổng quan: sốt, huyết thanh, tái khám, kế hoạch. Các tab con bên dưới.",
+  "to": [
+   "D6a",
+   "D6b",
+   "D6c",
+   "D6d",
+   "D6e",
+   "D6f",
+   "D6g"
+  ],
+  "api": [
+   {
+    "c": "MEDICAL_RECORDS_GET_EXAM_DETAILS",
+    "note": "Tải phiên khám",
+    "m": "GET",
+    "ep": "/api/v1/exams/{exam_id}",
+    "sec": "Bearer Token (Patient chủ sở hữu / Doctor / Admin)",
+    "d": "Truy xuất toàn bộ thông tin chi tiết của một phiên khám cụ thể theo exam_id, bao gồm thông tin phiên khám chung (phienkham) và dữ liệu lâm s",
+    "g": "Bệnh nhân & Hồ sơ bệnh án",
+    "st": ""
+   },
+   {
+    "c": "MEDICAL_RECORDS_UPDATE_EXAM",
+    "note": "Lưu tab Tổng quan",
+    "m": "PUT",
+    "ep": "/api/v1/exams/{exam_id}",
+    "sec": "Bearer Token (Doctor/Admin)",
+    "d": "Cập nhật thông tin chung của phiên khám (phienkham): trạng thái sốt/nhiệt độ, lưu huyết thanh, ngày hẹn tái khám, tóm tắt buổi khám, hướng x",
+    "g": "Bệnh nhân & Hồ sơ bệnh án",
+    "st": ""
+   }
+  ]
+ },
+ {
+  "id": "D6a",
+  "r": "D",
+  "n": "Tab Khám lâm sàng",
+  "d": "Triệu chứng theo loại hồ sơ; dropdown đặc điểm sẩn phù.",
+  "to": [
+   "D6"
+  ],
+  "api": [
+   {
+    "c": "MEDICAL_RECORDS_UPSERT_ACUTE_EXAM_FINDINGS",
+    "note": "Chỉ CAP",
+    "m": "PUT",
+    "ep": "/api/v1/acute-exam-findings",
+    "sec": "Bearer Token (Doctor/Admin)",
+    "d": "Ghi nhận/cập nhật triệu chứng lâm sàng của phiên khám MÀY ĐAY CẤP (phienkhamcap): triệu chứng da/niêm mạc, hô hấp, tuần hoàn, tiêu hóa, tình",
+    "g": "Bệnh nhân & Hồ sơ bệnh án",
+    "st": ""
+   },
+   {
+    "c": "MEDICAL_RECORDS_UPSERT_CHRONIC_EXAM_FINDINGS",
+    "note": "Chỉ MAN",
+    "m": "PUT",
+    "ep": "/api/v1/chronic-exam-findings",
+    "sec": "Bearer Token (Doctor/Admin)",
+    "d": "Ghi nhận/cập nhật triệu chứng lâm sàng của phiên khám MÀY ĐAY MẠN (phienkhamman): đặc điểm sẩn phù, phù mạch, các vị trí phù mạch, điểm AAS7",
+    "g": "Bệnh nhân & Hồ sơ bệnh án",
+    "st": ""
+   },
+   {
+    "c": "WHEAL_LIST",
+    "note": "Dropdown đặc điểm sẩn phù",
+    "m": "GET",
+    "ep": "/api/v1/wheal-characteristics",
+    "sec": "Bearer Token (người dùng đã đăng nhập)",
+    "d": "API lấy danh sách đặc điểm sẩn phù, dùng cho dropdown khi nhập chi tiết tổn thương sẩn phù",
+    "g": "Danh mục đặc điểm sẩn phù",
+    "st": ""
+   }
+  ]
+ },
+ {
+  "id": "D6b",
+  "r": "D",
+  "n": "Tab Dấu hiệu sinh tồn",
+  "d": "Danh sách các lần đo + form thêm.",
+  "to": [
+   "D6"
+  ],
+  "api": [
+   {
+    "c": "MEDICAL_RECORDS_GET_LIST_VITAL_SIGNS",
+    "note": "Danh sách",
+    "m": "GET",
+    "ep": "/api/v1/vital-signs",
+    "sec": "Bearer Token (Patient chủ hồ sơ / Doctor / Admin)",
+    "d": "Lấy danh sách các bản ghi dấu hiệu sinh tồn (dauhieusinhton) của một phiên khám, sắp xếp theo thời điểm đo",
+    "g": "Bệnh nhân & Hồ sơ bệnh án",
+    "st": ""
+   },
+   {
+    "c": "MEDICAL_RECORDS_ADD_VITAL_SIGNS",
+    "note": "Thêm lần đo",
+    "m": "POST",
+    "ep": "/api/v1/vital-signs",
+    "sec": "Bearer Token (Doctor/Admin)",
+    "d": "Thêm mới bản ghi dấu hiệu sinh tồn & khám thực thể cơ quan (dauhieusinhton) gắn với phiên khám (dùng chung cho bảng theo dõi sinh tồn theo m",
+    "g": "Bệnh nhân & Hồ sơ bệnh án",
+    "st": ""
+   }
+  ]
+ },
+ {
+  "id": "D6c",
+  "r": "D",
+  "n": "Tab Chi tiết tổn thương",
+  "d": "Bảng nhiều dòng, thêm hàng loạt, sửa/xóa từng dòng.",
+  "to": [
+   "D6"
+  ],
+  "api": [
+   {
+    "c": "MEDICAL_RECORDS_GET_LIST_LESION_DETAILS",
+    "note": "Danh sách",
+    "m": "GET",
+    "ep": "/api/v1/lesion-details",
+    "sec": "Bearer Token (Patient chủ hồ sơ / Doctor / Admin)",
+    "d": "Lấy danh sách chi tiết tổn thương của một phiên khám (tự động truy vấn bảng chitiettonthuongcaptinh hoặc chitiettonthuongsanphu dựa theo loa",
+    "g": "Bệnh nhân & Hồ sơ bệnh án",
+    "st": ""
+   },
+   {
+    "c": "MEDICAL_RECORDS_ADD_LESION_DETAILS_BULK",
+    "note": "Thêm nhiều dòng",
+    "m": "POST",
+    "ep": "/api/v1/lesion-details",
+    "sec": "Bearer Token (Doctor/Admin)",
+    "d": "Thêm mới (hỗ trợ bulk nhiều dòng) chi tiết tổn thương ghi nhận tại phiên khám: tự động định tuyến lưu vào bảng chitiettonthuongcaptinh (nếu ",
+    "g": "Bệnh nhân & Hồ sơ bệnh án",
+    "st": ""
+   },
+   {
+    "c": "MEDICAL_RECORDS_UPDATE_LESION_DETAIL",
+    "note": "Sửa dòng (backend còn nhận route ngắn /lesion-details/{id})",
+    "m": "PUT",
+    "ep": "/api/v1/lesion-details/{record_type}/{lesion_detail_id}",
+    "sec": "Bearer Token (Doctor/Admin)",
+    "d": "Cập nhật một dòng chi tiết tổn thương theo ID và loại bệnh án (CAP → chitiettonthuongcaptinh, MAN → chitiettonthuongsanphu)",
+    "g": "Bệnh nhân & Hồ sơ bệnh án",
+    "st": "chg"
+   },
+   {
+    "c": "MEDICAL_RECORDS_DELETE_LESION_DETAIL",
+    "note": "Xóa dòng (backend còn nhận route ngắn /lesion-details/{id})",
+    "m": "DELETE",
+    "ep": "/api/v1/lesion-details/{record_type}/{lesion_detail_id}",
+    "sec": "Bearer Token (Doctor/Admin)",
+    "d": "Xóa một dòng chi tiết tổn thương theo ID và loại bệnh án (CAP → chitiettonthuongcaptinh, MAN → chitiettonthuongsanphu)",
+    "g": "Bệnh nhân & Hồ sơ bệnh án",
+    "st": "chg"
+   }
+  ]
+ },
+ {
+  "id": "D6d",
+  "r": "D",
+  "n": "Tab Mức độ hoạt động & PROMs (MAN)",
+  "d": "Tổng hợp UAS7 tuần từ nhật ký bệnh nhân; nhập UCT/AECT/DLQI/CU-Q2oL.",
+  "to": [
+   "D6",
+   "D7"
+  ],
+  "api": [
+   {
+    "c": "ACTIVITY_ASSESSMENT_GET",
+    "note": "Tải",
+    "m": "GET",
+    "ep": "/api/v1/activity-assessments",
+    "sec": "Bearer Token",
+    "d": "Lấy bản đánh giá mức độ hoạt động bệnh của một phiên khám Mạn",
+    "g": "Đánh giá mức độ hoạt động bệnh",
+    "st": "miss"
+   },
+   {
+    "c": "ACTIVITY_ASSESSMENT_UPSERT",
+    "note": "Lưu",
+    "m": "PUT",
+    "ep": "/api/v1/activity-assessments",
+    "sec": "Bearer Token (Doctor/Admin)",
+    "d": "Ghi nhận/tổng hợp điểm UAS7 tuần (HSS7/ISS7/UAS7 theo 3 trạng thái dùng thuốc) cho một phiên khám Mạn",
+    "g": "Đánh giá mức độ hoạt động bệnh",
+    "st": "miss"
+   },
+   {
+    "c": "PROMS_GET",
+    "note": "Tải",
+    "m": "GET",
+    "ep": "/api/v1/proms",
+    "sec": "Bearer Token",
+    "d": "Lấy điểm PROMs của một phiên khám Mạn",
+    "g": "Kết quả PROMs",
+    "st": "miss"
+   },
+   {
+    "c": "PROMS_UPSERT",
+    "note": "Lưu",
+    "m": "PUT",
+    "ep": "/api/v1/proms",
+    "sec": "Bearer Token (Doctor/Admin)",
+    "d": "Ghi nhận/cập nhật điểm PROMs (UCT, AECT, ACT legacy, DLQI, CU-Q2oL) cho một phiên khám Mạn",
+    "g": "Kết quả PROMs",
+    "st": "miss"
+   }
+  ]
+ },
+ {
+  "id": "D6e",
+  "r": "D",
+  "n": "Tab Cận lâm sàng",
+  "d": "Nhập trực tiếp kết quả xét nghiệm.",
+  "to": [
+   "D6"
+  ],
+  "api": [
+   {
+    "c": "LAB_GET_LAB_RESULTS",
+    "note": "Tải",
+    "m": "GET",
+    "ep": "/api/v1/lab-results",
+    "sec": "Bearer Token",
+    "d": "Lấy kết quả cận lâm sàng của một phiên khám (thay cho lab02 cũ JOIN 3 bảng)",
+    "g": "Đơn thuốc & Cận lâm sàng",
+    "st": ""
+   },
+   {
+    "c": "LAB_UPSERT_LAB_RESULTS",
+    "note": "Lưu",
+    "m": "PUT",
+    "ep": "/api/v1/lab-results",
+    "sec": "Bearer Token (Doctor/Admin)",
+    "d": "Bác sĩ nhập trực tiếp kết quả cận lâm sàng của phiên khám (không còn workflow \"chờ kết quả\")",
+    "g": "Đơn thuốc & Cận lâm sàng",
+    "st": ""
+   }
+  ]
+ },
+ {
+  "id": "D6f",
+  "r": "D",
+  "n": "Tab Test kích thích CIndU",
+  "d": "Thông tin ngừng thuốc trước test + bảng kết quả từng nghiệm pháp.",
+  "to": [
+   "D6"
+  ],
+  "api": [
+   {
+    "c": "STIM_TEST_SESSION_GET",
+    "note": "Tải phiên test + kết quả",
+    "m": "GET",
+    "ep": "/api/v1/medical-records/{record_id}/exams/{exam_id}/stimulation-test-session",
+    "sec": "Bearer Token (Bác sĩ / Nhân viên y tế / Bệnh nhân liên quan)",
+    "d": "API lấy thông tin ngừng thuốc của phiên test kích thích kèm danh sách kết quả test đã nhập cho phiên khám MẠN",
+    "g": "Test kích thích đặc hiệu CIndU",
+    "st": "chg"
+   },
+   {
+    "c": "STIM_TEST_SESSION_UPSERT",
+    "note": "Lưu thông tin ngừng thuốc",
+    "m": "PUT",
+    "ep": "/api/v1/medical-records/{record_id}/exams/{exam_id}/stimulation-test-session",
+    "sec": "Bearer Token (Bác sĩ / Nhân viên y tế phụ trách)",
+    "d": "API tạo mới hoặc cập nhật thông tin ngừng thuốc trước khi làm test kích thích CIndU (upsert bảng phiennghiemphapkichthich, quan hệ 1-1 với p",
+    "g": "Test kích thích đặc hiệu CIndU",
+    "st": "chg"
+   },
+   {
+    "c": "TEST_TYPE_LIST",
+    "note": "Dropdown loại nghiệm pháp",
+    "m": "GET",
+    "ep": "/api/v1/test-types",
+    "sec": "Bearer Token (người dùng đã đăng nhập)",
+    "d": "API lấy danh sách loại nghiệm pháp kích thích, dùng cho dropdown chọn loại test CIndU",
+    "g": "Danh mục Loại nghiệm pháp",
+    "st": ""
+   },
+   {
+    "c": "TEST_TYPE_GET",
+    "note": "Xem phương pháp/thời gian chuẩn",
+    "m": "GET",
+    "ep": "/api/v1/test-types/{test_type_id}",
+    "sec": "Bearer Token (người dùng đã đăng nhập)",
+    "d": "API xem chi tiết một loại nghiệm pháp kích thích theo ID",
+    "g": "Danh mục Loại nghiệm pháp",
+    "st": ""
+   },
+   {
+    "c": "STIM_TEST_RESULTS_BULK_CREATE",
+    "note": "Thêm nhiều kết quả",
+    "m": "POST",
+    "ep": "/api/v1/medical-records/{record_id}/exams/{exam_id}/stimulation-test-session/results",
+    "sec": "Bearer Token (Bác sĩ / Nhân viên y tế phụ trách)",
+    "d": "API nhập hàng loạt (bulk) nhiều dòng kết quả test kích thích CIndU vào bảng chitietketquanghiemphap cho một phiên khám MẠN",
+    "g": "Test kích thích đặc hiệu CIndU",
+    "st": "chg"
+   },
+   {
+    "c": "STIM_TEST_RESULT_UPDATE",
+    "note": "Sửa dòng",
+    "m": "PUT",
+    "ep": "/api/v1/stimulation-test-results/{id}",
+    "sec": "Bearer Token (Bác sĩ / Nhân viên y tế phụ trách)",
+    "d": "API sửa thông tin một dòng kết quả test kích thích CIndU cụ thể theo ID",
+    "g": "Test kích thích đặc hiệu CIndU",
+    "st": ""
+   },
+   {
+    "c": "STIM_TEST_RESULT_DELETE",
+    "note": "Xóa dòng",
+    "m": "DELETE",
+    "ep": "/api/v1/stimulation-test-results/{id}",
+    "sec": "Bearer Token (Bác sĩ / Nhân viên y tế phụ trách)",
+    "d": "API xóa một dòng kết quả test kích thích CIndU cụ thể theo ID",
+    "g": "Test kích thích đặc hiệu CIndU",
+    "st": ""
+   }
+  ]
+ },
+ {
+  "id": "D6g",
+  "r": "D",
+  "n": "Tab Đơn thuốc",
+  "d": "Kê đơn với dropdown thuốc; chỉ dẫn ngừng thuốc trước lần khám/test.",
+  "to": [
+   "D6"
+  ],
+  "api": [
+   {
+    "c": "PRESCRIPTIONS_GET_PRESCRIPTIONS",
+    "note": "Tải đơn",
+    "m": "GET",
+    "ep": "/api/v1/prescriptions",
+    "sec": "Bearer Token",
+    "d": "Lấy danh sách đơn thuốc (kèm chi tiết), lọc theo phiên khám hoặc hồ sơ",
+    "g": "Đơn thuốc & Cận lâm sàng",
+    "st": ""
+   },
+   {
+    "c": "PRESCRIPTIONS_CREATE_PRESCRIPTIONS",
+    "note": "Kê đơn mới",
+    "m": "POST",
+    "ep": "/api/v1/prescriptions",
+    "sec": "Bearer Token (Doctor/Admin)",
+    "d": "Bác sĩ tạo đơn thuốc cho một hồ sơ bệnh án; lưu header trong donthuoc và các item trong chitietdonthuoc",
+    "g": "Đơn thuốc & Cận lâm sàng",
+    "st": ""
+   },
+   {
+    "c": "PRESCRIPTIONS_UPDATE_PRESCRIPTION",
+    "note": "Sửa đơn",
+    "m": "PUT",
+    "ep": "/api/v1/prescriptions/{prescription_id}",
+    "sec": "Bearer Token (Doctor/Admin)",
+    "d": "Cập nhật đơn thuốc: trạng thái, ghi chú, và (tuỳ chọn) thay toàn bộ danh sách thuốc",
+    "g": "Đơn thuốc & Cận lâm sàng",
+    "st": ""
+   },
+   {
+    "c": "MEDICINE_LIST",
+    "note": "Dropdown thuốc",
+    "m": "GET",
+    "ep": "/api/v1/medicines",
+    "sec": "Bearer Token (người dùng đã đăng nhập)",
+    "d": "API lấy danh sách thuốc, hỗ trợ lọc theo nhóm điều trị, dùng cho dropdown kê đơn",
+    "g": "Danh mục thuốc",
+    "st": ""
+   },
+   {
+    "c": "PRESCRIPTIONS_GET_STOP_MEDICATION",
+    "note": "Tải chỉ dẫn",
+    "m": "GET",
+    "ep": "/api/v1/stop-instructions",
+    "sec": "Bearer Token",
+    "d": "Lấy danh sách chỉ dẫn ngừng thuốc của một đơn thuốc",
+    "g": "Đơn thuốc & Cận lâm sàng",
+    "st": ""
+   },
+   {
+    "c": "PRESCRIPTIONS_UPSERT_STOP_MEDICATION",
+    "note": "Lưu chỉ dẫn",
+    "m": "PUT",
+    "ep": "/api/v1/stop-instructions",
+    "sec": "Bearer Token (Doctor/Admin)",
+    "d": "Ghi chỉ dẫn ngừng thuốc trước lần khám/test (bảng lặp) cho một đơn thuốc → chidanngungthuoc",
+    "g": "Đơn thuốc & Cận lâm sàng",
+    "st": ""
+   }
+  ]
+ },
+ {
+  "id": "D7",
+  "r": "D",
+  "n": "Diễn biến tại nhà của bệnh nhân",
+  "d": "Chỉ xem: biểu đồ UAS7, chu kỳ, AAS, đợt tổn thương và ảnh do bệnh nhân tự ghi.",
+  "to": [
+   "D3"
+  ],
+  "api": [
+   {
+    "c": "UAS7_SCORE_LIST_PATIENT_SCORES",
+    "note": "Biểu đồ UAS7",
+    "m": "GET",
+    "ep": "/api/v1/uas7-scores/patient/{patient_id}",
+    "sec": "Bearer Token",
+    "d": "Truy xuất lịch sử chấm điểm UAS7 của bệnh nhân; lọc được theo khoảng ngày và chu kỳ",
+    "g": "Thang điểm UAS7",
+    "st": ""
+   },
+   {
+    "c": "UAS7_SCORE_LIST_CYCLES",
+    "note": "Chu kỳ",
+    "m": "GET",
+    "ep": "/api/v1/patients/{patient_id}/uas7-cycles",
+    "sec": "Bearer Token",
+    "d": "Liệt kê các chu kỳ theo dõi UAS7 của bệnh nhân, kèm số ngày hợp lệ đã chấm (view v_chukytheodoiuas7)",
+    "g": "Thang điểm UAS7",
+    "st": ""
+   },
+   {
+    "c": "UAS7_SCORE_GET_CYCLE",
+    "note": "Chi tiết chu kỳ",
+    "m": "GET",
+    "ep": "/api/v1/uas7-cycles/{cycle_id}",
+    "sec": "Bearer Token",
+    "d": "Chi tiết một chu kỳ theo dõi UAS7 kèm danh sách nhật ký chấm điểm trong chu kỳ",
+    "g": "Thang điểm UAS7",
+    "st": ""
+   },
+   {
+    "c": "AAS7_SCORE_LIST_PATIENT_SCORES",
+    "note": "Nhật ký AAS",
+    "m": "GET",
+    "ep": "/api/v1/aas7-scores/patients/{patient_id}",
+    "sec": "Bearer Token (Patient chủ sở hữu / Doctor / Admin)",
+    "d": "Lấy danh sách nhật ký AAS7 theo Bệnh nhân, hỗ trợ lọc theo khoảng ngày",
+    "g": "Nhật ký AAS (Phù mạch)",
+    "st": "miss"
+   },
+   {
+    "c": "LESION_GET_MY_LESION_EPISODES",
+    "note": "Đợt tổn thương (xem mục Lỗ hổng)",
+    "m": "GET",
+    "ep": "/api/v1/lesion-episodes",
+    "sec": "Bearer Token (Patient xem của mình / Doctor / Admin)",
+    "d": "Lấy danh sách đợt tổn thương của chính bệnh nhân (theo token); lọc tùy chọn theo hồ sơ MẠN",
+    "g": "Theo dõi Tổn thương da",
+    "st": ""
+   },
+   {
+    "c": "LESION_GET_LESION_EPISODE",
+    "note": "Chi tiết đợt",
+    "m": "GET",
+    "ep": "/api/v1/lesion-episodes/{lesion_episode_id}",
+    "sec": "Bearer Token (Patient chủ sở hữu / Doctor / Admin)",
+    "d": "Lấy chi tiết một đợt tổn thương theo id",
+    "g": "Theo dõi Tổn thương da",
+    "st": ""
+   },
+   {
+    "c": "LESION_GET_LESION_LOCATIONS",
+    "note": "Vị trí",
+    "m": "GET",
+    "ep": "/api/v1/lesion-locations",
+    "sec": "Bearer Token (Patient chủ sở hữu / Doctor / Admin)",
+    "d": "Lấy danh sách vị trí tổn thương của một đợt",
+    "g": "Theo dõi Tổn thương da",
+    "st": ""
+   },
+   {
+    "c": "LESION_GET_LESION_PHOTOS",
+    "note": "Ảnh",
+    "m": "GET",
+    "ep": "/api/v1/lesion-photos",
+    "sec": "Bearer Token (Patient chủ sở hữu / Doctor / Admin)",
+    "d": "Lấy danh sách ảnh tổn thương theo vị trí (hoặc theo đợt)",
+    "g": "Theo dõi Tổn thương da",
+    "st": ""
+   },
+   {
+    "c": "TRIAGE_LIST_RED_ALERTS",
+    "note": "Bác sĩ xem lịch sử sàng lọc của bệnh nhân (query patient_id, has_anaphylaxis_risk). Chưa có màn riêng, gợi ý đặt ở đây",
+    "m": "GET",
+    "ep": "/api/v1/triage/red-alert",
+    "sec": "Bearer Token (Patient / Doctor / Admin)",
+    "d": "",
+    "g": "Sàng lọc phản vệ (Triage)",
+    "st": "new"
+   }
+  ]
+ },
+ {
+  "id": "D8",
+  "r": "D",
+  "n": "Tệp đính kèm hồ sơ",
+  "d": "Ảnh, kết quả xét nghiệm scan; tải lên/xóa.",
+  "to": [
+   "D3"
+  ],
+  "api": [
+   {
+    "c": "MEDIA_GET_ATTACHMENTS",
+    "note": "Danh sách. file_url là link presigned MinIO",
+    "m": "GET",
+    "ep": "/api/v1/attachments",
+    "sec": "Bearer Token (Patient chủ hồ sơ / Doctor / Admin)",
+    "d": "Lấy danh sách tệp đính kèm của một hồ sơ bệnh án",
+    "g": "Media & Tệp đính kèm",
+    "st": "chg"
+   },
+   {
+    "c": "MEDIA_CREATE_ATTACHMENT",
+    "note": "Tải lên. file_url trả về là link presigned MinIO",
+    "m": "POST",
+    "ep": "/api/v1/attachments",
+    "sec": "Bearer Token (Patient chủ hồ sơ / Doctor / Admin)",
+    "d": "Tải tệp (ảnh/tài liệu) lên MinIO và ghi metadata vào tepdinhkem",
+    "g": "Media & Tệp đính kèm",
+    "st": "chg"
+   },
+   {
+    "c": "MEDIA_DELETE_ATTACHMENT",
+    "note": "Xóa",
+    "m": "DELETE",
+    "ep": "/api/v1/attachments/{attachment_id}",
+    "sec": "Bearer Token (Patient chủ hồ sơ / Doctor / Admin)",
+    "d": "Xóa vĩnh viễn một tệp đính kèm (DB + file vật lý MinIO)",
+    "g": "Media & Tệp đính kèm",
+    "st": ""
+   },
+   {
+    "c": "MEDIA_DOWNLOAD_LOCAL_FILE",
+    "note": "Mở/tải tệp khi file_url trỏ về lưu trữ cục bộ; không cần Bearer, dùng link có chữ ký",
+    "m": "GET",
+    "ep": "/api/v1/files/attachments/{file_name}",
+    "sec": "Public (link có chữ ký)",
+    "d": "Phục vụ tệp lưu trên đĩa cục bộ (STORAGE_PROVIDER=local) qua link có chữ ký.",
+    "g": "Kho ảnh & tệp đính kèm",
+    "st": "new"
+   }
+  ]
+ },
+ {
+  "id": "A1",
+  "r": "A",
+  "n": "Admin Dashboard (web)",
+  "d": "Sidebar: Người · Tài khoản · Bệnh nhân · Nhân viên · Vai trò · Quyền hạn · Chi nhánh · Danh mục · Hồ sơ bệnh án · Tài khoản của tôi.",
+  "to": [
+   "A2",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "A10",
+   "A11",
+   "D1",
+   "C1"
+  ],
+  "api": []
+ },
+ {
+  "id": "A2",
+  "r": "A",
+  "n": "Quản lý Người",
+  "d": "Bảng tìm theo tên/SĐT, phân trang; drawer thêm/sửa. Từ một Người có thể \"Tạo tài khoản / Gắn làm Bệnh nhân / Gắn làm Nhân viên\".",
+  "to": [
+   "A3",
+   "A4",
+   "A5"
+  ],
+  "api": [
+   {
+    "c": "ADMIN_LIST_PERSONS",
+    "note": "Bảng + tìm kiếm",
+    "m": "GET",
+    "ep": "/api/v1/admin/persons",
+    "sec": "Bearer Token (Admin)",
+    "d": "Admin lấy danh sách Người trong nguoi; hỗ trợ tìm kiếm theo tên/số điện thoại và phân trang",
+    "g": "Quản trị Người",
+    "st": ""
+   },
+   {
+    "c": "ADMIN_GET_PERSON",
+    "note": "Mở drawer",
+    "m": "GET",
+    "ep": "/api/v1/admin/persons/{person_id}",
+    "sec": "Bearer Token (Admin)",
+    "d": "Admin xem thông tin chi tiết một Người theo person_id",
+    "g": "Quản trị Người",
+    "st": ""
+   },
+   {
+    "c": "ADMIN_CREATE_PERSON",
+    "note": "Thêm",
+    "m": "POST",
+    "ep": "/api/v1/admin/persons",
+    "sec": "Bearer Token (Admin)",
+    "d": "Admin tạo bản ghi Người trong nguoi; person_id được DB tự sinh",
+    "g": "Quản trị Người",
+    "st": ""
+   },
+   {
+    "c": "ADMIN_UPDATE_PERSON",
+    "note": "Sửa",
+    "m": "PUT",
+    "ep": "/api/v1/admin/persons/{person_id}",
+    "sec": "Bearer Token (Admin)",
+    "d": "Admin cập nhật thông tin định danh/liên hệ của một Người trong nguoi",
+    "g": "Quản trị Người",
+    "st": ""
+   }
+  ]
+ },
+ {
+  "id": "A3",
+  "r": "A",
+  "n": "Quản lý Tài khoản",
+  "d": "Bảng tài khoản + vai trò; chi tiết: sửa username/trạng thái, đổi vai trò, vô hiệu hóa.",
+  "to": [
+   "A2",
+   "A6"
+  ],
+  "api": [
+   {
+    "c": "ADMIN_LIST_USERS",
+    "note": "Bảng + lọc",
+    "m": "GET",
+    "ep": "/api/v1/admin/users",
+    "sec": "Bearer Token (Admin)",
+    "d": "Admin lấy danh sách tài khoản trong taikhoan kèm thông tin Người và Vai trò; hỗ trợ tìm kiếm, lọc và phân trang",
+    "g": "Quản trị Tài khoản",
+    "st": ""
+   },
+   {
+    "c": "ADMIN_GET_USER",
+    "note": "Chi tiết",
+    "m": "GET",
+    "ep": "/api/v1/admin/users/{user_id}",
+    "sec": "Bearer Token (Admin)",
+    "d": "Admin xem chi tiết một tài khoản và thông tin Người/Vai trò liên kết",
+    "g": "Quản trị Tài khoản",
+    "st": ""
+   },
+   {
+    "c": "ADMIN_CREATE_USER",
+    "note": "Tạo cho person_id có sẵn",
+    "m": "POST",
+    "ep": "/api/v1/admin/users",
+    "sec": "Bearer Token (Admin)",
+    "d": "Admin tạo tài khoản taikhoan cho một person_id đã tồn tại; mỗi Người chỉ có tối đa một tài khoản theo UNIQUE(ma_nguoi)",
+    "g": "Quản trị Tài khoản",
+    "st": ""
+   },
+   {
+    "c": "ADMIN_UPDATE_USER",
+    "note": "Sửa",
+    "m": "PUT",
+    "ep": "/api/v1/admin/users/{user_id}",
+    "sec": "Bearer Token (Admin)",
+    "d": "Admin cập nhật username và trạng thái hoạt động của tài khoản; thay đổi role_id dùng API ADMIN_ASSIGN_USER_ROLE riêng",
+    "g": "Quản trị Tài khoản",
+    "st": ""
+   },
+   {
+    "c": "ADMIN_DELETE_USER",
+    "note": "Vô hiệu hóa",
+    "m": "DELETE",
+    "ep": "/api/v1/admin/users/{user_id}",
+    "sec": "Bearer Token (Admin)",
+    "d": "Admin vô hiệu hóa tài khoản đăng nhập; giữ nguyên bản ghi Người và các hồ sơ y tế để bảo toàn lịch sử",
+    "g": "Quản trị Tài khoản",
+    "st": ""
+   },
+   {
+    "c": "ADMIN_ASSIGN_USER_ROLE",
+    "note": "Đổi vai trò",
+    "m": "PUT",
+    "ep": "/api/v1/admin/users/{user_id}/role",
+    "sec": "Bearer Token (Admin)",
+    "d": "Admin thay đổi vai trò của một tài khoản bằng cách cập nhật ma_vai_tro trong taikhoan",
+    "g": "Quản trị Tài khoản",
+    "st": ""
+   },
+   {
+    "c": "RBAC_LIST_ROLES",
+    "note": "Dropdown vai trò",
+    "m": "GET",
+    "ep": "/api/v1/roles",
+    "sec": "Bearer Token (Admin)",
+    "d": "Admin lấy danh sách vai trò trong vaitro, hỗ trợ phân trang và tìm kiếm",
+    "g": "Phân quyền",
+    "st": ""
+   }
+  ]
+ },
+ {
+  "id": "A4",
+  "r": "A",
+  "n": "Quản lý Bệnh nhân",
+  "d": "Bảng bệnh nhân; chi tiết hành chính y tế; liên kết sang hồ sơ bệnh án của BN.",
+  "to": [
+   "A2",
+   "D1"
+  ],
+  "api": [
+   {
+    "c": "ADMIN_LIST_PATIENTS",
+    "note": "Bảng. Bỏ his_code, chỉ trả năm sinh, nhận citizen_id (theo commit eb7eb96)",
+    "m": "GET",
+    "ep": "/api/v1/admin/patients",
+    "sec": "Bearer Token (Admin)",
+    "d": "Admin lấy danh sách hồ sơ Bệnh nhân, kết hợp thông tin Người từ nguoi và dữ liệu y tế từ benhnhan",
+    "g": "Quản trị Bệnh nhân",
+    "st": "chg"
+   },
+   {
+    "c": "ADMIN_GET_PATIENT",
+    "note": "Chi tiết. Bỏ his_code, chỉ trả năm sinh, nhận citizen_id (theo commit eb7eb96)",
+    "m": "GET",
+    "ep": "/api/v1/admin/patients/{person_id}",
+    "sec": "Bearer Token (Admin)",
+    "d": "Admin xem hồ sơ Bệnh nhân theo person_id",
+    "g": "Quản trị Bệnh nhân",
+    "st": "chg"
+   },
+   {
+    "c": "ADMIN_CREATE_PATIENT",
+    "note": "Gắn Người làm BN. Bỏ his_code, chỉ trả năm sinh, nhận citizen_id (theo commit eb7eb96)",
+    "m": "POST",
+    "ep": "/api/v1/admin/patients",
+    "sec": "Bearer Token (Admin)",
+    "d": "Admin tạo bản ghi Bệnh nhân trong benhnhan cho một Người đã tồn tại; person_id chính là PK/FK benhnhan",
+    "g": "Quản trị Bệnh nhân",
+    "st": "chg"
+   },
+   {
+    "c": "ADMIN_UPDATE_PATIENT",
+    "note": "Sửa. Bỏ his_code, chỉ trả năm sinh, nhận citizen_id (theo commit eb7eb96)",
+    "m": "PUT",
+    "ep": "/api/v1/admin/patients/{person_id}",
+    "sec": "Bearer Token (Admin)",
+    "d": "Admin cập nhật thông tin hành chính y tế trong benhnhan; không thay đổi khóa person_id",
+    "g": "Quản trị Bệnh nhân",
+    "st": "chg"
+   }
+  ]
+ },
+ {
+  "id": "A5",
+  "r": "A",
+  "n": "Quản lý Nhân viên",
+  "d": "Bảng nhân viên theo chi nhánh; chi tiết; đổi chi nhánh.",
+  "to": [
+   "A2",
+   "A8"
+  ],
+  "api": [
+   {
+    "c": "ADMIN_LIST_STAFF",
+    "note": "Bảng",
+    "m": "GET",
+    "ep": "/api/v1/admin/staff",
+    "sec": "Bearer Token (Admin)",
+    "d": "Admin lấy danh sách nhân viên, kết hợp thông tin Người từ nguoi và chi nhánh từ chinhanh",
+    "g": "Quản trị Nhân viên",
+    "st": ""
+   },
+   {
+    "c": "ADMIN_GET_STAFF",
+    "note": "Chi tiết",
+    "m": "GET",
+    "ep": "/api/v1/admin/staff/{person_id}",
+    "sec": "Bearer Token (Admin)",
+    "d": "Admin xem chi tiết hồ sơ Nhân viên theo person_id",
+    "g": "Quản trị Nhân viên",
+    "st": ""
+   },
+   {
+    "c": "ADMIN_CREATE_STAFF",
+    "note": "Gắn Người làm NV",
+    "m": "POST",
+    "ep": "/api/v1/admin/staff",
+    "sec": "Bearer Token (Admin)",
+    "d": "Admin tạo bản ghi Nhân viên trong nhanvien cho một Người đã tồn tại; person_id chính là PK/FK nhanvien",
+    "g": "Quản trị Nhân viên",
+    "st": ""
+   },
+   {
+    "c": "ADMIN_UPDATE_STAFF",
+    "note": "Đổi chi nhánh",
+    "m": "PUT",
+    "ep": "/api/v1/admin/staff/{person_id}",
+    "sec": "Bearer Token (Admin)",
+    "d": "Admin cập nhật chi nhánh công tác của Nhân viên trong nhanvien",
+    "g": "Quản trị Nhân viên",
+    "st": ""
+   }
+  ]
+ },
+ {
+  "id": "A6",
+  "r": "A",
+  "n": "Vai trò",
+  "d": "Bảng vai trò; thêm/sửa/xóa.",
+  "to": [
+   "A7"
+  ],
+  "api": [
+   {
+    "c": "RBAC_LIST_ROLES",
+    "note": "Bảng",
+    "m": "GET",
+    "ep": "/api/v1/roles",
+    "sec": "Bearer Token (Admin)",
+    "d": "Admin lấy danh sách vai trò trong vaitro, hỗ trợ phân trang và tìm kiếm",
+    "g": "Phân quyền",
+    "st": ""
+   },
+   {
+    "c": "RBAC_CREATE_ROLE",
+    "note": "Thêm",
+    "m": "POST",
+    "ep": "/api/v1/roles",
+    "sec": "Bearer Token (Admin)",
+    "d": "Admin tạo vai trò mới trong vaitro; role_id do DB sinh",
+    "g": "Phân quyền",
+    "st": ""
+   },
+   {
+    "c": "RBAC_UPDATE_ROLE",
+    "note": "Sửa",
+    "m": "PUT",
+    "ep": "/api/v1/roles/{role_id}",
+    "sec": "Bearer Token (Admin)",
+    "d": "Admin cập nhật tên hiển thị, tên định danh hoặc mô tả của vai trò",
+    "g": "Phân quyền",
+    "st": ""
+   },
+   {
+    "c": "RBAC_DELETE_ROLE",
+    "note": "Xóa (khi không còn tài khoản dùng)",
+    "m": "DELETE",
+    "ep": "/api/v1/roles/{role_id}",
+    "sec": "Bearer Token (Admin)",
+    "d": "Admin xóa vai trò khi không còn tài khoản đang sử dụng vai trò đó",
+    "g": "Phân quyền",
+    "st": ""
+   }
+  ]
+ },
+ {
+  "id": "A7",
+  "r": "A",
+  "n": "Chi tiết vai trò – ma trận quyền",
+  "d": "Checkbox các quyền theo nhóm; lưu cả tập hoặc thu hồi từng quyền.",
+  "to": [
+   "A6"
+  ],
+  "api": [
+   {
+    "c": "RBAC_GET_ROLE_DETAIL",
+    "note": "Thông tin vai trò",
+    "m": "GET",
+    "ep": "/api/v1/roles/{role_id}",
+    "sec": "Bearer Token (Admin)",
+    "d": "Admin xem chi tiết vai trò và danh sách quyền hạn đã gán",
+    "g": "Phân quyền",
+    "st": ""
+   },
+   {
+    "c": "RBAC_LIST_ROLE_PERMISSIONS",
+    "note": "Quyền đang gán",
+    "m": "GET",
+    "ep": "/api/v1/roles/{role_id}/permissions",
+    "sec": "Bearer Token (Admin)",
+    "d": "Lấy danh sách các quyền hạn đã gán cho một vai trò",
+    "g": "Phân quyền",
+    "st": ""
+   },
+   {
+    "c": "RBAC_LIST_PERMISSIONS",
+    "note": "Tất cả quyền",
+    "m": "GET",
+    "ep": "/api/v1/permissions",
+    "sec": "Bearer Token (Admin)",
+    "d": "Admin lấy danh sách quyền hạn đã được định nghĩa sẵn trong Backend/code; hỗ trợ lọc theo permission_group và phân trang",
+    "g": "Phân quyền",
+    "st": ""
+   },
+   {
+    "c": "RBAC_ASSIGN_ROLE_PERMISSIONS",
+    "note": "Lưu tập quyền",
+    "m": "PUT",
+    "ep": "/api/v1/roles/{role_id}/permissions",
+    "sec": "Bearer Token (Admin)",
+    "d": "Gán một tập quyền hạn cho vai trò; thao tác bảng liên kết vaitroquyenhan trong một transaction",
+    "g": "Phân quyền",
+    "st": ""
+   },
+   {
+    "c": "RBAC_REMOVE_ROLE_PERMISSION",
+    "note": "Thu hồi 1 quyền",
+    "m": "DELETE",
+    "ep": "/api/v1/roles/{role_id}/permissions/{permission_id}",
+    "sec": "Bearer Token (Admin)",
+    "d": "Thu hồi một quyền hạn khỏi vai trò bằng cách xóa liên kết tương ứng trong vaitroquyenhan; không xóa định nghĩa Permission trong quyenhan",
+    "g": "Phân quyền",
+    "st": ""
+   }
+  ]
+ },
+ {
+  "id": "A10",
+  "r": "A",
+  "n": "Quyền hạn",
+  "d": "Danh mục quyền định nghĩa sẵn trong code; chỉ sửa nhóm/mô tả.",
+  "to": [
+   "A7"
+  ],
+  "api": [
+   {
+    "c": "RBAC_LIST_PERMISSIONS",
+    "note": "Bảng + lọc theo nhóm",
+    "m": "GET",
+    "ep": "/api/v1/permissions",
+    "sec": "Bearer Token (Admin)",
+    "d": "Admin lấy danh sách quyền hạn đã được định nghĩa sẵn trong Backend/code; hỗ trợ lọc theo permission_group và phân trang",
+    "g": "Phân quyền",
+    "st": ""
+   },
+   {
+    "c": "RBAC_GET_PERMISSION_DETAIL",
+    "note": "Chi tiết",
+    "m": "GET",
+    "ep": "/api/v1/permissions/{permission_id}",
+    "sec": "Bearer Token (Admin)",
+    "d": "Admin xem chi tiết một quyền hạn được định nghĩa sẵn theo permission_id; permission_name là định danh cố định, chỉ đọc",
+    "g": "Phân quyền",
+    "st": ""
+   },
+   {
+    "c": "RBAC_UPDATE_PERMISSION",
+    "note": "Sửa metadata",
+    "m": "PUT",
+    "ep": "/api/v1/permissions/{permission_id}",
+    "sec": "Bearer Token (Admin)",
+    "d": "Admin chỉ cập nhật metadata của quyền hạn (permission_group, description)",
+    "g": "Phân quyền",
+    "st": ""
+   }
+  ]
+ },
+ {
+  "id": "A8",
+  "r": "A",
+  "n": "Chi nhánh",
+  "d": "Bảng chi nhánh; thêm/sửa/xóa; chọn một chi nhánh → phòng khám.",
+  "to": [
+   "A9"
+  ],
+  "api": [
+   {
+    "c": "TOPOLOGY_LIST_BRANCHES",
+    "note": "Bảng",
+    "m": "GET",
+    "ep": "/api/v1/branches",
+    "sec": "Bearer Token",
+    "d": "Admin lấy danh sách chi nhánh trong chinhanh",
+    "g": "Cơ sở vật chất & Hạ tầng",
+    "st": ""
+   },
+   {
+    "c": "TOPOLOGY_GET_BRANCH",
+    "note": "Chi tiết",
+    "m": "GET",
+    "ep": "/api/v1/branches/{branch_id}",
+    "sec": "Bearer Token",
+    "d": "Admin xem chi tiết một chi nhánh",
+    "g": "Cơ sở vật chất & Hạ tầng",
+    "st": ""
+   },
+   {
+    "c": "TOPOLOGY_CREATE_BRANCH",
+    "note": "Thêm",
+    "m": "POST",
+    "ep": "/api/v1/branches",
+    "sec": "Bearer Token (Admin)",
+    "d": "Admin tạo chi nhánh/cơ sở y tế trong chinhanh",
+    "g": "Cơ sở vật chất & Hạ tầng",
+    "st": ""
+   },
+   {
+    "c": "TOPOLOGY_UPDATE_BRANCH",
+    "note": "Sửa",
+    "m": "PUT",
+    "ep": "/api/v1/branches/{branch_id}",
+    "sec": "Bearer Token (Admin)",
+    "d": "Admin cập nhật thông tin chi nhánh trong chinhanh",
+    "g": "Cơ sở vật chất & Hạ tầng",
+    "st": ""
+   },
+   {
+    "c": "TOPOLOGY_DELETE_BRANCH",
+    "note": "Xóa",
+    "m": "DELETE",
+    "ep": "/api/v1/branches/{branch_id}",
+    "sec": "Bearer Token (Admin)",
+    "d": "Admin xóa chi nhánh khi không có Nhân viên hoặc Phòng khám còn tham chiếu",
+    "g": "Cơ sở vật chất & Hạ tầng",
+    "st": ""
+   }
+  ]
+ },
+ {
+  "id": "A9",
+  "r": "A",
+  "n": "Phòng khám của chi nhánh",
+  "d": "Danh sách phòng khám trong chi nhánh; thêm/sửa/xóa.",
+  "to": [
+   "A8"
+  ],
+  "api": [
+   {
+    "c": "TOPOLOGY_LIST_CLINICS",
+    "note": "Bảng",
+    "m": "GET",
+    "ep": "/api/v1/branches/{branch_id}/clinics",
+    "sec": "Bearer Token (Admin)",
+    "d": "Lấy danh sách phòng khám của một chi nhánh",
+    "g": "Cơ sở vật chất & Hạ tầng",
+    "st": ""
+   },
+   {
+    "c": "TOPOLOGY_GET_CLINIC",
+    "note": "Chi tiết",
+    "m": "GET",
+    "ep": "/api/v1/clinics/{clinic_id}",
+    "sec": "Bearer Token (Admin)",
+    "d": "Lấy chi tiết một phòng khám",
+    "g": "Cơ sở vật chất & Hạ tầng",
+    "st": ""
+   },
+   {
+    "c": "TOPOLOGY_CREATE_CLINIC",
+    "note": "Thêm",
+    "m": "POST",
+    "ep": "/api/v1/branches/{branch_id}/clinics",
+    "sec": "Bearer Token (Admin)",
+    "d": "Thêm mới phòng khám thuộc một chi nhánh vào phongkham",
+    "g": "Cơ sở vật chất & Hạ tầng",
+    "st": ""
+   },
+   {
+    "c": "TOPOLOGY_UPDATE_CLINIC",
+    "note": "Sửa",
+    "m": "PUT",
+    "ep": "/api/v1/clinics/{clinic_id}",
+    "sec": "Bearer Token (Admin)",
+    "d": "Cập nhật tên phòng khám",
+    "g": "Cơ sở vật chất & Hạ tầng",
+    "st": ""
+   },
+   {
+    "c": "TOPOLOGY_DELETE_CLINIC",
+    "note": "Xóa",
+    "m": "DELETE",
+    "ep": "/api/v1/clinics/{clinic_id}",
+    "sec": "Bearer Token (Admin)",
+    "d": "Xóa phòng khám khi không có phiên khám tham chiếu",
+    "g": "Cơ sở vật chất & Hạ tầng",
+    "st": ""
+   }
+  ]
+ },
+ {
+  "id": "A11",
+  "r": "A",
+  "n": "Danh mục y khoa",
+  "d": "3 tab: Thuốc · Loại nghiệm pháp · Đặc điểm sẩn phù. Mỗi tab là bảng + drawer thêm/sửa.",
+  "to": [],
+  "api": [
+   {
+    "c": "MEDICINE_LIST",
+    "note": "Tab Thuốc",
+    "m": "GET",
+    "ep": "/api/v1/medicines",
+    "sec": "Bearer Token (người dùng đã đăng nhập)",
+    "d": "API lấy danh sách thuốc, hỗ trợ lọc theo nhóm điều trị, dùng cho dropdown kê đơn",
+    "g": "Danh mục thuốc",
+    "st": ""
+   },
+   {
+    "c": "MEDICINE_GET",
+    "note": "Tab Thuốc",
+    "m": "GET",
+    "ep": "/api/v1/medicines/{medicine_id}",
+    "sec": "Bearer Token (người dùng đã đăng nhập)",
+    "d": "API xem chi tiết một thuốc theo mã thuốc",
+    "g": "Danh mục thuốc",
+    "st": ""
+   },
+   {
+    "c": "MEDICINE_CREATE",
+    "note": "Tab Thuốc",
+    "m": "POST",
+    "ep": "/api/v1/medicines",
+    "sec": "Admin (Bearer Token, role admin)",
+    "d": "API tạo mới một thuốc trong danh mục thuốc",
+    "g": "Danh mục thuốc",
+    "st": ""
+   },
+   {
+    "c": "MEDICINE_UPDATE",
+    "note": "Tab Thuốc",
+    "m": "PUT",
+    "ep": "/api/v1/medicines/{medicine_id}",
+    "sec": "Admin (Bearer Token, role admin)",
+    "d": "API sửa tên, hoạt chất, nhóm điều trị của một thuốc",
+    "g": "Danh mục thuốc",
+    "st": ""
+   },
+   {
+    "c": "MEDICINE_DELETE",
+    "note": "Tab Thuốc",
+    "m": "DELETE",
+    "ep": "/api/v1/medicines/{medicine_id}",
+    "sec": "Admin (Bearer Token, role admin)",
+    "d": "API xóa một thuốc khỏi danh mục",
+    "g": "Danh mục thuốc",
+    "st": ""
+   },
+   {
+    "c": "TEST_TYPE_LIST",
+    "note": "Tab Nghiệm pháp",
+    "m": "GET",
+    "ep": "/api/v1/test-types",
+    "sec": "Bearer Token (người dùng đã đăng nhập)",
+    "d": "API lấy danh sách loại nghiệm pháp kích thích, dùng cho dropdown chọn loại test CIndU",
+    "g": "Danh mục Loại nghiệm pháp",
+    "st": ""
+   },
+   {
+    "c": "TEST_TYPE_GET",
+    "note": "Tab Nghiệm pháp",
+    "m": "GET",
+    "ep": "/api/v1/test-types/{test_type_id}",
+    "sec": "Bearer Token (người dùng đã đăng nhập)",
+    "d": "API xem chi tiết một loại nghiệm pháp kích thích theo ID",
+    "g": "Danh mục Loại nghiệm pháp",
+    "st": ""
+   },
+   {
+    "c": "TEST_TYPE_CREATE",
+    "note": "Tab Nghiệm pháp",
+    "m": "POST",
+    "ep": "/api/v1/test-types",
+    "sec": "Admin (Bearer Token, role admin)",
+    "d": "API tạo mới một loại nghiệm pháp kích thích vào danh mục (bảng loainghiemphap)",
+    "g": "Danh mục Loại nghiệm pháp",
+    "st": ""
+   },
+   {
+    "c": "TEST_TYPE_UPDATE",
+    "note": "Tab Nghiệm pháp",
+    "m": "PUT",
+    "ep": "/api/v1/test-types/{test_type_id}",
+    "sec": "Admin (Bearer Token, role admin)",
+    "d": "API cập nhật tên, phương pháp thực hiện và thời gian chuẩn của một loại nghiệm pháp",
+    "g": "Danh mục Loại nghiệm pháp",
+    "st": ""
+   },
+   {
+    "c": "TEST_TYPE_DELETE",
+    "note": "Tab Nghiệm pháp",
+    "m": "DELETE",
+    "ep": "/api/v1/test-types/{test_type_id}",
+    "sec": "Admin (Bearer Token, role admin)",
+    "d": "API xóa một loại nghiệm pháp kích thích",
+    "g": "Danh mục Loại nghiệm pháp",
+    "st": ""
+   },
+   {
+    "c": "WHEAL_LIST",
+    "note": "Tab Sẩn phù",
+    "m": "GET",
+    "ep": "/api/v1/wheal-characteristics",
+    "sec": "Bearer Token (người dùng đã đăng nhập)",
+    "d": "API lấy danh sách đặc điểm sẩn phù, dùng cho dropdown khi nhập chi tiết tổn thương sẩn phù",
+    "g": "Danh mục đặc điểm sẩn phù",
+    "st": ""
+   },
+   {
+    "c": "WHEAL_CREATE",
+    "note": "Tab Sẩn phù",
+    "m": "POST",
+    "ep": "/api/v1/wheal-characteristics",
+    "sec": "Admin (Bearer Token, role admin)",
+    "d": "API tạo mới một đặc điểm sẩn phù",
+    "g": "Danh mục đặc điểm sẩn phù",
+    "st": ""
+   },
+   {
+    "c": "WHEAL_UPDATE",
+    "note": "Tab Sẩn phù",
+    "m": "PUT",
+    "ep": "/api/v1/wheal-characteristics/{characteristic_id}",
+    "sec": "Admin (Bearer Token, role admin)",
+    "d": "API sửa tên và mô tả của một đặc điểm sẩn phù",
+    "g": "Danh mục đặc điểm sẩn phù",
+    "st": ""
+   },
+   {
+    "c": "WHEAL_DELETE",
+    "note": "Tab Sẩn phù",
+    "m": "DELETE",
+    "ep": "/api/v1/wheal-characteristics/{characteristic_id}",
+    "sec": "Admin (Bearer Token, role admin)",
+    "d": "API xóa một đặc điểm sẩn phù",
+    "g": "Danh mục đặc điểm sẩn phù",
+    "st": ""
+   }
+  ]
+ }
+];
+const ROLE = {
+  G:{key:'guest',name:'Guest',tag:'Chưa đăng nhập',lead:'Người chưa có phiên đăng nhập. Gọi được các API Public: đăng nhập, đăng ký bệnh nhân, khôi phục mật khẩu và sàng lọc phản vệ. Splash dùng API có token để kiểm tra phiên cũ, và refresh-token để khôi phục phiên khi access token hết hạn.'},
+  P:{key:'patient',name:'User · Bệnh nhân',tag:'Mobile app',lead:'Bottom navigation 5 tab: Trang chủ · Nhật ký · Tổn thương · Bệnh án · Tài khoản. Bệnh nhân tự chấm UAS7/AAS, theo dõi tổn thương da và xem (không sửa) hồ sơ bệnh án.'},
+  D:{key:'doctor',name:'User · Bác sĩ',tag:'Mobile / Web',lead:'Bác sĩ đi theo trục Hồ sơ bệnh án → Phiên khám → các tab nhập liệu. Form tự đổi theo loại hồ sơ CAP (cấp tính) hoặc MAN (mạn tính).'},
+  A:{key:'admin',name:'Admin',tag:'Web dashboard',lead:'Admin dùng sidebar web để quản trị Người, Tài khoản, Bệnh nhân, Nhân viên, Phân quyền, Hạ tầng và Danh mục. Admin cũng có quyền Doctor trên hồ sơ bệnh án nên đi vào được toàn bộ luồng bác sĩ.'},
+  C:{key:'common',name:'Màn hình dùng chung',tag:'Mọi vai trò đã đăng nhập',lead:'Tài khoản, đổi mật khẩu và thông báo dùng chung cho Bệnh nhân, Bác sĩ và Admin. Nội dung C1 thay đổi theo vai trò.'}
+};
+const byId = Object.fromEntries(S.map(s=>[s.id,s]));
+const esc = v => String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const col = r => `var(--${r})`;
+const rgb = r => { const s=document.createElement('i'); s.style.color=`var(--${r})`; document.body.appendChild(s); const c=getComputedStyle(s).color; s.remove(); return '#'+(c.match(/\d+/g)||[0,0,0]).slice(0,3).map(x=>(+x).toString(16).padStart(2,'0')).join(''); };
+const lab = id => { const s=byId[id]; return `${id}["<b>${id}</b> ${esc(s.n.replace(/&/g,'và'))}<br/><small>${s.api.length} API</small>"]`; };
+
+const FLOW = {
+overview:`flowchart LR
+  ${lab('G1')} -->|token hết hạn mà refresh lỗi / chưa có| ${lab('G2')}
+  G1 -->|token hợp lệ hoặc refresh-token OK| R{role_name}
+  G2 -->|AUTH_LOGIN OK| R
+  G2 -->|Quên mật khẩu| ${lab('G3')} --> ${lab('G4')} -->|đặt lại xong| G2
+  G2 -->|Chưa có tài khoản| ${lab('G5')} -->|đăng ký xong| G2
+  G1 -.->|không cần tài khoản| ${lab('G6')} --> ${lab('G7')} -.->|đăng nhập, attach-patient| G2
+  R -->|PATIENT| ${lab('P1')}
+  R -->|DOCTOR| ${lab('D1')}
+  R -->|ADMIN| ${lab('A1')}
+  P1 & D1 & A1 --> ${lab('C1')}
+  C1 -->|AUTH_LOGOUT| G2`,
+G:`flowchart LR
+  ${lab('G1')} -->|token hợp lệ hoặc refresh-token OK| HOME([Home theo vai trò])
+  G1 -->|hết hạn mà refresh lỗi / chưa có| ${lab('G2')}
+  G2 --> ${lab('G3')} --> ${lab('G4')} --> G2
+  G2 --> ${lab('G5')} --> G2
+  G1 -.-> ${lab('G6')} --> ${lab('G7')} -.-> G2
+  G2 -. đăng nhập xong .-> HOME`,
+P:`flowchart TD
+  subgraph T1[Tab Trang chủ]
+    ${lab('P1')} --> ${lab('P2')}
+  end
+  subgraph T2[Tab Nhật ký]
+    ${lab('P3')} --> ${lab('P4')}
+    ${lab('P5')}
+  end
+  subgraph T3[Tab Tổn thương]
+    ${lab('P6')} --> ${lab('P7')}
+    P6 --> ${lab('P8')} --> ${lab('P9')} --> ${lab('P10')}
+    P7 --> P8
+  end
+  subgraph T4[Tab Bệnh án]
+    ${lab('P11')} --> ${lab('P12')} --> ${lab('P13')} --> ${lab('P14')}
+    P12 --> P14
+  end
+  P1 --> P3 & P5 & P6 & P11
+  subgraph T5[Tab Tài khoản]
+    ${lab('C1')} --> ${lab('C2')}
+  end
+  P1 --> C1
+  P4 --> P2
+  P1 --> ${lab('C4')}
+  C4 -. deep link .-> P2`,
+D:`flowchart TD
+  ${lab('D1')} --> ${lab('D2')} --> ${lab('D3')}
+  D1 --> D3
+  D3 --> ${lab('D4')}
+  D3 --> ${lab('D5')} --> ${lab('D6')}
+  subgraph TABS[Các tab của phiên khám]
+    ${lab('D6a')}
+    ${lab('D6b')}
+    ${lab('D6c')}
+    ${lab('D6d')}
+    ${lab('D6e')}
+    ${lab('D6f')}
+    ${lab('D6g')}
+  end
+  D6 --> D6a & D6b & D6c & D6d & D6e & D6f & D6g
+  D3 --> ${lab('D7')}
+  D6d -. xem nhật ký BN .-> D7
+  D3 --> ${lab('D8')}
+  D1 --> ${lab('C1')} & ${lab('C4')}
+  C4 -. deep link .-> D3`,
+A:`flowchart LR
+  ${lab('A1')} --> ${lab('A2')} & ${lab('A3')} & ${lab('A4')} & ${lab('A5')}
+  A1 --> ${lab('A6')} --> ${lab('A7')}
+  A1 --> ${lab('A10')} -.-> A7
+  A1 --> ${lab('A8')} --> ${lab('A9')}
+  A1 --> ${lab('A11')}
+  A2 -. tạo tài khoản .-> A3
+  A2 -. gắn làm BN .-> A4
+  A2 -. gắn làm NV .-> A5
+  A3 -. chọn vai trò .-> A6
+  A5 -. chọn chi nhánh .-> A8
+  A1 -->|Hồ sơ bệnh án| ${lab('D1')}
+  A4 -. xem hồ sơ của BN .-> D1
+  D1 --> DOC([Toàn bộ luồng Bác sĩ D2 → D8])
+  A1 --> ${lab('C1')}`,
+C:`flowchart LR
+  HOME([Home của mọi vai trò]) --> ${lab('C1')} & ${lab('C4')}
+  C1 --> ${lab('C2')} --> C1
+  C1 -->|AUTH_LOGOUT| OUT([Đăng nhập])
+  C4 -. deep link .-> P2([P2 Chấm UAS7]) & P12([P12 Hồ sơ BN]) & D3([D3 Hồ sơ BS])`
+};
+const ROLEOF = id => byId[id]?.r;
+function classes(src){
+  const ids=[...new Set((src.match(/\b([GPDAC]\d+[a-g]?)\[/g)||[]).map(x=>x.slice(0,-1)))];
+  let out='\n';
+  for(const r of 'GPDAC'){const l=ids.filter(i=>ROLEOF(i)===r); if(l.length) out+=`  class ${l.join(',')} r${r}\n`;}
+  for(const i of ids) out+=`  click ${i} call go("${i}")\n`;
+  return out;
+}
+
+/* legend */
+const ST={new:'Mới',chg:'Đổi',miss:'Chưa có trên BE',wip:'Chưa merge'};
+const stBadge=k=>k?`<span class="st ${k}">${ST[k]}</span>`:'';
+document.getElementById('stlegend').innerHTML = Object.keys(ST).map(k=>`<span>${stBadge(k)} ${({new:'API mới, chưa có trong sheet',chg:'Đổi đường dẫn hoặc dữ liệu so với sheet',miss:'Có trong sheet, chưa có controller trên backend main',wip:'Mới ở nhánh chưa merge'})[k]}</span>`).join('');
+document.getElementById('legend').innerHTML = 'GPDAC'.split('').map(r=>`<span><i class="dot" style="background:${col(r)}"></i>${esc(ROLE[r].name)}</span>`).join('');
+
+/* role sections */
+const order=['G','P','D','A','C'];
+document.getElementById('roles').innerHTML = order.map((r,i)=>{
+  const R=ROLE[r], list=S.filter(s=>s.r===r), n=new Set(list.flatMap(s=>s.api.map(a=>a.c))).size;
+  return `<section class="band" id="${R.key}" style="${i%2?'':'background:var(--card)'}"><div class="wrap">
+  <div class="sec-head"><h2>${esc(R.name)}</h2><span class="tag" style="background:${col(r)}">${esc(R.tag)}</span><span class="loading">${list.length} màn hình · ${n} API</span></div>
+  <p class="lead">${esc(R.lead)}</p>
+  <div class="diagram" style="${i%2?'':'background:var(--bg)'}"><pre class="mermaid" id="mm-${r}"></pre></div>
+  <div class="grid">${list.map(card).join('')}</div></div></section>`;
+}).join('');
+function card(s){
+  return `<article class="card" id="s-${s.id}"><h3><span class="id" style="background:${col(s.r)}">${s.id}</span>${esc(s.n)}</h3>
+  <p>${esc(s.d)}</p>
+  ${s.to.length?`<div class="to">Đi tới: ${s.to.map(t=>`<a href="#s-${t}" title="${esc(byId[t].n)}">${t}</a>`).join('')}</div>`:''}
+  ${s.api.length?`<ul class="api">${s.api.map(a=>`<li><span class="m ${esc(a.m)}">${esc(a.m)}</span><span class="c">${esc(a.c)} ${stBadge(a.st)}</span><span class="e">${esc(a.ep)}</span><span class="n">${esc(a.note)}</span></li>`).join('')}</ul>`:'<div class="none">Không gọi API riêng: chỉ là khung điều hướng (sidebar). Sheet chưa có API thống kê cho dashboard.</div>'}
+  </article>`;
+}
+
+/* reverse table */
+const map={};
+for(const s of S) for(const a of s.api){ (map[a.c] ||= {...a, scr:[]}).scr.push(s.id); }
+const rows=Object.values(map);
+const tb=document.querySelector('#tbl tbody'), q=document.getElementById('q'), cnt=document.getElementById('cnt');
+function renderTable(){
+  const k=q.value.trim().toLowerCase();
+  const f=rows.filter(a=>!k||(a.c+' '+a.ep+' '+a.scr.join(' ')+' '+a.g+' '+(ST[a.st]||'')).toLowerCase().includes(k));
+  tb.innerHTML=f.map(a=>`<tr><td class="mono">${esc(a.c)}</td><td><span class="m ${esc(a.m)}" style="display:inline-block;width:58px">${esc(a.m)}</span></td><td class="mono">${esc(a.ep)}</td><td>${esc(a.sec)}</td><td>${stBadge(a.st)}</td><td>${[...new Set(a.scr)].map(i=>`<a href="#s-${i}">${i}</a>`).join('')}</td></tr>`).join('');
+  cnt.textContent=`${f.length} / ${rows.length} API`;
+}
+q.addEventListener('input',renderTable); renderTable();
+
+/* gaps */
+const GS={open:'Còn',new:'Mới',check:'Cần xác nhận',closed:'Đã khép'};
+const G=[
+ [
+  "Bác sĩ không tìm được bệnh nhân để tạo hồ sơ (D2)",
+  "Backend vẫn đặt /api/v1/admin/** là chỉ Admin (SecurityConfig), nên ADMIN_LIST_PATIENTS không dùng được cho bác sĩ, trong khi tạo hồ sơ cần patient_id.",
+  "Thêm GET /api/v1/patients?keyword= cho Doctor/Admin, hoặc mở quyền Doctor cho ADMIN_LIST_PATIENTS.",
+  "open"
+ ],
+ [
+  "Bác sĩ lấy danh sách phòng khám (D5)",
+  "TOPOLOGY_LIST_CLINICS nay là GET /api/v1/branches/{branch_id}/clinics và chỉ cần đăng nhập; chỉ POST/PUT/DELETE phòng khám mới yêu cầu Admin. App cần có branch_id (lấy từ TOPOLOGY_LIST_BRANCHES).",
+  "Không cần xử lý thêm; cập nhật sheet theo đường dẫn mới.",
+  "closed"
+ ],
+ [
+  "Bác sĩ xem đợt tổn thương của một bệnh nhân (D7)",
+  "LESION_GET_MY_LESION_EPISODES cho phép Doctor/Admin và nhận query chronic_record_id. Chưa kiểm tra logic service có lọc theo hồ sơ này cho bác sĩ đúng như mô tả hay không.",
+  "Xác nhận với nhóm backend: bác sĩ truyền chronic_record_id của hồ sơ mạn tính để xem đợt tổn thương của bệnh nhân đó.",
+  "check"
+ ],
+ [
+  "Bệnh nhân không có API \"hồ sơ của tôi\" (P11)",
+  "GET /api/v1/medical-records vẫn chỉ cho Admin/Doctor. Bệnh nhân chỉ xem được chi tiết hồ sơ (cần biết id) và lịch sử phiên khám qua /patients/{patient_id}/medical-records/history; hồ sơ chưa có phiên khám sẽ không hiện.",
+  "Cho Patient gọi danh sách hồ sơ với lọc cứng theo token, hoặc thêm GET /api/v1/profile/medical-records.",
+  "open"
+ ],
+ [
+  "Refresh token (G1)",
+  "Backend đã thêm POST /api/v1/auth/refresh-token. Refresh token dùng một lần và được xoay vòng; login trả thêm refresh_token và refresh_expires_in; logout thu hồi refresh token của thiết bị.",
+  "App cần lưu refresh_token và gọi API này khi nhận 401, thay vì bắt đăng nhập lại.",
+  "closed"
+ ],
+ [
+  "Admin Dashboard không có dữ liệu tổng quan (A1)",
+  "Backend không có controller thống kê (số bệnh nhân, hồ sơ đang mở, tỷ lệ chấm UAS7...). Trang chủ admin vẫn chỉ là khung điều hướng.",
+  "Thêm GET /api/v1/admin/stats, hoặc tạm dùng tổng bản ghi từ các API danh sách có phân trang.",
+  "open"
+ ],
+ [
+  "Sheet chưa ghi 8 API mới của backend",
+  "Có trên backend nhưng chưa có trong sheet: AUTH_REGISTER_PATIENT, AUTH_REFRESH_TOKEN, 5 API TRIAGE_*, MEDIA_DOWNLOAD_LOCAL_FILE. Sheet vẫn ghi \"không có API đăng ký\" và còn dùng đường dẫn cũ của nghiệm pháp kích thích.",
+  "Thêm 8 API vào sheet, đổi 3 endpoint STIM_TEST_* sang đường dẫn lồng medical-records/{record_id}/exams/{exam_id}.",
+  "new"
+ ],
+ [
+  "7 API chưa có controller trên backend main",
+  "AAS7_SCORE_* (3), ACTIVITY_ASSESSMENT_* (2) và PROMS_* (2) có trong sheet nhưng chưa thấy controller. Ảnh hưởng: D6d, D7, P13, P5.",
+  "Xác nhận người phụ trách và tiến độ; trong lúc chờ, các màn này chỉ dựng được với dữ liệu giả.",
+  "new"
+ ],
+ [
+  "4 API thông báo chưa merge",
+  "NotificationController (FCM token, danh sách, đánh dấu đã đọc, xóa) chỉ có ở nhánh feat/api-100-103-notifications, chưa vào main. Ảnh hưởng: C4, G2.",
+  "Merge nhánh hoặc báo ngày merge; app đang gọi /notifications/{id}/ack và /profile/notification-settings, hai endpoint không có trong sheet.",
+  "new"
+ ],
+ [
+  "Bộ mã phản hồi của backend khác sheet",
+  "Backend chuẩn hóa về 19 mã chuẩn (1000, 1001–1010, 9992–9999), ví dụ 1001 là lỗi kết nối DB, 9998 là token sai. Sheet Mã lỗi tổng hợp còn bộ mã cũ (2001, 3008, 3021...). App đang coi 1001 là thành công.",
+  "Chốt một bảng mã duy nhất; sửa client.ts và auth.ts theo bộ mã của backend.",
+  "new"
+ ],
+ [
+  "Lỗi đánh số trong sheet",
+  "Phần Thông báo đẩy có STT 94–97, trùng với các API đơn thuốc; tiêu đề \"PHẦN 11\" xuất hiện hai lần; PHẦN 6 thiếu tiêu đề chuẩn. WHEAL chưa có API GET chi tiết.",
+  "Đánh lại STT cho 4 API thông báo, đổi tên phần cho liền mạch.",
+  "open"
+ ]
+];
+document.getElementById('gaps').innerHTML=G.map(g=>`<li class="${g[3]}"><b>${esc(g[0])} <span class="gs ${g[3]}">${GS[g[3]]}</span></b><p>${esc(g[1])}</p><p class="fix">Đề xuất: ${esc(g[2])}</p></li>`).join('');
+document.getElementById('k-gap').textContent=G.filter(g=>g[3]!=='closed').length;
+document.getElementById('k-scr').textContent=S.length;
+
+/* navigation from diagram */
+window.go = id => { const el=document.getElementById('s-'+id); if(!el) return; el.scrollIntoView({block:'center'}); el.classList.add('hit'); setTimeout(()=>el.classList.remove('hit'),1600); };
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#s-"]'); if(a){e.preventDefault(); go(a.getAttribute('href').slice(3));}});
+
+/* mermaid */
+function draw(){
+  if(!window.mermaid){ document.querySelectorAll('.mermaid').forEach(m=>m.outerHTML='<p class="loading">Không tải được thư viện vẽ sơ đồ. Các thẻ màn hình bên dưới vẫn đầy đủ.</p>'); return; }
+  const dark = matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme!=='light' || document.documentElement.dataset.theme==='dark';
+  const card = dark?'#0c2f3d':'#ffffff', ink = dark?'#e3f3f8':'#06222e', line = dark?'#5f8796':'#7c9aa6';
+  mermaid.initialize({startOnLoad:false,securityLevel:'loose',theme:'base',flowchart:{htmlLabels:true,curve:'basis',useMaxWidth:true},
+    themeVariables:{fontFamily:'Inter, sans-serif',fontSize:'14px',primaryColor:card,primaryTextColor:ink,primaryBorderColor:line,lineColor:line,clusterBkg:dark?'#06222e':'#eef8fb',clusterBorder:line,edgeLabelBackground:card,tertiaryColor:card}});
+  const cls=r=>`  classDef r${r} fill:${card},stroke:${rgb(r)},stroke-width:2.5px,color:${ink}\n`;
+  const defs='GPDAC'.split('').map(cls).join('');
+  const set=(id,src)=>{const el=document.getElementById(id); if(el){el.removeAttribute('data-processed'); el.textContent=src+'\n'+defs+classes(src);}};
+  set('mm-overview',FLOW.overview);
+  for(const r of order) set('mm-'+r,FLOW[r]);
+  mermaid.run({querySelector:'.mermaid'}).catch(err=>console.error(err));
+}
+if(document.readyState==='complete') draw(); else addEventListener('load',draw);
+}
+</script>
+</body>
+</html>
