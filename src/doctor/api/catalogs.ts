@@ -1,3 +1,4 @@
+import * as catalogsService from '@/shared/api/services/catalogs';
 import * as profileService from '@/shared/api/services/profile';
 import * as topologyService from '@/shared/api/services/topology';
 
@@ -19,4 +20,18 @@ export async function listMyClinics(): Promise<ClinicOption[]> {
   return (clinics ?? [])
     .filter((clinic) => clinic.clinic_id != null)
     .map((clinic) => ({ id: String(clinic.clinic_id), name: clinic.clinic_name ?? '' }));
+}
+
+export type WhealCharacteristic = { id: string; name: string; description: string };
+
+/** D6c (task 3.6): the wheal characteristics a MAN lesion detail picks from (WHEAL_LIST). */
+export async function listWhealCharacteristics(): Promise<WhealCharacteristic[]> {
+  const list = await catalogsService.getWhealCharacteristics();
+  return (list ?? [])
+    .filter((item) => item.wheal_characteristic_id != null)
+    .map((item) => ({
+      id: String(item.wheal_characteristic_id),
+      name: item.characteristic_name ?? '',
+      description: item.description ?? '',
+    }));
 }

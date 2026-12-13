@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { MenuRow } from '@/doctor/components/profile/menu-row';
+import { Routes } from '@/routes';
 import type { AntIconName } from '@/shared/components/icons/ant-icon-paths';
 import { ThemedText } from '@/shared/components/themed-text';
 
@@ -20,9 +21,9 @@ type ExamPart = {
 
 // D6a–D6g in the order of the design. Tasks 3.6 (a–c) and 3.7 (e–g) give each part its `href`; D6d waits for BE-5.
 const PARTS: ExamPart[] = [
-  { key: 'clinical', label: 'Khám lâm sàng', icon: 'MedicineBoxOutlined', pending: 'Task 3.6' },
-  { key: 'vitals', label: 'Sinh tồn', icon: 'DashboardOutlined', pending: 'Task 3.6' },
-  { key: 'lesions', label: 'Chi tiết tổn thương', icon: 'PictureOutlined', pending: 'Task 3.6' },
+  { key: 'clinical', label: 'Khám lâm sàng', icon: 'MedicineBoxOutlined', href: Routes.doctor.examClinical },
+  { key: 'vitals', label: 'Sinh tồn', icon: 'DashboardOutlined', href: Routes.doctor.examVitals },
+  { key: 'lesions', label: 'Chi tiết tổn thương', icon: 'PictureOutlined', href: Routes.doctor.examLesions },
   { key: 'activity', label: 'Mức độ hoạt động (PROMs)', icon: 'LineChartOutlined', pending: 'Chờ BE-5' },
   { key: 'labs', label: 'Cận lâm sàng', icon: 'ExperimentOutlined', pending: 'Task 3.7' },
   { key: 'stimulation', label: 'Test kích thích', icon: 'BulbFilled', pending: 'Task 3.7' },
