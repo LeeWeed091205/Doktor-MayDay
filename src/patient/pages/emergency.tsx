@@ -8,7 +8,8 @@ import { PatientEmergencyIllustration } from '@/patient/components/illustrations
 import { PillButton } from '@/patient/components/pill-button';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Colors } from '@/shared/constants/theme';
-import { dialHotline, hotlineLabel } from '@/patient/logic/emergency';
+import { recordEmergencyCall } from '@/patient/api/triage';
+import { HOTLINE_NUMBER, dialHotline, hotlineLabel } from '@/patient/logic/emergency';
 
 // The four tips of BN-03, worded as the design has them.
 const TIPS = [
@@ -33,6 +34,7 @@ export default function EmergencyScreen() {
 
   useEffect(() => {
     void dialHotline();
+    void recordEmergencyCall(HOTLINE_NUMBER || undefined);
     const timer = setInterval(() => setSeconds((value) => value + 1), 1000);
     return () => clearInterval(timer);
   }, []);
