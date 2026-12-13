@@ -147,7 +147,7 @@ Thử app trên máy ảo: đăng nhập, mở vài màn của cả 3 vai trò.
 
 ## Làn P: Bệnh nhân
 
-- [ ] **1.5 Nhật ký UAS7** (P1–P3). 3 điểm · Người làm: ______
+- [x] **1.5 Nhật ký UAS7** (P1–P3). 3 điểm · Người làm: thuyhang511-lt
   Đọc và ghi điểm UAS7 thật, tính tuần thứ Hai đến Chủ nhật từ danh sách điểm. Hiện câu "chưa có hồ sơ" khi BE trả 9994. AAS7 giữ mock.
   ```
   Làm task docs/tasks/1.5-nhat-ky-uas7.md. Đọc docs/tasks/RULES.md trước. Chỉ sửa getDiaryWeek, saveDiaryDay trong src/patient/api/home.ts và các màn task nêu.

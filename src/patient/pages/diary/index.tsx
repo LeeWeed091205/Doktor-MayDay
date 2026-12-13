@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { getDiaryWeek, type DiaryWeek } from '@/patient/api/home';
+import { getDiaryWeek, isNoChronicRecordError, NO_CHRONIC_RECORD_MESSAGE, type DiaryWeek } from '@/patient/api/home';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { DayStrip } from '@/patient/components/day-strip';
@@ -19,12 +19,23 @@ export default function DiaryScreen() {
   const insets = useSafeAreaInsets();
   const [week, setWeek] = useState<DiaryWeek | null>(null);
   const [failed, setFailed] = useState(false);
+  const [noRecord, setNoRecord] = useState(false);
 
   const load = useCallback(() => {
     setFailed(false);
     getDiaryWeek()
-      .then(setWeek)
-      .catch(() => setFailed(true));
+      .then((loaded) => {
+        setNoRecord(false);
+        setWeek(loaded);
+      })
+      .catch((error: unknown) => {
+        if (isNoChronicRecordError(error)) {
+          setWeek(null);
+          setNoRecord(true);
+        } else {
+          setFailed(true);
+        }
+      });
   }, []);
 
   // Read again when the screen comes back into view, so a day saved on BN-61 shows here at once.
@@ -47,6 +58,11 @@ export default function DiaryScreen() {
           <View style={styles.failed}>
             <ThemedText style={styles.failedTitle}>Không tải được dữ liệu</ThemedText>
             <Button shape="pill" variant="secondary" label="Thử lại" onPress={load} />
+          </View>
+        ) : null}
+        {noRecord ? (
+          <View style={styles.failed}>
+            <ThemedText style={styles.failedTitle}>{NO_CHRONIC_RECORD_MESSAGE}</ThemedText>
           </View>
         ) : null}
         {week ? (

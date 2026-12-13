@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { getDiaryWeek, saveDiaryDay, type DiaryWeek } from '@/patient/api/home';
+import { getDiaryWeek, isNoChronicRecordError, NO_CHRONIC_RECORD_MESSAGE, saveDiaryDay, type DiaryWeek } from '@/patient/api/home';
+import { ApiError } from '@/shared/api/client';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { PatientDiaryIllustration } from '@/patient/components/illustrations/patient-diary';
 import { DayStrip } from '@/patient/components/day-strip';
@@ -38,6 +39,9 @@ export default function DiaryDayScreen() {
   const [itch, setItch] = useState<Rating | undefined>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
+  const [noRecord, setNoRecord] = useState(false);
+  /** The backend's own Vietnamese message when it refused the save; null for a network failure. */
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -52,14 +56,28 @@ export default function DiaryDayScreen() {
         setPapules(existing?.papules);
         setItch(existing?.itch);
       })
-      .catch(() => active && setError(true));
+      .catch((reason: unknown) => {
+        if (!active) {
+          return;
+        }
+        if (isNoChronicRecordError(reason)) {
+          setNoRecord(true);
+        } else {
+          setError(true);
+        }
+      });
     return () => {
       active = false;
     };
   }, [params.day]);
 
   if (!week) {
-    return <AuthBackground>{error ? <ThemedText style={styles.state}>Không tải được dữ liệu</ThemedText> : null}</AuthBackground>;
+    return (
+      <AuthBackground>
+        {noRecord ? <ThemedText style={styles.state}>{NO_CHRONIC_RECORD_MESSAGE}</ThemedText> : null}
+        {error ? <ThemedText style={styles.state}>Không tải được dữ liệu</ThemedText> : null}
+      </AuthBackground>
+    );
   }
 
   const key = isDayKey(params.day) ? params.day : DAY_KEYS[week.todayIndex];
@@ -78,7 +96,8 @@ export default function DiaryDayScreen() {
     try {
       await saveDiaryDay(key, { papules, itch });
       router.dismissTo('/diary');
-    } catch {
+    } catch (reason) {
+      setSaveError(reason instanceof ApiError && reason.status != null ? reason.message : null);
       setError(true);
       setBusy(false);
     }
@@ -121,7 +140,7 @@ export default function DiaryDayScreen() {
         />
         {error ? (
           <ThemedText themeColor="error" style={styles.errorText}>
-            Chưa lưu được. Kiểm tra kết nối mạng rồi thử lại.
+            {saveError ?? 'Chưa lưu được. Kiểm tra kết nối mạng rồi thử lại.'}
           </ThemedText>
         ) : null}
       </ScrollView>

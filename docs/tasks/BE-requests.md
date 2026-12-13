@@ -14,6 +14,8 @@ Gửi file này cho người làm BE. FE ghi thêm vào đây khi gặp việc m
 | BE-8 | Bệnh nhân có được ghi khai báo bệnh án không | 4.3, 1.6 (phần khai báo) | chưa |
 | BE-9 | 2FA cho admin (nếu design bắt buộc) | 0.4 | chưa |
 | BE-10 | Chi tiết hồ sơ thiếu tên bệnh nhân; không đổi được tiền sử gia đình từ "Có" về giá trị khác | 3.4a | chưa |
+| BE-11 | Danh sách điểm UAS7 có `from_date`/`to_date` trả 1005 | 1.5, 4.3 | chưa |
+| BE-12 | Không điền bù được ngày UAS7 trước ngày bắt đầu chu kỳ đang chạy | 1.5 | chưa |
 
 ---
 
@@ -76,3 +78,23 @@ BE không có 2FA. FE đang bỏ qua bước 2FA khi có BE, còn mock vẫn gi�
 2. `updateMedicalRecord`: hồ sơ đã lưu `tien_su_gia_dinh = "Co"` kèm mô tả thì không đổi sang `"Khong"` hay `"Khong ro"` được. Không gửi mô tả thì code lấy mô tả cũ (khác null), gửi `""` thì vẫn khác null, nên `validateFamilyHistory` luôn báo "Mô tả tiền sử gia đình phải để trống...". Sửa đề xuất: khi `tien_su_gia_dinh` mới khác `"Co"` thì tự đặt mô tả về null.
 
 Ngoài ra: `PUT /medical-records/{id}` không có cách xoá một trường đã nhập (null bị bỏ qua), và không chặn sửa hồ sơ đã `completed`/`cancelled` (`TERMINAL_STATUSES` có khai báo nhưng không dùng). FE đang tự khoá hồ sơ đã đóng.
+
+### BE-11. Danh sách điểm UAS7 lỗi khi lọc theo ngày
+
+`GET /uas7-scores/patient/{patient_id}?from_date=2026-11-09&to_date=2026-12-13` (token bệnh nhân) trả `1005 UNKNOWN_ERROR`. Không gửi query nào thì trả 1000. Log:
+
+```
+ERROR: could not determine data type of parameter $2
+```
+
+- Nguyên nhân: cùng loại với BE-2. `DailyUasLogRepository.findByPatientIdFiltered` dùng `(:fromDate IS NULL OR ...)`, `(:cycleId IS NULL OR ...)`, nên tham số `null` không có kiểu.
+- Sửa: ép kiểu (`CAST(:fromDate AS date)`, `CAST(:cycleId AS long)`) hoặc tách query theo tham số có mặt.
+- FE (task 1.5) đang gọi không kèm query rồi tự lọc 5 tuần cần dùng; có `TODO(BE-11)` trong `src/patient/api/home.ts` để gửi lại ngày khi BE sửa xong.
+
+### BE-12. Điền bù ngày trước chu kỳ đang chạy
+
+Bệnh nhân chấm hôm nay (Chủ nhật) thì BE tạo chu kỳ 7 ngày bắt đầu từ hôm nay. Sau đó điền bù thứ Hai cùng tuần, `POST /uas7-scores` với `date` = thứ Hai, thì trả `9996 UAS7_OVERLAPPING_CYCLE`: BE muốn mở chu kỳ mới từ thứ Hai, trùng chu kỳ đang chạy.
+
+- FE tính tuần theo lịch thứ Hai đến Chủ nhật, nên ngày "quên" trước ngày bắt đầu chu kỳ không lưu được. Nếu điền bù trước rồi mới chấm hôm nay thì được (chu kỳ bắt đầu từ ngày điền bù).
+- Cần chốt: cho ghi điểm vào ngày trước chu kỳ (gắn vào chu kỳ trước, hoặc lùi ngày bắt đầu), hay chỉ cho điền bù trong chu kỳ đang chạy.
+- FE hiện câu "Ngày này nằm trước chu kỳ theo dõi hiện tại nên chưa điền bù được." khi gặp lỗi này.
