@@ -72,7 +72,11 @@ export default function DiaryScreen() {
               <ThemedText accessibilityRole="header" style={styles.sectionTitle}>
                 Tuần này
               </ThemedText>
-              <DayStrip entries={week.entries} todayIndex={week.todayIndex} />
+              <DayStrip
+                entries={week.entries}
+                todayIndex={week.todayIndex}
+                onSelectDay={(day) => router.push({ pathname: '/diary/day', params: { day } })}
+              />
             </View>
             {missedKey ? (
               <View style={styles.notice}>
