@@ -71,13 +71,13 @@ Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, 
   - 1.6: username là số điện thoại;
   - 4.1: lối vào màn tổn thương da đặt ở đâu.
 - [ ] Hỏi design hoặc nhóm: BE-6 (thông tin nhân viên), BE-8 (bệnh nhân có tự khai báo bệnh án không), BE-9 (2FA admin).
-- [ ] Task **0.5**: cập nhật package Expo (bên dưới), làm **trước** khi cả nhóm bắt đầu, để không ai phải xử lý conflict `package-lock.json`.
+- [x] Task **0.5**: cập nhật package Expo (bên dưới), làm **trước** khi cả nhóm bắt đầu, để không ai phải xử lý conflict `package-lock.json`.
 
 ### 0.5 Cập nhật package Expo theo SDK 58
 
 `npx expo-doctor` báo 17 package thấp hơn bản SDK yêu cầu (chênh bản minor/patch). Người điều phối · 1 điểm.
 
-- [ ] 0.5 · Người làm: ______
+- [x] 0.5 · Người làm: NguyenDucManh
 
 ```
 Chạy `npx expo install --check` rồi `npx expo install --fix` để cập nhật các package Expo theo SDK 58. Không nâng SDK, không thêm package mới.
