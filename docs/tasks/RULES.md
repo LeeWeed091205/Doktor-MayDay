@@ -120,7 +120,7 @@ Bắt lỗi theo `errorKey` hoặc `code`, **không** so khớp chuỗi `message
    - **không** có `EXPO_PUBLIC_API_URL`: mock như cũ;
    - **có** URL: dữ liệu thật hiện đúng, và lỗi (mất mạng, 1009, 9992...) hiện thông báo tiếng Việt chứ không treo màn.
 3. Không thêm package. Nếu buộc phải thêm thì dùng `npx expo install`, và hỏi người giao task trước.
-4. Đánh dấu task trong bảng ở `docs/tasks/README.md`. Gặp việc của BE thì ghi vào `BE-requests.md`.
+4. Đánh dấu `[x]` cho task trong `docs/tasks/CHECKLIST.md`. Gặp việc của BE thì ghi vào `BE-requests.md`.
 5. Commit nhỏ, message tiếng Anh, mô tả việc đã làm. Không commit `.env`, `API Design - IT4788.xlsx`, `.planning/`.
 
 Báo cáo cuối task, ngắn gọn:
