@@ -3,7 +3,8 @@ import { useCallback, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ApiError } from '@/shared/api/client';
+import { MedicalRecordListScreen } from '@/doctor/pages/medical-record/list';
+import { ApiError, getApiBaseUrl } from '@/shared/api/client';
 import { getWorklist, WorklistApiError, type WorklistItem } from '@/doctor/api/worklist';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { ThemedText } from '@/shared/components/themed-text';
@@ -26,8 +27,16 @@ type LoadState =
   | { kind: 'ready'; items: WorklistItem[]; now: Date }
   | { kind: 'error'; error: unknown };
 
-/** Tab "Việc cần làm": BS-10 (worklist) and its empty and load-error states (BS-10b). */
-export default function TasksScreen() {
+/**
+ * Home tab of the doctor app. With the backend it is the list of medical records (D1, decision 3.0 of
+ * docs/tasks/3-bac-si-ho-so.md); without it, the mock worklist below.
+ */
+export default function HomeTab() {
+  return getApiBaseUrl() ? <MedicalRecordListScreen /> : <TasksScreen />;
+}
+
+/** Mock worklist: BS-10 and its empty and load-error states (BS-10b). */
+function TasksScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [state, setState] = useState<LoadState>({ kind: 'loading' });

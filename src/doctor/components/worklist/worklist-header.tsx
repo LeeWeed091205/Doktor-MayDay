@@ -9,8 +9,11 @@ type WorklistHeaderProps = {
   now: Date;
   doctorName: string;
   doctorInitials: string;
-  /** Number on the bell. The design shows 3; there is no notification data yet, so the screen passes a sample value. */
-  bellBadge: number;
+  /**
+   * Number on the bell. The design shows 3; there is no notification data yet, so the worklist passes a sample value.
+   * Without it (the backend has no notifications yet, BE-5) the bell has no badge.
+   */
+  bellBadge?: number;
 };
 
 /** Greeting row of BS-10: avatar, greeting + doctor name, bell with a count. */
@@ -30,13 +33,18 @@ export function WorklistHeader({ now, doctorName, doctorInitials, bellBadge }: W
           {doctorName}
         </ThemedText>
       </View>
-      <View accessible accessibilityLabel={`Thông báo, ${bellBadge} chưa xem`} style={styles.bell}>
+      <View
+        accessible
+        accessibilityLabel={bellBadge ? `Thông báo, ${bellBadge} chưa xem` : 'Thông báo'}
+        style={styles.bell}>
         <AntIcon name="BellOutlined" size={24} color={Colors.text} />
-        <View style={styles.badge}>
-          <ThemedText themeColor="onPrimary" style={styles.badgeText}>
-            {bellBadge}
-          </ThemedText>
-        </View>
+        {bellBadge ? (
+          <View style={styles.badge}>
+            <ThemedText themeColor="onPrimary" style={styles.badgeText}>
+              {bellBadge}
+            </ThemedText>
+          </View>
+        ) : null}
       </View>
     </View>
   );

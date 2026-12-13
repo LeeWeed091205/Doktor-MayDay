@@ -60,7 +60,7 @@ Lớp gọi API sinh từ backend (`src/shared/api/services/`), refresh token, k
 
 | Task | Phụ thuộc | Độ khó |
 |---|---|---|
-| 3.0 Chốt mô hình (trưởng nhóm) | — | quyết định |
+| 3.0 Chốt mô hình (trưởng nhóm) | — | quyết định, **đã chốt** |
 | 3.1 D1 Danh sách hồ sơ | 3.0 | TB, màn mới |
 | 3.2 Tab Bệnh nhân | BE-3 | — |
 | 3.3 D2 Tạo hồ sơ | 3.1, BE-3 | TB |
@@ -100,7 +100,7 @@ Xem `CHECKLIST.md`: 5 làn (Admin, Bệnh nhân, Hồ sơ bệnh án kèm điề
 | Thông báo bác sĩ, hộp thư bệnh nhân, cài đặt thông báo, FCM | BE-5 |
 | AAS7 (`/diary/aas7`), PROMs, mức độ hoạt động (D6d) | BE-5 |
 | Khai báo bệnh án của bệnh nhân (`/record/step`, phần lâm sàng của intake) | BE-8 |
-| Worklist, đồng bộ HIS, xung đột đồng bộ, template hồ sơ, `lookupHis` | không có trong spec (3.0 quyết định bỏ hay giữ) |
+| Worklist, đồng bộ HIS, xung đột đồng bộ, template hồ sơ, `lookupHis` | không có trong spec. 3.0 đã chốt: chỉ còn ở chế độ mock, màn mới không có |
 | Admin: tổng quan, chất lượng, an toàn, CDSS, bất thường | BE không có API thống kê |
 | Admin: rules, endotype, template, HIS, export, compliance, audit log, PII log, tài khoản chờ duyệt, nhà nghiên cứu, thiết bị, bảo mật, 2FA, đặt lại mật khẩu hộ | không có trong spec |
 | Lịch hẹn bệnh nhân, `syncPending` | không có trong spec |

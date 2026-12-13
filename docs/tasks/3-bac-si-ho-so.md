@@ -37,7 +37,12 @@ Quyết định:
 2. Bỏ hẳn các luồng mà BE không có: template, chỉ định xét nghiệm, đồng bộ HIS, xung đột?
 3. Có giữ màn cũ cho chế độ mock không, hay xoá?
 
-Đề xuất: đồng ý cả 3, theo window navigation. Chốt xong thì ghi kết quả vào đây và đánh dấu xong trong `README.md`.
+**Đã chốt (2026-12-13):** đồng ý cả 3, theo window navigation.
+1. Có `EXPO_PUBLIC_API_URL` thì tab chính của bác sĩ là D1 (`src/doctor/pages/medical-record/list.tsx`); không có URL thì vẫn là worklist mock.
+2. Màn mới không có template, chỉ định xét nghiệm, đồng bộ HIS, xung đột.
+3. Màn cũ giữ nguyên cho chế độ mock, chưa xoá.
+
+Route đã có: `/medical-record/new` (D2, đang là màn chờ của task 3.3) và `/medical-record/[id]` (D3). Dùng `Routes.doctor.newMedicalRecord` và `Routes.doctor.medicalRecord(id)`.
 
 ## 3.1 D1 Trang chủ bác sĩ: danh sách hồ sơ
 
@@ -54,6 +59,9 @@ Quyết định:
   - chạm một hồ sơ thì mở D3.
 - Dùng lại: `src/shared/components/worklist/*` (dòng, chip), `record-tag.tsx` (nhãn CAP/MAN).
 - Đặt ở tab `index` của `(doctor)/(tabs)` khi có URL.
+- **Đã làm.** Module `src/doctor/api/medical-records.ts` có sẵn: type `RecordType`, `RecordStatus`, nhãn tiếng Việt, `recordCode(id)` ("HS-12"), `isRecordClosed()`. Các task 3.x dùng lại, không định nghĩa lại.
+- BE không có tìm theo tên (chỉ có `patient_id`), nên ô tìm kiếm lọc trên các hồ sơ đã tải.
+- Xin trang vượt quá trang cuối thì BE trả **9994** (không phải danh sách rỗng). Module đã đổi thành trang rỗng.
 
 ## 3.2 Tab Bệnh nhân: tìm và xem bệnh nhân
 

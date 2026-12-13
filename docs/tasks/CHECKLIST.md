@@ -65,7 +65,7 @@ Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, 
 
 - [x] Push lớp API, giai đoạn 0 và bộ task lên `master` (2026-12-13).
 - [ ] Gửi `BE-requests.md` cho làn B. Ưu tiên **BE-2** (danh sách lỗi 1005), **BE-1** (CORS), **BE-7** (seed quyền).
-- [ ] Chốt **3.0** (mục 3.0 trong `3-bac-si-ho-so.md`): bỏ worklist, dựng màn hồ sơ theo D1–D8.
+- [x] Chốt **3.0** (mục 3.0 trong `3-bac-si-ho-so.md`): bỏ worklist, dựng màn hồ sơ theo D1–D8.
 - [ ] Chốt 3 điểm còn treo:
   - 2.4: FE tạo mật khẩu tạm cho tài khoản mới;
   - 1.6: username là số điện thoại;
@@ -203,7 +203,7 @@ Thử app trên máy ảo: đăng nhập, mở vài màn của cả 3 vai trò.
   Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, báo cáo theo mục 6 của RULES.
   ```
 
-- [ ] **3.1 Danh sách hồ sơ: trang chủ bác sĩ** (D1). 2 điểm · Người làm: ______
+- [x] **3.1 Danh sách hồ sơ: trang chủ bác sĩ** (D1). 2 điểm · Người làm: NguyenDucManh
   Sau khi 3.0 được chốt.
   ```
   Làm mục 3.1 trong docs/tasks/3-bac-si-ho-so.md (đọc phần "Quy ước riêng" và mục 3.1). Đọc docs/tasks/RULES.md trước.

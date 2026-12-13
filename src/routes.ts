@@ -36,6 +36,9 @@ export const Routes = {
     record: (id: string) => `/record/${id}` as Href,
     recordStep: (id: string, step: string) => `/record/${id}/${step}` as Href,
     recordPhotos: (id: string) => `/record/${id}/photos` as Href,
+    /** D2 and D3, the medical record screens shown with the backend (docs/tasks/3-bac-si-ho-so.md). */
+    newMedicalRecord: '/medical-record/new',
+    medicalRecord: (id: string) => `/medical-record/${id}` as Href,
   },
   patient: {
     welcome: '/welcome',
