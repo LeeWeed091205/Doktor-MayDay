@@ -241,14 +241,17 @@ function toDiaryWeek(
 
   const todayIndex = (now.getDay() + 6) % 7;
   const lesionType = getSavedDraft()?.lesionType;
-  // Without an open cycle (no score yet) the backend sends no `current_day_in_cycle`: fall back to the day of the week.
+  // Without an open cycle (no score yet, or the backend's "today" is still before the cycle, BE-13) there is no
+  // `current_day_in_cycle`: fall back to the day of the week.
   const cycleDay = eligibility.current_day_in_cycle;
   const dayNumber = cycleDay == null ? todayIndex + 1 : Math.min(7, Math.max(1, cycleDay));
   return {
     weekLabel: weekRange(monday),
     dayNumber,
     todayIndex,
-    scoredToday: eligibility.scored_today ?? entries[DAY_KEYS[todayIndex]] !== undefined,
+    // Not `scored_today`: the backend counts "today" in its own time zone (UTC in Docker, BE-13), so from 00:00 to 07:00
+    // in Vietnam it looks at yesterday. The score list is matched by the phone's own date, so it decides.
+    scoredToday: entries[DAY_KEYS[todayIndex]] !== undefined,
     entries,
     score: total,
     levelLabel: scoreLevel(total),

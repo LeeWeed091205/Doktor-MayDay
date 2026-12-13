@@ -98,3 +98,11 @@ Bệnh nhân chấm hôm nay (Chủ nhật) thì BE tạo chu kỳ 7 ngày bắt
 - FE tính tuần theo lịch thứ Hai đến Chủ nhật, nên ngày "quên" trước ngày bắt đầu chu kỳ không lưu được. Nếu điền bù trước rồi mới chấm hôm nay thì được (chu kỳ bắt đầu từ ngày điền bù).
 - Cần chốt: cho ghi điểm vào ngày trước chu kỳ (gắn vào chu kỳ trước, hoặc lùi ngày bắt đầu), hay chỉ cho điền bù trong chu kỳ đang chạy.
 - FE hiện câu "Ngày này nằm trước chu kỳ theo dõi hiện tại nên chưa điền bù được." khi gặp lỗi này.
+
+### BE-13. "Hôm nay" của UAS7 tính theo giờ UTC
+
+`Uas7ServiceImpl.checkEligibility` (và ngày mặc định của `createUas7Score`) dùng `LocalDate.now()`. Container `drmayday-app` không đặt múi giờ nên là UTC. Từ 00:00 đến 07:00 giờ Việt Nam, BE vẫn coi "hôm nay" là hôm qua:
+
+- Bệnh nhân đã chấm ngày 14/12 (giờ máy), lúc 03:20 sáng 14/12, `GET /uas7-scores/eligibility` trả `scored_today = false` và không có `current_day_in_cycle` (BE tìm chu kỳ chứa ngày 13/12).
+- Sửa đề xuất: thêm `TZ: Asia/Ho_Chi_Minh` vào `environment` của service `app` trong `backend/docker-compose.yml` (và trên server deploy), hoặc dùng `LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh"))`.
+- FE (task 4.4) không dựa vào `scored_today`: tự xét theo danh sách điểm và ngày của điện thoại. `current_day_in_cycle` vẫn dùng, nên trong khung giờ trên có thể lệch 1 ngày.
