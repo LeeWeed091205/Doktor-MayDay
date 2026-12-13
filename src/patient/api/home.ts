@@ -132,7 +132,7 @@ const ALREADY_SCORED_KEY = 'UAS7_RECORD_ALREADY_EXISTS_TODAY';
 const OVERLAPPING_CYCLE_KEY = 'UAS7_OVERLAPPING_CYCLE';
 const OVERLAPPING_CYCLE_MESSAGE = 'Ngày này nằm trước chu kỳ theo dõi hiện tại nên chưa điền bù được.';
 
-function isNoActiveRecord(error: unknown): error is ApiError {
+export function isNoActiveRecord(error: unknown): error is ApiError {
   return error instanceof ApiError && (error.errorKey === NO_ACTIVE_RECORD_KEY || error.code === '9994');
 }
 
@@ -143,7 +143,7 @@ export function ymd(date: Date): string {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
-function addDays(date: Date, days: number): Date {
+export function addDays(date: Date, days: number): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
 }
 
@@ -174,7 +174,7 @@ let scoreIds = new Map<string, string>();
 /** `active_record_id` of the last eligibility check: the record a new score belongs to. */
 let activeRecordId: number | null = null;
 
-function patientId(): string {
+export function patientId(): string {
   const personId = getCurrentSession()?.personId;
   if (personId == null) {
     throw new ApiError('Phiên đăng nhập không có mã bệnh nhân. Hãy đăng nhập lại.');
@@ -261,7 +261,7 @@ function toDiaryWeek(
   };
 }
 
-function toRating(value: number | undefined): Rating {
+export function toRating(value: number | undefined): Rating {
   const rating = Math.min(3, Math.max(0, Math.round(value ?? 0)));
   return rating as Rating;
 }
