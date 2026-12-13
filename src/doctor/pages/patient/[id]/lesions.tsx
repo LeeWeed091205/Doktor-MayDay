@@ -2,7 +2,9 @@ import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { getPatient, type Patient } from '@/doctor/api/patients';
+import { getHomeLesions } from '@/doctor/api/home-progress';
+import { getPatient, type LesionSite } from '@/doctor/api/patients';
+import { getApiBaseUrl } from '@/shared/api/client';
 import { resetNotice } from '@/shared/auth/reset-error';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { AuthNoticeCard } from '@/shared/components/auth/auth-notice-card';
@@ -15,23 +17,39 @@ import { Button } from '@/shared/components/ui/button';
 import { formatDate } from '@/doctor/components/worklist/format';
 import { Colors } from '@/shared/constants/theme';
 
-type LoadState = { kind: 'loading' } | { kind: 'ready'; patient: Patient } | { kind: 'error'; error: unknown };
+/** What the screen draws, from the mock patient or, with the backend, from the patient's newest episode (task 3.8). */
+type LesionsView = {
+  subtitle?: string;
+  episode?: { startedAt: string; photoCount: number; peakScore: number };
+  sites: LesionSite[];
+};
 
-/** BS-25: lesion episode and progress photos of a patient, read only. */
+type LoadState = { kind: 'loading' } | { kind: 'ready'; view: LesionsView } | { kind: 'error'; error: unknown };
+
+async function loadLesions(id: string, name: string, record: string): Promise<LesionsView> {
+  if (getApiBaseUrl()) {
+    const { episode, sites } = await getHomeLesions(id, record || undefined);
+    return { subtitle: name || undefined, episode, sites };
+  }
+  const patient = await getPatient(id);
+  return { subtitle: `${patient.name} · ${patient.code}`, episode: patient.lesionEpisode, sites: patient.lesionSites ?? [] };
+}
+
+/** BS-25 (D7): lesion episode and progress photos of a patient, read only. */
 export default function PatientLesionsScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, name = '', record = '' } = useLocalSearchParams<{ id: string; name?: string; record?: string }>();
   const [state, setState] = useState<LoadState>({ kind: 'loading' });
   const [siteIndex, setSiteIndex] = useState(0);
 
   const load = useCallback(() => {
     let active = true;
-    getPatient(id)
-      .then((patient) => active && setState({ kind: 'ready', patient }))
+    loadLesions(id, name, record)
+      .then((view) => active && setState({ kind: 'ready', view }))
       .catch((error: unknown) => active && setState({ kind: 'error', error }));
     return () => {
       active = false;
     };
-  }, [id]);
+  }, [id, name, record]);
 
   useEffect(() => load(), [load]);
 
@@ -40,10 +58,10 @@ export default function PatientLesionsScreen() {
     load();
   }
 
-  const subtitle = state.kind === 'ready' ? `${state.patient.name} · ${state.patient.code}` : undefined;
-  const sites = state.kind === 'ready' ? (state.patient.lesionSites ?? []) : [];
+  const subtitle = state.kind === 'ready' ? state.view.subtitle : undefined;
+  const sites = state.kind === 'ready' ? state.view.sites : [];
   const site = sites[Math.min(siteIndex, Math.max(sites.length - 1, 0))];
-  const episode = state.kind === 'ready' ? state.patient.lesionEpisode : undefined;
+  const episode = state.kind === 'ready' ? state.view.episode : undefined;
 
   return (
     <AuthBackground>
@@ -66,7 +84,7 @@ export default function PatientLesionsScreen() {
       {state.kind === 'ready' ? (
         <>
           <ScrollView contentContainerStyle={styles.content}>
-            {episode && site ? (
+            {episode ? (
               <>
                 <View style={styles.episode}>
                   <ThemedText themeColor="onPrimary" style={styles.episodeKicker}>
@@ -81,37 +99,53 @@ export default function PatientLesionsScreen() {
                   </ThemedText>
                 </View>
 
-                <View style={styles.section}>
-                  <ThemedText accessibilityRole="header" style={styles.sectionTitle}>
-                    Vị trí
-                  </ThemedText>
-                  <View style={styles.sites}>
-                    {sites.map((candidate, index) => {
-                      const selected = candidate === site;
-                      return (
-                        <Pressable
-                          key={candidate.name}
-                          accessibilityRole="radio"
-                          accessibilityState={{ selected }}
-                          onPress={() => setSiteIndex(index)}
-                          style={[styles.site, selected ? styles.siteSelected : styles.siteIdle]}>
-                          <ThemedText
-                            themeColor={selected ? 'onPrimary' : 'primary'}
-                            style={styles.siteLabel}>
-                            {candidate.name}
-                          </ThemedText>
-                        </Pressable>
-                      );
-                    })}
-                  </View>
-                </View>
+                {site ? (
+                  <>
+                    <View style={styles.section}>
+                      <ThemedText accessibilityRole="header" style={styles.sectionTitle}>
+                        Vị trí
+                      </ThemedText>
+                      <View style={styles.sites}>
+                        {sites.map((candidate, index) => {
+                          const selected = candidate === site;
+                          return (
+                            <Pressable
+                              key={candidate.name}
+                              accessibilityRole="radio"
+                              accessibilityState={{ selected }}
+                              onPress={() => setSiteIndex(index)}
+                              style={[styles.site, selected ? styles.siteSelected : styles.siteIdle]}>
+                              <ThemedText
+                                themeColor={selected ? 'onPrimary' : 'primary'}
+                                style={styles.siteLabel}>
+                                {candidate.name}
+                              </ThemedText>
+                            </Pressable>
+                          );
+                        })}
+                      </View>
+                    </View>
 
-                <View style={styles.section}>
-                  <ThemedText accessibilityRole="header" style={styles.sectionTitle}>
-                    Mốc tiến triển · {site.name}
+                    <View style={styles.section}>
+                      <ThemedText accessibilityRole="header" style={styles.sectionTitle}>
+                        Mốc tiến triển · {site.name}
+                      </ThemedText>
+                      {site.milestones.length > 0 ? (
+                        <LesionGrid milestones={site.milestones} />
+                      ) : (
+                        // Copy drafted by the agent (task 3.8): a backend location may have no photo yet.
+                        <ThemedText themeColor="inkSecondary" style={styles.empty}>
+                          Chưa có ảnh ở vị trí này.
+                        </ThemedText>
+                      )}
+                    </View>
+                  </>
+                ) : (
+                  // Copy drafted by the agent (task 3.8): a backend episode may have no location yet.
+                  <ThemedText themeColor="inkSecondary" style={styles.empty}>
+                    Đợt này chưa ghi vị trí tổn thương nào.
                   </ThemedText>
-                  <LesionGrid milestones={site.milestones} />
-                </View>
+                )}
               </>
             ) : (
               // Copy drafted by the agent: the design always shows an episode. Needs designer sign-off.

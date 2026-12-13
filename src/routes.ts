@@ -1,5 +1,14 @@
 import type { Href } from 'expo-router';
 
+/** `path` with the set values of `params` as its query string. */
+function withQuery(path: string, params?: Record<string, string | undefined>): Href {
+  const query = Object.entries(params ?? {})
+    .filter((entry): entry is [string, string] => entry[1] !== undefined && entry[1] !== '')
+    .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
+    .join('&');
+  return (query ? `${path}?${query}` : path) as Href;
+}
+
 /**
  * Every URL of the app in one place. The folders `(doctor)`, `(patient)`, `(auth)`, `(tabs)` add no prefix, so `(doctor)/(tabs)/patients.tsx`
  * is `/patients`; `admin/` is a real folder, so the admin URLs start with `/admin`.
@@ -30,8 +39,12 @@ export const Routes = {
     newPatient: '/patient/new',
     newRecord: '/record/new',
     patient: (id: string) => `/patient/${id}` as Href,
-    patientLesions: (id: string) => `/patient/${id}/lesions` as Href,
-    patientUas7: (id: string) => `/patient/${id}/uas7` as Href,
+    /**
+     * D7 (task 3.8). With the backend, D3 passes the patient's `name` (the backend has no patient lookup for doctors, BE-10)
+     * and, for lesions, the chronic (MAN) `record` whose episodes to show.
+     */
+    patientLesions: (id: string, from?: { name?: string; record?: string }) => withQuery(`/patient/${id}/lesions`, from),
+    patientUas7: (id: string, from?: { name?: string }) => withQuery(`/patient/${id}/uas7`, from),
     notification: (id: string) => `/notification/${id}` as Href,
     workItem: (id: string) => `/worklist/${id}` as Href,
     workItemAccept: (id: string) => `/worklist/${id}/accept` as Href,

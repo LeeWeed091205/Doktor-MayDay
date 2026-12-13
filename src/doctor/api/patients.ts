@@ -44,7 +44,8 @@ export type PatientHistoryItem = {
 
 export type UasWeek = { week: string; score: number };
 
-export type UasRow = { weekEnd: string; iss: number; hss: number; uas: number; note: string };
+/** `note` is absent when there is nothing to say: the screen hides its line. */
+export type UasRow = { weekEnd: string; iss: number; hss: number; uas: number; note?: string };
 
 /** `score` is the highest NRS (0-10) of the photo; the backend may not send it, then the screen leaves it out. */
 export type LesionMilestone = { label: string; date: string; score?: number; tone: 'warning' | 'error' | 'success' };

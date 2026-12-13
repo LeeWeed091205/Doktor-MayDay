@@ -2,7 +2,9 @@ import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 
-import { getPatient, type Patient } from '@/doctor/api/patients';
+import { getHomeUas7 } from '@/doctor/api/home-progress';
+import { getPatient, type UasRow, type UasWeek } from '@/doctor/api/patients';
+import { getApiBaseUrl } from '@/shared/api/client';
 import { resetNotice } from '@/shared/auth/reset-error';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { AuthNoticeCard } from '@/shared/components/auth/auth-notice-card';
@@ -14,22 +16,34 @@ import { Button } from '@/shared/components/ui/button';
 import { formatDate } from '@/doctor/components/worklist/format';
 import { Colors } from '@/shared/constants/theme';
 
-type LoadState = { kind: 'loading' } | { kind: 'ready'; patient: Patient } | { kind: 'error'; error: unknown };
+/** What the screen draws, from the mock patient or, with the backend, from the patient's UAS7 scores (task 3.8). */
+type Uas7View = { subtitle?: string; weeks: UasWeek[]; rows: UasRow[] };
 
-/** BS-24: UAS7 history of a patient, read only. */
+type LoadState = { kind: 'loading' } | { kind: 'ready'; view: Uas7View } | { kind: 'error'; error: unknown };
+
+async function loadUas7(id: string, name: string): Promise<Uas7View> {
+  if (getApiBaseUrl()) {
+    const { weeks, rows } = await getHomeUas7(id);
+    return { subtitle: name || undefined, weeks, rows };
+  }
+  const patient = await getPatient(id);
+  return { subtitle: `${patient.name} · ${patient.code}`, weeks: patient.uasWeeks ?? [], rows: patient.uasRows ?? [] };
+}
+
+/** BS-24 (D7): UAS7 history of a patient, read only. */
 export default function PatientUas7Screen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, name = '' } = useLocalSearchParams<{ id: string; name?: string }>();
   const [state, setState] = useState<LoadState>({ kind: 'loading' });
 
   const load = useCallback(() => {
     let active = true;
-    getPatient(id)
-      .then((patient) => active && setState({ kind: 'ready', patient }))
+    loadUas7(id, name)
+      .then((view) => active && setState({ kind: 'ready', view }))
       .catch((error: unknown) => active && setState({ kind: 'error', error }));
     return () => {
       active = false;
     };
-  }, [id]);
+  }, [id, name]);
 
   useEffect(() => load(), [load]);
 
@@ -38,7 +52,7 @@ export default function PatientUas7Screen() {
     load();
   }
 
-  const subtitle = state.kind === 'ready' ? `${state.patient.name} · ${state.patient.code}` : undefined;
+  const subtitle = state.kind === 'ready' ? state.view.subtitle : undefined;
 
   return (
     <AuthBackground>
@@ -69,14 +83,14 @@ export default function PatientUas7Screen() {
             <PatientTag label="Điểm do hệ thống tính" tone="default" />
           </View>
 
-          {state.patient.uasWeeks && state.patient.uasWeeks.length > 0 ? (
+          {state.view.weeks.length > 0 ? (
             <>
-              <UasChart weeks={state.patient.uasWeeks} />
+              <UasChart weeks={state.view.weeks} />
               <View style={styles.rows}>
                 <ThemedText accessibilityRole="header" style={styles.sectionTitle}>
                   Chi tiết theo tuần
                 </ThemedText>
-                {(state.patient.uasRows ?? []).map((row) => (
+                {state.view.rows.map((row) => (
                   <View key={row.weekEnd} style={styles.row}>
                     <View style={styles.rowHead}>
                       <ThemedText style={styles.rowTitle}>Tuần đến {formatDate(row.weekEnd)}</ThemedText>
@@ -87,9 +101,11 @@ export default function PatientUas7Screen() {
                     <ThemedText themeColor="inkSecondary" style={styles.rowMeta}>
                       ISS7 (ngứa) {row.iss} · HSS7 (sẩn phù) {row.hss}
                     </ThemedText>
-                    <ThemedText themeColor="inkTertiary" style={styles.rowMeta}>
-                      Ghi chú: {row.note}
-                    </ThemedText>
+                    {row.note ? (
+                      <ThemedText themeColor="inkTertiary" style={styles.rowMeta}>
+                        Ghi chú: {row.note}
+                      </ThemedText>
+                    ) : null}
                   </View>
                 ))}
               </View>
