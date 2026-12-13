@@ -38,7 +38,17 @@ export const Routes = {
     recordPhotos: (id: string) => `/record/${id}/photos` as Href,
     /** D2 and D3, the medical record screens shown with the backend (docs/tasks/3-bac-si-ho-so.md). */
     newMedicalRecord: '/medical-record/new',
-    medicalRecord: (id: string) => `/medical-record/${id}` as Href,
+    /**
+     * D3. `patientName` is shown until the record loads, and after it: the backend's record detail has no patient name
+     * (BE-10). Pass it when it is known.
+     */
+    medicalRecord: (id: string, patientName?: string) =>
+      (patientName
+        ? `/medical-record/${id}?name=${encodeURIComponent(patientName)}`
+        : `/medical-record/${id}`) as Href,
+    /** D4; `section` is the part to open first (a RecordSectionKey of src/doctor/api/medical-records.ts). */
+    medicalRecordClinical: (id: string, section?: string) =>
+      (section ? `/medical-record/${id}/clinical?section=${section}` : `/medical-record/${id}/clinical`) as Href,
   },
   patient: {
     welcome: '/welcome',

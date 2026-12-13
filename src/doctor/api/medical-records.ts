@@ -109,3 +109,162 @@ export async function listMedicalRecords(filter: MedicalRecordFilter, page: numb
     throw error;
   }
 }
+
+// ---- D3: one record ------------------------------------------------------------------------------------------------
+
+/** Family history ("Tiền sử gia đình"), as the backend stores it, without diacritics. */
+export type FamilyHistory = 'Co' | 'Khong' | 'Khong ro';
+export const FAMILY_HISTORIES: readonly FamilyHistory[] = ['Co', 'Khong', 'Khong ro'];
+export const FAMILY_HISTORY_LABEL: Record<FamilyHistory, string> = { Co: 'Có', Khong: 'Không', 'Khong ro': 'Không rõ' };
+
+/** Outcome of the treatment for the health insurance ("Kết quả điều trị"), as the backend stores it. */
+export type TreatmentOutcome = 'Khoi benh' | 'Do' | 'Khong do' | 'Nang hon' | 'Chet' | 'Bien chung';
+export const TREATMENT_OUTCOMES: readonly TreatmentOutcome[] = ['Khoi benh', 'Do', 'Khong do', 'Nang hon', 'Bien chung', 'Chet'];
+export const TREATMENT_OUTCOME_LABEL: Record<TreatmentOutcome, string> = {
+  'Khoi benh': 'Khỏi bệnh',
+  Do: 'Đỡ',
+  'Khong do': 'Không đỡ',
+  'Nang hon': 'Nặng hơn',
+  'Bien chung': 'Biến chứng',
+  Chet: 'Tử vong',
+};
+
+/** The parts of a record that D4 (tasks 3.4b, 3.4c) saves one by one. Which of them a record has depends on its type. */
+export type RecordSectionKey = 'diagnosis' | 'infectionStatus' | 'previousEpisodes' | 'selfHistory' | 'allergyContext';
+
+export const RECORD_SECTION_LABEL: Record<RecordSectionKey, string> = {
+  diagnosis: 'Chẩn đoán',
+  infectionStatus: 'Tình trạng nhiễm trùng',
+  previousEpisodes: 'Các đợt bệnh trước',
+  selfHistory: 'Tiền sử bản thân',
+  allergyContext: 'Bối cảnh dị ứng',
+};
+
+/** The parts of D4 for a record type, in the order of the form. */
+export function recordSections(type: RecordType | null): RecordSectionKey[] {
+  if (type === 'CAP') return ['diagnosis', 'infectionStatus', 'selfHistory', 'allergyContext'];
+  if (type === 'MAN') return ['diagnosis', 'previousEpisodes', 'selfHistory', 'allergyContext'];
+  return ['selfHistory', 'allergyContext'];
+}
+
+/** A part as the backend returns it inside the record; its fields are read by the D4 forms. */
+export type RecordSection = Record<string, unknown>;
+
+export type MedicalRecordDetail = MedicalRecordSummary & {
+  referralDiagnosis: string;
+  initialClinicDiagnosis: string;
+  onsetWeeks: number | null;
+  /** ISO time ("2026-12-01T02:00:00Z"), or null. */
+  firstExaminationAt: string | null;
+  /** 'YYYY-MM-DD', or null. */
+  outpatientStart: string | null;
+  /** 'YYYY-MM-DD', or null. */
+  outpatientEnd: string | null;
+  insuranceOutcome: TreatmentOutcome | null;
+  familyHistory: FamilyHistory | null;
+  familyHistoryDetails: string;
+  treatedBeforeFirstVisit: boolean | null;
+  /** Each part as the backend returns it, or null when the record has none. */
+  sections: Record<RecordSectionKey, RecordSection | null>;
+};
+
+// Keys every part carries whether or not the doctor filled it in.
+const SECTION_META_KEYS = new Set(['record_type', 'created_at', 'updated_at']);
+
+/** True when the doctor saved something in the part: a value other than its ids and timestamps. */
+export function sectionHasData(section: RecordSection | null): boolean {
+  if (!section) return false;
+  return Object.entries(section).some(
+    ([key, value]) =>
+      !key.endsWith('_id') &&
+      !SECTION_META_KEYS.has(key) &&
+      value !== null &&
+      value !== '' &&
+      !(Array.isArray(value) && value.length === 0),
+  );
+}
+
+function asSection(value: unknown): RecordSection | null {
+  return value !== null && typeof value === 'object' ? (value as RecordSection) : null;
+}
+
+/** MEDICAL_RECORDS_GET_MEDICAL_RECORD. A record that does not exist throws an ApiError with code 9992. */
+export async function getMedicalRecord(id: string): Promise<MedicalRecordDetail> {
+  const dto = await medicalRecordsService.getMedicalRecord({ params: { id } });
+  return {
+    ...toSummary(dto),
+    referralDiagnosis: dto.referral_diagnosis ?? '',
+    initialClinicDiagnosis: dto.initial_clinic_diagnosis ?? '',
+    onsetWeeks: dto.onset_duration_weeks ?? null,
+    firstExaminationAt: dto.first_examination_at ?? null,
+    outpatientStart: dto.outpatient_treatment_start_date ?? null,
+    outpatientEnd: dto.outpatient_treatment_end_date ?? null,
+    insuranceOutcome: TREATMENT_OUTCOMES.find((outcome) => outcome === dto.insurance_treatment_outcome) ?? null,
+    familyHistory: FAMILY_HISTORIES.find((value) => value === dto.family_history) ?? null,
+    familyHistoryDetails: dto.family_history_details ?? '',
+    treatedBeforeFirstVisit: dto.treated_before_first_visit ?? null,
+    sections: {
+      diagnosis: asSection(dto.diagnosis),
+      infectionStatus: asSection(dto.infection_status),
+      previousEpisodes: asSection(dto.previous_episodes),
+      selfHistory: asSection(dto.self_history),
+      allergyContext: asSection(dto.allergy_context),
+    },
+  };
+}
+
+/**
+ * The general fields of D3 the doctor can change. A field left out is not sent, and the backend keeps its value: it has
+ * no way to clear a field once set.
+ */
+export type GeneralInfoChange = {
+  referralDiagnosis?: string;
+  initialClinicDiagnosis?: string;
+  onsetWeeks?: number;
+  /** ISO time. */
+  firstExaminationAt?: string;
+  /** 'YYYY-MM-DD'. */
+  outpatientStart?: string;
+  /** 'YYYY-MM-DD'. */
+  outpatientEnd?: string;
+  insuranceOutcome?: TreatmentOutcome;
+  familyHistory?: FamilyHistory;
+  /** Required by the backend when `familyHistory` is 'Co', refused otherwise. */
+  familyHistoryDetails?: string;
+  treatedBeforeFirstVisit?: boolean;
+};
+
+/**
+ * MEDICAL_RECORDS_UPDATE_MEDICAL_RECORD with the general fields. A wrong value throws an ApiError with code 1004 and
+ * the backend's Vietnamese reason.
+ */
+export async function updateGeneralInfo(id: string, change: GeneralInfoChange): Promise<void> {
+  await medicalRecordsService.updateMedicalRecord({
+    params: { id },
+    body: {
+      chan_doan_tuyen_truoc: change.referralDiagnosis,
+      chan_doan_ban_dau_phong_kham: change.initialClinicDiagnosis,
+      thoi_gian_khoi_phat_tuan: change.onsetWeeks,
+      thoi_diem_kham_lan_dau: change.firstExaminationAt,
+      ngay_bat_dau_dieu_tri_ngoai_tru: change.outpatientStart,
+      ngay_ket_thuc_dieu_tri_ngoai_tru: change.outpatientEnd,
+      ket_qua_dieu_tri_bao_hiem: change.insuranceOutcome,
+      tien_su_gia_dinh: change.familyHistory,
+      tien_su_gia_dinh_ghi_ro: change.familyHistory === 'Co' ? change.familyHistoryDetails : undefined,
+      da_dieu_tri_truoc_kham: change.treatedBeforeFirstVisit,
+    },
+  });
+}
+
+/** MEDICAL_RECORDS_UPDATE_MEDICAL_RECORD with the status only. The screens never move a closed record. */
+export async function setRecordStatus(id: string, status: RecordStatus): Promise<void> {
+  await medicalRecordsService.updateMedicalRecord({ params: { id }, body: { trang_thai: status } });
+}
+
+/** "The record still has data under it" (exams, prescriptions, files): it cannot be deleted. */
+export const RECORD_HAS_CHILD_DATA = 'MEDICAL_RECORD_HAS_CHILD_DATA';
+
+/** MEDICAL_RECORDS_DELETE_MEDICAL_RECORD. A record with exams throws an ApiError whose `errorKey` is `RECORD_HAS_CHILD_DATA`. */
+export async function deleteMedicalRecord(id: string): Promise<void> {
+  await medicalRecordsService.deleteMedicalRecord({ params: { id } });
+}

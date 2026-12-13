@@ -13,6 +13,7 @@ Gửi file này cho người làm BE. FE ghi thêm vào đây khi gặp việc m
 | BE-7 | Seed quyền và gán quyền cho vai trò | 2.1 (thử ma trận quyền) | chưa |
 | BE-8 | Bệnh nhân có được ghi khai báo bệnh án không | 4.3, 1.6 (phần khai báo) | chưa |
 | BE-9 | 2FA cho admin (nếu design bắt buộc) | 0.4 | chưa |
+| BE-10 | Chi tiết hồ sơ thiếu tên bệnh nhân; không đổi được tiền sử gia đình từ "Có" về giá trị khác | 3.4a | chưa |
 
 ---
 
@@ -68,3 +69,10 @@ App bệnh nhân có luồng tự khai báo (`/intake/*`, `/record/step`), nhưn
 ### BE-9. 2FA admin
 
 BE không có 2FA. FE đang bỏ qua bước 2FA khi có BE, còn mock vẫn giữ. Nếu design bắt buộc 2FA thì BE phải làm.
+
+### BE-10. Hồ sơ bệnh án: hai lỗi nhỏ ở `MedicalRecordServiceImpl`
+
+1. `GET /medical-records/{id}` không trả `full_name`, dù `MedicalRecordDetailResponse` có field này. `GET /medical-records` thì có trả. Hiện D3 lấy tên từ D1 qua route (`?name=`); mở D3 từ chỗ khác thì đầu màn chỉ hiện "Hồ sơ bệnh án".
+2. `updateMedicalRecord`: hồ sơ đã lưu `tien_su_gia_dinh = "Co"` kèm mô tả thì không đổi sang `"Khong"` hay `"Khong ro"` được. Không gửi mô tả thì code lấy mô tả cũ (khác null), gửi `""` thì vẫn khác null, nên `validateFamilyHistory` luôn báo "Mô tả tiền sử gia đình phải để trống...". Sửa đề xuất: khi `tien_su_gia_dinh` mới khác `"Co"` thì tự đặt mô tả về null.
+
+Ngoài ra: `PUT /medical-records/{id}` không có cách xoá một trường đã nhập (null bị bỏ qua), và không chặn sửa hồ sơ đã `completed`/`cancelled` (`TERMINAL_STATUSES` có khai báo nhưng không dùng). FE đang tự khoá hồ sơ đã đóng.

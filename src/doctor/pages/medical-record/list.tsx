@@ -135,7 +135,8 @@ export function MedicalRecordListScreen() {
       });
   }
 
-  const openRecord = (id: string) => router.push(Routes.doctor.medicalRecord(id));
+  const openRecord = (record: MedicalRecordSummary) =>
+    router.push(Routes.doctor.medicalRecord(record.id, record.patientName));
   const createRecord = () => router.push(Routes.doctor.newMedicalRecord);
 
   const doctorName = getCurrentSession()?.doctorName ?? '';
@@ -244,7 +245,7 @@ export function MedicalRecordListScreen() {
       <FlatList
         data={visible}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <RecordRow record={item} onPress={() => openRecord(item.id)} />}
+        renderItem={({ item }) => <RecordRow record={item} onPress={() => openRecord(item)} />}
         ItemSeparatorComponent={Separator}
         ListHeaderComponent={header}
         ListEmptyComponent={

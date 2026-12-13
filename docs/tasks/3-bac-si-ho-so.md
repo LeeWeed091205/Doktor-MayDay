@@ -96,10 +96,22 @@ Route đã có: `/medical-record/new` (D2, đang là màn chờ của task 3.3) 
 - Dùng lại field component của các màn `src/doctor/pages/record/*` cũ: ô chọn, ô nhập, nhóm checkbox.
 - Đây là việc lớn. Nên tách: 3.4a D3, 3.4b form CAP, 3.4c form MAN.
 
+**3.4a đã làm.** Màn `src/doctor/pages/medical-record/detail.tsx`, route `/medical-record/[id]`:
+- mỗi tab một file trong `src/doctor/components/medical-record/tabs/`:
+  - `overview-tab.tsx`: thông tin chung (sửa được), đổi trạng thái, xoá;
+  - `clinical-tab.tsx`: danh sách các phần của D4, đã nhập hay chưa;
+  - `home-tab.tsx`: dẫn sang màn UAS7 và tổn thương của bệnh nhân (3.8);
+  - `exams-tab.tsx` (3.5) và `files-tab.tsx` (3.9): đang để trống, là của làn K.
+- D4 có route `/medical-record/[id]/clinical?section=<RecordSectionKey>` (`Routes.doctor.medicalRecordClinical`), đang là màn chờ của 3.4b và 3.4c.
+- Module có `getMedicalRecord` (các phần D4 nằm trong `record.sections`, dạng object thô của BE), `sectionHasData`, `recordSections(type)`.
+- Ngày: `src/doctor/components/medical-record/dates.ts` đổi "DD/MM/YYYY" qua lại với dạng của BE.
+- BE không chặn sửa hồ sơ đã đóng; FE tự khoá. Chi tiết hồ sơ của BE thiếu tên bệnh nhân (BE-10): khi mở D3, truyền tên qua `Routes.doctor.medicalRecord(id, patientName)`.
+
 ## 3.5 D5 Danh sách phiên khám và D6 Tổng quan phiên khám
 
 **Phụ thuộc:** 3.4, có ít nhất một phòng khám.
 
+- Viết vào `src/doctor/components/medical-record/tabs/exams-tab.tsx` (tab "Phiên khám" của D3, đã có sẵn). Màn D6 đặt dưới `src/doctor/pages/medical-record/`.
 - D5: `examsService.getListExams({ query: { record_id } })`. Nút "Tạo phiên khám" gọi `createExam` với `{record_id, clinic_id, exam_date, ...}`. Chọn phòng khám qua `topologyService.listClinics({ params: { branch_id } })`; lấy `branch_id` từ `getEmployeeProfile`.
 - D6: `getExamDetails({ params: { exam_id } })` và `updateExam`. Gồm sốt, nhiệt độ, lấy huyết thanh, ngày tái khám, kế hoạch, dặn dò. Bên dưới là thanh tab dẫn tới D6a–D6g.
 
@@ -143,6 +155,7 @@ Route đã có: `/medical-record/new` (D2, đang là màn chờ của task 3.3) 
 
 **Phụ thuộc:** 3.4.
 
+- Viết vào `src/doctor/components/medical-record/tabs/files-tab.tsx` (tab "Tệp" của D3, đã có sẵn).
 - `mediaService.getAttachments({ query: { record_id } })`, `createAttachment`, `deleteAttachment`.
 - Upload: body là `FormData` với field **`file`**. Metadata đi trong **query**: `record_id`, `purpose_category`, `file_description`. Ảnh tối đa 10MB (lỗi 1006).
 - Trên React Native:
