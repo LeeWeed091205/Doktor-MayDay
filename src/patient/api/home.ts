@@ -1,12 +1,17 @@
 import { getSavedDraft } from '@/patient/api/intake';
 import { DAY_KEYS, dayPoints, scoreLevel, type DayKey, type DiaryEntry, type Rating } from '@/patient/logic/uas7';
 import { ApiError, getApiBaseUrl } from '@/shared/api/client';
-import type { Uas7EligibilityResponse, Uas7ScoreResponse } from '@/shared/api/generated/schema';
+import type {
+  RedAlertScreeningResponse,
+  Uas7EligibilityResponse,
+  Uas7ScoreResponse,
+} from '@/shared/api/generated/schema';
 import * as profileService from '@/shared/api/services/profile';
+import * as triageService from '@/shared/api/services/triage';
 import * as uas7Service from '@/shared/api/services/uas7';
 import { getCurrentSession } from '@/shared/auth/session';
 
-// With EXPO_PUBLIC_API_URL the UAS7 diary (getDiaryWeek, saveDiaryDay) and the profile read the backend; everything else
+// With EXPO_PUBLIC_API_URL the UAS7 diary (getDiaryWeek, saveDiaryDay), the latest screening and the profile read the backend; everything else
 // here is still mock. Without the URL the module is mock-only: fictional data, and the mock keeps a weekly score that the
 // "server" owns and moves it by the points of the day that is saved.
 
@@ -20,8 +25,10 @@ export type PreviousWeek = {
 export type DiaryWeek = {
   /** "06–12/10" */
   weekLabel: string;
-  /** Which day of the 7 today is (BN-60 "Ngày 4/7"). */
+  /** Which day of the 7 today is (BN-60 "Ngày 4/7"). With the backend: `current_day_in_cycle` of the active cycle. */
   dayNumber: number;
+  /** Today already has a score (BN-60 "Hôm nay bạn đã điền nhật ký"). With the backend: `scored_today`. */
+  scoredToday: boolean;
   /** Index into DAY_KEYS of today. */
   todayIndex: number;
   entries: Partial<Record<DayKey, DiaryEntry>>;
@@ -69,6 +76,7 @@ function snapshot(): DiaryWeek {
     weekLabel: '06–12/10',
     dayNumber: 4,
     todayIndex: 3,
+    scoredToday: week.entries.T5 !== undefined,
     entries: { ...week.entries },
     score: week.score,
     levelLabel: scoreLevel(week.score),
@@ -187,10 +195,15 @@ async function loadDiaryWeek(now: Date = new Date()): Promise<DiaryWeek> {
   // date filter answers 1005, so the whole list is read; toDiaryWeek only looks at the 5 weeks it needs.
   const monday = mondayOf(now);
   const scores = await uas7Service.getUas7ScoresByPatient({ params: { patient_id: patientId() } });
-  return toDiaryWeek(scores, monday, now);
+  return toDiaryWeek(scores, eligibility, monday, now);
 }
 
-function toDiaryWeek(scores: Uas7ScoreResponse[], monday: Date, now: Date): DiaryWeek {
+function toDiaryWeek(
+  scores: Uas7ScoreResponse[],
+  eligibility: Uas7EligibilityResponse,
+  monday: Date,
+  now: Date,
+): DiaryWeek {
   const ids = new Map<string, string>();
   const byDate = new Map<string, Uas7ScoreResponse>();
   for (const score of scores) {
@@ -228,10 +241,14 @@ function toDiaryWeek(scores: Uas7ScoreResponse[], monday: Date, now: Date): Diar
 
   const todayIndex = (now.getDay() + 6) % 7;
   const lesionType = getSavedDraft()?.lesionType;
+  // Without an open cycle (no score yet) the backend sends no `current_day_in_cycle`: fall back to the day of the week.
+  const cycleDay = eligibility.current_day_in_cycle;
+  const dayNumber = cycleDay == null ? todayIndex + 1 : Math.min(7, Math.max(1, cycleDay));
   return {
     weekLabel: weekRange(monday),
-    dayNumber: todayIndex + 1,
+    dayNumber,
     todayIndex,
+    scoredToday: eligibility.scored_today ?? entries[DAY_KEYS[todayIndex]] !== undefined,
     entries,
     score: total,
     levelLabel: scoreLevel(total),
@@ -281,6 +298,53 @@ async function saveDiaryDayToBackend(day: DayKey, entry: DiaryEntry): Promise<Di
     await uas7Service.updateDailyScore({ params: { uas7_score_id: Number(id) }, body });
   }
   return loadDiaryWeek();
+}
+
+// ---- Cảnh báo sàng lọc gần nhất trên trang chủ (task 4.4) ----
+
+export type LatestScreening = {
+  /** "13/12/2026": the day the screening was finished. */
+  dateLabel: string;
+  /** The answers point to a risk of anaphylaxis (G7). */
+  atRisk: boolean;
+  /** Number to call, from the backend's config; '' when it sent none (the screen then opens /emergency). */
+  emergencyPhone: string;
+};
+
+function dateLabel(value: string | undefined): string {
+  if (value == null) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return `${dayMonth(date)}/${date.getFullYear()}`;
+}
+
+function toLatestScreening(dto: RedAlertScreeningResponse): LatestScreening {
+  return {
+    dateLabel: dateLabel(dto.completed_at ?? dto.started_at),
+    atRisk: dto.has_anaphylaxis_risk === true,
+    emergencyPhone: dto.recommended_emergency_phone ?? dto.emergency_phone_number ?? '',
+  };
+}
+
+/**
+ * The patient's last finished red-alert screening (TRIAGE_LIST_RED_ALERTS), or null when there is none. The backend sorts
+ * by `completed_at DESC`, which in Postgres puts unfinished screenings (null) first, so the newest finished one is picked here.
+ */
+export async function getLatestScreening(): Promise<LatestScreening | null> {
+  if (!getApiBaseUrl()) {
+    // The mock has no screening history: no warning on /today, as before.
+    await wait(MOCK_LATENCY_MS / 2);
+    return null;
+  }
+  const screenings = await triageService.listRedAlerts({ query: { patient_id: patientId() } });
+  let latest: RedAlertScreeningResponse | null = null;
+  for (const screening of screenings) {
+    if (screening.completed_at == null) continue;
+    if (latest?.completed_at == null || screening.completed_at > latest.completed_at) {
+      latest = screening;
+    }
+  }
+  return latest == null ? null : toLatestScreening(latest);
 }
 
 export type TodayOverview = {
