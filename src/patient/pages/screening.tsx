@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -14,6 +14,7 @@ import { RecordTag } from '@/shared/components/records/record-tag';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { Colors } from '@/shared/constants/theme';
+import { markScreeningStarted, submitScreening } from '@/patient/api/triage';
 import { SCREENING_SIGNS, hasDangerSign } from '@/patient/logic/screening';
 import { useOnline } from '@/patient/logic/use-online';
 
@@ -28,12 +29,17 @@ export default function ScreeningScreen() {
   const [selected, setSelected] = useState<string[]>([]);
   const [sheetVisible, setSheetVisible] = useState(false);
 
+  useEffect(() => {
+    markScreeningStarted();
+  }, []);
+
   function toggle(id: string, checked: boolean) {
     setSelected((current) => (checked ? [...current, id] : current.filter((item) => item !== id)));
   }
 
   function handleConfirm() {
     if (hasDangerSign(selected)) {
+      void submitScreening(selected);
       setSheetVisible(true);
     }
   }
@@ -101,7 +107,10 @@ export default function ScreeningScreen() {
           variant="secondary"
           label="Tôi không có dấu hiệu nào"
           disabled={selected.length > 0}
-          onPress={() => router.push('/phone-login')}
+          onPress={() => {
+            void submitScreening([]);
+            router.push('/phone-login');
+          }}
         />
       </View>
 

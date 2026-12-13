@@ -1,4 +1,5 @@
 import { AuthError, loginWithApi } from '@/doctor/api/auth';
+import { attachScreeningToPatient } from '@/patient/api/triage';
 import { ApiError, getApiBaseUrl } from '@/shared/api/client';
 import type { Session } from '@/shared/auth/session';
 import { normalizePhone } from '@/shared/components/patients/validate';
@@ -86,7 +87,10 @@ export const MOCK_PATIENT_PASSWORD = 'Benhnhan@2026';
 export async function loginPatient(phone: string, password: string): Promise<Session> {
   const normalized = normalizePhone(phone);
   if (getApiBaseUrl()) {
-    return loginWithApi(normalized, password, 'patient');
+    const session = await loginWithApi(normalized, password, 'patient');
+    // The screening done before signing in (BN-01) now belongs to this patient; the session is saved by the caller, so pass the token.
+    void attachScreeningToPatient(session.token);
+    return session;
   }
   await wait(MOCK_LATENCY_MS);
   if (normalized === MOCK_OFFLINE_PHONE) {

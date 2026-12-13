@@ -170,7 +170,7 @@ Thử app trên máy ảo: đăng nhập, mở vài màn của cả 3 vai trò.
   Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, báo cáo theo mục 6 của RULES.
   ```
 
-- [ ] **1.4 Sàng lọc phản vệ và gọi cấp cứu** (G6, G7). 2 điểm · Người làm: ______
+- [x] **1.4 Sàng lọc phản vệ và gọi cấp cứu** (G6, G7). 2 điểm · Người làm: thuyhang511-lt
   Ghi kết quả lên BE ở chế độ chạy nền. Quyết định nguy hiểm vẫn tính trên máy; lỗi mạng không được chặn việc gọi cấp cứu.
   ```
   Làm task docs/tasks/1.4-sang-loc-phan-ve.md. Đọc docs/tasks/RULES.md trước.
