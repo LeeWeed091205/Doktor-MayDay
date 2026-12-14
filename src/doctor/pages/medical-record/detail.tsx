@@ -12,6 +12,8 @@ import {
   updateGeneralInfo,
   type GeneralInfoChange,
   type MedicalRecordDetail,
+  type RecordSection,
+  type RecordSectionKey,
   type RecordStatus,
 } from '@/doctor/api/medical-records';
 import { LoadError } from '@/doctor/components/medical-record/load-error';
@@ -25,7 +27,6 @@ import { OverviewTab } from '@/doctor/components/medical-record/tabs/overview-ta
 import type { Patient } from '@/doctor/api/patients';
 import { PatientHeader, patientHeaderStyles } from '@/doctor/components/patients/patient-header';
 import { PatientHero } from '@/doctor/components/patients/patient-hero';
-import { Routes } from '@/routes';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { ThemedText } from '@/shared/components/themed-text';
@@ -74,6 +75,15 @@ export default function MedicalRecordScreen() {
   async function changeStatus(status: RecordStatus) {
     await setRecordStatus(id, status);
     await reload();
+  }
+
+  // A part saved in the clinical tab updates the record kept here, so its card shows "Đã nhập" without a reload.
+  function keepSaved(key: RecordSectionKey, saved: RecordSection) {
+    setState((prev) =>
+      prev.kind === 'ready'
+        ? { kind: 'ready', record: { ...prev.record, sections: { ...prev.record.sections, [key]: saved } } }
+        : prev,
+    );
   }
 
   async function remove() {
@@ -155,7 +165,7 @@ export default function MedicalRecordScreen() {
           <OverviewTab record={record} onSaveGeneral={saveGeneral} onChangeStatus={changeStatus} onDelete={remove} />
         ) : null}
         {record && tab === 'clinical' ? (
-          <ClinicalTab record={record} onOpen={(section) => router.push(Routes.doctor.medicalRecordClinical(id, section))} />
+          <ClinicalTab record={record} onSaved={keepSaved} />
         ) : null}
         {record && tab === 'exams' ? <ExamsTab record={record} /> : null}
         {record && tab === 'home' ? <HomeTab record={record} /> : null}
