@@ -1,11 +1,13 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 
 import {
   deleteMedicalRecord,
   getMedicalRecord,
+  getPatientName,
   recordCode,
+  RECORD_TYPE_LABEL,
   setRecordStatus,
   updateGeneralInfo,
   type GeneralInfoChange,
@@ -14,16 +16,19 @@ import {
 } from '@/doctor/api/medical-records';
 import { LoadError } from '@/doctor/components/medical-record/load-error';
 import { RecordTabs, type RecordTab } from '@/doctor/components/medical-record/record-tabs';
-import { RecordStatusTag, RecordTypeTag } from '@/doctor/components/medical-record/record-tags';
+import { RecordStatusTag } from '@/doctor/components/medical-record/record-tags';
 import { ClinicalTab } from '@/doctor/components/medical-record/tabs/clinical-tab';
 import { ExamsTab } from '@/doctor/components/medical-record/tabs/exams-tab';
 import { FilesTab } from '@/doctor/components/medical-record/tabs/files-tab';
 import { HomeTab } from '@/doctor/components/medical-record/tabs/home-tab';
 import { OverviewTab } from '@/doctor/components/medical-record/tabs/overview-tab';
+import type { Patient } from '@/doctor/api/patients';
 import { PatientHeader, patientHeaderStyles } from '@/doctor/components/patients/patient-header';
+import { PatientHero } from '@/doctor/components/patients/patient-hero';
 import { Routes } from '@/routes';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { AntIcon } from '@/shared/components/icons/ant-icon';
+import { ThemedText } from '@/shared/components/themed-text';
 import { Colors } from '@/shared/constants/theme';
 
 type LoadState =
@@ -77,30 +82,56 @@ export default function MedicalRecordScreen() {
   }
 
   const record = state.kind === 'ready' ? state.record : undefined;
-  const subtitle = record ? `${recordCode(id)} · Mã BN ${record.patientId}` : recordCode(id);
+
+  // Opened without the name (a link or a notification): read it from the patient's records.
+  const [fetchedName, setFetchedName] = useState('');
+  const needsName = record !== undefined && !record.patientName && !name;
+  const patientId = record?.patientId;
+  useEffect(() => {
+    if (!needsName || !patientId) return;
+    let active = true;
+    getPatientName(patientId)
+      .then((found) => active && setFetchedName(found))
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [needsName, patientId]);
+
+  // The backend's record detail has no gender, age or insurance for a doctor (BE-3), so the card shows what it has.
+  const patient: Patient | undefined = record
+    ? {
+        id: record.patientId,
+        code: `BN-${record.patientId.padStart(6, '0')}`,
+        name: record.patientName || name || fetchedName,
+        diseases: record.type ? [RECORD_TYPE_LABEL[record.type]] : undefined,
+      }
+    : undefined;
 
   return (
     <AuthBackground>
       <PatientHeader
-        title={record?.patientName || name || 'Hồ sơ bệnh án'}
-        subtitle={subtitle}
+        title="Hồ sơ bệnh nhân"
+        serif
         right={
-          record ? (
-            // BS-23: the patient's profile with all of their records.
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Xem hồ sơ bệnh nhân"
-              onPress={() => router.push(Routes.doctor.patient(record.patientId))}
-              style={patientHeaderStyles.iconSlot}>
-              <AntIcon name="UserOutlined" size={22} color={Colors.text} />
-            </Pressable>
-          ) : undefined
+          // The phone icon has no behaviour in the design (display only).
+          <View
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            style={patientHeaderStyles.iconSlot}>
+            <AntIcon name="PhoneOutlined" size={22} color={Colors.text} />
+          </View>
         }
       />
-      {record ? (
+      {record && patient ? (
         <>
+          <View style={styles.hero}>
+            <PatientHero patient={patient} now={new Date()} />
+          </View>
           <View style={styles.tags}>
-            <RecordTypeTag type={record.type} />
+            <ThemedText themeColor="inkSecondary" style={styles.recordCode}>
+              Hồ sơ {recordCode(id)}
+            </ThemedText>
             <RecordStatusTag status={record.status} />
           </View>
           <RecordTabs value={tab} onChange={setTab} />
@@ -135,12 +166,23 @@ export default function MedicalRecordScreen() {
 }
 
 const styles = StyleSheet.create({
+  hero: {
+    paddingTop: 4,
+    paddingHorizontal: 24,
+    paddingBottom: 12,
+  },
   tags: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 6,
+    alignItems: 'center',
+    gap: 8,
     paddingHorizontal: 24,
     paddingBottom: 12,
+  },
+  recordCode: {
+    fontSize: 14,
+    lineHeight: 22,
+    fontWeight: 600,
   },
   content: {
     gap: 16,

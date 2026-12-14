@@ -307,3 +307,12 @@ export const RECORD_HAS_CHILD_DATA = 'MEDICAL_RECORD_HAS_CHILD_DATA';
 export async function deleteMedicalRecord(id: string): Promise<void> {
   await medicalRecordsService.deleteMedicalRecord({ params: { id } });
 }
+
+/**
+ * The patient's name for the card on D3. The backend's record detail carries no name (BE-10), but the record list does,
+ * so it is read from the patient's first record. Returns '' when none is found.
+ */
+export async function getPatientName(patientId: string): Promise<string> {
+  const page = await medicalRecordsService.listMedicalRecords({ query: { patient_id: patientId, page: 1, size: 1 } });
+  return page.content?.[0]?.full_name ?? '';
+}
