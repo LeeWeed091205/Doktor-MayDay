@@ -20,7 +20,7 @@ import { Colors } from '@/shared/constants/theme';
 /** What the screen draws, from the mock patient or, with the backend, from the patient's newest episode (task 3.8). */
 type LesionsView = {
   subtitle?: string;
-  episode?: { startedAt: string; photoCount: number; peakScore: number };
+  episode?: { startedAt: string; photoCount: number; peakScore?: number };
   sites: LesionSite[];
 };
 
