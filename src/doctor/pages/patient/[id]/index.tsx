@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 
 import { getPatient, type Patient } from '@/doctor/api/patients';
+import { Routes } from '@/routes';
 import { resetNotice } from '@/shared/auth/reset-error';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { AuthNoticeCard } from '@/shared/components/auth/auth-notice-card';
@@ -102,12 +103,8 @@ export default function PatientProfileScreen() {
             {state.patient.history && state.patient.history.length > 0 ? (
               <HistoryTimeline
                 items={state.patient.history}
-                // A record in progress opens its overview, a completed one opens its read-only view.
-                onPressItem={(item) =>
-                  item.status === 'completed'
-                    ? router.push({ pathname: '/record/[id]/completed', params: { id: item.recordId } })
-                    : router.push({ pathname: '/record/[id]', params: { id: item.recordId } })
-                }
+                // D3 shows any record; a completed one is read only there.
+                onPressItem={(item) => router.push(Routes.doctor.medicalRecord(item.recordId, state.patient.name))}
               />
             ) : (
               // Copy drafted by the agent: the design always shows a history. Needs designer sign-off.
@@ -119,7 +116,9 @@ export default function PatientProfileScreen() {
           <BottomActionBar
             label="Tạo bệnh án mới"
             elevated
-            onPress={() => router.push({ pathname: '/record/new', params: { patientId: state.patient.id } })}
+            onPress={() =>
+              router.push({ pathname: '/medical-record/new', params: { patientId: state.patient.id, name: state.patient.name } })
+            }
           />
         </>
       ) : null}

@@ -442,7 +442,7 @@ export async function createRecord(patientId: string, templateId: string): Promi
     const now = new Date().toISOString();
     const created: MedicalRecord = {
       recordId: newRecordId(),
-      patient: { patientId: patient.id, code: patient.code, name: patient.name, gender: genderText(patient.gender), birthDate: patient.birthDate.slice(0, 10) },
+      patient: { patientId: patient.id, code: patient.code, name: patient.name, gender: patient.gender ? genderText(patient.gender) : '', birthDate: (patient.birthDate ?? '').slice(0, 10) },
       templateId: template.id,
       templateName: `${template.name.split(' · ').pop()} ${template.version}`,
       status: 'in_progress',

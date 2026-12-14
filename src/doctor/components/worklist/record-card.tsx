@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { WorklistItem, WorklistStatus } from '@/doctor/api/worklist';
@@ -67,10 +68,14 @@ type RecordCardProps = {
   item: WorklistItem;
   now: Date;
   onPress?: () => void;
+  /** The tags of a backend record (type and status): shown under the name instead of the meta line and the single status tag. */
+  tags?: ReactNode;
+  /** The end of the footer, instead of the time label (for example "Mã BN 6"). */
+  footerEnd?: string;
 };
 
 /** One record of the worklist (BS-10): avatar, name, meta, status tag, then record ID and time. */
-export function RecordCard({ item, now, onPress }: RecordCardProps) {
+export function RecordCard({ item, now, onPress, tags, footerEnd }: RecordCardProps) {
   const status = STATUS[item.status];
   const meta = recordMeta(item, now);
   const timeLabel = recordTimeLabel(item, now);
@@ -89,20 +94,22 @@ export function RecordCard({ item, now, onPress }: RecordCardProps) {
         </View>
         <View style={styles.identity}>
           <ThemedText style={styles.name}>{item.patientName}</ThemedText>
-          {meta ? (
+          {tags ? (
+            <View style={styles.tags}>{tags}</View>
+          ) : meta ? (
             <ThemedText themeColor="inkSecondary" style={styles.meta}>
               {meta}
             </ThemedText>
           ) : null}
         </View>
-        <StatusTag status={item.status} />
+        {tags ? null : <StatusTag status={item.status} />}
       </View>
       <View style={styles.footer}>
         <ThemedText themeColor="inkTertiary" numberOfLines={1} style={[styles.footerText, styles.footerId]}>
           {idLine}
         </ThemedText>
         <ThemedText themeColor="inkTertiary" style={styles.footerText}>
-          {timeLabel}
+          {footerEnd ?? timeLabel}
         </ThemedText>
       </View>
     </Pressable>
@@ -145,6 +152,12 @@ const styles = StyleSheet.create({
   identity: {
     flex: 1,
     minWidth: 0,
+  },
+  tags: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+    marginTop: 4,
   },
   name: {
     fontSize: 16,

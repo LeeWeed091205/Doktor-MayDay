@@ -14,6 +14,11 @@ type HistoryTimelineProps = {
   canPress?: (item: PatientHistoryItem) => boolean;
 };
 
+/** "09/10/2026 · HS-3": the date (when the backend gave one) and the record code. */
+function title(item: PatientHistoryItem): string {
+  return [formatDate(item.date), item.code ?? item.recordId].filter(Boolean).join(' · ');
+}
+
 /** Timeline of the patient's records on BS-23: dot and line on the left, date · record ID, tag, summary, doctor. */
 export function HistoryTimeline({ items, onPressItem, canPress }: HistoryTimelineProps) {
   return (
@@ -24,7 +29,7 @@ export function HistoryTimeline({ items, onPressItem, canPress }: HistoryTimelin
         <Pressable
           key={item.recordId}
           accessibilityRole={pressable ? 'button' : undefined}
-          accessibilityLabel={pressable ? `${formatDate(item.date)}, ${item.recordId}, ${item.summary}` : undefined}
+          accessibilityLabel={pressable ? `${title(item)}, ${item.summary}` : undefined}
           disabled={!pressable}
           onPress={() => onPressItem?.(item)}
           style={styles.item}>
@@ -37,7 +42,7 @@ export function HistoryTimeline({ items, onPressItem, canPress }: HistoryTimelin
           <View style={styles.body}>
             <View style={styles.head}>
               <ThemedText style={styles.title}>
-                {formatDate(item.date)} · {item.recordId}
+                {title(item)}
               </ThemedText>
               <StatusTag status={item.status} />
             </View>
