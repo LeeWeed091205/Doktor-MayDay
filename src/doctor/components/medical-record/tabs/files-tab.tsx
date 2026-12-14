@@ -110,7 +110,7 @@ export function FilesTab({ record }: FilesTabProps) {
       setBusy(true);
       await uploadRecordFile(
         record.id,
-        { uri: asset.uri, fileName: asset.fileName, fileSize: asset.fileSize, mimeType: asset.mimeType },
+        { uri: asset.uri, fileName: asset.fileName, fileSize: asset.fileSize, mimeType: asset.mimeType, webFile: asset.file },
         purpose,
         description,
       );
