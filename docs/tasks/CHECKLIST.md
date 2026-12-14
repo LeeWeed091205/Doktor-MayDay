@@ -249,7 +249,7 @@ Làn này làm phần trong một lần khám: tạo phiên, rồi các tab nh�
 - [x] **3.6 Tab khám lâm sàng, sinh tồn, chi tiết tổn thương** (D6a–c). 3 điểm · Người làm: lycalm
 - [x] **3.7 Tab cận lâm sàng, test kích thích, đơn thuốc** (D6e–g). 3 điểm · Người làm: lycalm
   Phụ thuộc 3.5 và 5.4 (danh mục thuốc của làn A).
-  Ghi chú (2026-12-15): phần FE xong và đã thử với BE. Còn bị chặn bởi BE-17 (tạo phiên khám), BE-18 (lưu D6a của hồ sơ MAN), BE-19 (kê đơn); D6d chờ BE-5.
+  Ghi chú (2026-12-15): phần FE xong và đã thử với BE. Còn bị chặn bởi BE-18 (tạo phiên khám), BE-19 (lưu D6a của hồ sơ MAN), BE-20 (kê đơn); D6d chờ BE-5.
 - [ ] **3.9 Tệp đính kèm hồ sơ** (D8). 2 điểm · Người làm: ______
   Phụ thuộc 3.4a.
 

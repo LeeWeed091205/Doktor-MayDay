@@ -15,6 +15,7 @@ import {
   type TodayOverview,
 } from '@/patient/api/home';
 import { getRecordBranch } from '@/patient/api/record';
+import { ApiError } from '@/shared/api/client';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { PatientDiaryIllustration } from '@/patient/components/illustrations/patient-diary';
@@ -60,25 +61,41 @@ export default function TodayScreen() {
   const [failed, setFailed] = useState(false);
   /** No chronic (MAN) record yet: the diary card gives way to a note, the rest of the tab still shows. */
   const [noRecord, setNoRecord] = useState(false);
+  /** The diary read failed for another reason: only its card shows the error, the rest of the tab still shows. */
+  const [diaryError, setDiaryError] = useState<string | null>(null);
 
   const load = useCallback(() => {
     setFailed(false);
-    const diary = getDiaryWeek().catch((error: unknown) => {
-      if (isNoChronicRecordError(error)) {
-        return null;
-      }
-      throw error;
-    });
+    setDiaryError(null);
+    // Each section fails on its own: a diary error (e.g. an older deployed backend) must not hide the rest of the tab.
+    const diary = getDiaryWeek()
+      .then((nextWeek) => ({ week: nextWeek as DiaryWeek | null, error: null as string | null }))
+      .catch((error: unknown) => {
+        if (isNoChronicRecordError(error)) {
+          return { week: null, error: null };
+        }
+        console.warn('[today] getDiaryWeek failed', error);
+        const code = error instanceof ApiError && (error.errorKey ?? error.code) ? ` (${error.errorKey ?? error.code})` : '';
+        const message = error instanceof Error && error.message ? error.message : 'Không tải được nhật ký.';
+        return { week: null, error: `${message}${code}` };
+      });
     // The warning is extra: when its read fails the rest of the tab still shows, just without it.
-    const latestScreening = getLatestScreening().catch(() => null);
+    const latestScreening = getLatestScreening().catch((error: unknown) => {
+      console.warn('[today] getLatestScreening failed', error);
+      return null;
+    });
     Promise.all([diary, getTodayOverview(), latestScreening])
-      .then(([nextWeek, nextOverview, nextScreening]) => {
-        setWeek(nextWeek);
-        setNoRecord(nextWeek === null);
+      .then(([nextDiary, nextOverview, nextScreening]) => {
+        setWeek(nextDiary.week);
+        setDiaryError(nextDiary.error);
+        setNoRecord(nextDiary.week === null && nextDiary.error === null);
         setOverview(nextOverview);
         setScreening(nextScreening);
       })
-      .catch(() => setFailed(true));
+      .catch((error: unknown) => {
+        console.warn('[today] load failed', error);
+        setFailed(true);
+      });
   }, []);
 
   // Read again whenever the tab comes back into view, so a day saved on BN-61 shows here at once.
@@ -156,6 +173,16 @@ export default function TodayScreen() {
           </View>
         ) : null}
 
+        {diaryError ? (
+          <View style={styles.failed}>
+            <ThemedText style={styles.failedTitle}>Không tải được nhật ký UAS7</ThemedText>
+            <ThemedText themeColor="textSecondary" style={styles.failedText}>
+              {diaryError}
+            </ThemedText>
+            <Button shape="pill" variant="secondary" label="Thử lại" onPress={load} />
+          </View>
+        ) : null}
+
         {week ? (
           <View style={styles.hero}>
             <View pointerEvents="none" style={styles.heroClip}>
@@ -187,7 +214,7 @@ export default function TodayScreen() {
           </View>
         ) : null}
 
-        {overview && (week || noRecord) ? (
+        {overview ? (
           <View style={styles.todos}>
             <ThemedText accessibilityRole="header" style={styles.todosTitle}>
               Việc cần làm
