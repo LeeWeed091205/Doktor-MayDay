@@ -6,10 +6,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAdminResource } from '@/admin/logic/use-admin-resource';
 import {
   ACCOUNT_STATUS_LABEL,
-  DEFAULT_DOCTOR_FILTER,
+  initialDoctorFilter,
   listDoctors,
   type DoctorFilter,
 } from '@/admin/api/users';
+import { getAccountFormOptions } from '@/admin/api/backend/accounts';
 import { DoctorFilterSheet } from '@/admin/components/doctor-filter-sheet';
 import { RemovableChip } from '@/admin/components/removable-chip';
 import { AdminSearchField } from '@/admin/components/search-field';
@@ -19,6 +20,7 @@ import { AccountStatusBadge, UserRow, type AvatarTone } from '@/admin/components
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { ThemedText } from '@/shared/components/themed-text';
+import { getApiBaseUrl } from '@/shared/api/client';
 import { Colors } from '@/shared/constants/theme';
 
 type UserGroup = 'doctor' | 'patient';
@@ -97,7 +99,22 @@ function DoctorList({ filter }: { filter: DoctorFilter }) {
 export default function AdminUsersScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const [filter, setFilter] = useState<DoctorFilter>(DEFAULT_DOCTOR_FILTER);
+  const [filter, setFilter] = useState<DoctorFilter>(initialDoctorFilter);
+  // With the backend the unit filter lists its branches. They are only filter choices: a failed load leaves "Tất cả" alone.
+  const live = Boolean(getApiBaseUrl());
+  const [branchNames, setBranchNames] = useState<string[]>([]);
+  useEffect(() => {
+    if (!live) {
+      return;
+    }
+    let active = true;
+    getAccountFormOptions()
+      .then((options) => active && setBranchNames(options.units))
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [live]);
   const [text, setText] = useState('');
   const [sheetOpen, setSheetOpen] = useState(false);
 
@@ -175,6 +192,7 @@ export default function AdminUsersScreen() {
       </Pressable>
 
       <DoctorFilterSheet
+        live={live ? { units: branchNames } : undefined}
         visible={sheetOpen}
         value={filter}
         onApply={(next) => {

@@ -57,6 +57,11 @@ type DoctorFormProps = {
   value: DoctorDraft;
   onChange: (next: DoctorDraft) => void;
   errors: DoctorDraftErrors;
+  /**
+   * With the backend: the branches and roles it has. "Chuyên khoa" and "Email" are hidden (the backend has neither) and the
+   * unit is a branch. Without it the mock's fixed choices are used.
+   */
+  live?: { units: readonly string[]; roles: readonly string[] };
 };
 
 /**
@@ -65,7 +70,17 @@ type DoctorFormProps = {
  * ASSUMPTION: in `edit` mode the user name is read-only (a user name is what the doctor signs in with) and the note about the
  * temporary password is hidden, since an existing doctor already has a password.
  */
-export function DoctorForm({ mode, value, onChange, errors }: DoctorFormProps) {
+export function DoctorForm({ mode, value, onChange, errors, live }: DoctorFormProps) {
+  const unitSelect = (
+    <AdminSelectField<string>
+      label={live ? 'Chi nhánh' : 'Khoa / phòng'}
+      value={value.unit}
+      options={live ? live.units : DOCTOR_UNIT_OPTIONS}
+      onChange={(unit) => onChange({ ...value, unit })}
+      error={errors.unit}
+    />
+  );
+
   return (
     <View style={styles.form}>
       <TextField
@@ -84,35 +99,33 @@ export function DoctorForm({ mode, value, onChange, errors }: DoctorFormProps) {
         editable={mode === 'create'}
         error={errors.username}
       />
-      <View style={styles.pair}>
-        <View style={styles.half}>
-          <AdminSelectField<string>
-            label="Khoa / phòng"
-            value={value.unit}
-            options={DOCTOR_UNIT_OPTIONS}
-            onChange={(unit) => onChange({ ...value, unit })}
-            error={errors.unit}
+      {live ? (
+        unitSelect
+      ) : (
+        <>
+          <View style={styles.pair}>
+            <View style={styles.half}>{unitSelect}</View>
+            <View style={styles.half}>
+              <AdminSelectField<string>
+                label="Chuyên khoa"
+                value={value.specialty}
+                options={DOCTOR_SPECIALTY_OPTIONS}
+                onChange={(specialty) => onChange({ ...value, specialty })}
+                error={errors.specialty}
+              />
+            </View>
+          </View>
+          <TextField
+            label="Email công vụ"
+            value={value.email}
+            onChangeText={(email) => onChange({ ...value, email })}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoCorrect={false}
+            error={errors.email}
           />
-        </View>
-        <View style={styles.half}>
-          <AdminSelectField<string>
-            label="Chuyên khoa"
-            value={value.specialty}
-            options={DOCTOR_SPECIALTY_OPTIONS}
-            onChange={(specialty) => onChange({ ...value, specialty })}
-            error={errors.specialty}
-          />
-        </View>
-      </View>
-      <TextField
-        label="Email công vụ"
-        value={value.email}
-        onChangeText={(email) => onChange({ ...value, email })}
-        keyboardType="email-address"
-        autoCapitalize="none"
-        autoCorrect={false}
-        error={errors.email}
-      />
+        </>
+      )}
       <TextField
         label="Số điện thoại"
         value={value.phone}
@@ -123,12 +136,18 @@ export function DoctorForm({ mode, value, onChange, errors }: DoctorFormProps) {
       <AdminSelectField<string>
         label="Vai trò"
         value={value.role}
-        options={DOCTOR_ROLE_OPTIONS}
+        options={live ? live.roles : DOCTOR_ROLE_OPTIONS}
         onChange={(role) => onChange({ ...value, role })}
         error={errors.role}
       />
       {mode === 'create' ? (
-        <AdminInfoNote text="Mật khẩu tạm và hướng dẫn bật 2FA gửi qua email công vụ. Bác sĩ phải đổi mật khẩu ở lần đăng nhập đầu." />
+        <AdminInfoNote
+          text={
+            live
+              ? 'Ứng dụng tạo một mật khẩu tạm và chỉ hiện một lần sau khi tạo. Gửi mật khẩu đó cho người dùng; họ nên đổi ở lần đăng nhập đầu.'
+              : 'Mật khẩu tạm và hướng dẫn bật 2FA gửi qua email công vụ. Bác sĩ phải đổi mật khẩu ở lần đăng nhập đầu.'
+          }
+        />
       ) : null}
     </View>
   );

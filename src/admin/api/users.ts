@@ -1,5 +1,8 @@
+import * as backendAccounts from '@/admin/api/backend/accounts';
+import * as backendPatients from '@/admin/api/backend/patients';
+import * as backendRoles from '@/admin/api/backend/roles';
 import { adminRequest } from '@/admin/api/scenario';
-import { ApiError } from '@/shared/api/client';
+import { ApiError, getApiBaseUrl } from '@/shared/api/client';
 import { shortenUuid } from '@/admin/logic/pii';
 import type { AntIconName } from '@/shared/components/icons/ant-icon-paths';
 
@@ -69,6 +72,14 @@ export const DEFAULT_DOCTOR_FILTER: DoctorFilter = { unit: 'Khoa Dị ứng', st
 
 export const DOCTOR_UNIT_OPTIONS = ['Khoa Dị ứng', 'Khám bệnh', 'Nhi'] as const;
 
+/** No unit and no status: the backend list opens with it, since the mock's units ("Khoa Dị ứng") are not branches. */
+export const NO_DOCTOR_FILTER: DoctorFilter = { unit: null, status: null, query: '' };
+
+/** The filter AD-20 opens with: the design's two chips for the mock, none with the backend. */
+export function initialDoctorFilter(): DoctorFilter {
+  return getApiBaseUrl() ? NO_DOCTOR_FILTER : DEFAULT_DOCTOR_FILTER;
+}
+
 export function isDefaultDoctorFilter(filter: DoctorFilter): boolean {
   return (
     filter.unit === DEFAULT_DOCTOR_FILTER.unit && filter.status === DEFAULT_DOCTOR_FILTER.status && filter.query === ''
@@ -95,7 +106,7 @@ for (const [plain, marked] of FOLD_GROUPS) {
 }
 
 /** "Nguyễn Văn An" -> "nguyen van an": lower case and without Vietnamese marks, for searching. */
-function fold(text: string): string {
+export function fold(text: string): string {
   let result = '';
   for (const char of text.toLowerCase()) {
     result += FOLD_MAP[char] ?? char;
@@ -111,6 +122,7 @@ function fold(text: string): string {
  * really filters by `unit` (equal), `status` (equal) and `query` (name or user name, ignoring case and marks).
  */
 export function listDoctors(filter: DoctorFilter): Promise<{ items: DoctorAccount[]; pendingCount: number }> {
+  if (getApiBaseUrl()) return backendAccounts.listDoctors(filter);
   return adminRequest(
     () => {
       if (isDefaultDoctorFilter(filter)) {
@@ -207,6 +219,7 @@ function toListItem(record: PatientRecord): PatientListItem {
  * matching rows for any other `query`.
  */
 export function listPatients(query: string): Promise<{ total: number; items: PatientListItem[] }> {
+  if (getApiBaseUrl()) return backendPatients.listPatients(query);
   return adminRequest(
     () => {
       const needle = query.trim().toLowerCase();
@@ -233,6 +246,7 @@ export function listPatients(query: string): Promise<{ total: number; items: Pat
  * the log first ("Xem PII", seen again in AD-50 and AD-52); the PII is returned only after that.
  */
 export function revealPatientPii(patientUuid: string, reason: string): Promise<PatientPii> {
+  if (getApiBaseUrl()) return backendPatients.revealPatientPii(patientUuid, reason);
   return adminRequest(() => {
     if (reason.trim() === '') {
       throw new ApiError('Cần nhập lý do.', 400);
@@ -242,8 +256,6 @@ export function revealPatientPii(patientUuid: string, reason: string): Promise<P
     if (!record) {
       throw new ApiError('Không tìm thấy hồ sơ.', 404);
     }
-
-    const ref = `BN ${record.shortUuid}`;
 
     return { patientUuid: record.patientUuid, fullName: record.fullName, phone: record.phone, hisCode: record.hisCode };
   });
@@ -279,23 +291,23 @@ export function listResearchers(): Promise<{ total: number; items: ResearcherAcc
 
 // --- Account detail and actions (AD-21, AD-22, AD-23, AD-24) -----------------------------------------------------------------
 
-/** AD-21: a doctor account with the lines of the detail card. */
+/** AD-21: a doctor account with the lines of the detail card. The backend has only `phoneMasked`; the card hides the rest. */
 export type DoctorDetail = DoctorAccount & {
-  specialty: string;
-  email: string;
+  specialty?: string;
+  email?: string;
   /** "09•• ••• 289". */
   phoneMasked: string;
   /** "09:12 hôm nay". */
-  lastLogin: string;
+  lastLogin?: string;
   /** "tran.thu.ha · 02/03/2026". */
-  createdBy: string;
-  twoFactorEnabled: boolean;
+  createdBy?: string;
+  twoFactorEnabled?: boolean;
   /** Events of the last 30 days, shown as "128 sự kiện 30 ngày". */
-  activityCount30d: number;
+  activityCount30d?: number;
 };
 
 /** What the detail card holds besides `DoctorAccount`, plus the full phone number that only the edit form reads. */
-type DoctorExtra = Omit<DoctorDetail, keyof DoctorAccount | 'phoneMasked'> & { phone: string };
+type DoctorExtra = Required<Omit<DoctorDetail, keyof DoctorAccount | 'phoneMasked'>> & { phone: string };
 
 // ASSUMPTION [Inference]: only `doctor-an` has detail in the SPEC (AD-21). The other four are made up in the same shape
 // (e-mail `<name>@bvdl.vn`, a masked phone, no 2FA for the `no-2fa` account). The full phone numbers are fictional.
@@ -329,6 +341,7 @@ function requireReason(reason: string): void {
 
 /** AD-21. An unknown id fails with 404. */
 export function getDoctorDetail(id: string): Promise<DoctorDetail> {
+  if (getApiBaseUrl()) return backendAccounts.getDoctorDetail(id);
   return adminRequest(() => {
     const doctor = findDoctor(id);
     const { phone, ...extra } = doctorExtraStore[id];
@@ -409,7 +422,7 @@ export function approveAccount(id: string): Promise<void> {
 export function rejectAccount(id: string, reason: string): Promise<void> {
   return adminRequest(() => {
     requireReason(reason);
-    const { index, item } = findPending(id);
+    const { index } = findPending(id);
 
     pendingStore.splice(index, 1);
   });
@@ -419,7 +432,7 @@ export function rejectAccount(id: string, reason: string): Promise<void> {
 export function resetDoctorPassword(id: string, input: { reason: string; requireTwoFactor: boolean }): Promise<void> {
   return adminRequest(() => {
     requireReason(input.reason);
-    const doctor = findDoctor(id);
+    findDoctor(id);
 
     if (input.requireTwoFactor) {
       doctorExtraStore[id].twoFactorEnabled = false;
@@ -433,7 +446,7 @@ export function resetDoctorPassword(id: string, input: { reason: string; require
 export function requireTwoFactorReenable(id: string, reason: string): Promise<void> {
   return adminRequest(() => {
     requireReason(reason);
-    const doctor = findDoctor(id);
+    findDoctor(id);
 
     doctorExtraStore[id].twoFactorEnabled = false;
   });
@@ -441,6 +454,7 @@ export function requireTwoFactorReenable(id: string, reason: string): Promise<vo
 
 /** AD-21 "Khoá tài khoản": a blank reason is refused (400), a locked account fails with 409. */
 export function lockDoctorAccount(id: string, reason: string): Promise<void> {
+  if (getApiBaseUrl()) return backendAccounts.setAccountActive(id, false, reason);
   return adminRequest(() => {
     requireReason(reason);
     const doctor = findDoctor(id);
@@ -449,6 +463,16 @@ export function lockDoctorAccount(id: string, reason: string): Promise<void> {
     }
 
     doctor.status = 'locked';
+  });
+}
+
+/** "Mở khoá tài khoản" (task 2.2): a blank reason is refused (400). */
+export function unlockDoctorAccount(id: string, reason: string): Promise<void> {
+  if (getApiBaseUrl()) return backendAccounts.setAccountActive(id, true, reason);
+  return adminRequest(() => {
+    requireReason(reason);
+    const doctor = findDoctor(id);
+    doctor.status = 'active';
   });
 }
 
@@ -480,6 +504,7 @@ export const DOCTOR_ROLE_OPTIONS = ['Bác sĩ điều trị', 'Trưởng khoa', 
 
 /** The draft of an existing doctor, to fill the edit form (AD-22 in edit mode). */
 export function getDoctorDraft(id: string): Promise<DoctorDraft> {
+  if (getApiBaseUrl()) return backendAccounts.getDoctorDraft(id);
   return adminRequest(() => {
     const doctor = findDoctor(id);
     const extra = doctorExtraStore[id];
@@ -503,6 +528,8 @@ export function checkDoctorDraftConflicts(
   draft: DoctorDraft,
   excludeId?: string,
 ): Promise<{ email?: string; username?: string }> {
+  // The backend has no check before saving: a taken user name or phone comes back from the save itself.
+  if (getApiBaseUrl()) return Promise.resolve({});
   return adminRequest(
     () => findDraftConflicts(draft, excludeId),
     () => ({}),
@@ -539,6 +566,7 @@ function initialsOf(fullName: string): string {
 
 /** AD-22 edit mode. The user name is not changed (ASSUMPTION in the form: it is read-only when editing). */
 export function updateDoctor(id: string, draft: DoctorDraft): Promise<void> {
+  if (getApiBaseUrl()) return backendAccounts.updateDoctor(id, draft);
   return adminRequest(() => {
     const doctor = findDoctor(id);
 
@@ -555,7 +583,8 @@ export function updateDoctor(id: string, draft: DoctorDraft): Promise<void> {
 
 // --- Roles and permission matrix (AD-27, AD-28, AD-22 step 2) ------------------------------------------------------------------
 
-export type RoleId = 'system-admin' | 'treating-doctor' | 'department-head' | 'researcher' | 'auditor' | 'patient';
+/** The mock uses the six role keys of AD-27 ('treating-doctor', ...); the backend uses its numeric `role_id` as a string. */
+export type RoleId = string;
 
 /** A row of AD-27. `description` is the whole grey line ("24 người · bệnh án được gán"). */
 export type RoleItem = {
@@ -564,6 +593,10 @@ export type RoleItem = {
   description: string;
   icon: AntIconName;
   memberCount: number;
+  /** Backend only: the code (`bac_si`), the description alone, and whether it is one of the four roles the app signs in with. */
+  roleName?: string;
+  roleDescription?: string;
+  builtIn?: boolean;
 };
 
 const roleStore: RoleItem[] = [
@@ -577,6 +610,7 @@ const roleStore: RoleItem[] = [
 
 /** AD-27. The `empty` scenario returns no roles. */
 export function listRoles(): Promise<RoleItem[]> {
+  if (getApiBaseUrl()) return backendRoles.listRoles();
   return adminRequest(
     () => roleStore.map((role) => ({ ...role })),
     () => [],
@@ -590,46 +624,35 @@ export function roleIdForLabel(label: string): RoleId {
   return label === 'Trưởng khoa' ? 'department-head' : 'treating-doctor';
 }
 
-export type PermissionAction = 'view' | 'edit' | 'delete' | 'export';
+// --- Permissions of a role (AD-28, task 2.1) -----------------------------------------------------------------------------------
+// The backend has a flat list of permissions, each in a group (`permission_group`); a role holds a set of them. The screen draws
+// one block per group and one checkbox row per permission.
 
-export const PERMISSION_ACTIONS: readonly PermissionAction[] = ['view', 'edit', 'delete', 'export'];
-
-export const PERMISSION_ACTION_LABEL: Record<PermissionAction, string> = {
-  view: 'Xem',
-  edit: 'Sửa',
-  delete: 'Xoá',
-  export: 'Xuất',
-};
-
-export type PermissionGroupKey = 'records' | 'templates' | 'logs';
-
-export type PermissionRow = {
+export type RolePermissionItem = {
   id: string;
   label: string;
-  allowed: Record<PermissionAction, boolean>;
+  /** A grey second line, e.g. the code of the permission. Empty for none. */
+  description: string;
+  granted: boolean;
 };
 
-export type PermissionGroup = {
-  key: PermissionGroupKey;
-  label: string;
-  rows: PermissionRow[];
-};
+export type RolePermissionGroup = { key: string; label: string; items: RolePermissionItem[] };
 
-/** One cell flipped on the screen and not saved yet. `enabled` is the value it would get. */
-export type PermissionChange = {
-  groupKey: PermissionGroupKey;
-  rowId: string;
-  rowLabel: string;
-  action: PermissionAction;
-  enabled: boolean;
-};
+export type RolePermissions = { role: RoleItem; groups: RolePermissionGroup[] };
 
-export type PermissionMatrixData = {
-  role: RoleItem;
-  groups: PermissionGroup[];
-};
+// The mock keeps the old matrix of AD-28 (a row per resource, a tick per action); every ticked cell is one permission
+// "Bệnh án được gán · Xem", so the mock still runs with the new screen.
+type MockAction = 'view' | 'edit' | 'delete' | 'export';
 
-function permissionRow(id: string, label: string, actions: PermissionAction[]): PermissionRow {
+const MOCK_ACTIONS: readonly MockAction[] = ['view', 'edit', 'delete', 'export'];
+
+const MOCK_ACTION_LABEL: Record<MockAction, string> = { view: 'Xem', edit: 'Sửa', delete: 'Xoá', export: 'Xuất' };
+
+type MockPermissionRow = { id: string; label: string; allowed: Record<MockAction, boolean> };
+
+type MockPermissionGroup = { key: string; label: string; rows: MockPermissionRow[] };
+
+function permissionRow(id: string, label: string, actions: MockAction[]): MockPermissionRow {
   return {
     id,
     label,
@@ -642,7 +665,7 @@ function permissionRow(id: string, label: string, actions: PermissionAction[]): 
   };
 }
 
-function permissionGroups(records: PermissionRow[]): PermissionGroup[] {
+function permissionGroups(records: MockPermissionRow[]): MockPermissionGroup[] {
   return [
     { key: 'records', label: 'Bệnh án', rows: records },
     { key: 'templates', label: 'Template', rows: [] },
@@ -651,10 +674,9 @@ function permissionGroups(records: PermissionRow[]): PermissionGroup[] {
 }
 
 // ASSUMPTION [Inference]: the SPEC of AD-28 lists the ticks of "Bác sĩ điều trị" only; the columns come from the x position of
-// each "✓" in the design. The "✓" in the row "Kết quả xét nghiệm" under "Sửa" sits in the shaded row: it is the unsaved change
-// the design shows, so the saved value of that cell is false. The other five roles, and the groups "Template" and "Nhật ký"
-// of every role, have no data in the SPEC, so their tables are empty.
-const permissionStore: Record<RoleId, PermissionGroup[]> = {
+// each "✓" in the design. The other five roles, and the groups "Template" and "Nhật ký" of every role, have no data in the
+// SPEC, so their lists are empty.
+const permissionStore: Record<string, MockPermissionGroup[]> = {
   'system-admin': permissionGroups([]),
   'treating-doctor': permissionGroups([
     permissionRow('assigned-records', 'Bệnh án được gán', ['view', 'edit']),
@@ -679,48 +701,50 @@ function findRole(roleId: RoleId): RoleItem {
   return role;
 }
 
+function mockPermissionId(group: MockPermissionGroup, row: MockPermissionRow, action: MockAction): string {
+  return `${group.key}:${row.id}:${action}`;
+}
+
 /** AD-28 (and step 2 of AD-22). An unknown role fails with 404. The result is a copy: editing it does not change the store. */
-export function getPermissionMatrix(roleId: RoleId): Promise<PermissionMatrixData> {
+export function getRolePermissions(roleId: RoleId): Promise<RolePermissions> {
+  if (getApiBaseUrl()) return backendRoles.getRolePermissions(roleId);
   return adminRequest(() => {
     const role = findRole(roleId);
-    return {
-      role: { ...role },
-      groups: permissionStore[roleId].map((group) => ({
-        ...group,
-        rows: group.rows.map((row) => ({ ...row, allowed: { ...row.allowed } })),
-      })),
-    };
+    const groups = (permissionStore[roleId] ?? [])
+      .map((group) => ({
+        key: group.key,
+        label: group.label,
+        items: group.rows.flatMap((row) =>
+          MOCK_ACTIONS.map((action) => ({
+            id: mockPermissionId(group, row, action),
+            label: `${row.label} · ${MOCK_ACTION_LABEL[action]}`,
+            description: '',
+            granted: row.allowed[action],
+          })),
+        ),
+      }))
+      .filter((group) => group.items.length > 0);
+    return { role: { ...role }, groups };
   });
 }
 
 /**
- * AD-28 "Lưu thay đổi". A blank reason or no change is refused (400); a change that names a missing row fails with 404 and
- * nothing is applied. Returns the number of people the role has: the change applies to all of them at once.
+ * AD-28 "Lưu thay đổi": `grantedIds` is the whole set of ticked permissions. A blank reason is refused (400). Returns the number
+ * of people the role has: the change applies to all of them at once.
  */
-export function savePermissionChanges(
-  roleId: RoleId,
-  changes: PermissionChange[],
-  reason: string,
-): Promise<{ affectedMembers: number }> {
+export function saveRolePermissions(roleId: RoleId, grantedIds: string[], reason: string): Promise<{ affectedMembers: number }> {
+  if (getApiBaseUrl()) return backendRoles.saveRolePermissions(roleId, grantedIds, reason);
   return adminRequest(() => {
     requireReason(reason);
-    if (changes.length === 0) {
-      throw new ApiError('Không có thay đổi để lưu.', 400);
-    }
-
     const role = findRole(roleId);
-    const rows = changes.map((change) => {
-      const row = permissionStore[roleId].find((group) => group.key === change.groupKey)?.rows.find((item) => item.id === change.rowId);
-      if (!row) {
-        throw new ApiError('Không tìm thấy quyền.', 404);
+    const granted = new Set(grantedIds);
+    for (const group of permissionStore[roleId] ?? []) {
+      for (const row of group.rows) {
+        for (const action of MOCK_ACTIONS) {
+          row.allowed[action] = granted.has(mockPermissionId(group, row, action));
+        }
       }
-      return row;
-    });
-
-    changes.forEach((change, index) => {
-      rows[index].allowed[change.action] = change.enabled;
-    });
-
+    }
     return { affectedMembers: role.memberCount };
   });
 }
@@ -778,13 +802,10 @@ let newDoctorCount = 0;
 /**
  * AD-22 "Tạo tài khoản". A blank reason is refused (400); an e-mail or user name that is taken fails with 409. The doctor goes
  * into `doctorStore` (so `listDoctors` shows it) and `doctorExtraStore` (so `getDoctorDetail` works).
- * ASSUMPTION [Inference]: the status is "Chưa bật 2FA", since the SPEC says the 2FA guide goes out by e-mail. The
- * `permissionChanges` of the matrix are not stored: the mock has no per-account permissions.
+ * ASSUMPTION [Inference]: the status is "Chưa bật 2FA", since the SPEC says the 2FA guide goes out by e-mail. The permissions
+ * ticked in step 2 are not stored: the mock has no per-account permissions.
  */
-export function createDoctor(
-  draft: DoctorDraft,
-  options: { reason: string; permissionChanges: PermissionChange[] },
-): Promise<DoctorAccount> {
+export function createDoctor(draft: DoctorDraft, options: { reason: string }): Promise<DoctorAccount> {
   return adminRequest(() => {
     requireReason(options.reason);
     const conflicts = findDraftConflicts(draft);

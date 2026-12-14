@@ -1,19 +1,24 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import type { RoleId, RoleItem } from '@/admin/api/users';
+import type { RoleItem } from '@/admin/api/users';
 import { AntIcon } from '@/shared/components/icons/ant-icon';
+import type { AntIconName } from '@/shared/components/icons/ant-icon-paths';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Colors } from '@/shared/constants/theme';
 
-// AD-27 tints each role's 40 px tile differently; the colours are the ones of the design.
-const TILE_COLORS: Record<RoleId, { background: string; ink: string }> = {
-  'system-admin': { background: Colors.primarySoft, ink: Colors.primary },
-  'treating-doctor': { background: Colors.peachSoft, ink: Colors.peachInk },
-  'department-head': { background: Colors.successSoft, ink: Colors.success },
-  researcher: { background: Colors.tagCyanBg, ink: Colors.tagCyanText },
-  auditor: { background: Colors.tagPurpleBg, ink: Colors.tagPurpleText },
-  patient: { background: Colors.fillTertiary, ink: Colors.textSecondary },
+// AD-27 tints each role's 40 px tile differently; the colours are the ones of the design. The tint follows the icon, so the
+// backend's roles (ids are numbers) get the colour of the mock role with the same icon.
+const TILE_COLORS: Partial<Record<AntIconName, { background: string; ink: string }>> = {
+  CrownOutlined: { background: Colors.primarySoft, ink: Colors.primary },
+  SafetyCertificateOutlined: { background: Colors.primarySoft, ink: Colors.primary },
+  MedicineBoxOutlined: { background: Colors.peachSoft, ink: Colors.peachInk },
+  TeamOutlined: { background: Colors.successSoft, ink: Colors.success },
+  ExperimentOutlined: { background: Colors.tagCyanBg, ink: Colors.tagCyanText },
+  AuditOutlined: { background: Colors.tagPurpleBg, ink: Colors.tagPurpleText },
+  UserOutlined: { background: Colors.fillTertiary, ink: Colors.textSecondary },
 };
+
+const DEFAULT_TILE = { background: Colors.successSoft, ink: Colors.success };
 
 type RoleRowProps = {
   role: RoleItem;
@@ -22,7 +27,7 @@ type RoleRowProps = {
 
 /** A row of AD-27: icon tile, role name, grey line with the head count and the scope, and a "›". */
 export function RoleRow({ role, onPress }: RoleRowProps) {
-  const tile = TILE_COLORS[role.id];
+  const tile = TILE_COLORS[role.icon] ?? DEFAULT_TILE;
 
   return (
     <Pressable
