@@ -185,7 +185,7 @@ Thử app trên máy ảo: đăng nhập, mở vài màn của cả 3 vai trò.
   Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, báo cáo theo mục 6 của RULES.
   ```
 
-- [ ] **4.1 Đợt tổn thương, bản đồ vị trí, ảnh** (P6–P10, màn mới). 3 điểm · Người làm: ______
+- [x] **4.1 Đợt tổn thương, bản đồ vị trí, ảnh** (P6–P10, màn mới). 3 điểm · Người làm: thuyhang511-lt
   Nên tách 2 PR: (a) đợt tổn thương và vị trí, (b) ảnh và upload.
   ```
   Làm mục 4.1 trong docs/tasks/4-benh-nhan.md, phần (a) đợt và vị trí [hoặc: phần (b) ảnh và upload]. Đọc docs/tasks/RULES.md trước.
