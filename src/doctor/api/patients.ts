@@ -7,6 +7,7 @@ import {
   type RecordType,
 } from '@/doctor/api/medical-records';
 import { ApiError, getApiBaseUrl, request } from '@/shared/api/client';
+import * as lesionsService from '@/shared/api/services/lesions';
 import * as medicalRecordsService from '@/shared/api/services/medical-records';
 import * as uas7Service from '@/shared/api/services/uas7';
 
@@ -45,7 +46,8 @@ export type UasWeek = { week: string; score: number };
 
 export type UasRow = { weekEnd: string; iss: number; hss: number; uas: number; note: string };
 
-export type LesionMilestone = { label: string; date: string; score: number; tone: 'warning' | 'error' | 'success' };
+/** `score` is the highest NRS (0-10) of the photo; the backend may not send it, then the screen leaves it out. */
+export type LesionMilestone = { label: string; date: string; score?: number; tone: 'warning' | 'error' | 'success' };
 
 export type LesionSite = { name: string; milestones: LesionMilestone[] };
 
@@ -61,7 +63,7 @@ export type Patient = PatientSummary & {
   history?: PatientHistoryItem[];
   uasWeeks?: UasWeek[];
   uasRows?: UasRow[];
-  lesionEpisode?: { startedAt: string; photoCount: number; peakScore: number };
+  lesionEpisode?: { startedAt: string; photoCount: number; peakScore?: number };
   lesionSites?: LesionSite[];
 };
 
@@ -407,6 +409,131 @@ export async function searchPatients(query: string, mode: PatientSearchMode): Pr
   return { source: 'http', items };
 }
 
+type DailyScore = Awaited<ReturnType<typeof uas7Service.getUas7ScoresByPatient>>[number];
+
+const UAS_CYCLE_DAYS = 7;
+const UAS_WEEKS_SHOWN = 8;
+
+/**
+ * BS-24 from the daily scores: one week per cycle, the weekly UAS7 being the sum of its daily scores (0-42), the same for
+ * ISS7 (itch) and HSS7 (wheals). A week with fewer than seven scored days says so in the note.
+ */
+function buildUas(scores: DailyScore[]): { weeks: UasWeek[]; rows: UasRow[]; latest?: number } {
+  const cycles = new Map<string, DailyScore[]>();
+  for (const score of scores) {
+    const key = String(score.cycle_id ?? 'none');
+    cycles.set(key, [...(cycles.get(key) ?? []), score]);
+  }
+
+  const all = [...cycles.values()]
+    .map((days) => {
+      const sorted = [...days].sort((a, b) => String(a.score_date ?? '').localeCompare(String(b.score_date ?? '')));
+      const sum = (pick: (day: DailyScore) => number | undefined) =>
+        sorted.reduce((total, day) => total + (pick(day) ?? 0), 0);
+      return {
+        weekEnd: String(sorted[sorted.length - 1].score_date ?? ''),
+        iss: sum((day) => day.iss_score),
+        hss: sum((day) => day.hss_score),
+        uas: sum((day) => day.total_score ?? (day.iss_score ?? 0) + (day.hss_score ?? 0)),
+        days: sorted.length,
+      };
+    })
+    .filter((week) => week.weekEnd)
+    .sort((a, b) => a.weekEnd.localeCompare(b.weekEnd));
+
+  const shown = all.slice(-UAS_WEEKS_SHOWN);
+  // A UAS7 is only meaningful over seven scored days, so the latest figure is that of the latest full week.
+  const latestFull = [...all].reverse().find((week) => week.days >= UAS_CYCLE_DAYS) ?? all[all.length - 1];
+  const first = all.length - shown.length;
+  return {
+    latest: latestFull?.uas,
+    weeks: shown.map((week, index) => ({ week: `T${first + index + 1}`, score: week.uas })),
+    rows: [...shown].reverse().map((week) => ({
+      weekEnd: week.weekEnd,
+      iss: week.iss,
+      hss: week.hss,
+      uas: week.uas,
+      note: week.days < UAS_CYCLE_DAYS ? `Thiếu ${UAS_CYCLE_DAYS - week.days} ngày ghi nhận` : '—',
+    })),
+  };
+}
+
+function lesionTone(score: number | undefined): LesionMilestone['tone'] {
+  if (score === undefined) {
+    return 'warning';
+  }
+  if (score <= 3) {
+    return 'success';
+  }
+  return score <= 6 ? 'warning' : 'error';
+}
+
+/**
+ * BS-25 from the backend: the latest lesion episode over the patient's records, its body sites and the photos taken at each
+ * (the stage of a photo is its milestone). The photo file itself is not shown (the screen draws a placeholder).
+ */
+async function loadLesions(recordIds: string[]): Promise<Pick<Patient, 'lesionEpisode' | 'lesionSites'>> {
+  const lists = await Promise.all(
+    recordIds.map((recordId) =>
+      lesionsService.getMyLesionEpisodes({ query: { chronic_record_id: recordId } }).catch(() => []),
+    ),
+  );
+  const latest = lists
+    .flatMap((list) => list ?? [])
+    .filter((episode) => episode.episode_id !== undefined)
+    .sort((a, b) => String(b.onset_at ?? b.created_at ?? '').localeCompare(String(a.onset_at ?? a.created_at ?? '')))[0];
+  if (!latest) {
+    return {};
+  }
+
+  const episodeId = String(latest.episode_id);
+  const [locations, photos] = await Promise.all([
+    lesionsService.getLesionLocations({ query: { episode_id: episodeId } }).catch(() => []),
+    lesionsService.getLesionPhotos({ query: { episode_id: episodeId } }).catch(() => []),
+  ]);
+  const places = locations ?? [];
+  const shots = photos ?? [];
+
+  const toMilestone = (photo: (typeof shots)[number]): LesionMilestone => {
+    const nrs = [photo.diem_ngua_nrs, photo.diem_dau_nrs, photo.diem_bong_rat_nrs].filter(
+      (value): value is number => typeof value === 'number',
+    );
+    const score = nrs.length > 0 ? Math.max(...nrs) : undefined;
+    return {
+      label: photo.progression_stage || 'Mốc theo dõi',
+      date: photo.captured_at ?? photo.created_at ?? '',
+      score,
+      tone: lesionTone(score),
+    };
+  };
+  const byDate = (a: LesionMilestone, b: LesionMilestone) => a.date.localeCompare(b.date);
+
+  const sites: LesionSite[] = places.map((place) => ({
+    name: place.body_location || 'Chưa rõ vị trí',
+    milestones: shots
+      .filter((photo) => photo.location_id === place.location_id)
+      .map(toMilestone)
+      .sort(byDate),
+  }));
+  const known = new Set(places.map((place) => place.location_id));
+  const loose = shots.filter((photo) => !known.has(photo.location_id)).map(toMilestone);
+  if (loose.length > 0) {
+    sites.push({ name: 'Chưa rõ vị trí', milestones: loose.sort(byDate) });
+  }
+
+  const scores = sites.flatMap((site) => site.milestones.map((milestone) => milestone.score)).filter(
+    (value): value is number => value !== undefined,
+  );
+  return {
+    lesionEpisode: {
+      startedAt: String(latest.onset_at ?? latest.created_at ?? ''),
+      photoCount: shots.length,
+      peakScore: scores.length > 0 ? Math.max(...scores) : undefined,
+    },
+    lesionSites: sites,
+  };
+}
+
 /**
  * BS-23 from the backend. A doctor has no patient profile (BE-3: `/admin/persons` and `/admin/patients` are admin only), so
  * the patient is put together from what a doctor can read: the patient's records, the history of their exams and the UAS7
@@ -454,7 +581,8 @@ async function getPatientFromBackend(id: string): Promise<Patient> {
   const types = [...new Set(list.map((record) => toRecordType(record.record_type)))].filter(
     (type): type is RecordType => type !== null,
   );
-  const latestScore = [...(scores ?? [])].sort((a, b) => String(b.score_date ?? '').localeCompare(String(a.score_date ?? '')))[0];
+  const uas = buildUas(scores ?? []);
+  const lesions = await loadLesions(list.map((record) => String(record.record_id ?? '')));
 
   return {
     id,
@@ -462,9 +590,12 @@ async function getPatientFromBackend(id: string): Promise<Patient> {
     name: list[0].full_name ?? '',
     diseases: types.map((type) => RECORD_TYPE_LABEL[type]),
     recordCount: records.totalElements ?? list.length,
-    latestUas7: latestScore?.total_score ?? undefined,
+    latestUas7: uas.latest,
     diseaseWeeks: open.onset_duration_weeks ?? undefined,
     history,
+    uasWeeks: uas.weeks,
+    uasRows: uas.rows,
+    ...lesions,
   };
 }
 

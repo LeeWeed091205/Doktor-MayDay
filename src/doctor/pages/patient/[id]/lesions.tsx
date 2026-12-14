@@ -76,7 +76,8 @@ export default function PatientLesionsScreen() {
                     Đợt {formatDate(episode.startedAt)} – nay
                   </ThemedText>
                   <ThemedText themeColor="onPrimary" style={styles.episodeMeta}>
-                    {episode.photoCount} ảnh mốc · Điểm cao nhất {episode.peakScore}/10
+                    {episode.photoCount} ảnh mốc
+                    {episode.peakScore !== undefined ? ` · Điểm cao nhất ${episode.peakScore}/10` : ''}
                   </ThemedText>
                 </View>
 
