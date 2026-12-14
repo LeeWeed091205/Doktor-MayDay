@@ -30,8 +30,6 @@ export function AdminProfileCard({ profile }: AdminProfileCardProps) {
 
       <View style={styles.card}>
         <InfoLine label="Tên đăng nhập" value={profile.username} />
-        <InfoLine label="Khoa / phòng" value={`${profile.unit} · chỉ đọc`} />
-        <InfoLine label="Cấp bởi" value={profile.grantedBy} />
       </View>
     </>
   );

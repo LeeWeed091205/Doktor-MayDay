@@ -1,4 +1,3 @@
-import { logAdminEvent } from '@/admin/api/audit';
 import { adminRequest } from '@/admin/api/scenario';
 import { ApiError } from '@/shared/api/client';
 import { shortenUuid } from '@/admin/logic/pii';
@@ -245,7 +244,6 @@ export function revealPatientPii(patientUuid: string, reason: string): Promise<P
     }
 
     const ref = `BN ${record.shortUuid}`;
-    logAdminEvent({ action: 'Xem PII', target: ref, reason, piiAccess: { patientRef: ref, purpose: reason } });
 
     return { patientUuid: record.patientUuid, fullName: record.fullName, phone: record.phone, hisCode: record.hisCode };
   });
@@ -401,7 +399,6 @@ export function approveAccount(id: string): Promise<void> {
       twoFactorEnabled: false,
       activityCount30d: 0,
     };
-    logAdminEvent({ action: 'Sửa', target: `Duyệt tài khoản ${item.name}` });
   });
 }
 
@@ -415,7 +412,6 @@ export function rejectAccount(id: string, reason: string): Promise<void> {
     const { index, item } = findPending(id);
 
     pendingStore.splice(index, 1);
-    logAdminEvent({ action: 'Sửa', target: `Từ chối tài khoản ${item.name}`, reason });
   });
 }
 
@@ -428,7 +424,6 @@ export function resetDoctorPassword(id: string, input: { reason: string; require
     if (input.requireTwoFactor) {
       doctorExtraStore[id].twoFactorEnabled = false;
     }
-    logAdminEvent({ action: 'Sửa', target: `Mật khẩu ${doctor.username}`, reason: input.reason });
   });
 }
 
@@ -441,7 +436,6 @@ export function requireTwoFactorReenable(id: string, reason: string): Promise<vo
     const doctor = findDoctor(id);
 
     doctorExtraStore[id].twoFactorEnabled = false;
-    logAdminEvent({ action: 'Sửa', target: `Bật lại 2FA ${doctor.username}`, reason });
   });
 }
 
@@ -455,7 +449,6 @@ export function lockDoctorAccount(id: string, reason: string): Promise<void> {
     }
 
     doctor.status = 'locked';
-    logAdminEvent({ action: 'Khoá', target: `Tài khoản ${doctor.username}`, reason });
   });
 }
 
@@ -557,7 +550,6 @@ export function updateDoctor(id: string, draft: DoctorDraft): Promise<void> {
     extra.specialty = draft.specialty;
     extra.email = draft.email.trim();
     extra.phone = draft.phone.trim();
-    logAdminEvent({ action: 'Sửa', target: `Tài khoản ${doctor.username}` });
   });
 }
 
@@ -728,7 +720,6 @@ export function savePermissionChanges(
     changes.forEach((change, index) => {
       rows[index].allowed[change.action] = change.enabled;
     });
-    logAdminEvent({ action: 'Sửa', target: `Quyền vai trò ${role.name} (${changes.length} thay đổi)`, reason });
 
     return { affectedMembers: role.memberCount };
   });
@@ -770,7 +761,6 @@ export function runCsvDryRun(fileName: string): Promise<CsvDryRunResult> {
 export function importValidCsvRows(fileName: string): Promise<{ imported: number }> {
   return adminRequest(() => {
     const imported = 43;
-    logAdminEvent({ action: 'Tạo', target: `Nhập CSV ${fileName} (${imported} dòng hợp lệ)` });
     return { imported };
   });
 }
@@ -824,7 +814,6 @@ export function createDoctor(
       twoFactorEnabled: false,
       activityCount30d: 0,
     };
-    logAdminEvent({ action: 'Tạo', target: `Tài khoản ${username}`, reason: options.reason });
 
     return { ...doctor };
   });

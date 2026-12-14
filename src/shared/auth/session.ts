@@ -1,6 +1,6 @@
 import * as SecureStore from 'expo-secure-store';
 
-export type SessionRole = 'doctor' | 'patient' | 'admin';
+export type SessionRole = 'doctor' | 'patient' | 'admin' | 'nurse';
 
 export type Session = {
   token: string;
@@ -11,7 +11,14 @@ export type Session = {
   patientName?: string;
   /** Set for admin sessions. `doctorName` stays as the field every session has (empty for an admin). */
   adminName?: string;
+  /** Set for nurse sessions. `doctorName` stays as the field every session has (empty for a nurse). */
+  nurseName?: string;
 };
+
+/** True only for a session whose role is the nurse one (the backend role `dieu_duong`). */
+export function isNurseSession(session: Session | null): session is Session {
+  return session !== null && session.role === 'nurse';
+}
 
 /** True for a doctor session, including one saved before `role` existed. */
 export function isDoctorSession(session: Session | null): session is Session {

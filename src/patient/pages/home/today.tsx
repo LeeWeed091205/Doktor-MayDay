@@ -170,14 +170,6 @@ export default function TodayScreen() {
               subtitle={overview.appointmentLine}
               onPress={() => router.push('/appointment')}
             />
-            {week.aas7Enabled ? (
-              <TodoCard
-                icon="FormOutlined"
-                title="Nhật ký AAS7"
-                subtitle="Sưng phù trong 24 giờ qua"
-                onPress={() => router.push('/diary/aas7')}
-              />
-            ) : null}
           </View>
         ) : null}
       </ScrollView>

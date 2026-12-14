@@ -21,12 +21,11 @@ import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Colors } from '@/shared/constants/theme';
 
-type UserGroup = 'doctor' | 'patient' | 'researcher';
+type UserGroup = 'doctor' | 'patient';
 
 const GROUP_OPTIONS: { value: UserGroup; label: string }[] = [
   { value: 'doctor', label: 'Bác sĩ' },
   { value: 'patient', label: 'Bệnh nhân' },
-  { value: 'researcher', label: 'NCV' },
 ];
 
 const SEARCH_DELAY_MS = 300;
@@ -45,32 +44,13 @@ function DoctorList({ filter }: { filter: DoctorFilter }) {
     // Needs designer sign-off: AD-20 draws no empty or error state; "Không có tài khoản phù hợp" is the agent's wording.
     <AdminResourceView
       resource={resource}
-      isEmpty={(data) => data.items.length === 0 && data.pendingCount === 0}
+      isEmpty={(data) => data.items.length === 0}
       emptyTitle="Không có tài khoản phù hợp"
       errorTitle="Không tải được danh sách">
       {(data) => {
         let toneIndex = 0;
         return (
           <View style={styles.list}>
-            {data.pendingCount > 0 ? (
-              // ASSUMPTION: the design draws the card with the count 3 only; it is hidden when there is nothing to approve.
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Tài khoản chờ duyệt, ${data.pendingCount}`}
-                onPress={() => router.push('/admin/pending-accounts')}
-                style={styles.pending}>
-                <View style={styles.pendingCount}>
-                  <ThemedText themeColor="onPrimary" style={styles.pendingCountText}>
-                    {data.pendingCount}
-                  </ThemedText>
-                </View>
-                <ThemedText style={styles.pendingLabel}>Tài khoản chờ duyệt</ThemedText>
-                <ThemedText themeColor="warning" style={styles.pendingArrow}>
-                  ›
-                </ThemedText>
-              </Pressable>
-            ) : null}
-
             {/* ASSUMPTION [Inference]: the SPEC draws no way into AD-27, so a link row under the pending card opens it. It is
                 inside the list, so it hides with it when no account matches. Needs designer sign-off. */}
             <Pressable
@@ -133,8 +113,6 @@ export default function AdminUsersScreen() {
     // ASSUMPTION [Inference]: AD-25 and AD-26 have a back arrow, so they are pushed screens and this tab keeps "Bác sĩ".
     if (group === 'patient') {
       router.push('/admin/patients');
-    } else if (group === 'researcher') {
-      router.push('/admin/researchers');
     }
   }
 
@@ -144,13 +122,6 @@ export default function AdminUsersScreen() {
         <ThemedText accessibilityRole="header" numberOfLines={1} style={styles.title}>
           Người dùng
         </ThemedText>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Nhập danh sách"
-          onPress={() => router.push('/admin/accounts/import')}
-          style={styles.upload}>
-          <AntIcon name="UploadOutlined" size={20} color={Colors.primary} />
-        </Pressable>
       </View>
 
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>

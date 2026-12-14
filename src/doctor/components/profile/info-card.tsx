@@ -5,12 +5,11 @@ import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Colors } from '@/shared/constants/theme';
 
-/** The three read-only fields of BS-60 and the note that the hospital administrator assigns them. */
+/** The read-only fields of BS-60 that the backend has (branch, phone) and the note that the administrator assigns them. */
 export function InfoCard({ profile }: { profile: DoctorProfile }) {
   const rows = [
-    { label: 'Khoa / phòng', value: profile.department },
-    { label: 'Vai trò', value: profile.role },
-    { label: 'Mã nhân viên', value: profile.staffId },
+    { label: 'Chi nhánh', value: profile.branch },
+    { label: 'Số điện thoại', value: profile.contact },
   ];
 
   return (

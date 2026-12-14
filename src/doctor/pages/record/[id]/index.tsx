@@ -115,15 +115,6 @@ export default function RecordOverviewScreen() {
           <ThemedText themeColor="onPrimary" style={styles.alertText}>
             Cảnh báo khẩn 09:32 · Phù môi, khó thở nhẹ
           </ThemedText>
-          <Pressable
-            accessibilityRole="link"
-            accessibilityLabel="Xem cảnh báo khẩn"
-            hitSlop={8}
-            onPress={() => router.push({ pathname: '/notification/[id]', params: { id: 'nt-001' } })}>
-            <ThemedText themeColor="onPrimary" style={styles.alertLink}>
-              Xem
-            </ThemedText>
-          </Pressable>
         </View>
       }
       footer={

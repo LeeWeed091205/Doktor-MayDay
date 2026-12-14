@@ -1,4 +1,6 @@
 import { getSavedDraft } from '@/patient/api/intake';
+import { isRealApiEnabled } from '@/shared/api/http';
+import { getPersonProfile, joinAddress, maskPhone } from '@/shared/api/profile';
 import { dayPoints, scoreLevel, type DayKey, type DiaryEntry } from '@/patient/logic/uas7';
 
 // ASSUMPTION (blocker B2): the backend contract is not published yet, so this module is mock-only like `patient-intake.ts`.
@@ -256,6 +258,18 @@ export type PatientProfile = {
 };
 
 export async function getMyProfile(): Promise<PatientProfile> {
+  if (isRealApiEnabled()) {
+    // GET /profile/person: the backend has no HIS code, so the contact line shows the masked phone only.
+    const person = await getPersonProfile();
+    return {
+      fullName: person.full_name,
+      contactLine: maskPhone(person.phone_number),
+      birthYear: person.date_of_birth ? String(person.date_of_birth) : '—',
+      gender: person.gender ?? '—',
+      addressLine: joinAddress(person),
+    };
+  }
+
   await wait(MOCK_LATENCY_MS / 2);
   return {
     fullName: 'Nguyễn Thị M.',

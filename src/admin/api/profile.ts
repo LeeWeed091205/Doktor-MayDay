@@ -1,80 +1,26 @@
 import { adminRequest } from '@/admin/api/scenario';
+import { isRealApiEnabled } from '@/shared/api/http';
+import { getPersonProfile } from '@/shared/api/profile';
 
-// ASSUMPTION: the backend has not published a contract (B2), so this is a mock. The values are the example data of AD-70
-// in the design; they are fictional. The profile is read-only: the unit and who granted the account come from the
-// directory, not from the admin.
+// The backend is the source of truth (CLAUDE.md): it only knows the name and the phone number of an account, so that is all
+// AD-70 shows. The unit, who granted the account, devices, 2FA and the action count were removed because it has no API for them.
 
 export type AdminProfile = {
   name: string;
   roleLabel: string;
   username: string;
-  unit: string;
-  grantedBy: string;
-  deviceCount: number;
-  twoFactorMethod: string;
-  actionsToday: number;
 };
 
 function profileData(): AdminProfile {
-  return {
-    name: 'Trần Thu Hà',
-    roleLabel: 'Quản trị hệ thống · Phòng CNTT',
-    username: 'tran.thu.ha',
-    unit: 'Phòng CNTT',
-    grantedBy: 'Giám đốc CNTT',
-    deviceCount: 3,
-    twoFactorMethod: 'Ứng dụng xác thực',
-    actionsToday: 42,
-  };
+  return { name: 'Trần Thu Hà', roleLabel: 'Quản trị hệ thống', username: 'tran.thu.ha' };
 }
 
 /** The signed-in admin's profile. The `empty` scenario returns the same data: a profile has no empty state. */
-export function getAdminProfile(): Promise<AdminProfile> {
+export async function getAdminProfile(): Promise<AdminProfile> {
+  if (isRealApiEnabled()) {
+    // GET /profile/person: the name and the phone number (the sign-in name).
+    const person = await getPersonProfile();
+    return { name: person.full_name, username: person.phone_number ?? '—', roleLabel: 'Quản trị hệ thống' };
+  }
   return adminRequest(profileData, profileData);
-}
-
-// --- AD-04 "Phiên & thiết bị" and AD-05 "Bảo mật & 2FA" -------------------------------------------------------------------
-// ASSUMPTION [Inference]: the design file lists these two screens in its index but no cell draws them, so the data below is
-// invented to fit the AD-70 hints ("3 thiết bị", "Ứng dụng xác thực"). Both screens are read-only: the design shows no sign-out
-// or reset action. Needs designer sign-off.
-
-export type AdminDevice = {
-  id: string;
-  name: string;
-  place: string;
-  /** "Đang dùng" for the device that runs this app, else when the device was last active. */
-  lastActive: string;
-  current: boolean;
-};
-
-export type AdminSecurity = {
-  method: string;
-  /** Two-factor sign-in is mandatory for admin accounts (AD-01: "Tài khoản quản trị bắt buộc xác thực 2 bước"). */
-  required: boolean;
-  lastVerified: string;
-  passwordChanged: string;
-};
-
-function devicesData(): { items: AdminDevice[] } {
-  return {
-    items: [
-      { id: 'device-pixel', name: 'Pixel 7 · Android 15', place: 'TP.HCM', lastActive: 'Đang dùng', current: true },
-      { id: 'device-desktop', name: 'Máy tính · Chrome 131', place: 'Phòng CNTT', lastActive: '08:02 hôm nay', current: false },
-      { id: 'device-iphone', name: 'iPhone 14 · iOS 18', place: 'TP.HCM', lastActive: '17/10/2026 21:15', current: false },
-    ],
-  };
-}
-
-/** The devices signed in to this admin account. */
-export function listAdminDevices(): Promise<{ items: AdminDevice[] }> {
-  return adminRequest(devicesData, () => ({ items: [] }));
-}
-
-function securityData(): AdminSecurity {
-  return { method: 'Ứng dụng xác thực', required: true, lastVerified: '08:02 hôm nay', passwordChanged: '02/03/2026' };
-}
-
-/** How this admin account is protected. The `empty` scenario returns the same data: the summary has no empty state. */
-export function getAdminSecurity(): Promise<AdminSecurity> {
-  return adminRequest(securityData, securityData);
 }

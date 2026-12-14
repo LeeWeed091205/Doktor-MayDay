@@ -20,14 +20,8 @@ export default function AppTabs() {
       <TabSlot style={{ height: '100%' }} />
       <TabList asChild>
         <CustomTabList>
-          <TabTrigger name="index" href="/" asChild>
-            <TabButton>Việc cần làm</TabButton>
-          </TabTrigger>
           <TabTrigger name="patients" href="/patients" asChild>
             <TabButton>Bệnh nhân</TabButton>
-          </TabTrigger>
-          <TabTrigger name="notifications" href="/notifications" asChild>
-            <TabButton>Thông báo</TabButton>
           </TabTrigger>
           <TabTrigger name="profile" href="/profile" asChild>
             <TabButton>Cá nhân</TabButton>

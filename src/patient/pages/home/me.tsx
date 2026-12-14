@@ -17,6 +17,7 @@ import { SettingSwitch } from '@/shared/components/profile/setting-switch';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { Colors, FontFamily } from '@/shared/constants/theme';
+import { Routes } from '@/routes';
 
 /**
  * BN-66 "Cá nhân": who the patient is (from the HIS, read-only), the settings and the sign-out, which opens BN-69.
@@ -81,21 +82,18 @@ export default function MeScreen() {
             </View>
 
             <View>
+              {/* The backend has no email for an account, so the design's "Sửa SĐT, email" opens the person edit (PROFILE_PERSON_PUT). */}
               <RecordRow
                 icon="EditOutlined"
                 tile={{ background: Colors.primarySoft, ink: Colors.primary }}
-                title="Sửa SĐT, email"
-              />
-              <RecordRow
-                icon="BellOutlined"
-                tile={{ background: Colors.peachSoft, ink: Colors.peachInk }}
-                title="Cài đặt thông báo"
-                onPress={() => router.push('/notification-settings')}
+                title="Sửa thông tin cá nhân"
+                onPress={() => router.push(Routes.patient.myPerson())}
               />
               <RecordRow
                 icon="SafetyCertificateOutlined"
                 tile={{ background: Colors.tagCyanBg, ink: Colors.tagCyanText }}
-                title="Bảo mật & quyền riêng tư"
+                title="Thông tin hành chính y tế"
+                onPress={() => router.push(Routes.patient.myMedical())}
               />
               <RecordRow
                 icon="FontSizeOutlined"

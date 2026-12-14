@@ -1,16 +1,17 @@
 import { MOCK_ACCOUNT } from '@/doctor/api/auth';
 import { ApiError, getApiBaseUrl, request } from '@/shared/api/client';
+import { isRealApiEnabled } from '@/shared/api/http';
+import { getBranch, getEmployeeProfileRecord, getPersonProfile } from '@/shared/api/profile';
 
 // ASSUMPTION (blocker B2): the backend contract is not published yet. The paths (/profile, /profile/notification-settings,
 // /record-templates, POST /profile/password) and the field names below are placeholders until the real API is agreed.
 
 export type DoctorProfile = {
   name: string;
-  email: string;
-  /** "Khoa / phòng". Assigned by the hospital administrator: the doctor cannot edit it. */
-  department: string;
-  role: string;
-  staffId: string;
+  /** Phone number: the backend has no email for an account. */
+  contact: string;
+  /** Name of the branch the account is assigned to by the administrator: the doctor cannot edit it. */
+  branch: string;
 };
 
 export type ProfileResult = {
@@ -63,10 +64,8 @@ export type ProfileScenario = 'normal' | 'error';
 
 const MOCK_PROFILE: DoctorProfile = {
   name: 'BS. Nguyễn Văn An',
-  email: 'nguyen.van.an@bvdl.vn',
-  department: 'Khoa Dị ứng – Miễn dịch da',
-  role: 'Bác sĩ điều trị',
-  staffId: 'NV-02417',
+  contact: '0901 234 567',
+  branch: 'Chi nhánh trung tâm',
 };
 
 function createMockSettings(): NotificationSetting[] {
@@ -159,6 +158,17 @@ function copySettings(): NotificationSetting[] {
 
 /** Doctor profile for BS-60. Mock data while EXPO_PUBLIC_API_URL is unset, the real endpoint once it is set. */
 export async function getProfile(): Promise<ProfileResult> {
+  if (isRealApiEnabled()) {
+    // The backend's profile is a person record and an employee record that only holds the branch id; the name of the branch
+    // comes from GET /branches/{id}. It has no email, department, role or staff code, so none of them is shown.
+    const [person, employee] = await Promise.all([getPersonProfile(), getEmployeeProfileRecord()]);
+    const branch = await getBranch(employee.branch_id);
+    return {
+      source: 'http',
+      profile: { name: person.full_name, contact: person.phone_number ?? '—', branch: branch.branch_name },
+    };
+  }
+
   if (!getApiBaseUrl()) {
     failIfErrorScenario();
     return { source: 'mock', profile: { ...MOCK_PROFILE } };

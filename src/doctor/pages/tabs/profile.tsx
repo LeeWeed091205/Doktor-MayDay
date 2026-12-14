@@ -14,6 +14,7 @@ import { ProfileHero } from '@/doctor/components/profile/profile-hero';
 import { ProfileError, ProfileLoading } from '@/doctor/components/profile/profile-states';
 import { ThemedText } from '@/shared/components/themed-text';
 import { FontFamily } from '@/shared/constants/theme';
+import { Routes } from '@/routes';
 
 type LoadState = { kind: 'loading' } | { kind: 'ready'; profile: DoctorProfile } | { kind: 'error'; error: unknown };
 
@@ -75,17 +76,12 @@ export default function ProfileScreen() {
 
         {state.kind === 'ready' ? (
           <>
-            <ProfileHero name={state.profile.name} email={state.profile.email} />
+            <ProfileHero name={state.profile.name} email={state.profile.contact} />
             <InfoCard profile={state.profile} />
             <View>
+              <MenuRow icon="EditOutlined" label="Sửa thông tin cá nhân" onPress={() => router.push(Routes.doctor.accountPerson())} />
+              <MenuRow icon="BankOutlined" label="Chi nhánh công tác" onPress={() => router.push(Routes.doctor.accountEmployee())} />
               <MenuRow icon="LockOutlined" label="Đổi mật khẩu" onPress={() => router.push('/account/password')} />
-              <MenuRow icon="BellOutlined" label="Cài đặt thông báo" onPress={() => router.push('/account/notifications')} />
-              <MenuRow
-                icon="ProfileOutlined"
-                label="Mẫu bệnh án"
-                hint="Quyền quản lý mẫu"
-                onPress={() => router.push('/account/templates')}
-              />
               <MenuRow icon="FontSizeOutlined" label="Cỡ chữ" hint="Lớn" />
               <MenuRow icon="QuestionCircleOutlined" label="Trợ giúp & hỗ trợ" />
               <MenuRow icon="LogoutOutlined" label="Đăng xuất" destructive onPress={() => setSheetOpen(true)} />

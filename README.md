@@ -67,6 +67,10 @@ Dự án **chưa có test runner**.
 
 Sao chép `.env.example` thành `.env` nếu muốn trỏ tới backend thật qua `EXPO_PUBLIC_API_URL`. **Để trống** thì app dùng dữ liệu giả. Không để bí mật trong biến `EXPO_PUBLIC_*` vì chúng đọc được bên trong app.
 
+**Backend thật cho các màn Cá nhân và điều dưỡng** (nhánh `huylg5105`): chọn máy chủ bằng `EXPO_PUBLIC_API_TARGET=local|vps`, địa chỉ lấy từ `EXPO_PUBLIC_API_URL_LOCAL` (mặc định `http://localhost:8080`, Android tự đổi `localhost` thành `10.0.2.2`) hoặc `EXPO_PUBLIC_API_URL_VPS`. Đường dẫn gốc API là `/api/v1` (`src/shared/api/config.ts`). Chạy backend bằng `docker compose up -d` trong `backend/`, Swagger ở `http://localhost:8080/swagger-ui.html`. Đăng nhập thử bằng trang `/dev/live` với tài khoản seed của backend (admin `0900000001` / `Admin@123`, bệnh nhân `0912345678` / `Patient@123`). Backend chưa có tài khoản bác sĩ hay điều dưỡng seed sẵn. Thư mục `backend/` **không được sửa**; FE sửa, thêm, bớt màn cho khớp API của backend.
+
+**Màn đã nối API thật**: Cá nhân của bác sĩ, bệnh nhân, admin và điều dưỡng (`GET/PUT /profile/person`, `/profile/patient`, `/profile/employee`, `GET /branches`), và toàn bộ phía điều dưỡng (hồ sơ bệnh án, lần khám, sinh hiệu, phiên kích thích). Hai lỗi của backend (không phải của FE): `GET /roles` và `GET /branches` trả 500 nếu không có từ khoá, nên màn "Chi nhánh công tác" chỉ liệt kê sau khi gõ từ khoá. `date_of_birth` được trả về chỉ gồm năm, còn PUT nhận `YYYY-MM-DD`.
+
 ## Tài khoản và mã giả lập
 
 Tất cả là dữ liệu hư cấu để chạy thử (`.example` là tên miền dành riêng, không có người dùng thật). Mật khẩu và mã nằm sẵn trong `src/doctor/api/auth.ts`, `src/patient/api/auth.ts`, `src/admin/api/auth.ts`, `src/patient/api/intake.ts`.
@@ -79,7 +83,7 @@ Tất cả là dữ liệu hư cấu để chạy thử (`.example` là tên mi�
 |---|---|
 | Email | `bacsi@mayday.example` |
 | Mật khẩu | `Demo@2026` |
-| Kết quả | Vào 4 tab (Việc cần làm, Bệnh nhân, Thông báo, Cá nhân) |
+| Kết quả | Vào 2 tab (Bệnh nhân, Cá nhân); worklist và thông báo đã bỏ vì backend không có API |
 | Giả lập mất mạng | email `matmang@mayday.example` (mật khẩu bất kỳ) |
 | Giả lập tài khoản bị khoá | email `khoa@mayday.example` (mật khẩu bất kỳ) |
 | Sai mật khẩu | Hiện màn lỗi "còn 3 lần thử" (số đếm là giả) |
@@ -164,7 +168,9 @@ Quy ước: đường dẫn file trong `src/app/` quyết định URL, nội dun
 
 ## Trạng thái hiện tại và giới hạn
 
-- **Dữ liệu giả hoàn toàn**: chờ backend gửi tài liệu API (chưa có contract). Nhánh gọi server thật có sẵn ở một số file `src/*/api/` nhưng là giả định, chưa thử với server thật.
+- **Nhóm màn backend không có API đã bị bỏ khỏi giao diện** (nhánh `huylg5105`, theo quyết định "backend là nguồn sự thật"): admin (tổng quan, chất lượng, an toàn, CDSS, bất thường, nhật ký kiểm toán, template, quy tắc, HIS, xuất dữ liệu, tuân thủ, nhập CSV, duyệt tài khoản, nghiên cứu viên, thiết bị, bảo mật), bác sĩ (worklist, thông báo, mẫu bệnh án, xung đột đồng bộ) và bệnh nhân (hộp thư, cài đặt thông báo, AAS7). Tab chính của bác sĩ là "Bệnh nhân", tab admin là "Người dùng" và "Cá nhân".
+- **Vai trò điều dưỡng (mới)**: `src/nurse/` với URL bắt đầu bằng `/nurse` (bệnh án, lần khám, sinh hiệu, phiên kích thích, Cá nhân). Chỉ chạy với backend thật, không có dữ liệu giả; xem `src/nurse/README.md`. Cổng đăng nhập cho điều dưỡng thuộc phần auth do người khác phụ trách, chưa nối.
+- **Dữ liệu giả ở phần còn lại**: các màn chưa nối vẫn dùng mock. Chưa thử trên emulator các màn Cá nhân mới và ba màn `person`, `medical`, `employee` (đã gọi thử API thật bằng script, xem lịch sử commit).
 - **Chưa kiểm hết trên máy thật:** phần lớn màn đã chạy qua `tsc` và `lint`. Đã mở trên Android Emulator và thấy hiển thị: các màn đăng nhập của ba vai trò, các màn đầu của bệnh nhân, và khoảng 40 màn admin (đăng nhập admin có 2FA, bốn tab, các màn danh sách, chi tiết, cấu hình, HIS, xuất dữ liệu). **Chưa kiểm:** các luồng thao tác (xuất bản template, xử lý xung đột bản nháp, đồng bộ HIS, chặn PII, thử lại khi lỗi mạng), khai báo bệnh án nhánh A và B của bệnh nhân, nhiều màn bác sĩ, và việc đối chiếu giao diện admin với thiết kế từng màn. Có thể còn lỗi giao diện và logic.
 - **Chữ do agent soạn và giả định nghiệp vụ** (thang điểm UAS7, câu hỏi AAS7, ngưỡng cảnh báo nguy cơ cao, câu chữ pháp lý, thời hạn lưu nhật ký...) chưa được bác sĩ lâm sàng, BA và designer duyệt.
 - **Thanh chọn Bác sĩ / Bệnh nhân** ở màn đăng nhập không có trong thiết kế gốc, là phần thêm theo yêu cầu.
