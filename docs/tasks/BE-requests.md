@@ -5,7 +5,7 @@ Gửi file này cho người làm BE. FE ghi thêm vào đây khi gặp việc m
 | Mã | Việc | Chặn task | Trạng thái |
 |---|---|---|---|
 | BE-1 | CORS cho bản web | thử trên web | chưa |
-| BE-2 | Danh sách có `keyword` rỗng trả 1005 | 2.x, 5.x | chưa |
+| BE-2 | Danh sách có `keyword` rỗng trả 1005 | 2.x, 5.x: danh sách vai trò, tài khoản, nhân viên, người, quyền, chi nhánh trống khi chưa gõ từ khoá | chưa |
 | BE-3 | API tìm bệnh nhân cho bác sĩ (gap #1) | 3.1, cả giai đoạn 3 | chưa |
 | BE-4 | API "hồ sơ của tôi" cho bệnh nhân (gap #4) | 4.2 | chưa |
 | BE-5 | Thông báo (gap #9); AAS7, PROMs, mức độ hoạt động (gap #8) | thông báo, `/diary/aas7`, D6d | chưa |
@@ -16,7 +16,10 @@ Gửi file này cho người làm BE. FE ghi thêm vào đây khi gặp việc m
 | BE-10 | Chi tiết hồ sơ thiếu tên bệnh nhân; không đổi được tiền sử gia đình từ "Có" về giá trị khác | 3.4a | chưa |
 | BE-11 | Danh sách điểm UAS7 có `from_date`/`to_date` trả 1005 | 1.5, 4.3 | chưa |
 | BE-12 | Không điền bù được ngày UAS7 trước ngày bắt đầu chu kỳ đang chạy | 1.5 | chưa |
+| BE-13 | "Hôm nay" của UAS7 tính theo giờ UTC | 4.4 (lệch 1 ngày từ 0h đến 7h) | chưa |
 | BE-14 | Điểm UAS7 đã gắn vào chu kỳ cũ không chuyển sang chu kỳ mới tạo trùng ngày | 4.3 | chưa |
+| BE-15 | Lưu quyền của vai trò (`PUT /roles/{id}/permissions`) luôn trả 1005 | 2.1 (nút lưu quyền) | chưa |
+| BE-16 | Thiếu kiểm tra trùng SĐT người; trùng username trả sai mã; `detail` tiếng Anh | 2.4, 5.2, 5.4 (FE đang tự xử lý) | chưa |
 
 ---
 
@@ -39,6 +42,7 @@ ERROR: function lower(bytea) does not exist
 - Repository bị lỗi: `BranchRepository`, `EmployeeRepository`, `PatientRepository`, `PermissionRepository`, `PersonRepository`, `RoleRepository`, `UserAccountRepository`. Tức là các endpoint `/admin/users|staff|persons|patients`, `/roles`, `/permissions` (lỗi cả khi thiếu `permission_group`) và `/branches`.
 - Sửa: ép kiểu tham số, ví dụ `LOWER(CONCAT('%', CAST(:keyword AS string), '%'))` hoặc `COALESCE(:keyword, '')`. Cách khác: service đổi `keyword` rỗng thành `""` thay vì `null`.
 - Thử lại: `GET /api/v1/admin/patients` (token admin, không có query) phải trả 1000.
+- Làn A (2026-12-14): FE không vá. Khi có URL, các màn Vai trò, Tài khoản bác sĩ, Nhân viên, Người, Danh sách quyền và bộ lọc chi nhánh báo lỗi cho tới khi gõ từ khoá. `GET /medicines`, `/test-types`, `/wheal-characteristics` không bị.
 
 ### BE-3. Tìm bệnh nhân cho bác sĩ (gap #1)
 
@@ -117,3 +121,25 @@ Mỗi ngày bệnh nhân chỉ có một điểm (`uq_nhatkyuas_benhnhan_ngay`),
 
 - Cần chốt: khi tạo chu kỳ, BE gắn lại các điểm chưa thuộc chu kỳ đang chạy nào trong khoảng ngày đó vào chu kỳ mới (và tính lại `cycle_day_number`), hay chặn tạo chu kỳ trùng ngày đã có điểm.
 - FE (task 4.3) tạm thời: màn chi tiết chu kỳ ghép thêm điểm của bệnh nhân theo ngày (từ `getUas7ScoresByPatient`), và khi lưu thì sửa điểm sẵn có của ngày đó bằng `updateDailyScore`, bất kể nó thuộc chu kỳ nào.
+
+### BE-15. Lưu quyền của vai trò luôn lỗi
+
+`PUT /roles/{id}/permissions` (token admin, body `{"permission_ids":[1,2]}`) luôn trả `1005 UNKNOWN_ERROR`. Log:
+
+```
+java.lang.ClassCastException: class java.time.Instant cannot be cast to class java.time.OffsetDateTime
+    at ...RolePermissionServiceImpl...(RolePermissionServiceImpl.java:65)
+```
+
+- Dòng 65 đọc kết quả `findLatestAssignedAtByRoleId`. Hibernate 6 trả cột `timestamptz` thành `Instant`, còn code ép sang `OffsetDateTime`.
+- Lỗi xảy ra trong transaction nên không lưu gì: thử xong, `GET /roles/{id}/permissions` vẫn như cũ.
+- Sửa: cho query trả `Instant` (hoặc `OffsetDateTime` qua `CAST`/JPQL), rồi đổi kiểu ở service.
+- FE (task 2.1) gửi đúng body, và hiện câu lỗi của BE khi lưu hỏng. Thử lại: chọn quyền ở màn chi tiết vai trò, bấm lưu, mở lại thì quyền vẫn còn.
+
+### BE-16. Kiểm tra trùng và thông báo lỗi
+
+1. `POST /admin/persons` không chặn số điện thoại đã có: tạo được hai người cùng SĐT. FE (2.4, 5.2) đang tự tìm `GET /admin/persons?keyword=<SĐT>` trước khi tạo. Cần BE trả lỗi riêng, ví dụ `PHONE_NUMBER_ALREADY_EXISTS`.
+2. `POST /admin/users` với username đã có trả `1004 INVALID_PARAMETER_VALUE` "Tên đăng nhập không hợp lệ", giống hệt username sai định dạng. Cần trả `USERNAME_ALREADY_EXISTS` để FE báo đúng "đã có người dùng".
+3. Nhiều lỗi có `detail` tiếng Anh ("Medicine ID already exists", "Resource conflict"). Thuốc trùng mã và sẩn phù trùng tên dùng chung `RESOURCE_CONFLICT`. FE đang dịch theo `error_key` của từng màn; nếu BE trả `detail` tiếng Việt thì FE bớt được bảng dịch.
+4. `PUT /admin/persons/{id}` và `PUT /admin/patients/{id}` bỏ qua trường không gửi, nên không xoá được một trường đã nhập (giống ghi chú ở BE-10). Form của FE để trống một ô thì BE giữ giá trị cũ.
+

@@ -92,7 +92,7 @@ Thử app trên máy ảo: đăng nhập, mở vài màn của cả 3 vai trò.
 
 Đọc kèm `2.0-quy-uoc-admin.md` cho mọi task của làn này.
 
-- [ ] **2.3 Danh sách bệnh nhân** (A4). 1 điểm · Người làm: ______
+- [x] **2.3 Danh sách bệnh nhân** (A4). 1 điểm · Người làm: NguyenDucManh (làm thay LeeWeed091205)
   Thay mock bằng `ADMIN_LIST_PATIENTS`, giữ kiểu hiển thị ẩn danh và bước nhập lý do khi xem thông tin cá nhân. Làm đầu tiên để quen quy ước admin.
   ```
   Làm task docs/tasks/2.3-benh-nhan-admin.md. Đọc docs/tasks/RULES.md và docs/tasks/2.0-quy-uoc-admin.md trước.
@@ -100,15 +100,17 @@ Thử app trên máy ảo: đăng nhập, mở vài màn của cả 3 vai trò.
   Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, báo cáo theo mục 6 của RULES.
   ```
 
-- [ ] **5.4 Danh mục y khoa** (A11, màn mới: Thuốc · Loại nghiệm pháp · Đặc điểm sẩn phù). 2 điểm · Người làm: ______
+- [x] **5.4 Danh mục y khoa** (A11, màn mới: Thuốc · Loại nghiệm pháp · Đặc điểm sẩn phù). 2 điểm · Người làm: NguyenDucManh (làm thay LeeWeed091205)
   Làm sớm, ngay sau 2.3. Làm xong thì nhập sẵn vài thuốc, để làn K kê đơn (3.7) có dữ liệu.
+  Màn ở tab **Hệ thống → Danh mục y khoa** (chỉ hiện khi có URL). DB là của từng máy: ai cần thuốc để thử 3.7 thì tự thêm ở màn này (mã `CET10`, `LEV5`, `FEX180`, `DES5`, `OMA150`, `CSA25`, `PRED5`).
   ```
   Làm mục 5.4 trong docs/tasks/5-admin-man-moi.md (đọc phần đầu file và mục 5.4). Đọc docs/tasks/RULES.md và docs/tasks/2.0-quy-uoc-admin.md trước.
   Màn mới: dùng lại component trong src/admin/components, không dựng component mới nếu đã có cái tương tự.
   Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, báo cáo theo mục 6 của RULES.
   ```
 
-- [ ] **2.1 Vai trò và ma trận quyền** (A6, A7). 3 điểm · Người làm: ______
+- [x] **2.1 Vai trò và ma trận quyền** (A6, A7). 3 điểm · Người làm: NguyenDucManh (làm thay LeeWeed091205)
+  Lưu quyền của vai trò đang lỗi do BE (BE-15); danh sách vai trò cần BE-2.
   Đổi `RoleId` sang id của BE. Màn chi tiết vai trò đổi từ ma trận hàng × 4 hành động sang checkbox theo nhóm quyền. Chuyển mock sang dạng mới.
   ```
   Làm task docs/tasks/2.1-vai-tro-ma-tran-quyen.md. Đọc docs/tasks/RULES.md và docs/tasks/2.0-quy-uoc-admin.md trước.
@@ -116,7 +118,7 @@ Thử app trên máy ảo: đăng nhập, mở vài màn của cả 3 vai trò.
   Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, báo cáo theo mục 6 của RULES.
   ```
 
-- [ ] **2.2 Tài khoản bác sĩ: danh sách, chi tiết, sửa, khoá** (A3, A5). 2 điểm · Người làm: ______
+- [x] **2.2 Tài khoản bác sĩ: danh sách, chi tiết, sửa, khoá** (A3, A5). 2 điểm · Người làm: NguyenDucManh (làm thay LeeWeed091205)
   Phụ thuộc 2.1. Map `users` + `staff`. Ẩn các trường BE không có (chuyên khoa, email, 2FA...). Ẩn nút đặt lại mật khẩu khi có URL.
   ```
   Làm task docs/tasks/2.2-tai-khoan-bac-si.md. Đọc docs/tasks/RULES.md và docs/tasks/2.0-quy-uoc-admin.md trước.
@@ -124,7 +126,8 @@ Thử app trên máy ảo: đăng nhập, mở vài màn của cả 3 vai trò.
   Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, báo cáo theo mục 6 của RULES.
   ```
 
-- [ ] **2.4 Tạo tài khoản nhân viên**. 3 điểm · Người làm: ______
+- [x] **2.4 Tạo tài khoản nhân viên**. 3 điểm · Người làm: NguyenDucManh (làm thay LeeWeed091205)
+  Mật khẩu tạm do FE tạo (12 ký tự), hiện một lần ở màn kết quả, có nút sao chép.
   Phụ thuộc 2.2. Ba bước Người → Nhân viên → Tài khoản, không có transaction; "Thử lại" đi tiếp từ bước lỗi. Có mật khẩu tạm hiện một lần.
   ```
   Làm task docs/tasks/2.4-tao-tai-khoan.md. Đọc docs/tasks/RULES.md và docs/tasks/2.0-quy-uoc-admin.md trước.
@@ -132,13 +135,13 @@ Thử app trên máy ảo: đăng nhập, mở vài màn của cả 3 vai trò.
   Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, báo cáo theo mục 6 của RULES.
   ```
 
-- [ ] **5.3 Thêm, sửa, xoá vai trò; sửa quyền hạn** (A6, A10). 1 điểm · Người làm: ______
+- [x] **5.3 Thêm, sửa, xoá vai trò; sửa quyền hạn** (A6, A10). 1 điểm · Người làm: NguyenDucManh (làm thay LeeWeed091205)
   ```
   Làm mục 5.3 trong docs/tasks/5-admin-man-moi.md (đọc phần đầu file và mục 5.3). Đọc docs/tasks/RULES.md và docs/tasks/2.0-quy-uoc-admin.md trước.
   Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, báo cáo theo mục 6 của RULES.
   ```
 
-- [ ] **5.2 Người, nhân viên, form bệnh nhân** (A2, A5, A4). 2 điểm · Người làm: ______
+- [x] **5.2 Người, nhân viên, form bệnh nhân** (A2, A5, A4). 2 điểm · Người làm: NguyenDucManh (làm thay LeeWeed091205)
   ```
   Làm mục 5.2 trong docs/tasks/5-admin-man-moi.md (đọc phần đầu file và mục 5.2). Đọc docs/tasks/RULES.md và docs/tasks/2.0-quy-uoc-admin.md trước.
   Dùng lại map trong src/admin/api/backend/accounts.ts và patients.ts, không viết lại.
