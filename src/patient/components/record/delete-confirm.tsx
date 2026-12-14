@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Modal, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, StyleSheet, View } from 'react-native';
 
 import { TrashIllustration } from '@/patient/components/illustrations/trash';
 import { BnInput } from '@/patient/components/bn-input';
@@ -40,8 +40,8 @@ function DeleteDialog({ count, visitName, onConfirm, onCancel }: Omit<DeleteConf
 
   return (
     <Modal visible transparent animationType="fade" statusBarTranslucent onRequestClose={onCancel}>
-      {/* Expo docs (keyboard-handling): Android is edge-to-edge, so set `behavior` or the field stays under the keyboard. */}
-      <KeyboardAvoidingView behavior="padding" style={styles.mask}>
+      {/* On Android the window already shrinks above the keyboard, so `padding` there would count the keyboard twice and squeeze the content. */}
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.mask}>
         <View accessibilityViewIsModal style={styles.card}>
           {step === 1 ? (
             <>

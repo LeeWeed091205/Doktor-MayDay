@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { SimilarReaction, TriggerGroup } from '@/patient/api/intake';
@@ -97,8 +97,8 @@ export default function TriggersScreen() {
         progress={0.78}
         illustration={<CapsulesIllustration size={66} />}
       />
-      {/* Expo docs (keyboard-handling): Android is edge-to-edge, so set `behavior` or the fields and button stay under the keyboard. */}
-      <KeyboardAvoidingView behavior="padding" style={styles.flex}>
+      {/* On Android the window already shrinks above the keyboard, so `padding` there would count the keyboard twice and squeeze the content. */}
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
           <View style={styles.block}>
             <RecordTag label={branch === 'A' ? 'BA CẤP 3.1' : 'BA MẠN 3.1'} tone="purple" />

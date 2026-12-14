@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useRef, useState, type ComponentRef } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { lookupHis } from '@/patient/api/intake';
@@ -60,8 +60,8 @@ export default function IdentityScreen() {
   return (
     <AuthBackground>
       <IntakeHeader step="BƯỚC 1/4 · ĐỊNH DANH" progress={0.25} illustration={<PatientCheckupIllustration size={66} />} />
-      {/* Expo docs (keyboard-handling): Android is edge-to-edge, so set `behavior` or the field and button stay under the keyboard. */}
-      <KeyboardAvoidingView behavior="padding" style={styles.flex}>
+      {/* On Android the window already shrinks above the keyboard, so `padding` there would count the keyboard twice and squeeze the content. */}
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
         {/* With the keyboard up the list is short: an error under the field would sit out of view, so the list scrolls to it. */}
         <ScrollView
           ref={scroll}
