@@ -153,5 +153,6 @@ Trên BE deploy (`http://160.191.46.107:8090`), token bệnh nhân 0912345678, `
 ```
 
 - Câu lỗi này không có trong `backend/` của repo, nên BE deploy đang chạy bản khác. Với BE local (`backend/`), API này chạy đúng.
-- Cần: deploy lại theo `backend/` hiện tại, hoặc cho biết 409 này nghĩa là gì (thiếu hồ sơ MAN, nhiều hồ sơ đang mở, hay lỗi dữ liệu).
+- Nguyên nhân (đã kiểm tra 2026-12-15): DB deploy chưa có hồ sơ MAN cho bệnh nhân này (chưa chạy seed lâm sàng). Đã tạo bằng admin: `POST /patients/2/medical-records` -> `record_id` 3, sau đó eligibility chạy đúng.
+- Cần BE: khi thiếu hồ sơ thì trả `9994 UAS7_NO_ACTIVE_RECORD` như `backend/`, không trả 409 chung chung; và seed dữ liệu demo lên DB deploy.
 - FE (trang Hôm nay, nhật ký UAS7) tạm thời: gặp 1005/409 ở API này thì bỏ qua bước kiểm tra, vẫn đọc danh sách điểm; lỗi nhật ký chỉ hiện trong ô nhật ký, không làm hỏng cả trang.
