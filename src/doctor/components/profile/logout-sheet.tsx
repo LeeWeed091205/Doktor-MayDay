@@ -1,7 +1,6 @@
-import { StyleSheet, View } from 'react-native';
+import { Modal, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { Colors } from '@/shared/constants/theme';
@@ -13,14 +12,15 @@ type LogoutSheetProps = {
 };
 
 /**
- * BS-63: bottom sheet over a dimmed screen asking the doctor to confirm signing out. The unsynced-draft warning is a
- * fixed line of the design: no draft count exists in the mock data yet (the sync phase is not built).
- * ASSUMPTION [Unverified]: the card's soft orange shadow is not drawn (a known deviation).
+ * BS-63: bottom sheet over a dimmed screen asking the doctor to confirm signing out. The design's "1 bản nháp chưa đồng bộ"
+ * warning was removed: it was a fixed line of sample data, and the app keeps no local drafts (the sync phase is not built).
+ * It is a `Modal`, so the dimmed layer also covers the tab bar, which belongs to the navigator and not to the screen.
  */
 export function LogoutSheet({ loading, onCancel, onConfirm }: LogoutSheetProps) {
   const insets = useSafeAreaInsets();
 
   return (
+    <Modal transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={onCancel}>
     <View style={styles.overlay}>
       <View accessibilityViewIsModal style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) + 18 }]}>
         <View style={styles.handle} />
@@ -28,18 +28,7 @@ export function LogoutSheet({ loading, onCancel, onConfirm }: LogoutSheetProps) 
           Đăng xuất
         </ThemedText>
         <View style={styles.divider} />
-        <ThemedText style={styles.message}>
-          Bạn muốn đăng xuất khỏi DR MAYDAY? Dữ liệu bệnh án lưu tạm trên máy sẽ bị xoá.
-        </ThemedText>
-
-        <View style={styles.warning}>
-          <View style={styles.warningIcon}>
-            <AntIcon name="SyncOutlined" size={16} color={Colors.warning} />
-          </View>
-          <ThemedText style={styles.warningText}>
-            1 bản nháp chưa đồng bộ (HS-2026-00398). Kết nối mạng để đồng bộ trước khi đăng xuất.
-          </ThemedText>
-        </View>
+        <ThemedText style={styles.message}>Bạn muốn đăng xuất khỏi DR MAYDAY?</ThemedText>
 
         <View style={styles.actions}>
           <View style={styles.action}>
@@ -58,6 +47,7 @@ export function LogoutSheet({ loading, onCancel, onConfirm }: LogoutSheetProps) 
         </View>
       </View>
     </View>
+    </Modal>
   );
 }
 

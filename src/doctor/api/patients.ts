@@ -1,4 +1,14 @@
+import {
+  isRecordClosed,
+  recordCode,
+  RECORD_TYPE_LABEL,
+  toRecordStatus,
+  toRecordType,
+  type RecordType,
+} from '@/doctor/api/medical-records';
 import { ApiError, getApiBaseUrl, request } from '@/shared/api/client';
+import * as medicalRecordsService from '@/shared/api/services/medical-records';
+import * as uas7Service from '@/shared/api/services/uas7';
 
 // ASSUMPTION: the backend has not published a contract yet. These shapes, the `/patients` and `/his` paths and the
 // rules below follow the BS-20..BS-25 design and its sample data. Replace when BE delivers OpenAPI.
@@ -10,17 +20,20 @@ export type PatientSummary = {
   /** Hospital patient ID, e.g. "BN-000123". */
   code: string;
   name: string;
-  gender: PatientGender;
-  /** ISO 8601 date (yyyy-mm-dd). */
-  birthDate: string;
-  /** Already masked by the server, e.g. "0912 ••• 456". */
-  phoneMasked: string;
-  /** ISO 8601 date-time. */
-  createdAt: string;
+  /** Not sent by the backend to a doctor (BE-3): the screens leave it out. */
+  gender?: PatientGender;
+  /** ISO 8601 date (yyyy-mm-dd). Not sent by the backend to a doctor (BE-3). */
+  birthDate?: string;
+  /** Already masked by the server, e.g. "0912 ••• 456". Not sent by the backend to a doctor (BE-3). */
+  phoneMasked?: string;
+  /** ISO 8601 date-time. Not sent by the backend to a doctor (BE-3). */
+  createdAt?: string;
 };
 
 export type PatientHistoryItem = {
   recordId: string;
+  /** What the timeline shows instead of `recordId` when the id is not what the doctor reads ("HS-3" for record 3). */
+  code?: string;
   /** ISO 8601 date. */
   date: string;
   status: 'in_progress' | 'completed';
@@ -394,6 +407,67 @@ export async function searchPatients(query: string, mode: PatientSearchMode): Pr
   return { source: 'http', items };
 }
 
+/**
+ * BS-23 from the backend. A doctor has no patient profile (BE-3: `/admin/persons` and `/admin/patients` are admin only), so
+ * the patient is put together from what a doctor can read: the patient's records, the history of their exams and the UAS7
+ * scores. The gender, birth date, phone number and insurance are not sent, so they are left out and the screen hides them.
+ * Throws an `ApiError` with status 404 when the patient has no record at all (the name comes from a record).
+ */
+async function getPatientFromBackend(id: string): Promise<Patient> {
+  const patientId = id;
+  const [records, exams, scores] = await Promise.all([
+    medicalRecordsService.listMedicalRecords({ query: { patient_id: patientId, page: 1, size: 100 } }),
+    medicalRecordsService.getPatientRecordHistory({ params: { patient_id: patientId } }),
+    uas7Service.getUas7ScoresByPatient({ params: { patient_id: patientId } }).catch(() => []),
+  ]);
+
+  const list = records.content ?? [];
+  if (list.length === 0) {
+    throw new ApiError('Không tìm thấy bệnh nhân.', 404);
+  }
+
+  const history: PatientHistoryItem[] = list.map((record) => {
+    const recordId = String(record.record_id ?? '');
+    const visits = (exams ?? [])
+      .filter((exam) => String(exam.record_id) === recordId)
+      .sort((a, b) => String(b.exam_date ?? '').localeCompare(String(a.exam_date ?? '')));
+    const type = toRecordType(record.record_type);
+    const status = toRecordStatus(record.status);
+    return {
+      recordId,
+      code: recordCode(recordId),
+      date: visits[0]?.exam_date ?? record.first_examination_at ?? '',
+      status: status === 'completed' || status === 'cancelled' ? 'completed' : 'in_progress',
+      summary: [
+        type ? RECORD_TYPE_LABEL[type] : '',
+        record.referral_diagnosis || record.initial_clinic_diagnosis || '',
+        visits.length > 0 ? `Tái khám lần ${visits.length}` : '',
+      ]
+        .filter(Boolean)
+        .join(' · '),
+      doctor: visits[0]?.doctor?.doctor_name ? `BS. ${visits[0].doctor.doctor_name}` : '',
+    };
+  });
+  history.sort((a, b) => b.date.localeCompare(a.date));
+
+  const open = list.find((record) => !isRecordClosed(toRecordStatus(record.status))) ?? list[0];
+  const types = [...new Set(list.map((record) => toRecordType(record.record_type)))].filter(
+    (type): type is RecordType => type !== null,
+  );
+  const latestScore = [...(scores ?? [])].sort((a, b) => String(b.score_date ?? '').localeCompare(String(a.score_date ?? '')))[0];
+
+  return {
+    id,
+    code: `BN-${id.padStart(6, '0')}`,
+    name: list[0].full_name ?? '',
+    diseases: types.map((type) => RECORD_TYPE_LABEL[type]),
+    recordCount: records.totalElements ?? list.length,
+    latestUas7: latestScore?.total_score ?? undefined,
+    diseaseWeeks: open.onset_duration_weeks ?? undefined,
+    history,
+  };
+}
+
 /** One patient for BS-23..BS-25. Throws an `ApiError` with status 404 when the patient does not exist. */
 export async function getPatient(id: string): Promise<Patient> {
   if (!getApiBaseUrl()) {
@@ -405,7 +479,7 @@ export async function getPatient(id: string): Promise<Patient> {
     return { ...patient };
   }
 
-  return request<Patient>(`/patients/${encodeURIComponent(id)}`);
+  return getPatientFromBackend(id);
 }
 
 /**

@@ -4,6 +4,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'reac
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { acknowledgeNotification, getNotification, type NotificationDetail } from '@/doctor/api/notifications';
+import { Routes } from '@/routes';
 import { resetNotice } from '@/shared/auth/reset-error';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { AuthNoticeCard } from '@/shared/components/auth/auth-notice-card';
@@ -113,7 +114,7 @@ export default function NotificationDetailScreen() {
       <AlertActionBar
         acknowledging={acknowledging}
         onAcknowledge={handleAcknowledge}
-        onOpenRecord={recordId ? () => router.push({ pathname: '/record/[id]', params: { id: recordId } }) : undefined}
+        onOpenRecord={recordId ? () => router.push(Routes.doctor.medicalRecord(recordId)) : undefined}
       />
     </AuthBackground>
   );

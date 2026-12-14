@@ -1,6 +1,6 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import {
   deleteMedicalRecord,
@@ -20,9 +20,10 @@ import { ExamsTab } from '@/doctor/components/medical-record/tabs/exams-tab';
 import { FilesTab } from '@/doctor/components/medical-record/tabs/files-tab';
 import { HomeTab } from '@/doctor/components/medical-record/tabs/home-tab';
 import { OverviewTab } from '@/doctor/components/medical-record/tabs/overview-tab';
-import { PatientHeader } from '@/doctor/components/patients/patient-header';
+import { PatientHeader, patientHeaderStyles } from '@/doctor/components/patients/patient-header';
 import { Routes } from '@/routes';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { Colors } from '@/shared/constants/theme';
 
 type LoadState =
@@ -80,7 +81,22 @@ export default function MedicalRecordScreen() {
 
   return (
     <AuthBackground>
-      <PatientHeader title={record?.patientName || name || 'Hồ sơ bệnh án'} subtitle={subtitle} />
+      <PatientHeader
+        title={record?.patientName || name || 'Hồ sơ bệnh án'}
+        subtitle={subtitle}
+        right={
+          record ? (
+            // BS-23: the patient's profile with all of their records.
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Xem hồ sơ bệnh nhân"
+              onPress={() => router.push(Routes.doctor.patient(record.patientId))}
+              style={patientHeaderStyles.iconSlot}>
+              <AntIcon name="UserOutlined" size={22} color={Colors.text} />
+            </Pressable>
+          ) : undefined
+        }
+      />
       {record ? (
         <>
           <View style={styles.tags}>

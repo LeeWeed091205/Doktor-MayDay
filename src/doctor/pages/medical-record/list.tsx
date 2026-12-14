@@ -14,8 +14,10 @@ import {
   type MedicalRecordSummary,
 } from '@/doctor/api/medical-records';
 import { LoadError } from '@/doctor/components/medical-record/load-error';
-import { RecordRow } from '@/doctor/components/medical-record/record-row';
+import { RecordStatusTag, RecordTypeTag } from '@/doctor/components/medical-record/record-tags';
+import { NotFoundState } from '@/doctor/components/patients/not-found-state';
 import { initials, searchKey } from '@/doctor/components/worklist/format';
+import { RecordCard } from '@/doctor/components/worklist/record-card';
 import { WorklistHeader, WorklistSearch } from '@/doctor/components/worklist/worklist-header';
 import { WorklistSummary } from '@/doctor/components/worklist/worklist-summary';
 import { Routes } from '@/routes';
@@ -271,13 +273,45 @@ export function MedicalRecordListScreen() {
       <FlatList
         data={visible}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <RecordRow record={item} onPress={() => openRecord(item)} />}
+        renderItem={({ item }) => (
+          // The original card of the worklist (BS-10), with the type and the status of the backend record as its tags.
+          <RecordCard
+            item={{
+              id: item.id,
+              patientName: item.patientName || 'Bệnh nhân chưa có tên',
+              recordId: recordCode(item.id),
+              status: 'in_progress',
+              createdAt: '',
+            }}
+            now={new Date()}
+            tags={
+              <>
+                <RecordTypeTag type={item.type} />
+                <RecordStatusTag status={item.status} />
+              </>
+            }
+            footerEnd={`Mã BN ${item.patientId}`}
+            onPress={() => openRecord(item)}
+          />
+        )}
         ItemSeparatorComponent={Separator}
         ListHeaderComponent={header}
         ListEmptyComponent={
-          <ThemedText themeColor="inkSecondary" style={styles.empty}>
-            {empty}
-          </ThemedText>
+          needle && state.items.length > 0 ? (
+            // A search that matches nothing: the microscope of BS-21, as on the patient search.
+            <View>
+              <NotFoundState query={query.trim()} mode="name" />
+              {state.hasMore ? (
+                <ThemedText themeColor="inkSecondary" style={styles.empty}>
+                  Chỉ tìm trong các hồ sơ đã tải. Kéo xuống để tải thêm.
+                </ThemedText>
+              ) : null}
+            </View>
+          ) : (
+            <ThemedText themeColor="inkSecondary" style={styles.empty}>
+              {empty}
+            </ThemedText>
+          )
         }
         ListFooterComponent={footer}
         onEndReached={() => loadMore()}
