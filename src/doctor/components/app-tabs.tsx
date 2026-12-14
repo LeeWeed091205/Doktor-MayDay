@@ -1,36 +1,18 @@
 import { Tabs, type BottomTabBarProps } from 'expo-router/js-tabs';
-import { useEffect, useState } from 'react';
 
-import { listNotifications } from '@/doctor/api/notifications';
 import { TabBar, type TabConfig } from '@/shared/components/tab-bar';
 
-// Tab names match the route files in src/app/(tabs)/. Icons follow the design's tab bar: Home and Bell turn solid when
-// selected, Team and User stay outlined; the selected item changes colour and weight only (no pill behind it).
+// Tab names match the route files in src/app/(doctor)/(tabs)/. The tabs follow window_navigation_new.html (D1): Hồ sơ (the list of
+// medical records is the home tab), Thông báo and Tài khoản. There is no "Việc cần làm" worklist in that design, and its
+// notification API is still "wip", so the Thông báo page is mock for now. The "patients" route stays reachable but has no tab.
 const TABS: Record<string, TabConfig> = {
-  index: { label: 'Việc cần làm', idle: 'HomeOutlined', active: 'HomeFilled' },
-  patients: { label: 'Bệnh nhân', idle: 'TeamOutlined', active: 'TeamOutlined' },
+  index: { label: 'Hồ sơ', idle: 'FileTextOutlined', active: 'FileTextOutlined' },
   notifications: { label: 'Thông báo', idle: 'BellOutlined', active: 'BellFilled' },
-  profile: { label: 'Cá nhân', idle: 'UserOutlined', active: 'UserOutlined' },
+  profile: { label: 'Tài khoản', idle: 'UserOutlined', active: 'UserOutlined' },
 };
 
-/** Unread count for the badge on the bell. Re-read whenever the selected tab changes; a failed read shows no badge. */
-function useUnreadCount(refreshKey: number) {
-  const [count, setCount] = useState(0);
-  useEffect(() => {
-    let active = true;
-    listNotifications()
-      .then((result) => active && setCount(result.items.filter((item) => item.unread).length))
-      .catch(() => active && setCount(0));
-    return () => {
-      active = false;
-    };
-  }, [refreshKey]);
-  return count;
-}
-
 function DoctorTabBar(props: BottomTabBarProps) {
-  const unread = useUnreadCount(props.state.index);
-  return <TabBar {...props} tabs={TABS} badges={{ notifications: unread }} />;
+  return <TabBar {...props} tabs={TABS} />;
 }
 
 export default function AppTabs() {
@@ -38,7 +20,6 @@ export default function AppTabs() {
   return (
     <Tabs screenOptions={{ headerShown: false }} tabBar={(props) => <DoctorTabBar {...props} />}>
       <Tabs.Screen name="index" />
-      <Tabs.Screen name="patients" />
       <Tabs.Screen name="notifications" />
       <Tabs.Screen name="profile" />
     </Tabs>

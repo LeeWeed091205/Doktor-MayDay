@@ -22,16 +22,7 @@ export type AdminProfile = {
 };
 
 function profileData(): AdminProfile {
-  return {
-    name: 'Trần Thu Hà',
-    roleLabel: 'Quản trị hệ thống · Phòng CNTT',
-    username: 'tran.thu.ha',
-    unit: 'Phòng CNTT',
-    grantedBy: 'Giám đốc CNTT',
-    deviceCount: 3,
-    twoFactorMethod: 'Ứng dụng xác thực',
-    actionsToday: 42,
-  };
+  return { name: 'Trần Thu Hà', roleLabel: 'Quản trị hệ thống', username: 'tran.thu.ha', unit: '' };
 }
 
 /**
@@ -51,11 +42,7 @@ export async function getAdminProfile(): Promise<AdminProfile> {
   };
 }
 
-// --- AD-04 "Phiên & thiết bị" and AD-05 "Bảo mật & 2FA" -------------------------------------------------------------------
-// ASSUMPTION [Inference]: the design file lists these two screens in its index but no cell draws them, so the data below is
-// invented to fit the AD-70 hints ("3 thiết bị", "Ứng dụng xác thực"). Both screens are read-only: the design shows no sign-out
-// or reset action. Needs designer sign-off.
-
+// Kept for the devices and security screens, which are not in the tabs: the backend has no API for them (BE-9).
 export type AdminDevice = {
   id: string;
   name: string;

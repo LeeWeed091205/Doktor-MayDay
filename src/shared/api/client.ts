@@ -1,3 +1,4 @@
+import { API_PREFIX, getRealApiBaseUrl } from '@/shared/api/config';
 import type { LoginResponse } from '@/shared/api/generated/schema';
 import { getCurrentSession, replaceTokens } from '@/shared/auth/session';
 
@@ -7,6 +8,11 @@ import { getCurrentSession, replaceTokens } from '@/shared/auth/session';
  * Expo only inlines a static `process.env.EXPO_PUBLIC_*` property access (no destructuring, no `process.env[...]`).
  */
 export function getApiBaseUrl(): string | undefined {
+  // `EXPO_PUBLIC_API_TARGET=local|vps` (see config.ts) wins over `EXPO_PUBLIC_API_URL` when it is set.
+  const target = getRealApiBaseUrl();
+  if (target) {
+    return `${target}${API_PREFIX}`;
+  }
   const url = process.env.EXPO_PUBLIC_API_URL?.trim();
   return url ? url.replace(/\/+$/, '') : undefined;
 }

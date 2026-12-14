@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Dimensions, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { adminLogin } from '@/admin/api/auth';
@@ -17,13 +17,19 @@ import { Button } from '@/shared/components/ui/button';
 import { MedicalRecordIllustration } from '@/shared/components/worklist/illustrations/medical-record';
 import { Colors, FontFamily } from '@/shared/constants/theme';
 
-// The figure is not drawn while the keyboard is up, so the sheet gets the room (same rule as the doctor sign-in).
+// The figure is not drawn while the keyboard is up, so the sheet gets the room (same rule as the doctor sign-in). A keyboard
+// counts as "up" only when it takes real room (over a fifth of the screen): with a hardware keyboard Android still sends the
+// show event, with a tiny or zero height, and hiding the figure then would leave the head empty although nothing covers it.
+const KEYBOARD_MIN_SCREEN_FRACTION = 0.2;
+
 function useKeyboardVisible() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     const ios = Platform.OS === 'ios';
-    const show = Keyboard.addListener(ios ? 'keyboardWillShow' : 'keyboardDidShow', () => setVisible(true));
+    const show = Keyboard.addListener(ios ? 'keyboardWillShow' : 'keyboardDidShow', (event) =>
+      setVisible(event.endCoordinates.height > Dimensions.get('window').height * KEYBOARD_MIN_SCREEN_FRACTION),
+    );
     const hide = Keyboard.addListener(ios ? 'keyboardWillHide' : 'keyboardDidHide', () => setVisible(false));
     return () => {
       show.remove();
@@ -96,16 +102,22 @@ export default function AdminLoginScreen() {
 
   return (
     // Expo docs (keyboard-handling): Android is edge-to-edge, so set `behavior` or the fields and button stay under the keyboard.
-    <KeyboardAvoidingView behavior="padding" style={styles.root}>
-      <View pointerEvents="none" style={styles.bigCircle} />
+    // `enabled` follows the same "a real keyboard is up" rule: with a hardware keyboard the padding would otherwise add a strip of
+    // the coral background under the sheet.
+    <KeyboardAvoidingView behavior="padding" enabled={keyboardVisible} style={styles.root}>
+      {/* While the keyboard is up the figure is hidden, so the big purple circle and the floating art go with it: left behind,
+          they would be an empty purple blob (and the art would float over nothing). */}
+      {keyboardVisible ? null : <View pointerEvents="none" style={styles.bigCircle} />}
       <View pointerEvents="none" style={styles.softCircle} />
       <View pointerEvents="none" style={styles.ring} />
       <View pointerEvents="none" style={styles.recordArt}>
         <MedicalRecordIllustration size={64} />
       </View>
-      <View pointerEvents="none" style={styles.microscopeArt}>
-        <MicroscopeIllustration size={60} />
-      </View>
+      {keyboardVisible ? null : (
+        <View pointerEvents="none" style={styles.microscopeArt}>
+          <MicroscopeIllustration size={60} />
+        </View>
+      )}
 
       <Pressable accessible={false} onPress={Keyboard.dismiss} style={styles.top}>
         <View style={[styles.head, { paddingTop: insets.top + 12 }]}>

@@ -1,10 +1,9 @@
 import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 
 import {
   FAMILY_HISTORY_LABEL,
   isRecordClosed,
-  RECORD_STATUSES,
   RECORD_STATUS_LABEL,
   RECORD_TYPE_LABEL,
   TREATMENT_OUTCOME_LABEL,
@@ -17,7 +16,6 @@ import { GeneralForm } from '@/doctor/components/medical-record/general-form';
 import { ApiError } from '@/shared/api/client';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
-import { FilterChip } from '@/shared/components/ui/filter-chip';
 import { Colors, Radius } from '@/shared/constants/theme';
 
 type OverviewTabProps = {
@@ -40,11 +38,15 @@ export function OverviewTab({ record, onSaveGeneral, onChangeStatus, onDelete }:
   const [busy, setBusy] = useState(false);
   const closed = isRecordClosed(record.status);
 
-  async function saveGeneral(change: GeneralInfoChange) {
+  /** Saves the general fields, then the status when the doctor picked another one (a separate call on the backend). */
+  async function saveGeneral(change: GeneralInfoChange, status?: RecordStatus) {
     setSaving(true);
     setSaveError(undefined);
     try {
       await onSaveGeneral(change);
+      if (status) {
+        await onChangeStatus(status);
+      }
       setEditing(false);
     } catch (error) {
       setSaveError(messageOf(error));
@@ -64,21 +66,20 @@ export function OverviewTab({ record, onSaveGeneral, onChangeStatus, onDelete }:
     }
   }
 
-  function pickStatus(status: RecordStatus) {
-    if (status === record.status || busy) return;
-    if (isRecordClosed(status)) {
+  function requestSave(change: GeneralInfoChange, status?: RecordStatus) {
+    if (status && isRecordClosed(status)) {
       // Completed and cancelled are final: the screens never move a record out of them.
       Alert.alert(
         `Chuyển sang "${RECORD_STATUS_LABEL[status]}"?`,
         'Sau bước này hồ sơ chỉ còn xem, không sửa được nữa.',
         [
           { text: 'Huỷ', style: 'cancel' },
-          { text: 'Đồng ý', onPress: () => void run(() => onChangeStatus(status), 'Không đổi được trạng thái') },
+          { text: 'Đồng ý', onPress: () => void saveGeneral(change, status) },
         ],
       );
       return;
     }
-    void run(() => onChangeStatus(status), 'Không đổi được trạng thái');
+    void saveGeneral(change, status);
   }
 
   function confirmDelete() {
@@ -127,7 +128,7 @@ export function OverviewTab({ record, onSaveGeneral, onChangeStatus, onDelete }:
           record={record}
           saving={saving}
           saveError={saveError}
-          onSave={(change) => void saveGeneral(change)}
+          onSave={requestSave}
           onCancel={() => {
             setEditing(false);
             setSaveError(undefined);
@@ -148,26 +149,11 @@ export function OverviewTab({ record, onSaveGeneral, onChangeStatus, onDelete }:
         </View>
       )}
 
-      <ThemedText accessibilityRole="header" style={styles.sectionTitle}>
-        Trạng thái
-      </ThemedText>
       {closed ? (
         <ThemedText themeColor="inkSecondary" style={styles.note}>
           Hồ sơ đã {record.status === 'completed' ? 'hoàn tất' : 'huỷ'}: chỉ còn xem.
         </ThemedText>
-      ) : (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-          {RECORD_STATUSES.map((status) => (
-            <FilterChip
-              key={status}
-              label={RECORD_STATUS_LABEL[status]}
-              selected={record.status === status}
-              disabled={busy}
-              onPress={() => pickStatus(status)}
-            />
-          ))}
-        </ScrollView>
-      )}
+      ) : null}
 
       {!closed ? (
         <View style={styles.delete}>

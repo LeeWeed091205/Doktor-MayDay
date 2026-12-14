@@ -21,16 +21,13 @@ export default function AppTabs() {
       <TabList asChild>
         <CustomTabList>
           <TabTrigger name="index" href="/" asChild>
-            <TabButton>Việc cần làm</TabButton>
-          </TabTrigger>
-          <TabTrigger name="patients" href="/patients" asChild>
-            <TabButton>Bệnh nhân</TabButton>
+            <TabButton>Hồ sơ</TabButton>
           </TabTrigger>
           <TabTrigger name="notifications" href="/notifications" asChild>
             <TabButton>Thông báo</TabButton>
           </TabTrigger>
           <TabTrigger name="profile" href="/profile" asChild>
-            <TabButton>Cá nhân</TabButton>
+            <TabButton>Tài khoản</TabButton>
           </TabTrigger>
         </CustomTabList>
       </TabList>

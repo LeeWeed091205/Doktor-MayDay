@@ -117,30 +117,6 @@ export default function AdminAccountDetailScreen() {
               {lastAction ? <OperationStatus operation={operations[lastAction]} detail={statusDetail[lastAction]} /> : null}
 
               <View>
-                <AccountActionRow
-                  icon="KeyOutlined"
-                  title="Đặt lại mật khẩu"
-                  subtitle="Gửi OTP tới bác sĩ"
-                  disabled={busy}
-                  onPress={() => {
-                    setRequireTwoFactor(true);
-                    setSheet('reset');
-                  }}
-                />
-                <AccountActionRow
-                  icon="SafetyCertificateOutlined"
-                  title="Bắt buộc bật lại 2FA"
-                  subtitle="Lần đăng nhập sau"
-                  disabled={busy}
-                  onPress={() => setSheet('twofa')}
-                />
-                <AccountActionRow
-                  icon="HistoryOutlined"
-                  title="Nhật ký hoạt động"
-                  subtitle={`${data.activityCount30d} sự kiện 30 ngày`}
-                  // ASSUMPTION [Inference]: the log screen (admin-core-04) takes no filter by person yet, so it opens unfiltered.
-                  onPress={() => router.push('/admin/logs' as Href)}
-                />
                 {/* ASSUMPTION: the SPEC has no "unlock" action, so a locked account has its lock row turned off. */}
                 <AccountActionRow
                   icon="LockOutlined"
@@ -158,19 +134,6 @@ export default function AdminAccountDetailScreen() {
 
       {/* AD-24. The line under the design, "Mọi thao tác nhạy cảm bắt buộc lý do; lưu actor, thời điểm, IP, thiết bị.", sits outside
           the phone frame: it is a designer remark, so it is not drawn. */}
-      <AdminReasonSheet
-        visible={sheet === 'reset'}
-        illustration={<ResetPasswordIllustration size={170} />}
-        title={`Đặt lại mật khẩu cho ${name}?`}
-        message="Mật khẩu hiện tại hết hiệu lực ngay. Bác sĩ nhận OTP qua SMS để đặt mật khẩu mới."
-        extra={<TwoFactorToggle checked={requireTwoFactor} onChange={setRequireTwoFactor} />}
-        reasonPlaceholder="Bác sĩ báo mất điện thoại cá nhân"
-        confirmLabel="Đặt lại và gửi OTP"
-        cancelLabel="Huỷ"
-        onConfirm={(reason) => void confirm('reset', reason)}
-        onCancel={() => setSheet(null)}
-      />
-
       {/* Needs designer sign-off: the SPEC only says "Cần lý do · xác nhận 2 lần"; all the words of this sheet are the agent's. */}
       <AdminReasonSheet
         visible={sheet === 'lock'}
@@ -183,15 +146,6 @@ export default function AdminAccountDetailScreen() {
           confirmLabel: 'Khoá tài khoản',
         }}
         onConfirm={(reason) => void confirm('lock', reason)}
-        onCancel={() => setSheet(null)}
-      />
-
-      {/* Needs designer sign-off: AD-21 draws no sheet for this row; the words are the agent's. */}
-      <AdminReasonSheet
-        visible={sheet === 'twofa'}
-        title={`Bắt buộc bật lại 2FA cho ${name}?`}
-        confirmLabel="Xác nhận"
-        onConfirm={(reason) => void confirm('twofa', reason)}
         onCancel={() => setSheet(null)}
       />
     </AuthBackground>
