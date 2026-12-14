@@ -4,7 +4,16 @@ import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { getDiaryWeek, getTodayOverview, type DiaryWeek, type TodayOverview } from '@/patient/api/home';
+import {
+  getDiaryWeek,
+  getLatestScreening,
+  getTodayOverview,
+  isNoChronicRecordError,
+  NO_CHRONIC_RECORD_MESSAGE,
+  type DiaryWeek,
+  type LatestScreening,
+  type TodayOverview,
+} from '@/patient/api/home';
 import { getRecordBranch } from '@/patient/api/record';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { AntIcon } from '@/shared/components/icons/ant-icon';
@@ -16,7 +25,6 @@ import { Button } from '@/shared/components/ui/button';
 import { MedicalRecordIllustration } from '@/shared/components/worklist/illustrations/medical-record';
 import { Colors, FontFamily } from '@/shared/constants/theme';
 import { getCurrentSession } from '@/shared/auth/session';
-import { DAY_KEYS } from '@/patient/logic/uas7';
 
 /** "Chào buổi sáng / trưa / chiều / tối" by the hour of the phone's clock. */
 function greeting(now: Date): string {
@@ -48,14 +56,27 @@ export default function TodayScreen() {
   const name = getCurrentSession()?.patientName ?? '';
   const [week, setWeek] = useState<DiaryWeek | null>(null);
   const [overview, setOverview] = useState<TodayOverview | null>(null);
+  const [screening, setScreening] = useState<LatestScreening | null>(null);
   const [failed, setFailed] = useState(false);
+  /** No chronic (MAN) record yet: the diary card gives way to a note, the rest of the tab still shows. */
+  const [noRecord, setNoRecord] = useState(false);
 
   const load = useCallback(() => {
     setFailed(false);
-    Promise.all([getDiaryWeek(), getTodayOverview()])
-      .then(([nextWeek, nextOverview]) => {
+    const diary = getDiaryWeek().catch((error: unknown) => {
+      if (isNoChronicRecordError(error)) {
+        return null;
+      }
+      throw error;
+    });
+    // The warning is extra: when its read fails the rest of the tab still shows, just without it.
+    const latestScreening = getLatestScreening().catch(() => null);
+    Promise.all([diary, getTodayOverview(), latestScreening])
+      .then(([nextWeek, nextOverview, nextScreening]) => {
         setWeek(nextWeek);
+        setNoRecord(nextWeek === null);
         setOverview(nextOverview);
+        setScreening(nextScreening);
       })
       .catch(() => setFailed(true));
   }, []);
@@ -68,7 +89,7 @@ export default function TodayScreen() {
     router.push(branch ? { pathname: '/record/map', params: { branch } } : '/intake/identity');
   }
 
-  const todayKeyDone = week ? week.entries[DAY_KEYS[week.todayIndex]] !== undefined : false;
+  const todayKeyDone = week?.scoredToday ?? false;
 
   return (
     <AuthBackground>
@@ -104,6 +125,37 @@ export default function TodayScreen() {
           </View>
         ) : null}
 
+        {screening?.atRisk ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Cảnh báo nguy cơ phản vệ, mở màn cấp cứu"
+            onPress={() => router.push('/emergency')}
+            style={({ pressed }) => [styles.alert, pressed && styles.pressed]}>
+            <View style={styles.alertIcon}>
+              <AntIcon name="ExclamationCircleFilled" size={20} color={Colors.error} />
+            </View>
+            <View style={styles.alertBody}>
+              <ThemedText style={styles.failedTitle}>Lần sàng lọc gần nhất có nguy cơ phản vệ</ThemedText>
+              <ThemedText themeColor="textSecondary" style={styles.failedText}>
+                {screening.dateLabel ? `Ngày ${screening.dateLabel}. ` : ''}
+                {screening.emergencyPhone
+                  ? `Nếu khó thở, sưng môi hoặc họng, gọi ngay ${screening.emergencyPhone}.`
+                  : 'Nếu khó thở, sưng môi hoặc họng, gọi cấp cứu ngay.'}
+              </ThemedText>
+            </View>
+            <AntIcon name="RightOutlined" size={14} color={Colors.error} />
+          </Pressable>
+        ) : null}
+
+        {noRecord ? (
+          <View style={styles.failed}>
+            <ThemedText style={styles.failedTitle}>Nhật ký UAS7</ThemedText>
+            <ThemedText themeColor="textSecondary" style={styles.failedText}>
+              {NO_CHRONIC_RECORD_MESSAGE}
+            </ThemedText>
+          </View>
+        ) : null}
+
         {week ? (
           <View style={styles.hero}>
             <View pointerEvents="none" style={styles.heroClip}>
@@ -135,7 +187,7 @@ export default function TodayScreen() {
           </View>
         ) : null}
 
-        {week && overview ? (
+        {overview && (week || noRecord) ? (
           <View style={styles.todos}>
             <ThemedText accessibilityRole="header" style={styles.todosTitle}>
               Việc cần làm
@@ -232,6 +284,28 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.errorBorder,
     backgroundColor: Colors.errorSoft,
+  },
+  alert: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 16,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: Colors.errorBorder,
+    backgroundColor: Colors.errorSoft,
+  },
+  alertIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.background,
+  },
+  alertBody: {
+    flex: 1,
+    gap: 2,
   },
   failedTitle: {
     fontSize: 15,

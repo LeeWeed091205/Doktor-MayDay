@@ -16,8 +16,9 @@ import { Checkbox } from '@/shared/components/ui/checkbox';
 import { Colors, FontFamily } from '@/shared/constants/theme';
 
 export type LoginFailure =
-  | { kind: 'invalid_credentials'; attemptsLeft: number }
+  | { kind: 'invalid_credentials'; attemptsLeft?: number }
   | { kind: 'locked' }
+  | { kind: 'wrong_role' }
   | { kind: 'offline' }
   | { kind: 'unknown' };
 
@@ -29,8 +30,17 @@ function noticeFor(failure: LoginFailure): { title: string; message?: string } |
   switch (failure.kind) {
     case 'invalid_credentials':
       return {
-        title: 'Email hoặc mật khẩu chưa đúng',
-        message: `Bạn còn ${failure.attemptsLeft} lần thử trước khi tài khoản bị khoá tạm thời 15 phút.`,
+        title: 'Tên đăng nhập hoặc mật khẩu chưa đúng',
+        // The backend has no attempt counter, so the count is shown only when the mock gives one.
+        message:
+          failure.attemptsLeft === undefined
+            ? 'Kiểm tra lại rồi thử lần nữa.'
+            : `Bạn còn ${failure.attemptsLeft} lần thử trước khi tài khoản bị khoá tạm thời 15 phút.`,
+      };
+    case 'wrong_role':
+      return {
+        title: 'Tài khoản này không phải tài khoản bác sĩ',
+        message: 'Bệnh nhân đăng nhập ở tab Bệnh nhân.',
       };
     case 'locked':
       return {
@@ -112,9 +122,9 @@ export function LoginErrorLayout({
             placeholder="Email hoặc mã nhân viên"
             value={email}
             onChangeText={onChangeEmail}
-            keyboardType="email-address"
+            keyboardType="default"
             autoCapitalize="none"
-            autoComplete="email"
+            autoComplete="username"
             autoCorrect={false}
           />
           <View style={styles.passwordBlock}>

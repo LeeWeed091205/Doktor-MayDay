@@ -34,7 +34,8 @@ function LiveDevContent() {
     try {
       const data = await apiRequest<LoginData>('/auth/login', {
         method: 'POST',
-        body: JSON.stringify({ login_identifier: identifier, password }),
+        body: { login_identifier: identifier, password },
+        anonymous: true,
       });
       const name = data.user?.full_name ?? '';
       await saveSession(

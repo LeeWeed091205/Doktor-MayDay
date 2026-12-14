@@ -1,9 +1,9 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { getResetChannels, sendResetCode, verifyResetCode, type ResetChannelId } from '@/doctor/api/auth';
+import { getResetDestination, getResetPhone, sendResetCode, verifyResetCode } from '@/doctor/api/auth';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { AuthHeader } from '@/shared/components/auth/auth-header';
 import { AuthNoticeCard } from '@/shared/components/auth/auth-notice-card';
@@ -21,9 +21,7 @@ const CODE_LENGTH = 6;
 export default function VerifyCodeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { channel } = useLocalSearchParams<{ channel?: string }>();
-  const channelId: ResetChannelId = channel === 'email' ? 'email' : 'sms';
-  const masked = getResetChannels().find((item) => item.id === channelId)?.masked ?? '';
+  const masked = getResetDestination();
 
   const [code, setCode] = useState('');
   const [loading, setLoading] = useState(false);
@@ -50,7 +48,7 @@ export default function VerifyCodeScreen() {
     setResending(true);
     setNotice(null);
     try {
-      await sendResetCode(channelId);
+      await sendResetCode(getResetPhone());
       setCode('');
       setFailed(false);
       restart();

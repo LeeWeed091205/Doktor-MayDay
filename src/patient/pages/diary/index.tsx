@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { getDiaryWeek, type DiaryWeek } from '@/patient/api/home';
+import { getDiaryWeek, isNoChronicRecordError, NO_CHRONIC_RECORD_MESSAGE, type DiaryWeek } from '@/patient/api/home';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { DayStrip } from '@/patient/components/day-strip';
@@ -19,12 +19,23 @@ export default function DiaryScreen() {
   const insets = useSafeAreaInsets();
   const [week, setWeek] = useState<DiaryWeek | null>(null);
   const [failed, setFailed] = useState(false);
+  const [noRecord, setNoRecord] = useState(false);
 
   const load = useCallback(() => {
     setFailed(false);
     getDiaryWeek()
-      .then(setWeek)
-      .catch(() => setFailed(true));
+      .then((loaded) => {
+        setNoRecord(false);
+        setWeek(loaded);
+      })
+      .catch((error: unknown) => {
+        if (isNoChronicRecordError(error)) {
+          setWeek(null);
+          setNoRecord(true);
+        } else {
+          setFailed(true);
+        }
+      });
   }, []);
 
   // Read again when the screen comes back into view, so a day saved on BN-61 shows here at once.
@@ -49,6 +60,11 @@ export default function DiaryScreen() {
             <Button shape="pill" variant="secondary" label="Thử lại" onPress={load} />
           </View>
         ) : null}
+        {noRecord ? (
+          <View style={styles.failed}>
+            <ThemedText style={styles.failedTitle}>{NO_CHRONIC_RECORD_MESSAGE}</ThemedText>
+          </View>
+        ) : null}
         {week ? (
           <>
             <ScoreRing score={week.score} weekLabel={week.weekLabel} level={week.levelLabel} sentToDoctor={week.sentToDoctor} />
@@ -56,7 +72,11 @@ export default function DiaryScreen() {
               <ThemedText accessibilityRole="header" style={styles.sectionTitle}>
                 Tuần này
               </ThemedText>
-              <DayStrip entries={week.entries} todayIndex={week.todayIndex} />
+              <DayStrip
+                entries={week.entries}
+                todayIndex={week.todayIndex}
+                onSelectDay={(day) => router.push({ pathname: '/diary/day', params: { day } })}
+              />
             </View>
             {missedKey ? (
               <View style={styles.notice}>
@@ -95,6 +115,14 @@ export default function DiaryScreen() {
                   </ThemedText>
                 </View>
               ))}
+              <Pressable
+                accessibilityRole="link"
+                onPress={() => router.push('/diary/history')}
+                style={({ pressed }) => [styles.historyLink, pressed && styles.pressed]}>
+                <ThemedText themeColor="primary" style={styles.historyLinkText}>
+                  Xem lịch sử và chu kỳ UAS7
+                </ThemedText>
+              </Pressable>
             </View>
           </>
         ) : null}
@@ -204,6 +232,15 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.85,
+  },
+  historyLink: {
+    minHeight: 44,
+    justifyContent: 'center',
+  },
+  historyLinkText: {
+    fontSize: 14,
+    lineHeight: 22,
+    fontWeight: 600,
   },
   previousTitle: {
     marginBottom: 4,

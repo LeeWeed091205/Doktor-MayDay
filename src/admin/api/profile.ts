@@ -1,26 +1,43 @@
 import { adminRequest } from '@/admin/api/scenario';
-import { isRealApiEnabled } from '@/shared/api/http';
-import { getPersonProfile } from '@/shared/api/profile';
+import { getApiBaseUrl } from '@/shared/api/client';
+import { getCurrentSession } from '@/shared/auth/session';
+import { getStaffProfile } from '@/shared/auth/staff-profile';
 
-// The backend is the source of truth (CLAUDE.md): it only knows the name and the phone number of an account, so that is all
-// AD-70 shows. The unit, who granted the account, devices, 2FA and the action count were removed because it has no API for them.
+// The profile comes from the backend once EXPO_PUBLIC_API_URL is set; without it, the example data of AD-70 in the design
+// (fictional). The profile is read-only: the unit and who granted the account come from the directory, not from the
+// admin. The devices (AD-04) and the security summary (AD-05) have no backend API (BE-9), so they stay mock.
 
 export type AdminProfile = {
   name: string;
   roleLabel: string;
+  /** '' for a session saved before the username was kept: the row is hidden. */
   username: string;
+  /** The backend has no department (BE-6), so with the backend this is the name of the admin's branch. */
+  unit: string;
+  /** The fields below are absent with the backend, which has none of them: the screen hides their rows and hints. */
+  grantedBy?: string;
+  deviceCount?: number;
+  twoFactorMethod?: string;
+  actionsToday?: number;
 };
 
 function profileData(): AdminProfile {
-  return { name: 'Trần Thu Hà', roleLabel: 'Quản trị hệ thống', username: 'tran.thu.ha' };
+  return { name: 'Trần Thu Hà', roleLabel: 'Quản trị hệ thống', username: 'tran.thu.ha', unit: '' };
 }
 
-/** The signed-in admin's profile. The `empty` scenario returns the same data: a profile has no empty state. */
+/**
+ * The signed-in admin's profile (PROFILE_PERSON_GET, PROFILE_EMPLOYEE_GET, TOPOLOGY_GET_BRANCH). Mock: the `empty` scenario
+ * returns the same data, as a profile has no empty state.
+ */
 export async function getAdminProfile(): Promise<AdminProfile> {
-  if (isRealApiEnabled()) {
-    // GET /profile/person: the name and the phone number (the sign-in name).
-    const person = await getPersonProfile();
-    return { name: person.full_name, username: person.phone_number ?? '—', roleLabel: 'Quản trị hệ thống' };
+  if (!getApiBaseUrl()) {
+    return adminRequest(profileData, profileData);
   }
-  return adminRequest(profileData, profileData);
+  const { person, branchName } = await getStaffProfile();
+  return {
+    name: person.full_name ?? '',
+    roleLabel: 'Quản trị viên',
+    username: getCurrentSession()?.username ?? '',
+    unit: branchName,
+  };
 }

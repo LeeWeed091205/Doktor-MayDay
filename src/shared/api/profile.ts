@@ -97,15 +97,15 @@ export function getEmployeeProfileRecord(): Promise<EmployeeProfileRecord> {
 
 // No screen edits a profile yet (the design shows these fields read only); the writers are here so that wiring one is only UI work.
 export function updatePersonProfile(request: UpdatePersonProfile): Promise<PersonProfile> {
-  return apiRequest<PersonProfile>('/profile/person', { method: 'PUT', body: JSON.stringify(request) });
+  return apiRequest<PersonProfile>('/profile/person', { method: 'PUT', body: request });
 }
 
 export function updatePatientProfileRecord(request: UpdatePatientProfile): Promise<PatientProfileRecord> {
-  return apiRequest<PatientProfileRecord>('/profile/patient', { method: 'PUT', body: JSON.stringify(request) });
+  return apiRequest<PatientProfileRecord>('/profile/patient', { method: 'PUT', body: request });
 }
 
 export function updateEmployeeProfileRecord(request: UpdateEmployeeProfile): Promise<EmployeeProfileRecord> {
-  return apiRequest<EmployeeProfileRecord>('/profile/employee', { method: 'PUT', body: JSON.stringify(request) });
+  return apiRequest<EmployeeProfileRecord>('/profile/employee', { method: 'PUT', body: request });
 }
 
 /** "0912 ••• 678": first four and last three digits stay visible. */

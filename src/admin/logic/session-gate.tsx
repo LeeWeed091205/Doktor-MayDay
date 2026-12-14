@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
-import { getCurrentSession, isAdminSession, loadSession } from '@/shared/auth/session';
+import { getCurrentSession, isAdminSession } from '@/shared/auth/session';
+import { restoreSession } from '@/shared/auth/restore';
 
 type Gate = 'checking' | 'allowed' | 'denied';
 
@@ -22,8 +23,8 @@ export function useAdminGate(): Gate {
       return;
     }
     let active = true;
-    // No session in memory: a session may be stored on the device.
-    loadSession().then((stored) => {
+    // No session in memory: a session may be stored on the device (checked with the backend when set).
+    restoreSession().then((stored) => {
       if (active) {
         setGate(isAdminSession(stored) ? 'allowed' : 'denied');
       }

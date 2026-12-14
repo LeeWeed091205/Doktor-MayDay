@@ -60,9 +60,9 @@ export function DoctorLoginBody({
         placeholder="Email hoặc mã nhân viên"
         value={email}
         onChangeText={onChangeEmail}
-        keyboardType="email-address"
+        keyboardType="default"
         autoCapitalize="none"
-        autoComplete="email"
+        autoComplete="username"
         autoCorrect={false}
       />
       <AuthInput

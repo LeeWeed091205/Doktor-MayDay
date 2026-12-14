@@ -1,0 +1,119 @@
+# Việc cần backend làm
+
+Gửi file này cho người làm BE. FE ghi thêm vào đây khi gặp việc mới. Mỗi mục ghi: việc gì, chặn task nào, đã thử thế nào.
+
+| Mã | Việc | Chặn task | Trạng thái |
+|---|---|---|---|
+| BE-1 | CORS cho bản web | thử trên web | chưa |
+| BE-2 | Danh sách có `keyword` rỗng trả 1005 | 2.x, 5.x | chưa |
+| BE-3 | API tìm bệnh nhân cho bác sĩ (gap #1) | 3.1, cả giai đoạn 3 | chưa |
+| BE-4 | API "hồ sơ của tôi" cho bệnh nhân (gap #4) | 4.2 | chưa |
+| BE-5 | Thông báo (gap #9); AAS7, PROMs, mức độ hoạt động (gap #8) | thông báo, `/diary/aas7`, D6d | chưa |
+| BE-6 | Hồ sơ nhân viên thiếu khoa, chức danh, mã nhân viên, email | 1.1 (một phần) | chưa |
+| BE-7 | Seed quyền và gán quyền cho vai trò | 2.1 (thử ma trận quyền) | chưa |
+| BE-8 | Bệnh nhân có được ghi khai báo bệnh án không | 4.3, 1.6 (phần khai báo) | chưa |
+| BE-9 | 2FA cho admin (nếu design bắt buộc) | 0.4 | chưa |
+| BE-10 | Chi tiết hồ sơ thiếu tên bệnh nhân; không đổi được tiền sử gia đình từ "Có" về giá trị khác | 3.4a | chưa |
+| BE-11 | Danh sách điểm UAS7 có `from_date`/`to_date` trả 1005 | 1.5, 4.3 | chưa |
+| BE-12 | Không điền bù được ngày UAS7 trước ngày bắt đầu chu kỳ đang chạy | 1.5 | chưa |
+| BE-14 | Điểm UAS7 đã gắn vào chu kỳ cũ không chuyển sang chu kỳ mới tạo trùng ngày | 4.3 | chưa |
+
+---
+
+### BE-1. CORS
+
+Preflight trả 200 nhưng không có `Access-Control-Allow-Origin`, nên trình duyệt chặn Expo web. App native thì không bị.
+
+Cần một `CorsConfigurationSource`. Môi trường dev cho phép `http://localhost:8081`, các method `GET POST PUT DELETE OPTIONS` và header `Authorization, Content-Type`.
+
+### BE-2. `keyword` rỗng làm hỏng truy vấn danh sách
+
+Gọi không kèm `keyword`, hoặc `keyword=` rỗng, thì trả `1005 UNKNOWN_ERROR`. Log:
+
+```
+ERROR: function lower(bytea) does not exist
+... where (? is null or lower(p2_0.ho_ten) like lower(('%'||?||'%')) ...
+```
+
+- Nguyên nhân: Hibernate bind tham số `null` thành `bytea`, nên Postgres không chạy được `LOWER(...)`.
+- Repository bị lỗi: `BranchRepository`, `EmployeeRepository`, `PatientRepository`, `PermissionRepository`, `PersonRepository`, `RoleRepository`, `UserAccountRepository`. Tức là các endpoint `/admin/users|staff|persons|patients`, `/roles`, `/permissions` (lỗi cả khi thiếu `permission_group`) và `/branches`.
+- Sửa: ép kiểu tham số, ví dụ `LOWER(CONCAT('%', CAST(:keyword AS string), '%'))` hoặc `COALESCE(:keyword, '')`. Cách khác: service đổi `keyword` rỗng thành `""` thay vì `null`.
+- Thử lại: `GET /api/v1/admin/patients` (token admin, không có query) phải trả 1000.
+
+### BE-3. Tìm bệnh nhân cho bác sĩ (gap #1)
+
+Hiện chỉ có `/admin/patients/**`, mà bác sĩ gọi thì nhận 1009 `ADMIN_ROLE_REQUIRED`. Tab Bệnh nhân và luồng tạo hồ sơ của bác sĩ cần:
+- `GET /patients?keyword=&page=&page_size=` (tìm theo tên, SĐT, mã HIS);
+- `GET /patients/{id}`;
+- có thể thêm `POST /patients` để bác sĩ tạo bệnh nhân mới.
+
+### BE-4. "Hồ sơ của tôi" (gap #4)
+
+Bệnh nhân gọi `GET /medical-records` thì nhận 1009. `GET /patients/{id}/medical-records/history` chỉ trả hồ sơ đã có phiên khám, nên hồ sơ mới tạo không hiện. Cần một API liệt kê mọi hồ sơ của bệnh nhân đang đăng nhập.
+
+### BE-5. Thông báo, AAS7, PROMs, mức độ hoạt động
+
+- `NotificationController` nằm ở nhánh `feat/api-100-103-notifications`, chưa có trong repo này.
+- AAS7, PROMs và activity mới có entity, chưa có controller, dù sheet ghi Done.
+- Cho FE biết ngày dự kiến để xếp task.
+
+### BE-6. Hồ sơ nhân viên
+
+`GET /profile/employee` chỉ trả `{person_id, branch_id}`. Màn cá nhân bác sĩ (theo design) có khoa/phòng, chức danh, mã nhân viên, email. Cần BE trả thêm, hoặc team chốt bỏ các dòng đó.
+
+### BE-7. Dữ liệu quyền
+
+DB sau khi seed chỉ có 2 quyền (`quyenhan`), và `vaitroquyenhan` không có dòng nào. Ma trận quyền (A7) không có gì để hiển thị. Cần seed đủ danh mục quyền và quyền mặc định cho từng vai trò.
+
+### BE-8. Bệnh nhân khai báo bệnh án
+
+App bệnh nhân có luồng tự khai báo (`/intake/*`, `/record/step`), nhưng BE chỉ cho bệnh nhân **xem** hồ sơ. Cần chốt: BE mở API ghi cho bệnh nhân, hay bỏ luồng này khỏi app.
+
+### BE-9. 2FA admin
+
+BE không có 2FA. FE đang bỏ qua bước 2FA khi có BE, còn mock vẫn giữ. Nếu design bắt buộc 2FA thì BE phải làm.
+
+### BE-10. Hồ sơ bệnh án: hai lỗi nhỏ ở `MedicalRecordServiceImpl`
+
+1. `GET /medical-records/{id}` không trả `full_name`, dù `MedicalRecordDetailResponse` có field này. `GET /medical-records` thì có trả. Hiện D3 lấy tên từ D1 qua route (`?name=`); mở D3 từ chỗ khác thì đầu màn chỉ hiện "Hồ sơ bệnh án".
+2. `updateMedicalRecord`: hồ sơ đã lưu `tien_su_gia_dinh = "Co"` kèm mô tả thì không đổi sang `"Khong"` hay `"Khong ro"` được. Không gửi mô tả thì code lấy mô tả cũ (khác null), gửi `""` thì vẫn khác null, nên `validateFamilyHistory` luôn báo "Mô tả tiền sử gia đình phải để trống...". Sửa đề xuất: khi `tien_su_gia_dinh` mới khác `"Co"` thì tự đặt mô tả về null.
+
+Ngoài ra: `PUT /medical-records/{id}` không có cách xoá một trường đã nhập (null bị bỏ qua), và không chặn sửa hồ sơ đã `completed`/`cancelled` (`TERMINAL_STATUSES` có khai báo nhưng không dùng). FE đang tự khoá hồ sơ đã đóng.
+
+### BE-11. Danh sách điểm UAS7 lỗi khi lọc theo ngày
+
+`GET /uas7-scores/patient/{patient_id}?from_date=2026-11-09&to_date=2026-12-13` (token bệnh nhân) trả `1005 UNKNOWN_ERROR`. Không gửi query nào thì trả 1000. Log:
+
+```
+ERROR: could not determine data type of parameter $2
+```
+
+- Nguyên nhân: cùng loại với BE-2. `DailyUasLogRepository.findByPatientIdFiltered` dùng `(:fromDate IS NULL OR ...)`, `(:cycleId IS NULL OR ...)`, nên tham số `null` không có kiểu.
+- Sửa: ép kiểu (`CAST(:fromDate AS date)`, `CAST(:cycleId AS long)`) hoặc tách query theo tham số có mặt.
+- FE (task 1.5) đang gọi không kèm query rồi tự lọc 5 tuần cần dùng; có `TODO(BE-11)` trong `src/patient/api/home.ts` để gửi lại ngày khi BE sửa xong.
+
+### BE-12. Điền bù ngày trước chu kỳ đang chạy
+
+Bệnh nhân chấm hôm nay (Chủ nhật) thì BE tạo chu kỳ 7 ngày bắt đầu từ hôm nay. Sau đó điền bù thứ Hai cùng tuần, `POST /uas7-scores` với `date` = thứ Hai, thì trả `9996 UAS7_OVERLAPPING_CYCLE`: BE muốn mở chu kỳ mới từ thứ Hai, trùng chu kỳ đang chạy.
+
+- FE tính tuần theo lịch thứ Hai đến Chủ nhật, nên ngày "quên" trước ngày bắt đầu chu kỳ không lưu được. Nếu điền bù trước rồi mới chấm hôm nay thì được (chu kỳ bắt đầu từ ngày điền bù).
+- Cần chốt: cho ghi điểm vào ngày trước chu kỳ (gắn vào chu kỳ trước, hoặc lùi ngày bắt đầu), hay chỉ cho điền bù trong chu kỳ đang chạy.
+- FE hiện câu "Ngày này nằm trước chu kỳ theo dõi hiện tại nên chưa điền bù được." khi gặp lỗi này.
+
+### BE-13. "Hôm nay" của UAS7 tính theo giờ UTC
+
+`Uas7ServiceImpl.checkEligibility` (và ngày mặc định của `createUas7Score`) dùng `LocalDate.now()`. Container `drmayday-app` không đặt múi giờ nên là UTC. Từ 00:00 đến 07:00 giờ Việt Nam, BE vẫn coi "hôm nay" là hôm qua:
+
+- Bệnh nhân đã chấm ngày 14/12 (giờ máy), lúc 03:20 sáng 14/12, `GET /uas7-scores/eligibility` trả `scored_today = false` và không có `current_day_in_cycle` (BE tìm chu kỳ chứa ngày 13/12).
+- Sửa đề xuất: thêm `TZ: Asia/Ho_Chi_Minh` vào `environment` của service `app` trong `backend/docker-compose.yml` (và trên server deploy), hoặc dùng `LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh"))`.
+- FE (task 4.4) không dựa vào `scored_today`: tự xét theo danh sách điểm và ngày của điện thoại. `current_day_in_cycle` vẫn dùng, nên trong khung giờ trên có thể lệch 1 ngày.
+
+### BE-14. Chu kỳ mới không nhận điểm đã chấm trong khoảng ngày của nó
+
+Mỗi ngày bệnh nhân chỉ có một điểm (`uq_nhatkyuas_benhnhan_ngay`), và điểm gắn cứng vào chu kỳ đang chạy lúc ghi. Ví dụ: chấm hôm nay (BE tự tạo chu kỳ A), huỷ hoặc hoàn thành A, rồi `POST /patients/{id}/uas7-cycles` tạo chu kỳ B bắt đầu hôm nay. Khi đó:
+
+- `GET /uas7-cycles/{B}` không có điểm hôm nay trong `logs`, `eligible_day_count` của B cũng không tính ngày đó;
+- chấm lại hôm nay thì nhận `1010 UAS7_RECORD_ALREADY_EXISTS_TODAY`.
+
+- Cần chốt: khi tạo chu kỳ, BE gắn lại các điểm chưa thuộc chu kỳ đang chạy nào trong khoảng ngày đó vào chu kỳ mới (và tính lại `cycle_day_number`), hay chặn tạo chu kỳ trùng ngày đã có điểm.
+- FE (task 4.3) tạm thời: màn chi tiết chu kỳ ghép thêm điểm của bệnh nhân theo ngày (từ `getUas7ScoresByPatient`), và khi lưu thì sửa điểm sẵn có của ngày đó bằng `updateDailyScore`, bất kể nó thuộc chu kỳ nào.

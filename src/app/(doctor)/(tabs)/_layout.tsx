@@ -1,7 +1,8 @@
 import { Redirect } from 'expo-router';
 import { useEffect, useState } from 'react';
 
-import { getCurrentSession, isDoctorSession, loadSession } from '@/shared/auth/session';
+import { getCurrentSession, isDoctorSession } from '@/shared/auth/session';
+import { restoreSession } from '@/shared/auth/restore';
 import AppTabs from '@/doctor/components/app-tabs';
 
 type Gate = 'checking' | 'allowed' | 'denied';
@@ -22,8 +23,8 @@ export default function TabsLayout() {
       return;
     }
     let active = true;
-    // No session in memory: a "remember me" session may be stored on the device.
-    loadSession().then((stored) => {
+    // No session in memory: a "remember me" session may be stored on the device (checked with the backend when set).
+    restoreSession().then((stored) => {
       if (active) {
         setGate(isDoctorSession(stored) ? 'allowed' : 'denied');
       }

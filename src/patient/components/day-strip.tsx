@@ -1,21 +1,23 @@
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/shared/components/themed-text';
 import { Colors } from '@/shared/constants/theme';
-import { DAY_KEYS, dayPoints, dayState, type DiaryEntry } from '@/patient/logic/uas7';
+import { DAY_KEYS, dayPoints, dayState, type DayKey, type DiaryEntry } from '@/patient/logic/uas7';
 
 type DayStripProps = {
   entries: Partial<Record<(typeof DAY_KEYS)[number], DiaryEntry>>;
   todayIndex: number;
   /** The day being filled; defaults to today. A missed day picked for a late entry looks like today. */
   selectedIndex?: number;
+  /** When given, the cells of days that have come (today included) can be pressed to open that day. A day to come cannot. */
+  onSelectDay?: (key: DayKey) => void;
 };
 
 /**
  * The seven day cells of the UAS7 diary (BN-60, BN-61, BN-62): a day with an entry shows its points on purple, the selected day
  * is outlined, a missed day is dashed amber, a day to come is grey. The label above the selected day turns purple.
  */
-export function DayStrip({ entries, todayIndex, selectedIndex = todayIndex }: DayStripProps) {
+export function DayStrip({ entries, todayIndex, selectedIndex = todayIndex, onSelectDay }: DayStripProps) {
   return (
     <View style={styles.row}>
       {DAY_KEYS.map((key, index) => {
@@ -31,6 +33,7 @@ export function DayStrip({ entries, todayIndex, selectedIndex = todayIndex }: Da
           !outlined && (state === 'future' || state === 'today') && styles.cellIdle,
         ];
         const cellText = state === 'done' && entry ? String(dayPoints(entry)) : '·';
+        const pressable = onSelectDay !== undefined && state !== 'future';
         return (
           <View key={key} style={styles.column}>
             <ThemedText
@@ -38,12 +41,15 @@ export function DayStrip({ entries, todayIndex, selectedIndex = todayIndex }: Da
               style={[styles.label, selected && styles.labelSelected]}>
               {key}
             </ThemedText>
-            <View
+            <Pressable
               accessible
+              accessibilityRole={pressable ? 'button' : undefined}
               accessibilityLabel={`${key}: ${
                 state === 'done' ? `${cellText} điểm` : state === 'missed' ? 'chưa điền' : state === 'today' ? 'hôm nay' : 'chưa tới'
-              }`}
-              style={cellStyle}>
+              }${pressable ? (state === 'done' ? ', bấm để sửa' : ', bấm để điền') : ''}`}
+              disabled={!pressable}
+              onPress={pressable ? () => onSelectDay?.(key) : undefined}
+              style={({ pressed }) => [cellStyle, pressable && pressed && styles.cellPressed]}>
               <ThemedText
                 style={[
                   styles.cellText,
@@ -54,7 +60,7 @@ export function DayStrip({ entries, todayIndex, selectedIndex = todayIndex }: Da
                 ]}>
                 {cellText}
               </ThemedText>
-            </View>
+            </Pressable>
           </View>
         );
       })}
@@ -86,6 +92,9 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  cellPressed: {
+    opacity: 0.8,
   },
   cellDone: {
     backgroundColor: Colors.primary,

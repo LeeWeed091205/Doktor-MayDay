@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getAdminProfile } from '@/admin/api/profile';
 import { useAdminResource } from '@/admin/logic/use-admin-resource';
-import { clearSession } from '@/shared/auth/session';
+import { logout } from '@/shared/auth/logout';
 import { AdminMenuRow } from '@/admin/components/admin-menu-row';
 import { AdminProfileCard } from '@/admin/components/admin-profile-card';
 import { AdminResourceView } from '@/admin/components/states';
@@ -23,15 +23,15 @@ export default function AdminMeScreen() {
   const signingOut = useRef(false);
 
   // ASSUMPTION: no confirmation sheet, because AD-70 draws none (the doctor's BS-63 has one). The admin session is
-  // memory-only, so there is nothing to send first. The gate keeps `allowed` while the layout is mounted, so the screen
-  // has to leave by itself after the session is cleared.
+  // memory-only, so there is nothing to send first besides AUTH_LOGOUT. The gate keeps `allowed` while the layout is
+  // mounted, so the screen has to leave by itself after the session is cleared.
   async function handleSignOut() {
     if (signingOut.current) {
       return;
     }
     signingOut.current = true;
     try {
-      await clearSession();
+      await logout();
       router.replace('/admin/login');
     } finally {
       signingOut.current = false;

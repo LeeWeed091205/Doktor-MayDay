@@ -4,10 +4,12 @@ import { Roboto_400Regular } from '@expo-google-fonts/roboto/400Regular';
 import { Roboto_500Medium } from '@expo-google-fonts/roboto/500Medium';
 import { Roboto_700Bold } from '@expo-google-fonts/roboto/700Bold';
 import { useFonts } from 'expo-font';
-import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DefaultTheme, router, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 
+import { setSessionExpiredHandler } from '@/shared/api/client';
+import { getCurrentSession, isAdminSession, isPatientSession } from '@/shared/auth/session';
 import { FontFamily } from '@/shared/constants/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -40,6 +42,22 @@ export default function TabLayout() {
       SplashScreen.hideAsync();
     }
   }, [fontsLoaded]);
+
+  // When the backend rejects the token (code 9998 or a bare 401), open the expired screen of the signed-in role.
+  // Each screen clears the session and leads back to its own sign-in.
+  useEffect(() => {
+    setSessionExpiredHandler(() => {
+      const session = getCurrentSession();
+      if (isAdminSession(session)) {
+        router.replace('/admin/session-expired');
+      } else if (isPatientSession(session)) {
+        router.replace('/patient-expired');
+      } else {
+        router.replace('/session-expired');
+      }
+    });
+    return () => setSessionExpiredHandler(null);
+  }, []);
 
   // Fail loudly instead of silently falling back to the system font.
   if (fontError) {

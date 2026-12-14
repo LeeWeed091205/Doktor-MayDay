@@ -13,6 +13,17 @@ export type Session = {
   adminName?: string;
   /** Set for nurse sessions. `doctorName` stays as the field every session has (empty for a nurse). */
   nurseName?: string;
+  /** Single-use token that AUTH_REFRESH_TOKEN exchanges for a new pair. Absent for mock sessions. */
+  refreshToken?: string;
+  /** `user_id` of the backend account. Absent for mock sessions. */
+  userId?: number;
+  /** `person_id` of the backend; for a patient it is also the `patient_id` the patient APIs take. Absent for mock sessions. */
+  personId?: number;
+  /**
+   * `username` of the backend account, kept from the login answer because no profile API returns it. Absent for mock
+   * sessions and for sessions saved before this field existed.
+   */
+  username?: string;
 };
 
 /** True only for a session whose role is the nurse one (the backend role `dieu_duong`). */
@@ -40,6 +51,8 @@ const SESSION_KEY = 'doctor.session';
 
 // The session of the current app run, whether or not "remember me" persisted it.
 let currentSession: Session | null = null;
+// Whether `currentSession` is also in SecureStore, so a token refresh writes the new pair where the old one was.
+let currentPersisted = false;
 
 export function getCurrentSession(): Session | null {
   return currentSession;
@@ -48,6 +61,7 @@ export function getCurrentSession(): Session | null {
 /** Keeps the session in memory; also writes it to SecureStore when `persist` is true. */
 export async function saveSession(session: Session, persist: boolean): Promise<void> {
   currentSession = session;
+  currentPersisted = persist;
   if (!persist) {
     return;
   }
@@ -58,11 +72,28 @@ export async function saveSession(session: Session, persist: boolean): Promise<v
   }
 }
 
-/** Reads the persisted session, or null when none is stored or the store is unavailable. */
+/** Swaps in the tokens of AUTH_REFRESH_TOKEN, keeping everything else and the "remember me" choice. */
+export async function replaceTokens(token: string, refreshToken: string): Promise<void> {
+  if (!currentSession) {
+    return;
+  }
+  await saveSession({ ...currentSession, token, refreshToken }, currentPersisted);
+}
+
+/**
+ * Reads the persisted session, or null when none is stored or the store is unavailable. A stored session also becomes
+ * the current one, so the API client sends its token after the app restarts.
+ */
 export async function loadSession(): Promise<Session | null> {
   try {
     const raw = await SecureStore.getItemAsync(SESSION_KEY);
-    return raw ? (JSON.parse(raw) as Session) : null;
+    if (!raw) {
+      return null;
+    }
+    const stored = JSON.parse(raw) as Session;
+    currentSession = stored;
+    currentPersisted = true;
+    return stored;
   } catch {
     return null;
   }
@@ -70,6 +101,7 @@ export async function loadSession(): Promise<Session | null> {
 
 export async function clearSession(): Promise<void> {
   currentSession = null;
+  currentPersisted = false;
   try {
     await SecureStore.deleteItemAsync(SESSION_KEY);
   } catch {

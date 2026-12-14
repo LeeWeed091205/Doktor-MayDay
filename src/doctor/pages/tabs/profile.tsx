@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ApiError } from '@/shared/api/client';
 import { getProfile, ProfileApiError, type DoctorProfile } from '@/doctor/api/profile';
-import { clearSession } from '@/shared/auth/session';
+import { logout } from '@/shared/auth/logout';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { InfoCard } from '@/doctor/components/profile/info-card';
 import { LogoutSheet } from '@/doctor/components/profile/logout-sheet';
@@ -49,7 +49,7 @@ export default function ProfileScreen() {
   async function handleSignOut() {
     setSigningOut(true);
     try {
-      await clearSession();
+      await logout();
       router.replace('/login');
     } finally {
       // An unexpected failure must not leave the sheet stuck on its loading button.
@@ -76,7 +76,7 @@ export default function ProfileScreen() {
 
         {state.kind === 'ready' ? (
           <>
-            <ProfileHero name={state.profile.name} email={state.profile.contact} />
+            <ProfileHero name={state.profile.name} email={state.profile.email} />
             <InfoCard profile={state.profile} />
             <View>
               <MenuRow icon="EditOutlined" label="Sửa thông tin cá nhân" onPress={() => router.push(Routes.doctor.accountPerson())} />

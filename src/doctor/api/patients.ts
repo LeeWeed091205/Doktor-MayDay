@@ -447,8 +447,7 @@ export async function createPatient(input: NewPatientInput): Promise<Patient> {
 
   return request<Patient>('/patients', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(input),
+    body: input,
   });
 }
 

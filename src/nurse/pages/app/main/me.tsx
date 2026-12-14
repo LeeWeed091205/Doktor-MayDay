@@ -32,7 +32,7 @@ export default function NurseMeScreen() {
         <AdminResourceView resource={resource} emptyTitle="" errorTitle="Không tải được hồ sơ">
           {(profile) => (
             <>
-              <AdminProfileCard profile={{ name: profile.name, roleLabel: 'Điều dưỡng', username: profile.contact }} />
+              <AdminProfileCard profile={{ name: profile.name, roleLabel: 'Điều dưỡng', username: profile.contact, unit: '' }} />
               <View style={styles.card}>
                 <DetailField label="Chi nhánh" value={profile.branch} />
               </View>

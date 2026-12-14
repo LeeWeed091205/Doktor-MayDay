@@ -1,17 +1,24 @@
 import { MOCK_ACCOUNT } from '@/doctor/api/auth';
-import { ApiError, getApiBaseUrl, request } from '@/shared/api/client';
-import { isRealApiEnabled } from '@/shared/api/http';
-import { getBranch, getEmployeeProfileRecord, getPersonProfile } from '@/shared/api/profile';
+import { ApiError, getApiBaseUrl } from '@/shared/api/client';
+import * as authService from '@/shared/api/services/auth';
+import { clearSession, getCurrentSession } from '@/shared/auth/session';
+import { getStaffProfile } from '@/shared/auth/staff-profile';
 
-// ASSUMPTION (blocker B2): the backend contract is not published yet. The paths (/profile, /profile/notification-settings,
-// /record-templates, POST /profile/password) and the field names below are placeholders until the real API is agreed.
+// The profile and the password change use the backend once EXPO_PUBLIC_API_URL is set. The notification settings (BS-62)
+// and the record templates (BS-64) have no backend API yet (BE-5), so they stay mock in both modes.
 
 export type DoctorProfile = {
   name: string;
-  /** Phone number: the backend has no email for an account. */
-  contact: string;
-  /** Name of the branch the account is assigned to by the administrator: the doctor cannot edit it. */
-  branch: string;
+  /** '' when the account signs in with something other than an email (the backend has no email field). */
+  email: string;
+  /**
+   * "Khoa / phòng". Assigned by the hospital administrator: the doctor cannot edit it. The backend has no department
+   * (BE-6), so with the backend this is the name of the doctor's branch.
+   */
+  department: string;
+  role: string;
+  /** Absent with the backend, which has no staff code (BE-6): the row is hidden. */
+  staffId?: string;
 };
 
 export type ProfileResult = {
@@ -64,8 +71,10 @@ export type ProfileScenario = 'normal' | 'error';
 
 const MOCK_PROFILE: DoctorProfile = {
   name: 'BS. Nguyễn Văn An',
-  contact: '0901 234 567',
-  branch: 'Chi nhánh trung tâm',
+  email: 'nguyen.van.an@bvdl.vn',
+  department: 'Khoa Dị ứng – Miễn dịch da',
+  role: 'Bác sĩ điều trị',
+  staffId: 'NV-02417',
 };
 
 function createMockSettings(): NotificationSetting[] {
@@ -158,23 +167,19 @@ function copySettings(): NotificationSetting[] {
 
 /** Doctor profile for BS-60. Mock data while EXPO_PUBLIC_API_URL is unset, the real endpoint once it is set. */
 export async function getProfile(): Promise<ProfileResult> {
-  if (isRealApiEnabled()) {
-    // The backend's profile is a person record and an employee record that only holds the branch id; the name of the branch
-    // comes from GET /branches/{id}. It has no email, department, role or staff code, so none of them is shown.
-    const [person, employee] = await Promise.all([getPersonProfile(), getEmployeeProfileRecord()]);
-    const branch = await getBranch(employee.branch_id);
-    return {
-      source: 'http',
-      profile: { name: person.full_name, contact: person.phone_number ?? '—', branch: branch.branch_name },
-    };
-  }
-
   if (!getApiBaseUrl()) {
     failIfErrorScenario();
     return { source: 'mock', profile: { ...MOCK_PROFILE } };
   }
 
-  const profile = await request<DoctorProfile>('/profile');
+  const { person, branchName } = await getStaffProfile();
+  const username = getCurrentSession()?.username ?? '';
+  const profile: DoctorProfile = {
+    name: person.full_name ?? '',
+    email: username.includes('@') ? username : '',
+    department: branchName,
+    role: 'Bác sĩ',
+  };
   return { source: 'http', profile };
 }
 
@@ -182,10 +187,9 @@ export async function getProfile(): Promise<ProfileResult> {
 export async function getNotificationSettings(): Promise<NotificationSetting[]> {
   if (!getApiBaseUrl()) {
     failIfErrorScenario();
-    return copySettings();
   }
-
-  return request<NotificationSetting[]>('/profile/notification-settings');
+  // BE chưa có API (BE-5): both modes answer from the mock.
+  return copySettings();
 }
 
 /**
@@ -195,50 +199,50 @@ export async function getNotificationSettings(): Promise<NotificationSetting[]> 
 export async function setNotificationSetting(id: string, on: boolean): Promise<NotificationSetting[]> {
   if (!getApiBaseUrl()) {
     failIfErrorScenario();
-    const setting = mockSettings.find((candidate) => candidate.id === id);
-    if (!setting) {
-      throw new ApiError('Không tìm thấy cài đặt.', 404);
-    }
-    if (setting.locked) {
-      throw new ApiError('Cài đặt này do bệnh viện quy định, không đổi được.', 403);
-    }
-    setting.on = on;
-    return copySettings();
   }
-
-  return request<NotificationSetting[]>(`/profile/notification-settings/${encodeURIComponent(id)}`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ on }),
-  });
+  // BE chưa có API (BE-5): both modes change the mock.
+  const setting = mockSettings.find((candidate) => candidate.id === id);
+  if (!setting) {
+    throw new ApiError('Không tìm thấy cài đặt.', 404);
+  }
+  if (setting.locked) {
+    throw new ApiError('Cài đặt này do bệnh viện quy định, không đổi được.', 403);
+  }
+  setting.on = on;
+  return copySettings();
 }
 
 /** Record templates of BS-64 (read only). */
 export async function listRecordTemplates(): Promise<RecordTemplateSummary[]> {
   if (!getApiBaseUrl()) {
     failIfErrorScenario();
-    return MOCK_TEMPLATES.map((template) => ({ ...template }));
   }
-
-  return request<RecordTemplateSummary[]>('/record-templates');
+  // BE chưa có API (BE-5): both modes answer from the mock.
+  return MOCK_TEMPLATES.map((template) => ({ ...template }));
 }
 
 /**
- * BS-61. The mock only checks the current password against the mock account (`Demo@2026`); a wrong one is an
- * `ApiError` with status 401. It does not change the mock account, so signing in still takes `Demo@2026`.
+ * BS-61. A wrong current password is an `ApiError` with status 401. Resolves to true when the user must sign in again.
+ *
+ * Backend (AUTH_CHANGE_PASSWORD): a wrong current password answers 401 with code 9995, which does not open the
+ * "session expired" screen. A success revokes every token of the account, this one included, and gives no new one, so
+ * the session is cleared here and the screen sends the user to sign in.
+ *
+ * Mock: checks the current password against the mock account (`Demo@2026`) and keeps the session. It does not change
+ * the mock account, so signing in still takes `Demo@2026`.
  */
-export async function changePassword(current: string, next: string): Promise<void> {
+export async function changePassword(current: string, next: string): Promise<boolean> {
   if (!getApiBaseUrl()) {
     failIfErrorScenario();
     if (current !== MOCK_ACCOUNT.password) {
       throw new ApiError('Mật khẩu hiện tại không đúng.', 401);
     }
-    return;
+    return false;
   }
 
-  await request<unknown>('/profile/password', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ current, next }),
+  await authService.changePassword({
+    body: { current_password: current, new_password: next, confirm_password: next },
   });
+  await clearSession();
+  return true;
 }

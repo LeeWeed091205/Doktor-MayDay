@@ -8,7 +8,7 @@ App Expo / React Native cho Bệnh viện Da liễu Trung ương, tập trung v�
 | **Bệnh nhân** | Màn chào `/welcome` rồi sàng lọc, hoặc `/phone-login` (tab "Bệnh nhân") | Sàng lọc báo động đỏ, đăng nhập SĐT + OTP, khai báo ban đầu, Hôm nay, nhật ký UAS7 / AAS7, hồ sơ, thông báo, khai báo bệnh án nhánh A và B |
 | **Quản trị (admin)** | `/admin/login` (không có tab trên màn đăng nhập chung) | Tổng quan, nhật ký, người dùng, template, quy tắc, HIS, xuất dữ liệu |
 
-> **Quan trọng:** hiện **chưa có backend**. Toàn bộ dữ liệu là **dữ liệu giả (mock)** nằm trong `src/*/api/`, tên và số liệu là hư cấu. Không dùng dữ liệu thật.
+> **Quan trọng:** backend (Spring Boot) nằm ở `backend/` và đang được nối dần vào app. Khi chưa đặt `EXPO_PUBLIC_API_URL`, toàn bộ dữ liệu là **dữ liệu giả (mock)** trong `src/*/api/`, tên và số liệu là hư cấu. Khi đã đặt, phần đã nối (hiện là đăng nhập, quên/đổi mật khẩu, đăng xuất, giữ phiên) gọi backend thật, phần còn lại vẫn dùng mock. Không dùng dữ liệu thật.
 
 ## Yêu cầu
 
@@ -67,9 +67,48 @@ Dự án **chưa có test runner**.
 
 Sao chép `.env.example` thành `.env` nếu muốn trỏ tới backend thật qua `EXPO_PUBLIC_API_URL`. **Để trống** thì app dùng dữ liệu giả. Không để bí mật trong biến `EXPO_PUBLIC_*` vì chúng đọc được bên trong app.
 
-**Backend thật cho các màn Cá nhân và điều dưỡng** (nhánh `huylg5105`): chọn máy chủ bằng `EXPO_PUBLIC_API_TARGET=local|vps`, địa chỉ lấy từ `EXPO_PUBLIC_API_URL_LOCAL` (mặc định `http://localhost:8080`, Android tự đổi `localhost` thành `10.0.2.2`) hoặc `EXPO_PUBLIC_API_URL_VPS`. Đường dẫn gốc API là `/api/v1` (`src/shared/api/config.ts`). Chạy backend bằng `docker compose up -d` trong `backend/`, Swagger ở `http://localhost:8080/swagger-ui.html`. Đăng nhập thử bằng trang `/dev/live` với tài khoản seed của backend (admin `0900000001` / `Admin@123`, bệnh nhân `0912345678` / `Patient@123`). Backend chưa có tài khoản bác sĩ hay điều dưỡng seed sẵn. Thư mục `backend/` **không được sửa**; FE sửa, thêm, bớt màn cho khớp API của backend.
+**Chọn máy chủ nhanh (nhánh `huylg5105`)**: thay vì ghi cả địa chỉ vào `EXPO_PUBLIC_API_URL`, đặt `EXPO_PUBLIC_API_TARGET=local|vps` cùng `EXPO_PUBLIC_API_URL_LOCAL` (mặc định `http://localhost:8080`, Android tự đổi `localhost` thành `10.0.2.2`) hoặc `EXPO_PUBLIC_API_URL_VPS`. Khi `EXPO_PUBLIC_API_TARGET` được đặt, nó thắng `EXPO_PUBLIC_API_URL` và `/api/v1` được tự thêm (`src/shared/api/config.ts`, đọc trong `getApiBaseUrl()`). Thư mục `backend/` **không được sửa**; FE sửa, thêm, bớt màn cho khớp API của backend. Trang `/dev/live` đăng nhập nhanh bằng tài khoản seed của backend khi cần thử.
 
-**Màn đã nối API thật**: Cá nhân của bác sĩ, bệnh nhân, admin và điều dưỡng (`GET/PUT /profile/person`, `/profile/patient`, `/profile/employee`, `GET /branches`), và toàn bộ phía điều dưỡng (hồ sơ bệnh án, lần khám, sinh hiệu, phiên kích thích). Hai lỗi của backend (không phải của FE): `GET /roles` và `GET /branches` trả 500 nếu không có từ khoá, nên màn "Chi nhánh công tác" chỉ liệt kê sau khi gõ từ khoá. `date_of_birth` được trả về chỉ gồm năm, còn PUT nhận `YYYY-MM-DD`.
+**Màn Cá nhân đã nối đủ API `profile`**: `GET/PUT /profile/person`, `/profile/patient`, `/profile/employee` và `GET /branches` có ở các màn sửa thông tin cá nhân, thông tin hành chính y tế (bệnh nhân) và chi nhánh công tác (`src/shared/pages/profile/`, dùng chung cho bác sĩ, bệnh nhân, admin, điều dưỡng; gọi qua `src/shared/api/profile.ts` trên cùng client `client.ts`). Hai lỗi của backend (không phải của FE): `GET /roles` và `GET /branches` trả 500 nếu không có từ khoá, nên màn chi nhánh chỉ liệt kê sau khi gõ từ khoá; `date_of_birth` được trả về chỉ gồm năm, còn PUT nhận `YYYY-MM-DD`.
+
+### Chạy với backend thật
+
+Cần Docker Desktop đang chạy. Lần đầu build mất vài phút.
+
+```bash
+cd backend && docker compose up -d --build && cd ..   # Postgres, Redis, MinIO và API ở cổng 8080
+npm run backend:seed                                   # thêm tài khoản bác sĩ và admin của README (chạy lại không sao)
+```
+
+Rồi đặt trong `.env` (có tiền tố `/api/v1`), và khởi động lại Metro:
+
+| Chạy app trên | `EXPO_PUBLIC_API_URL` |
+|---|---|
+| Android Emulator | `http://10.0.2.2:8080/api/v1` |
+| Điện thoại thật (cùng Wi-Fi) | `http://<IP LAN của máy tính>:8080/api/v1` |
+| Web (`npm run web`) | Chưa được: backend chưa bật CORS nên trình duyệt chặn |
+
+Tài khoản khi chạy với backend:
+
+| Vai trò | Đăng nhập | Mật khẩu | Nguồn |
+|---|---|---|---|
+| Bác sĩ | `bacsi@mayday.example` | `Demo@2026` | `scripts/dev-seed.sql` |
+| Admin | `tran.thu.ha` | `Admin@2026` | `scripts/dev-seed.sql` (không có bước 2FA: backend không hỗ trợ) |
+| Admin | `0900000001` | `Admin@123` | Backend tự tạo khi khởi động |
+| Bệnh nhân | `0912345678` | `Patient@123` | Backend tự tạo khi khởi động |
+
+### Lớp gọi API
+
+- `src/shared/api/client.ts`: fetch chung (baseURL từ `.env`, gắn token, đọc envelope `BaseResponse`, tự refresh token khi hết hạn, mở màn hết phiên).
+- `src/shared/api/generated/`: `openapi.json` lấy từ backend và `schema.ts` (type của mọi request/response) sinh ra từ nó. **Không sửa tay.**
+- `src/shared/api/services/`: mỗi endpoint của backend là một hàm (sinh ra, **không sửa tay**), comment ghi mã API trong sheet. `tsc` báo lỗi nếu gọi sai path, method, tham số hoặc body.
+- `src/<vai trò>/api/`: nơi màn hình gọi tới. Giữ mock khi chưa có URL, gọi `services` khi có, và đổi tên trường snake_case của backend sang type của app.
+
+Xem một API nhận gì và trả gì mà không phải đọc cả `schema.ts`: `npm run -s api:show -- PROFILE_PERSON_GET`. Tham số nhận mã API, tên hàm, path, tên DTO hoặc một từ khoá.
+
+Việc còn lại của quá trình nối backend, chia theo task cho từng người: [docs/tasks/README.md](docs/tasks/README.md).
+
+Khi backend đổi API: chạy backend rồi `npm run api:fetch && npm run api:types`, sau đó `npx tsc --noEmit` để xem chỗ nào phải sửa. Đối chiếu sheet đặc tả với backend: `python scripts/api/check-spec.py "API Design - IT4788.xlsx"` (cần `pip install openpyxl`; ghi báo cáo vào `.planning/api-contract-check.md`).
 
 ## Tài khoản và mã giả lập
 
@@ -81,7 +120,7 @@ Tất cả là dữ liệu hư cấu để chạy thử (`.example` là tên mi�
 
 | Mục | Giá trị |
 |---|---|
-| Email | `bacsi@mayday.example` |
+| Tên đăng nhập | `bacsi@mayday.example` (dữ liệu giả; với BE thật dùng username hoặc số điện thoại) |
 | Mật khẩu | `Demo@2026` |
 | Kết quả | Vào 2 tab (Bệnh nhân, Cá nhân); worklist và thông báo đã bỏ vì backend không có API |
 | Giả lập mất mạng | email `matmang@mayday.example` (mật khẩu bất kỳ) |
@@ -96,9 +135,8 @@ Tất cả là dữ liệu hư cấu để chạy thử (`.example` là tên mi�
 | Mục | Giá trị |
 |---|---|
 | Số điện thoại | Bất kỳ số hợp lệ, ví dụ `0912345678` |
-| Mã OTP đúng | `135790` (mã khác báo sai) |
-| Giả lập mất mạng khi gửi mã | số `0000000000` |
-| Giới hạn gửi mã | Quá 3 lần liên tiếp thì báo giới hạn |
+| Mật khẩu | `Benhnhan@2026` (khi chưa cấu hình `EXPO_PUBLIC_API_URL`; mật khẩu khác báo sai) |
+| Giả lập mất mạng khi đăng nhập | số `0000000000` |
 | Mã bệnh nhân HIS để tra khi khai báo ban đầu (BN-10) | `DL-2026-04127` (điền sẵn họ tên, năm sinh... từ HIS giả) |
 | Số điện thoại đã có hồ sơ (hiện màn BN-12 khi nhập ở BN-11) | `0912345678` |
 
@@ -110,7 +148,7 @@ Vào thẳng route `/admin/login` (mở bằng deep link, ví dụ `exp://<IP>:8
 |---|---|
 | Tên đăng nhập | `tran.thu.ha` |
 | Mật khẩu | `Admin@2026` |
-| Mã xác thực 2 bước | `246810` |
+| Mã xác thực 2 bước | `246810` (chỉ với dữ liệu giả; với backend thì vào thẳng, vì backend không có 2FA) |
 | Giả lập mất mạng | tên đăng nhập `matmang.admin` |
 | Giả lập tài khoản bị khoá | tên đăng nhập `khoa.admin` |
 
@@ -151,7 +189,7 @@ src/
     logic/             Không phải giao diện: thử lại, che PII, kiểm tra tài khoản, hook tải dữ liệu, cổng phiên
   shared/              Dùng chung từ hai vai trò trở lên
     components/        ui, icons, auth (màn đăng nhập chung), tab-bar, themed-*
-    api/               client.ts (gọi HTTP)
+    api/               client.ts (gọi HTTP), typed.ts, generated/ và services/ (sinh từ OpenAPI của backend)
     auth/              Phiên đăng nhập (SecureStore), vai trò doctor / patient / admin
     hooks/, constants/ Hook dùng chung; theme (màu, font, khoảng cách)
   routes.ts            Danh sách mọi URL của 3 vai trò
@@ -168,9 +206,10 @@ Quy ước: đường dẫn file trong `src/app/` quyết định URL, nội dun
 
 ## Trạng thái hiện tại và giới hạn
 
-- **Nhóm màn backend không có API đã bị bỏ khỏi giao diện** (nhánh `huylg5105`, theo quyết định "backend là nguồn sự thật"): admin (tổng quan, chất lượng, an toàn, CDSS, bất thường, nhật ký kiểm toán, template, quy tắc, HIS, xuất dữ liệu, tuân thủ, nhập CSV, duyệt tài khoản, nghiên cứu viên, thiết bị, bảo mật), bác sĩ (worklist, thông báo, mẫu bệnh án, xung đột đồng bộ) và bệnh nhân (hộp thư, cài đặt thông báo, AAS7). Tab chính của bác sĩ là "Bệnh nhân", tab admin là "Người dùng" và "Cá nhân".
+- **Nhóm màn backend không có API đã bị bỏ khỏi giao diện** (nhánh `huylg5105`, theo quyết định "backend là nguồn sự thật"): admin (tổng quan, chất lượng, an toàn, CDSS, bất thường, nhật ký kiểm toán, template, quy tắc, HIS, xuất dữ liệu, tuân thủ, nhập CSV, duyệt tài khoản, nghiên cứu viên, thiết bị, bảo mật), bác sĩ (worklist, thông báo, mẫu bệnh án, xung đột đồng bộ) và bệnh nhân (hộp thư, cài đặt thông báo, AAS7). Tab bác sĩ: "Hồ sơ" (danh sách bệnh án thật), "Bệnh nhân", "Cá nhân"; tab admin: "Người dùng", "Cá nhân".
 - **Vai trò điều dưỡng (mới)**: `src/nurse/` với URL bắt đầu bằng `/nurse` (bệnh án, lần khám, sinh hiệu, phiên kích thích, Cá nhân). Chỉ chạy với backend thật, không có dữ liệu giả; xem `src/nurse/README.md`. Cổng đăng nhập cho điều dưỡng thuộc phần auth do người khác phụ trách, chưa nối.
 - **Dữ liệu giả ở phần còn lại**: các màn chưa nối vẫn dùng mock. Chưa thử trên emulator các màn Cá nhân mới và ba màn `person`, `medical`, `employee` (đã gọi thử API thật bằng script, xem lịch sử commit).
+- **Đang nối backend dần dần**: đã nối và thử với backend chạy local: đăng nhập 3 vai trò, quên/đặt lại/đổi mật khẩu, đăng xuất, refresh token, giữ phiên khi mở lại app. Các màn còn lại vẫn dùng mock; một số file `src/doctor/api/` còn gọi endpoint đoán từ trước khi có backend (`/worklist`, `/records`...) và sẽ được viết lại theo `services`.
 - **Chưa kiểm hết trên máy thật:** phần lớn màn đã chạy qua `tsc` và `lint`. Đã mở trên Android Emulator và thấy hiển thị: các màn đăng nhập của ba vai trò, các màn đầu của bệnh nhân, và khoảng 40 màn admin (đăng nhập admin có 2FA, bốn tab, các màn danh sách, chi tiết, cấu hình, HIS, xuất dữ liệu). **Chưa kiểm:** các luồng thao tác (xuất bản template, xử lý xung đột bản nháp, đồng bộ HIS, chặn PII, thử lại khi lỗi mạng), khai báo bệnh án nhánh A và B của bệnh nhân, nhiều màn bác sĩ, và việc đối chiếu giao diện admin với thiết kế từng màn. Có thể còn lỗi giao diện và logic.
 - **Chữ do agent soạn và giả định nghiệp vụ** (thang điểm UAS7, câu hỏi AAS7, ngưỡng cảnh báo nguy cơ cao, câu chữ pháp lý, thời hạn lưu nhật ký...) chưa được bác sĩ lâm sàng, BA và designer duyệt.
 - **Thanh chọn Bác sĩ / Bệnh nhân** ở màn đăng nhập không có trong thiết kế gốc, là phần thêm theo yêu cầu.
