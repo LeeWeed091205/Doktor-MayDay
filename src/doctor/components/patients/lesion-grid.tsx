@@ -51,11 +51,13 @@ export function LesionGrid({ milestones }: LesionGridProps) {
     <View style={styles.grid}>
       {rows.map((row, rowIndex) => (
         <View key={rowIndex} style={styles.row}>
-          {row.map((milestone) => (
+          {row.map((milestone, cellIndex) => (
             <View
-              key={milestone.label}
+              key={`${milestone.label}-${milestone.date}-${cellIndex}`}
               accessible
-              accessibilityLabel={`${milestone.label}, ${formatDate(milestone.date)}, điểm ${milestone.score} trên 10`}
+              accessibilityLabel={`${milestone.label}, ${formatDate(milestone.date)}${
+                milestone.score !== undefined ? `, điểm ${milestone.score} trên 10` : ''
+              }`}
               style={styles.cell}>
               <PhotoPlaceholder />
               <View style={styles.labelRow}>
@@ -63,7 +65,8 @@ export function LesionGrid({ milestones }: LesionGridProps) {
                 <ThemedText style={styles.label}>{milestone.label}</ThemedText>
               </View>
               <ThemedText themeColor="inkSecondary" style={styles.detail}>
-                {formatDate(milestone.date)} · {milestone.score} / 10
+                {formatDate(milestone.date)}
+                {milestone.score !== undefined ? ` · ${milestone.score} / 10` : ''}
               </ThemedText>
             </View>
           ))}

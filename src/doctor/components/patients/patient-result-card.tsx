@@ -14,8 +14,14 @@ type PatientResultCardProps = {
 
 /** One search result of BS-20: initials, name, "Giới · Sinh năm · SĐT che", "Tạo dd/mm/yyyy" and a chevron. */
 export function PatientResultCard({ patient, onPress }: PatientResultCardProps) {
-  const birthYear = patient.birthDate.slice(0, 4);
-  const meta = `${genderLabel(patient.gender)} · Sinh ${birthYear} · ${patient.phoneMasked}`;
+  // A field the backend does not send is left out of the line (BE-3).
+  const meta = [
+    genderLabel(patient.gender),
+    patient.birthDate ? `Sinh ${patient.birthDate.slice(0, 4)}` : '',
+    patient.phoneMasked ?? '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
     <Pressable
@@ -31,9 +37,11 @@ export function PatientResultCard({ patient, onPress }: PatientResultCardProps) 
       <View style={styles.text}>
         <ThemedText style={styles.name}>{patient.name}</ThemedText>
         <ThemedText style={styles.meta}>{meta}</ThemedText>
-        <ThemedText themeColor="inkTertiary" style={styles.since}>
-          Tạo {formatDate(patient.createdAt)}
-        </ThemedText>
+        {patient.createdAt ? (
+          <ThemedText themeColor="inkTertiary" style={styles.since}>
+            Tạo {formatDate(patient.createdAt)}
+          </ThemedText>
+        ) : null}
       </View>
       <AntIcon name="RightOutlined" size={16} color={Colors.inkTertiary} />
     </Pressable>

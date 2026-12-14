@@ -261,6 +261,45 @@ export async function setRecordStatus(id: string, status: RecordStatus): Promise
   await medicalRecordsService.updateMedicalRecord({ params: { id }, body: { trang_thai: status } });
 }
 
+// ---- D2: a new record -----------------------------------------------------------------------------------------------
+
+/** The design classifies a record by how long the illness has lasted: under 6 weeks is acute (CAP), 6 weeks or more chronic (MAN). */
+export const ACUTE_ONSET_LIMIT_WEEKS = 6;
+
+/** The type D2 proposes for an onset of `weeks`; the doctor confirms or changes it. */
+export function suggestRecordType(weeks: number): RecordType {
+  return weeks < ACUTE_ONSET_LIMIT_WEEKS ? 'CAP' : 'MAN';
+}
+
+/** The patient already has an open record: the backend refuses a second one (code 9996). */
+export const PATIENT_HAS_ACTIVE_RECORD = 'PATIENT_ALREADY_HAS_ACTIVE_RECORD';
+
+export type NewMedicalRecord = {
+  patientId: string;
+  type: RecordType;
+  onsetWeeks?: number;
+  referralDiagnosis?: string;
+  initialClinicDiagnosis?: string;
+};
+
+/**
+ * MEDICAL_RECORDS_CREATE_MEDICAL_RECORD. Returns the id of the new record. A patient with an open record throws an ApiError
+ * whose `errorKey` is `PATIENT_HAS_ACTIVE_RECORD`; a wrong value throws code 1004 with the backend's Vietnamese reason.
+ */
+export async function createMedicalRecord(input: NewMedicalRecord): Promise<string> {
+  const dto = await medicalRecordsService.createMedicalRecord({
+    params: { patient_id: Number(input.patientId) },
+    body: {
+      patient_id: Number(input.patientId),
+      loai_benh_an: input.type,
+      thoi_gian_khoi_phat_tuan: input.onsetWeeks,
+      chan_doan_tuyen_truoc: input.referralDiagnosis,
+      chan_doan_ban_dau_phong_kham: input.initialClinicDiagnosis,
+    },
+  });
+  return String(dto.record_id);
+}
+
 /** "The record still has data under it" (exams, prescriptions, files): it cannot be deleted. */
 export const RECORD_HAS_CHILD_DATA = 'MEDICAL_RECORD_HAS_CHILD_DATA';
 
