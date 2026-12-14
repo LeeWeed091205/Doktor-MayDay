@@ -24,6 +24,15 @@ const SECTION_ICON: Record<RecordSectionKey, AntIconName> = {
   allergyContext: 'WarningOutlined',
 };
 
+/** One colour for each part, so the cards read at a glance. */
+const SECTION_TONE: Record<RecordSectionKey, 'purple' | 'primary' | 'cyan' | 'warning' | 'success'> = {
+  diagnosis: 'purple',
+  infectionStatus: 'cyan',
+  previousEpisodes: 'primary',
+  selfHistory: 'success',
+  allergyContext: 'warning',
+};
+
 type ClinicalTabProps = {
   record: MedicalRecordDetail;
   /** A part was saved: the screen keeps the answer so the card shows "Đã nhập" without a reload. */
@@ -52,7 +61,7 @@ export function ClinicalTab({ record, onSaved }: ClinicalTabProps) {
               title={RECORD_SECTION_LABEL[key]}
               meta={sectionHasData(data) ? 'Đã nhập' : 'Chưa nhập'}
               icon={SECTION_ICON[key]}
-              tone={sectionHasData(data) ? 'success' : 'purple'}
+              tone={SECTION_TONE[key]}
               expanded={open === key}
               onToggle={() => setOpen((prev) => (prev === key ? undefined : key))}>
               <SectionForm

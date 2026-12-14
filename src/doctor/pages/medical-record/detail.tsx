@@ -1,5 +1,5 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 
 import {
@@ -17,8 +17,9 @@ import {
   type RecordStatus,
 } from '@/doctor/api/medical-records';
 import { LoadError } from '@/doctor/components/medical-record/load-error';
-import { RecordTabs, type RecordTab } from '@/doctor/components/medical-record/record-tabs';
+import { RecordTabs, recordTabIndex, type RecordTab } from '@/doctor/components/medical-record/record-tabs';
 import { RecordStatusTag } from '@/doctor/components/medical-record/record-tags';
+import { TabTransition, type TabDirection } from '@/doctor/components/medical-record/tab-transition';
 import { ClinicalTab } from '@/doctor/components/medical-record/tabs/clinical-tab';
 import { ExamsTab } from '@/doctor/components/medical-record/tabs/exams-tab';
 import { FilesTab } from '@/doctor/components/medical-record/tabs/files-tab';
@@ -38,15 +39,18 @@ type LoadState =
   | { kind: 'ready'; record: MedicalRecordDetail };
 
 /**
- * D3, one medical record: the patient at the top, then five tabs. Tổng quan and Bệnh án lâm sàng are this screen's;
- * Phiên khám and Tệp are filled in by tasks 3.5 and 3.9 in their own tab files.
+ * D3, one medical record: the patient at the top, then five tabs on a white sheet. The content slides in from the side
+ * the tab lies on. Tổng quan, Bệnh án lâm sàng and Diễn biến tại nhà are on this screen; Phiên khám and Tệp are filled in
+ * by tasks 3.5 and 3.9 in their own tab files.
  */
 export default function MedicalRecordScreen() {
   // `name` comes from the screen that opened this one: the backend's record detail has no patient name (BE-10).
   const { id = '', name = '' } = useLocalSearchParams<{ id: string; name?: string }>();
   const router = useRouter();
   const [state, setState] = useState<LoadState>({ kind: 'loading' });
-  const [tab, setTab] = useState<RecordTab>('overview');
+  // The direction goes with the tab: the content slides in from the right for a tab further along the bar.
+  const [view, setView] = useState<{ tab: RecordTab; direction: TabDirection }>({ tab: 'overview', direction: 'forward' });
+  const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   // An answer of an older load (the screen was focused twice quickly) must not overwrite a newer one.
   const generation = useRef(0);
 
@@ -60,12 +64,18 @@ export default function MedicalRecordScreen() {
     }
   }, [id]);
 
-  // Reloads on every focus: D4 and the exam screens change the record behind this one.
+  // Reloads on every focus: the exam screens change the record behind this one.
   useFocusEffect(
     useCallback(() => {
       void reload();
     }, [reload]),
   );
+
+  function changeTab(next: RecordTab) {
+    if (next === view.tab) return;
+    setView({ tab: next, direction: recordTabIndex(next) > recordTabIndex(view.tab) ? 'forward' : 'back' });
+    scroller.current?.scrollTo({ y: 0, animated: false });
+  }
 
   async function saveGeneral(change: GeneralInfoChange) {
     await updateGeneralInfo(id, change);
@@ -144,33 +154,38 @@ export default function MedicalRecordScreen() {
             </ThemedText>
             <RecordStatusTag status={record.status} />
           </View>
-          <RecordTabs value={tab} onChange={setTab} />
         </>
       ) : null}
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        {state.kind === 'loading' ? (
-          <ActivityIndicator color={Colors.primary} size="large" accessibilityLabel="Đang tải hồ sơ" />
-        ) : null}
-        {state.kind === 'error' ? (
-          <LoadError
-            title="Không tải được hồ sơ"
-            error={state.error}
-            onRetry={() => {
-              setState({ kind: 'loading' });
-              void reload();
-            }}
-          />
-        ) : null}
-        {record && tab === 'overview' ? (
-          <OverviewTab record={record} onSaveGeneral={saveGeneral} onChangeStatus={changeStatus} onDelete={remove} />
-        ) : null}
-        {record && tab === 'clinical' ? (
-          <ClinicalTab record={record} onSaved={keepSaved} />
-        ) : null}
-        {record && tab === 'exams' ? <ExamsTab record={record} /> : null}
-        {record && tab === 'home' ? <HomeTab record={record} /> : null}
-        {record && tab === 'files' ? <FilesTab record={record} /> : null}
-      </ScrollView>
+
+      <View style={styles.sheet}>
+        {record ? <RecordTabs value={view.tab} onChange={changeTab} /> : null}
+        <ScrollView ref={scroller} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          {state.kind === 'loading' ? (
+            <ActivityIndicator color={Colors.primary} size="large" accessibilityLabel="Đang tải hồ sơ" />
+          ) : null}
+          {state.kind === 'error' ? (
+            <LoadError
+              title="Không tải được hồ sơ"
+              error={state.error}
+              onRetry={() => {
+                setState({ kind: 'loading' });
+                void reload();
+              }}
+            />
+          ) : null}
+          {record ? (
+            <TabTransition tabKey={view.tab} direction={view.direction}>
+              {view.tab === 'overview' ? (
+                <OverviewTab record={record} onSaveGeneral={saveGeneral} onChangeStatus={changeStatus} onDelete={remove} />
+              ) : null}
+              {view.tab === 'clinical' ? <ClinicalTab record={record} onSaved={keepSaved} /> : null}
+              {view.tab === 'exams' ? <ExamsTab record={record} /> : null}
+              {view.tab === 'home' ? <HomeTab record={record} /> : null}
+              {view.tab === 'files' ? <FilesTab record={record} /> : null}
+            </TabTransition>
+          ) : null}
+        </ScrollView>
+      </View>
     </AuthBackground>
   );
 }
@@ -194,8 +209,23 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     fontWeight: 600,
   },
+  // The white sheet the tabs and their content sit on; it clips the content while it slides in.
+  sheet: {
+    flex: 1,
+    overflow: 'hidden',
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    borderTopWidth: 1,
+    borderTopColor: Colors.borderSecondary,
+    backgroundColor: Colors.background,
+    shadowColor: Colors.primary,
+    shadowOffset: { width: 0, height: -6 },
+    shadowOpacity: 0.12,
+    shadowRadius: 12,
+    elevation: 6,
+  },
   content: {
-    gap: 16,
-    padding: 24,
+    padding: 20,
+    paddingBottom: 32,
   },
 });

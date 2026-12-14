@@ -1,7 +1,5 @@
-import { StyleSheet, View } from 'react-native';
-
 import { recordCode, type MedicalRecordDetail } from '@/doctor/api/medical-records';
-import { ThemedText } from '@/shared/components/themed-text';
+import { TabEmpty } from '@/doctor/components/medical-record/tab-empty';
 
 type ExamsTabProps = {
   record: MedicalRecordDetail;
@@ -11,20 +9,10 @@ type ExamsTabProps = {
 // exams lane: fill it in here, the D3 screen already shows it and passes the record.
 export function ExamsTab({ record }: ExamsTabProps) {
   return (
-    <View style={styles.tab}>
-      <ThemedText themeColor="inkSecondary" style={styles.note}>
-        Phiên khám của hồ sơ {recordCode(record.id)} sẽ hiện ở đây.
-      </ThemedText>
-    </View>
+    <TabEmpty
+      icon="CalendarOutlined"
+      title="Phiên khám"
+      text={`Các lần khám của hồ sơ ${recordCode(record.id)} sẽ hiện ở đây.`}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  tab: {
-    gap: 8,
-  },
-  note: {
-    fontSize: 14,
-    lineHeight: 22,
-  },
-});

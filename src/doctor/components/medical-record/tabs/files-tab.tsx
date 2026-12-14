@@ -1,7 +1,5 @@
-import { StyleSheet, View } from 'react-native';
-
 import { recordCode, type MedicalRecordDetail } from '@/doctor/api/medical-records';
-import { ThemedText } from '@/shared/components/themed-text';
+import { TabEmpty } from '@/doctor/components/medical-record/tab-empty';
 
 type FilesTabProps = {
   record: MedicalRecordDetail;
@@ -11,20 +9,10 @@ type FilesTabProps = {
 // already shows it and passes the record.
 export function FilesTab({ record }: FilesTabProps) {
   return (
-    <View style={styles.tab}>
-      <ThemedText themeColor="inkSecondary" style={styles.note}>
-        Tệp đính kèm của hồ sơ {recordCode(record.id)} sẽ hiện ở đây.
-      </ThemedText>
-    </View>
+    <TabEmpty
+      icon="PictureOutlined"
+      title="Tệp đính kèm"
+      text={`Ảnh và tài liệu của hồ sơ ${recordCode(record.id)} sẽ hiện ở đây.`}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  tab: {
-    gap: 8,
-  },
-  note: {
-    fontSize: 14,
-    lineHeight: 22,
-  },
-});

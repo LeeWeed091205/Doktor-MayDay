@@ -1,4 +1,12 @@
-import { Pressable, ScrollView, StyleSheet } from 'react-native';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { Pressable, ScrollView, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { ThemedText } from '@/shared/components/themed-text';
 import { Colors } from '@/shared/constants/theme';
@@ -13,18 +21,61 @@ const TABS: { id: RecordTab; label: string }[] = [
   { id: 'files', label: 'Tệp' },
 ];
 
+/** Position of a tab on the bar, which tells the content which way to slide. */
+export function recordTabIndex(tab: RecordTab): number {
+  return TABS.findIndex((candidate) => candidate.id === tab);
+}
+
+const SLIDE_MS = 260;
+const EASE = Easing.bezier(0.2, 0.8, 0.2, 1);
+
+type Place = { x: number; width: number };
+
 type RecordTabsProps = {
   value: RecordTab;
   onChange: (tab: RecordTab) => void;
 };
 
 /**
- * The five tabs of D3. Drawn like the tabs of the patient profile (BS-23), a 3 px primary underline on the selected one,
- * but scrolling sideways: five Vietnamese labels do not fit a phone's width.
+ * The five tabs of D3, scrolling sideways (five Vietnamese labels do not fit a phone's width). One rounded underline glides
+ * under the selected tab, and the bar scrolls so the selected tab stays in view.
  */
 export function RecordTabs({ value, onChange }: RecordTabsProps) {
+  const reduceMotion = useReducedMotion();
+  const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
+  const [places, setPlaces] = useState<Partial<Record<RecordTab, Place>>>({});
+  const left = useSharedValue(0);
+  const width = useSharedValue(0);
+  // The underline jumps to the first tab it measures and glides from then on.
+  const placed = useRef(false);
+
+  const place = places[value];
+  useEffect(() => {
+    if (!place) return;
+    if (!placed.current || reduceMotion) {
+      left.value = place.x;
+      width.value = place.width;
+      placed.current = true;
+    } else {
+      left.value = withTiming(place.x, { duration: SLIDE_MS, easing: EASE });
+      width.value = withTiming(place.width, { duration: SLIDE_MS, easing: EASE });
+    }
+    scroller.current?.scrollTo({ x: Math.max(place.x - 24, 0), animated: !reduceMotion });
+  }, [place, reduceMotion, left, width]);
+
+  const underline = useAnimatedStyle(() => ({
+    width: width.value,
+    transform: [{ translateX: left.value }],
+  }));
+
+  function measure(tab: RecordTab, event: LayoutChangeEvent) {
+    const { x, width: tabWidth } = event.nativeEvent.layout;
+    setPlaces((prev) => (prev[tab]?.x === x && prev[tab]?.width === tabWidth ? prev : { ...prev, [tab]: { x, width: tabWidth } }));
+  }
+
   return (
     <ScrollView
+      ref={scroller}
       horizontal
       showsHorizontalScrollIndicator={false}
       accessibilityRole="tablist"
@@ -37,8 +88,9 @@ export function RecordTabs({ value, onChange }: RecordTabsProps) {
             key={tab.id}
             accessibilityRole="tab"
             accessibilityState={{ selected }}
+            onLayout={(event) => measure(tab.id, event)}
             onPress={() => onChange(tab.id)}
-            style={[styles.tab, selected && styles.selected]}>
+            style={styles.tab}>
             <ThemedText
               themeColor={selected ? 'primary' : 'inkSecondary'}
               numberOfLines={1}
@@ -48,6 +100,9 @@ export function RecordTabs({ value, onChange }: RecordTabsProps) {
           </Pressable>
         );
       })}
+      <View pointerEvents="none" style={styles.track}>
+        <Animated.View style={[styles.underline, underline]} />
+      </View>
     </ScrollView>
   );
 }
@@ -63,14 +118,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   tab: {
-    minHeight: 44,
+    minHeight: 48,
     justifyContent: 'center',
     paddingHorizontal: 12,
     paddingVertical: 10,
-  },
-  selected: {
-    borderBottomWidth: 3,
-    borderBottomColor: Colors.primary,
   },
   label: {
     fontSize: 14,
@@ -78,6 +129,16 @@ const styles = StyleSheet.create({
     fontWeight: 500,
   },
   labelSelected: {
-    fontWeight: 600,
+    fontWeight: 700,
+  },
+  track: {
+    ...StyleSheet.absoluteFill,
+    justifyContent: 'flex-end',
+  },
+  underline: {
+    height: 4,
+    borderTopLeftRadius: 4,
+    borderTopRightRadius: 4,
+    backgroundColor: Colors.primary,
   },
 });

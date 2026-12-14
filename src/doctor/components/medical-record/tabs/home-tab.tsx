@@ -1,37 +1,179 @@
-import { useRouter } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import type { MedicalRecordDetail } from '@/doctor/api/medical-records';
-import { MenuRow } from '@/doctor/components/profile/menu-row';
-import { Routes } from '@/routes';
+import { getPatient, type Patient } from '@/doctor/api/patients';
+import { LoadError } from '@/doctor/components/medical-record/load-error';
+import { LesionGrid } from '@/doctor/components/patients/lesion-grid';
+import { UasChart } from '@/doctor/components/patients/uas-chart';
+import { AccordionCard } from '@/doctor/components/records/accordion-card';
+import { formatDate } from '@/doctor/components/worklist/format';
 import { ThemedText } from '@/shared/components/themed-text';
+import { Colors } from '@/shared/constants/theme';
 
 type HomeTabProps = {
   record: MedicalRecordDetail;
 };
 
+type LoadState =
+  | { kind: 'idle' }
+  | { kind: 'loading' }
+  | { kind: 'ready'; patient: Patient }
+  | { kind: 'error'; error: unknown };
+
+type Part = 'uas7' | 'lesions';
+
+/** Scores and lesions of the patient, read only; shown when a card is opened (BS-24 and BS-25 used to be screens of their own). */
+function UasPanel({ patient }: { patient: Patient }) {
+  const weeks = patient.uasWeeks ?? [];
+  if (weeks.length === 0) {
+    return (
+      <ThemedText themeColor="inkSecondary" style={styles.empty}>
+        Chưa có điểm UAS7 nào.
+      </ThemedText>
+    );
+  }
+  return (
+    <View style={styles.panel}>
+      <UasChart weeks={weeks} />
+      <ThemedText accessibilityRole="header" style={styles.panelTitle}>
+        Chi tiết theo tuần
+      </ThemedText>
+      {(patient.uasRows ?? []).map((row) => (
+        <View key={row.weekEnd} style={styles.row}>
+          <View style={styles.rowHead}>
+            <ThemedText style={styles.rowTitle}>Tuần đến {formatDate(row.weekEnd)}</ThemedText>
+            <ThemedText themeColor="primary" style={styles.rowScore}>
+              UAS7 {row.uas}
+            </ThemedText>
+          </View>
+          <ThemedText themeColor="inkSecondary" style={styles.rowMeta}>
+            ISS7 (ngứa) {row.iss} · HSS7 (sẩn phù) {row.hss}
+          </ThemedText>
+          <ThemedText themeColor="inkTertiary" style={styles.rowMeta}>
+            Ghi chú: {row.note}
+          </ThemedText>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+function LesionPanel({ patient }: { patient: Patient }) {
+  const [siteIndex, setSiteIndex] = useState(0);
+  const sites = patient.lesionSites ?? [];
+  const site = sites[Math.min(siteIndex, Math.max(sites.length - 1, 0))];
+  const episode = patient.lesionEpisode;
+
+  if (!episode || !site) {
+    return (
+      <ThemedText themeColor="inkSecondary" style={styles.empty}>
+        Chưa có đợt tổn thương nào.
+      </ThemedText>
+    );
+  }
+  return (
+    <View style={styles.panel}>
+      <View style={styles.episode}>
+        <ThemedText themeColor="onPrimary" style={styles.episodeKicker}>
+          Đợt hiện tại
+        </ThemedText>
+        <ThemedText themeColor="onPrimary" style={styles.episodeTitle}>
+          Đợt {formatDate(episode.startedAt)} – nay
+        </ThemedText>
+        <ThemedText themeColor="onPrimary" style={styles.episodeMeta}>
+          {episode.photoCount} ảnh mốc
+          {episode.peakScore !== undefined ? ` · Điểm cao nhất ${episode.peakScore}/10` : ''}
+        </ThemedText>
+      </View>
+
+      <ThemedText accessibilityRole="header" style={styles.panelTitle}>
+        Vị trí
+      </ThemedText>
+      <View style={styles.sites}>
+        {sites.map((candidate, index) => {
+          const selected = candidate === site;
+          return (
+            <Pressable
+              key={`${candidate.name}-${index}`}
+              accessibilityRole="radio"
+              accessibilityState={{ selected }}
+              onPress={() => setSiteIndex(index)}
+              style={[styles.site, selected ? styles.siteSelected : styles.siteIdle]}>
+              <ThemedText themeColor={selected ? 'onPrimary' : 'primary'} style={styles.siteLabel}>
+                {candidate.name}
+              </ThemedText>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      <ThemedText accessibilityRole="header" style={styles.panelTitle}>
+        Mốc tiến triển · {site.name}
+      </ThemedText>
+      <LesionGrid milestones={site.milestones} />
+    </View>
+  );
+}
+
+function Body({ state, onRetry, children }: { state: LoadState; onRetry: () => void; children: (patient: Patient) => ReactNode }) {
+  if (state.kind === 'ready') return <>{children(state.patient)}</>;
+  if (state.kind === 'error') return <LoadError title="Không tải được dữ liệu" error={state.error} onRetry={onRetry} />;
+  return <ActivityIndicator color={Colors.primary} accessibilityLabel="Đang tải diễn biến tại nhà" />;
+}
+
 /**
- * D3 "Diễn biến tại nhà": what the patient records at home, on the screens of the patient profile (D7). Task 3.8 moves
- * those screens to the backend.
+ * D3 "Diễn biến tại nhà": what the patient records at home, in two cards that open in place: the UAS7 diary (chart and
+ * weeks) and the skin lesions (episode, sites, milestones). The patient's data loads once, when the first card opens.
  */
 export function HomeTab({ record }: HomeTabProps) {
-  const router = useRouter();
+  const [open, setOpen] = useState<Part>();
+  const [state, setState] = useState<LoadState>({ kind: 'idle' });
+
+  function load() {
+    setState({ kind: 'loading' });
+    getPatient(record.patientId)
+      .then((patient) => setState({ kind: 'ready', patient }))
+      .catch((error: unknown) => setState({ kind: 'error', error }));
+  }
+
+  function toggle(part: Part) {
+    setOpen((prev) => (prev === part ? undefined : part));
+    if (state.kind === 'idle') load();
+  }
+
+  const patient = state.kind === 'ready' ? state.patient : undefined;
+  const weekCount = patient?.uasWeeks?.length;
+  const photoCount = patient?.lesionEpisode?.photoCount;
+
   return (
     <View style={styles.tab}>
       <ThemedText themeColor="inkSecondary" style={styles.note}>
         Bệnh nhân tự ghi ở nhà: điểm UAS7 hằng ngày và các đợt tổn thương da.
       </ThemedText>
-      <View>
-        <MenuRow
+      <View style={styles.cards}>
+        <AccordionCard
+          title="Nhật ký UAS7"
+          meta={weekCount === undefined ? undefined : `${weekCount} tuần`}
           icon="LineChartOutlined"
-          label="Nhật ký UAS7"
-          onPress={() => router.push(Routes.doctor.patientUas7(record.patientId))}
-        />
-        <MenuRow
+          tone="primary"
+          expanded={open === 'uas7'}
+          onToggle={() => toggle('uas7')}>
+          <Body state={state} onRetry={load}>
+            {(loaded) => <UasPanel patient={loaded} />}
+          </Body>
+        </AccordionCard>
+        <AccordionCard
+          title="Tổn thương da"
+          meta={photoCount === undefined ? undefined : `${photoCount} ảnh`}
           icon="PictureOutlined"
-          label="Tổn thương da"
-          onPress={() => router.push(Routes.doctor.patientLesions(record.patientId))}
-        />
+          tone="warning"
+          expanded={open === 'lesions'}
+          onToggle={() => toggle('lesions')}>
+          <Body state={state} onRetry={load}>
+            {(loaded) => <LesionPanel patient={loaded} />}
+          </Body>
+        </AccordionCard>
       </View>
     </View>
   );
@@ -39,10 +181,95 @@ export function HomeTab({ record }: HomeTabProps) {
 
 const styles = StyleSheet.create({
   tab: {
-    gap: 8,
+    gap: 12,
+  },
+  cards: {
+    gap: 12,
   },
   note: {
     fontSize: 14,
     lineHeight: 22,
+  },
+  panel: {
+    gap: 12,
+  },
+  panelTitle: {
+    fontSize: 15,
+    lineHeight: 22,
+    fontWeight: 700,
+  },
+  empty: {
+    fontSize: 14,
+    lineHeight: 21,
+  },
+  row: {
+    gap: 6,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderRadius: 14,
+    backgroundColor: Colors.primarySoft,
+  },
+  rowHead: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  rowTitle: {
+    fontSize: 15,
+    lineHeight: 22,
+    fontWeight: 600,
+  },
+  rowScore: {
+    fontSize: 16,
+    lineHeight: 24,
+    fontWeight: 700,
+  },
+  rowMeta: {
+    fontSize: 13,
+    lineHeight: 20,
+  },
+  episode: {
+    gap: 6,
+    padding: 16,
+    borderRadius: 16,
+    backgroundColor: Colors.primary,
+  },
+  episodeKicker: {
+    fontSize: 13,
+    lineHeight: 20,
+    opacity: 0.9,
+  },
+  episodeTitle: {
+    fontSize: 18,
+    lineHeight: 26,
+    fontWeight: 700,
+  },
+  episodeMeta: {
+    fontSize: 14,
+    lineHeight: 20,
+    opacity: 0.95,
+  },
+  sites: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  site: {
+    height: 40,
+    justifyContent: 'center',
+    paddingHorizontal: 14,
+    borderRadius: 20,
+  },
+  siteSelected: {
+    backgroundColor: Colors.primary,
+  },
+  siteIdle: {
+    borderWidth: 2,
+    borderColor: Colors.primary,
+  },
+  siteLabel: {
+    fontSize: 15,
+    lineHeight: 22,
+    fontWeight: 600,
   },
 });
