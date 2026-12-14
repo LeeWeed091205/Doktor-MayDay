@@ -17,6 +17,7 @@ import { LoadError } from '@/doctor/components/medical-record/load-error';
 import { RecordRow } from '@/doctor/components/medical-record/record-row';
 import { initials, searchKey } from '@/doctor/components/worklist/format';
 import { WorklistHeader, WorklistSearch } from '@/doctor/components/worklist/worklist-header';
+import { WorklistSummary } from '@/doctor/components/worklist/worklist-summary';
 import { Routes } from '@/routes';
 import { getCurrentSession } from '@/shared/auth/session';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
@@ -95,6 +96,28 @@ export function MedicalRecordListScreen() {
   // Reloads on every focus, so a record created or changed on another screen shows up on the way back.
   useFocusEffect(useCallback(() => loadFirstPage(false), [loadFirstPage]));
 
+  // The summary card counts the records to handle, whatever the filter of the list below. The backend has no count call: the
+  // total of a first page filtered by status is that count. A failed call just leaves the card out.
+  const [counts, setCounts] = useState<{ pending: number; inProgress: number }>();
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      Promise.all([listMedicalRecords({ status: 'pending' }, 1), listMedicalRecords({ status: 'in_progress' }, 1)])
+        .then(([pending, inProgress]) => {
+          if (active) {
+            setCounts({
+              pending: pending.total ?? pending.items.length,
+              inProgress: inProgress.total ?? inProgress.items.length,
+            });
+          }
+        })
+        .catch(() => undefined);
+      return () => {
+        active = false;
+      };
+    }, []),
+  );
+
   function changeFilter(next: MedicalRecordFilter) {
     setState({ kind: 'loading' });
     setFilter(next);
@@ -150,6 +173,9 @@ export function MedicalRecordListScreen() {
         doctorInitials={doctorName ? initials(doctorName) : 'BS'}
       />
       <WorklistSearch value={query} onChangeText={setQuery} />
+      {counts ? (
+        <WorklistSummary now={new Date()} pending={counts.pending} inProgress={counts.inProgress} pendingLabel="Chờ xử lý" />
+      ) : null}
       <View style={styles.titleRow}>
         <View style={styles.titleText}>
           <ThemedText accessibilityRole="header" style={styles.title}>
@@ -162,7 +188,7 @@ export function MedicalRecordListScreen() {
           ) : null}
         </View>
         <View style={styles.createButton}>
-          <Button label="Tạo hồ sơ" shape="pill" onPress={createRecord} />
+          <Button label="+ Hồ sơ mới" shape="pill" onPress={createRecord} />
         </View>
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
@@ -226,7 +252,7 @@ export function MedicalRecordListScreen() {
   if (state.items.length > 0) {
     empty = state.hasMore ? 'Chưa thấy hồ sơ phù hợp trong các hồ sơ đã tải.' : 'Không có hồ sơ phù hợp.';
   } else {
-    empty = filtered ? 'Không có hồ sơ nào theo bộ lọc này.' : 'Chưa có hồ sơ bệnh án nào. Bấm "Tạo hồ sơ" để bắt đầu.';
+    empty = filtered ? 'Không có hồ sơ nào theo bộ lọc này.' : 'Chưa có hồ sơ bệnh án nào. Bấm "+ Hồ sơ mới" để bắt đầu.';
   }
 
   let footer: ReactElement | undefined;

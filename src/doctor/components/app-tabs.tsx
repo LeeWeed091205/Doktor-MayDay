@@ -2,12 +2,13 @@ import { Tabs, type BottomTabBarProps } from 'expo-router/js-tabs';
 
 import { TabBar, type TabConfig } from '@/shared/components/tab-bar';
 
-// Tab names match the route files in src/app/(doctor)/(tabs)/. The backend has no worklist or notification API, so those two tabs
-// were removed on 2026-12-13 ("Hồ sơ", the list of medical records, is the home tab); the selected item changes colour and weight only (no pill behind it).
+// Tab names match the route files in src/app/(doctor)/(tabs)/. The tabs follow window_navigation_new.html (D1): Hồ sơ (the list of
+// medical records is the home tab), Thông báo and Tài khoản. There is no "Việc cần làm" worklist in that design, and its
+// notification API is still "wip", so the Thông báo page is mock for now. The "patients" route stays reachable but has no tab.
 const TABS: Record<string, TabConfig> = {
   index: { label: 'Hồ sơ', idle: 'FileTextOutlined', active: 'FileTextOutlined' },
-  patients: { label: 'Bệnh nhân', idle: 'TeamOutlined', active: 'TeamOutlined' },
-  profile: { label: 'Cá nhân', idle: 'UserOutlined', active: 'UserOutlined' },
+  notifications: { label: 'Thông báo', idle: 'BellOutlined', active: 'BellFilled' },
+  profile: { label: 'Tài khoản', idle: 'UserOutlined', active: 'UserOutlined' },
 };
 
 function DoctorTabBar(props: BottomTabBarProps) {
@@ -19,7 +20,7 @@ export default function AppTabs() {
   return (
     <Tabs screenOptions={{ headerShown: false }} tabBar={(props) => <DoctorTabBar {...props} />}>
       <Tabs.Screen name="index" />
-      <Tabs.Screen name="patients" />
+      <Tabs.Screen name="notifications" />
       <Tabs.Screen name="profile" />
     </Tabs>
   );

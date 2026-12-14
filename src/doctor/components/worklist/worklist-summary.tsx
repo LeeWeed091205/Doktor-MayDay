@@ -12,6 +12,10 @@ type WorklistSummaryProps = {
   now: Date;
   pending: number;
   inProgress: number;
+  /** Label of the first counter. The old worklist said "Chờ nhận" (records to accept); the record list says "Chờ xử lý". */
+  pendingLabel?: string;
+  /** The "1 cảnh báo đỏ chưa xem" bar is the design's sample value and the backend has no red alerts to list: off by default. */
+  showRedAlert?: boolean;
 };
 
 type GlowProps = {
@@ -41,7 +45,13 @@ function Glow({ size, color, opacity, id }: GlowProps) {
 }
 
 /** Purple summary card of BS-10: date, count of records to handle, split bar, two counters, red alert bar. */
-export function WorklistSummary({ now, pending, inProgress }: WorklistSummaryProps) {
+export function WorklistSummary({
+  now,
+  pending,
+  inProgress,
+  pendingLabel = 'Chờ nhận',
+  showRedAlert = false,
+}: WorklistSummaryProps) {
   const total = pending + inProgress;
   const pendingShare = total === 0 ? 0 : (pending / total) * 100;
 
@@ -92,7 +102,7 @@ export function WorklistSummary({ now, pending, inProgress }: WorklistSummaryPro
             <View style={[styles.glowDot, { backgroundColor: Colors.worklistHeroPendingGlow }]}>
               <View style={[styles.dot, { backgroundColor: Colors.accent }]} />
             </View>
-            <ThemedText style={[styles.statLabel, { color: Colors.worklistHeroPendingText }]}>Chờ nhận</ThemedText>
+            <ThemedText numberOfLines={1} ellipsizeMode="clip" style={[styles.statLabel, { color: Colors.worklistHeroPendingText }]}>{pendingLabel}</ThemedText>
           </View>
           <ThemedText themeColor="onPrimary" style={styles.statValue}>
             {pending}
@@ -111,7 +121,7 @@ export function WorklistSummary({ now, pending, inProgress }: WorklistSummaryPro
         </View>
       </View>
 
-      <RedAlertBar />
+      {showRedAlert ? <RedAlertBar /> : null}
     </LinearGradient>
   );
 }

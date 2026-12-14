@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Dimensions, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AnimatedIllustration } from '@/shared/components/auth/animated-illustration';
@@ -28,12 +28,19 @@ const HEAD: Record<Role, string> = {
   patient: 'Xin chào, bạn',
 };
 
+// A keyboard counts as "up" only when it takes real room (over a fifth of the screen). With a hardware keyboard (an emulator
+// typed on from a PC) Android still sends the show event, with a tiny or zero height: hiding the figure and the art for that
+// would leave the head empty although nothing covers it.
+const KEYBOARD_MIN_SCREEN_FRACTION = 0.2;
+
 function useKeyboardVisible() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     const ios = Platform.OS === 'ios';
-    const show = Keyboard.addListener(ios ? 'keyboardWillShow' : 'keyboardDidShow', () => setVisible(true));
+    const show = Keyboard.addListener(ios ? 'keyboardWillShow' : 'keyboardDidShow', (event) =>
+      setVisible(event.endCoordinates.height > Dimensions.get('window').height * KEYBOARD_MIN_SCREEN_FRACTION),
+    );
     const hide = Keyboard.addListener(ios ? 'keyboardWillHide' : 'keyboardDidHide', () => setVisible(false));
     return () => {
       show.remove();
@@ -62,26 +69,34 @@ export function LoginShell({ role, onChangeRole, children }: LoginShellProps) {
 
   return (
     // Expo docs (keyboard-handling): Android is edge-to-edge, so set `behavior` or the fields and button stay under the keyboard.
-    <KeyboardAvoidingView behavior="padding" style={styles.root}>
-      <View pointerEvents="none" style={styles.bigCircle} />
+    // `enabled` follows the same "a real keyboard is up" rule: with a hardware keyboard the padding would otherwise add a strip of
+    // the coral background under the sheet.
+    <KeyboardAvoidingView behavior="padding" enabled={keyboardVisible} style={styles.root}>
+      {/* While the keyboard is up the figure is hidden, so the big purple circle and the floating art go with it: left behind,
+          they would be an empty purple blob (and the art would float over nothing). */}
+      {keyboardVisible ? null : <View pointerEvents="none" style={styles.bigCircle} />}
       <View pointerEvents="none" style={styles.softCircle} />
       <View pointerEvents="none" style={styles.ring} />
       <View pointerEvents="none" style={[styles.dot, styles.dotA]} />
       <View pointerEvents="none" style={[styles.dot, styles.dotB]} />
 
-      <AnimatedIllustration kind="pop-float" delay={600} style={[styles.deco, { right: 34, top: 64 }]}>
-        <MedicalCrossIllustration size={54} />
-      </AnimatedIllustration>
-      <AnimatedIllustration kind="pop-float" delay={800} style={[styles.deco, { left: 18, top: 200 }]}>
-        <CapsulesIllustration size={62} />
-      </AnimatedIllustration>
-      {/* Left of the figure, not at the right edge as in BS-01: the figure now rises to meet the taller sheet and would cover it. */}
-      <AnimatedIllustration kind="pop-float" delay={1000} style={[styles.deco, { left: 92, top: 150 }]}>
-        <PillBottleIllustration size={52} />
-      </AnimatedIllustration>
-      <AnimatedIllustration kind="pop-float" delay={1200} style={[styles.deco, { left: 96, top: 270 }]}>
-        <MicroscopeIllustration size={56} />
-      </AnimatedIllustration>
+      {keyboardVisible ? null : (
+        <>
+          <AnimatedIllustration kind="pop-float" delay={600} style={[styles.deco, { right: 34, top: 64 }]}>
+            <MedicalCrossIllustration size={54} />
+          </AnimatedIllustration>
+          <AnimatedIllustration kind="pop-float" delay={800} style={[styles.deco, { left: 18, top: 200 }]}>
+            <CapsulesIllustration size={62} />
+          </AnimatedIllustration>
+          {/* Left of the figure, not at the right edge as in BS-01: the figure now rises to meet the taller sheet and would cover it. */}
+          <AnimatedIllustration kind="pop-float" delay={1000} style={[styles.deco, { left: 92, top: 150 }]}>
+            <PillBottleIllustration size={52} />
+          </AnimatedIllustration>
+          <AnimatedIllustration kind="pop-float" delay={1200} style={[styles.deco, { left: 96, top: 270 }]}>
+            <MicroscopeIllustration size={56} />
+          </AnimatedIllustration>
+        </>
+      )}
 
       <Pressable accessible={false} onPress={Keyboard.dismiss} style={styles.top}>
         <View style={[styles.head, { paddingTop: insets.top + 12 }]}>

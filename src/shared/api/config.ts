@@ -22,9 +22,13 @@ export function getApiTarget(): ApiTarget | undefined {
   return target === 'local' || target === 'vps' ? target : undefined;
 }
 
-/** On the Android Emulator `localhost` is the emulator itself; the host machine is 10.0.2.2. */
+/**
+ * On the Android Emulator `localhost` is the emulator itself; the host machine is 10.0.2.2. When the port is forwarded with
+ * `adb reverse tcp:8080 tcp:8080`, set `EXPO_PUBLIC_API_ANDROID_REVERSE=1` to keep `localhost` as it is: on some emulators
+ * the app process cannot reach 10.0.2.2 even though the emulator's shell can.
+ */
 function forAndroidEmulator(url: string): string {
-  if (Platform.OS !== 'android') {
+  if (Platform.OS !== 'android' || process.env.EXPO_PUBLIC_API_ANDROID_REVERSE === '1') {
     return url;
   }
   return url.replace(/^(https?:\/\/)(localhost|127\.0\.0\.1)(?=[:/]|$)/, '$110.0.2.2');

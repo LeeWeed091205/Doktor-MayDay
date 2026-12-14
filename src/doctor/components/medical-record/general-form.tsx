@@ -4,11 +4,14 @@ import { StyleSheet, View } from 'react-native';
 import {
   FAMILY_HISTORIES,
   FAMILY_HISTORY_LABEL,
+  RECORD_STATUSES,
+  RECORD_STATUS_LABEL,
   TREATMENT_OUTCOMES,
   TREATMENT_OUTCOME_LABEL,
   type FamilyHistory,
   type GeneralInfoChange,
   type MedicalRecordDetail,
+  type RecordStatus,
   type TreatmentOutcome,
 } from '@/doctor/api/medical-records';
 import { formatDay, formatMoment, parseDayInput, parseMomentInput } from '@/doctor/components/medical-record/dates';
@@ -31,6 +34,8 @@ type Draft = {
   familyHistory?: FamilyHistory;
   familyHistoryDetails: string;
   treatedBefore?: YesNo;
+  /** The status of the record: changed through its own call, not through the general fields (see `onSave`). */
+  status?: RecordStatus;
 };
 
 type Errors = Partial<Record<keyof Draft, string>>;
@@ -48,6 +53,7 @@ function toDraft(record: MedicalRecordDetail): Draft {
     familyHistoryDetails: record.familyHistoryDetails,
     treatedBefore:
       record.treatedBeforeFirstVisit === null ? undefined : record.treatedBeforeFirstVisit ? 'yes' : 'no',
+    status: record.status ?? undefined,
   };
 }
 
@@ -101,13 +107,15 @@ const YES_NO_OPTIONS: { value: YesNo; label: string }[] = [
   { value: 'yes', label: 'Có' },
   { value: 'no', label: 'Không' },
 ];
+const STATUS_OPTIONS = RECORD_STATUSES.map((value) => ({ value, label: RECORD_STATUS_LABEL[value] }));
 
 type GeneralFormProps = {
   record: MedicalRecordDetail;
   saving: boolean;
   /** The backend's message when the last save failed. */
   saveError?: string;
-  onSave: (change: GeneralInfoChange) => void;
+  /** `status` is given only when the doctor picked a status other than the record's: it is a separate call on the backend. */
+  onSave: (change: GeneralInfoChange, status?: RecordStatus) => void;
   onCancel: () => void;
 };
 
@@ -125,7 +133,7 @@ export function GeneralForm({ record, saving, saveError, onSave, onCancel }: Gen
     const result = toChange(draft);
     setErrors(result.errors);
     if (Object.values(result.errors).every((error) => !error)) {
-      onSave(result.change);
+      onSave(result.change, draft.status === record.status ? undefined : draft.status);
     }
   }
 
@@ -203,6 +211,14 @@ export function GeneralForm({ record, saving, saveError, onSave, onCancel }: Gen
           options={YES_NO_OPTIONS}
           value={draft.treatedBefore}
           onChange={(value) => set('treatedBefore', value)}
+        />
+      </FieldRow>
+      <FieldRow label="Trạng thái hồ sơ">
+        <ChoiceGroup
+          accessibilityLabel="Trạng thái hồ sơ"
+          options={STATUS_OPTIONS}
+          value={draft.status}
+          onChange={(value) => set('status', value)}
         />
       </FieldRow>
 

@@ -5,6 +5,9 @@ import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Colors } from '@/shared/constants/theme';
 
+/** A value longer than this many characters is shown under its label instead of beside it. */
+const STACK_AFTER = 24;
+
 /**
  * The three read-only fields of BS-60 and the note that the hospital administrator assigns them. A field without a value
  * (the backend has no staff code) is not shown.
@@ -18,14 +21,19 @@ export function InfoCard({ profile }: { profile: DoctorProfile }) {
 
   return (
     <View style={styles.card}>
-      {rows.map((row) => (
-        <View key={row.label} style={styles.row}>
-          <ThemedText themeColor="inkTertiary" style={styles.label}>
-            {row.label}
-          </ThemedText>
-          <ThemedText style={styles.value}>{row.value}</ThemedText>
-        </View>
-      ))}
+      {rows.map((row) => {
+        // A long value (a hospital or branch name) would wrap in half of the row and leave a ragged right-aligned orphan:
+        // it goes under its label instead, at the full width.
+        const stacked = (row.value?.length ?? 0) > STACK_AFTER;
+        return (
+          <View key={row.label} style={stacked ? styles.rowStacked : styles.row}>
+            <ThemedText themeColor="inkTertiary" style={styles.label}>
+              {row.label}
+            </ThemedText>
+            <ThemedText style={[styles.value, stacked && styles.valueStacked]}>{row.value}</ThemedText>
+          </View>
+        );
+      })}
       <View style={styles.note}>
         <AntIcon name="LockOutlined" size={12} color={Colors.inkTertiary} />
         <ThemedText themeColor="inkTertiary" style={styles.noteText}>
@@ -49,6 +57,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 12,
   },
+  rowStacked: {
+    gap: 2,
+  },
   label: {
     fontSize: 14,
     lineHeight: 22,
@@ -59,6 +70,9 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     fontWeight: 500,
     textAlign: 'right',
+  },
+  valueStacked: {
+    textAlign: 'left',
   },
   note: {
     flexDirection: 'row',

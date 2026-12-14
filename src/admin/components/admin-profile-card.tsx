@@ -31,7 +31,7 @@ export function AdminProfileCard({ profile }: AdminProfileCardProps) {
       {profile.username || profile.unit || profile.grantedBy ? (
         <View style={styles.card}>
           <InfoLine label="Tên đăng nhập" value={profile.username} />
-          <InfoLine label="Khoa / phòng" value={profile.unit ? `${profile.unit} · chỉ đọc` : ''} />
+          <InfoLine label="Khoa / phòng" value={profile.unit ? `${profile.unit} · chỉ đọc` : ''} />
           <InfoLine label="Cấp bởi" value={profile.grantedBy} />
         </View>
       ) : null}
@@ -44,12 +44,15 @@ function InfoLine({ label, value }: { label: string; value?: string }) {
   if (!value) {
     return null;
   }
+  // A long value (a hospital or branch name) would wrap in half of the row and leave a ragged right-aligned orphan:
+  // it goes under its label instead, at the full width.
+  const stacked = value.length > 24;
   return (
-    <View style={styles.line}>
+    <View style={stacked ? styles.lineStacked : styles.line}>
       <ThemedText themeColor="textSecondary" style={[styles.lineText, styles.lineLabel]}>
         {label}
       </ThemedText>
-      <ThemedText style={[styles.lineText, styles.lineValue]}>{value}</ThemedText>
+      <ThemedText style={[styles.lineText, styles.lineValue, stacked && styles.lineValueStacked]}>{value}</ThemedText>
     </View>
   );
 }
@@ -103,6 +106,13 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 12,
     paddingVertical: 4,
+  },
+  lineStacked: {
+    gap: 2,
+    paddingVertical: 4,
+  },
+  lineValueStacked: {
+    textAlign: 'left',
   },
   lineText: {
     fontSize: 14,
