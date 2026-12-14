@@ -187,7 +187,15 @@ async function loadDiaryWeek(now: Date = new Date()): Promise<DiaryWeek> {
   try {
     eligibility = await uas7Service.checkUas7Eligibility();
   } catch (error) {
-    throw isNoActiveRecord(error) ? new NoChronicRecordError(error) : error;
+    if (isNoActiveRecord(error)) {
+      throw new NoChronicRecordError(error);
+    }
+    // BE-17: the deployed backend answers 409 / 1005 here for the test patient. Go on without the eligibility (the
+    // cycle day falls back to the day of the week, the record is left to the backend) so the scores still show.
+    if (!(error instanceof ApiError) || (error.code !== '1005' && error.status !== 409)) {
+      throw error;
+    }
+    eligibility = {};
   }
   activeRecordId = eligibility.active_record_id == null ? null : Number(eligibility.active_record_id);
 
@@ -195,6 +203,15 @@ async function loadDiaryWeek(now: Date = new Date()): Promise<DiaryWeek> {
   // date filter answers 1005, so the whole list is read; toDiaryWeek only looks at the 5 weeks it needs.
   const monday = mondayOf(now);
   const scores = await uas7Service.getUas7ScoresByPatient({ params: { patient_id: patientId() } });
+  if (activeRecordId == null) {
+    // BE-17: without the eligibility, a new score goes to the record of the patient's newest score.
+    let newest: Uas7ScoreResponse | null = null;
+    for (const score of scores) {
+      if (score.record_id == null || score.score_date == null) continue;
+      if (newest?.score_date == null || score.score_date > newest.score_date) newest = score;
+    }
+    activeRecordId = newest?.record_id == null ? null : Number(newest.record_id);
+  }
   return toDiaryWeek(scores, eligibility, monday, now);
 }
 

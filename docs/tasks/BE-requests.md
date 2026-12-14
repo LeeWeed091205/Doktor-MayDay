@@ -20,6 +20,7 @@ Gửi file này cho người làm BE. FE ghi thêm vào đây khi gặp việc m
 | BE-14 | Điểm UAS7 đã gắn vào chu kỳ cũ không chuyển sang chu kỳ mới tạo trùng ngày | 4.3 | chưa |
 | BE-15 | Lưu quyền của vai trò (`PUT /roles/{id}/permissions`) luôn trả 1005 | 2.1 (nút lưu quyền) | chưa |
 | BE-16 | Thiếu kiểm tra trùng SĐT người; trùng username trả sai mã; `detail` tiếng Anh | 2.4, 5.2, 5.4 (FE đang tự xử lý) | chưa |
+| BE-17 | `GET /uas7-scores/eligibility` trả 409 (1005) trên BE deploy | 1.5, 4.4 trên BE deploy (FE đang bỏ qua bước kiểm tra) | chưa |
 
 ---
 
@@ -143,3 +144,14 @@ java.lang.ClassCastException: class java.time.Instant cannot be cast to class ja
 3. Nhiều lỗi có `detail` tiếng Anh ("Medicine ID already exists", "Resource conflict"). Thuốc trùng mã và sẩn phù trùng tên dùng chung `RESOURCE_CONFLICT`. FE đang dịch theo `error_key` của từng màn; nếu BE trả `detail` tiếng Việt thì FE bớt được bảng dịch.
 4. `PUT /admin/persons/{id}` và `PUT /admin/patients/{id}` bỏ qua trường không gửi, nên không xoá được một trường đã nhập (giống ghi chú ở BE-10). Form của FE để trống một ô thì BE giữ giá trị cũ.
 
+### BE-17. `GET /uas7-scores/eligibility` lỗi 409 trên BE deploy
+
+Trên BE deploy (`http://160.191.46.107:8090`), token bệnh nhân 0912345678, `GET /api/v1/uas7-scores/eligibility` trả HTTP 409:
+
+```
+{ "code": "1005", "message": "Request conflicts with the current resource state" }
+```
+
+- Câu lỗi này không có trong `backend/` của repo, nên BE deploy đang chạy bản khác. Với BE local (`backend/`), API này chạy đúng.
+- Cần: deploy lại theo `backend/` hiện tại, hoặc cho biết 409 này nghĩa là gì (thiếu hồ sơ MAN, nhiều hồ sơ đang mở, hay lỗi dữ liệu).
+- FE (trang Hôm nay, nhật ký UAS7) tạm thời: gặp 1005/409 ở API này thì bỏ qua bước kiểm tra, vẫn đọc danh sách điểm; lỗi nhật ký chỉ hiện trong ô nhật ký, không làm hỏng cả trang.
