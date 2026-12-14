@@ -136,3 +136,149 @@ SELECT 2, 3, DATE '2026-12-10' + g, g = 1, CASE WHEN g = 1 THEN 2 END, CASE WHEN
        CASE WHEN g = 1 THEN 1 END, CASE WHEN g = 1 THEN 2 END
 FROM generate_series(0, 3) AS g
 WHERE NOT EXISTS (SELECT 1 FROM nhatkyaashangngay);
+
+-- Reference data and branches.
+INSERT INTO chinhanh (ten_chi_nhanh, dia_chi, so_dien_thoai, trang_thai)
+SELECT v.*, true
+FROM (VALUES
+  ('Cơ sở 1 - Bệnh viện Da liễu Trung ương', '15A Phương Mai, Đống Đa, Hà Nội', '02438 576 4825'),
+  ('Cơ sở 2 - Bệnh viện Da liễu Trung ương', '79B Nguyễn Bỉnh Khiêm, Hai Bà Trưng, Hà Nội', '02438 213 6781')
+) AS v(ten, dia_chi, sdt)
+WHERE NOT EXISTS (SELECT 1 FROM chinhanh);
+
+INSERT INTO dacdiemsanphu (ten_dac_diem, mo_ta)
+SELECT v.*
+FROM (VALUES
+  ('Tồn tại dưới 24 giờ', 'Sẩn phù xuất hiện rồi tự biến mất trong vòng 24 giờ.'),
+  ('Ngứa nhiều về đêm', 'Ngứa tăng về đêm, ảnh hưởng giấc ngủ.'),
+  ('Không để lại sẹo hoặc sắc tố', 'Da trở lại bình thường sau khi sẩn phù lui.'),
+  ('Kèm phù mạch', 'Sưng sâu ở môi, mí mắt hoặc bàn tay đi kèm sẩn phù.')
+) AS v(ten, mo_ta)
+WHERE NOT EXISTS (SELECT 1 FROM dacdiemsanphu);
+
+INSERT INTO chitietthuocdieutritruocdo (ten_thuoc, lieu_dung, thoi_gian_dung, tuan_thu, dap_ung)
+SELECT v.*
+FROM (VALUES
+  ('Cetirizine 10mg', '1 viên mỗi tối', '4 tuần', 'Dùng đều', 'Đáp ứng một phần'),
+  ('Loratadine 10mg', '1 viên mỗi sáng', '2 tuần', 'Quên thuốc vài ngày', 'Ít đáp ứng'),
+  ('Fexofenadine 180mg', '1 viên mỗi ngày', '3 tuần', 'Dùng đều', 'Đáp ứng tốt')
+) AS v(ten, lieu, tg, tuan_thu, dap_ung)
+WHERE NOT EXISTS (SELECT 1 FROM chitietthuocdieutritruocdo);
+
+INSERT INTO chidanngungthuoc (ma_don_thuoc, thuoc_can_ngung, ngung_tu_ngay, thoi_gian_ngung_ngay, muc_dich)
+SELECT d.ma_don_thuoc, 'Cetirizine 10mg', DATE '2026-12-07', 7, 'Test huyet thanh tu than'
+FROM donthuoc d
+WHERE d.ma_don_thuoc = (SELECT min(ma_don_thuoc) FROM donthuoc) AND NOT EXISTS (SELECT 1 FROM chidanngungthuoc);
+
+-- Triggers and infection state of the acute record (5), allergy-onset circumstances of records 5 and 3.
+INSERT INTO tinhtrangnhiemtrung (
+  ma_ho_so, ho_hap_ho, ho_hap_dau_hong, ho_hap_hat_hoi, ho_hap_so_mui, ho_hap_thoi_gian, ho_hap_khoang_cach,
+  tiet_nieu_tieu_rat, tiet_nieu_tieu_buot, da_mun, da_nhot
+)
+SELECT 5, true, true, false, false, 3, 5, false, false, false, false
+WHERE NOT EXISTS (SELECT 1 FROM tinhtrangnhiemtrung);
+
+INSERT INTO hoancanhkhoiphatdiung (
+  ma_ho_so, thuc_an_nghi_ngo, thuc_an_thoi_gian, thuc_an_tung_bi,
+  thuoc_nghi_ngo, thuoc_thoi_gian, thuoc_tung_bi, thuoc_tien_su_ghi_ro,
+  con_trung_tung_bi, khac_tung_bi
+)
+SELECT v.ma_ho_so, v.food, v.food_h, false, v.drug, v.drug_h, v.drug_prior, v.drug_note, false, false
+FROM (VALUES
+  (5, 'Hải sản', 2, 'Ibuprofen', 4, true, 'Từng nổi mẩn sau khi dùng thuốc giảm đau'),
+  (3, NULL, NULL, 'Kháng sinh nhóm penicillin', 6, true, 'Dị ứng penicillin đã ghi nhận')
+) AS v(ma_ho_so, food, food_h, drug, drug_h, drug_prior, drug_note)
+WHERE NOT EXISTS (SELECT 1 FROM hoancanhkhoiphatdiung);
+
+-- Lesions and scores recorded at the visits.
+INSERT INTO chitiettonthuongsanphu (
+  ma_phien_kham, dang_ton_thuong, kich_thuoc, thoi_gian_ton_tai, thoi_diem, tinh_trang_dung_thuoc,
+  ma_dac_diem_san_phu, so_luong, vi_tri
+)
+SELECT k.ma_phien_kham, 'Sẩn phù', 15 + k.ma_phien_kham, 6, now() - INTERVAL '3 days', 'Dùng đều',
+       (SELECT min(ma_dac_diem_san_phu) FROM dacdiemsanphu), 4 + (k.ma_phien_kham % 3), 'Thân mình, cẳng tay'
+FROM phienkhamman k
+WHERE NOT EXISTS (SELECT 1 FROM chitiettonthuongsanphu);
+
+INSERT INTO chitiettonthuongcaptinh (
+  ma_phien_kham, dang_ton_thuong, kich_thuoc_max_mm, kich_thuoc_min_mm, kich_thuoc_dong_deu_mm, loai_kich_thuoc,
+  thoi_gian_ton_tai_tb, so_luong_san_phu, phu_mach_ben, vi_tri
+)
+SELECT k.ma_phien_kham, 'Sẩn phù', 40, 10, 22, 'Khong deu', 8, 12, false, 'Thân mình, hai chi'
+FROM phienkhamcap k
+WHERE NOT EXISTS (SELECT 1 FROM chitiettonthuongcaptinh);
+
+INSERT INTO ketquaproms (ma_phien_kham_man, uct_diem, aect_diem, act_diem_legacy, dlqi_diem, cu_q2ol_diem)
+SELECT k.ma_phien_kham, 8 + (k.ma_phien_kham % 4), 9, 12, 6 + (k.ma_phien_kham % 5), 38.5
+FROM phienkhamman k
+WHERE NOT EXISTS (SELECT 1 FROM ketquaproms);
+
+INSERT INTO danhgiamucdohoatdongbenh (
+  ma_phien_kham_man, du_du_lieu_7_ngay, ma_nguoi_danh_gia, thoi_diem_danh_gia,
+  hss7_san_phu_khong_dung_thuoc, hss7_san_phu_dung_thuoc_deu, hss7_san_phu_dung_thuoc_khong_deu,
+  iss7_ngua_khong_dung_thuoc, iss7_ngua_dung_thuoc_deu, iss7_ngua_dung_thuoc_khong_deu,
+  uas7_tong_khong_dung_thuoc, uas7_tong_dung_thuoc_deu, uas7_tong_dung_thuoc_khong_deu, ghi_chu
+)
+SELECT k.ma_phien_kham, true, 1, now() - INTERVAL '1 day', 12, 9, 10, 11, 8, 9, 23, 17, 19,
+       'Điểm giảm khi dùng thuốc đều đặn.'
+FROM phienkhamman k
+WHERE k.ma_phien_kham IN (SELECT min(ma_phien_kham) FROM phienkhamman) AND NOT EXISTS (SELECT 1 FROM danhgiamucdohoatdongbenh);
+
+-- Stimulation tests: one session per chronic visit, a positive and a negative result on the first.
+DO $$
+DECLARE
+  visit RECORD;
+  session_id BIGINT;
+BEGIN
+  IF EXISTS (SELECT 1 FROM phiennghiemphapkichthich) THEN
+    RAISE NOTICE 'phiennghiemphapkichthich already has rows, skipped';
+    RETURN;
+  END IF;
+
+  FOR visit IN SELECT ma_phien_kham FROM phienkhamman ORDER BY ma_phien_kham LOOP
+    INSERT INTO phiennghiemphapkichthich (ma_phien_kham, ngung_khang_histamine, thoi_gian_ngung_histamine, ngung_corticoid)
+    VALUES (visit.ma_phien_kham, true, 7, false)
+    RETURNING ma_phien_nghiem_phap INTO session_id;
+
+    INSERT INTO chitietketquanghiemphap (
+      ma_phien_nghiem_phap, loai_nghiem_phap, la_can_nguyen_khac, ket_qua, nguong_gia_tri_so, don_vi_do, diem_ngua_nrs
+    ) VALUES
+      (session_id, 1, false, 'Duong tinh', 30, 'phut', 5),
+      (session_id, 2, false, 'Am tinh', 30, 'phut', 0);
+  END LOOP;
+END $$;
+
+-- Lab results: blood work for two chronic visits (autologous serum test, thyroid) and one acute visit.
+DO $$
+DECLARE
+  visit RECORD;
+  result_id BIGINT;
+BEGIN
+  IF EXISTS (SELECT 1 FROM ketquacanlamsang) THEN
+    RAISE NOTICE 'ketquacanlamsang already has rows, skipped';
+    RETURN;
+  END IF;
+
+  FOR visit IN SELECT ma_phien_kham FROM phienkhamman ORDER BY ma_phien_kham LIMIT 2 LOOP
+    INSERT INTO ketquacanlamsang (ma_phien_kham, loai_ket_qua_can_lam_sang, wbc, crp, ige_toan_phan, thoi_diem_thuc_hien)
+    VALUES (visit.ma_phien_kham, 'MAN', 7.2, 3.1, 180, now() - INTERVAL '2 days')
+    RETURNING ma_ket_qua_can_lam_sang INTO result_id;
+
+    INSERT INTO ketquacanlamsangman (
+      ma_ket_qua_can_lam_sang, test_huyet_thanh_tu_than, asst_duong_kinh_mm, ige_khang_tpo_ket_qua, bat_ket_qua,
+      ige_khang_il24_ket_qua, eo, ba_bach_cau, anti_tpo, tsh, ft4, ft3, ana_hep2, sieu_am_tuyen_giap
+    ) VALUES (
+      result_id, 'Duong tinh', 4.5, 'Am tinh', 'Chua lam', 'Chua lam', 0.2, 0.05, 18, 1.8, 14.2, 4.6, 'Am tinh',
+      'Tuyến giáp không to, cấu trúc đồng nhất.'
+    );
+  END LOOP;
+
+  FOR visit IN SELECT ma_phien_kham FROM phienkhamcap ORDER BY ma_phien_kham LIMIT 1 LOOP
+    INSERT INTO ketquacanlamsang (ma_phien_kham, loai_ket_qua_can_lam_sang, wbc, crp, ige_toan_phan, thoi_diem_thuc_hien)
+    VALUES (visit.ma_phien_kham, 'CAP', 9.8, 8.4, 240, now() - INTERVAL '1 day')
+    RETURNING ma_ket_qua_can_lam_sang INTO result_id;
+
+    INSERT INTO ketquacanlamsangcap (ma_ket_qua_can_lam_sang, lym, neu, plt, tryptase_cap, tryptase_nen)
+    VALUES (result_id, 2.1, 6.4, 260, 14, 6);
+  END LOOP;
+END $$;
