@@ -157,7 +157,7 @@ export function OverviewTab({ record, onSaveGeneral, onChangeStatus, onDelete }:
 
       {!closed ? (
         <View style={styles.delete}>
-          <Button label="Xoá hồ sơ" variant="destructive" shape="pill" onPress={confirmDelete} disabled={busy} />
+          <Button label="Xoá" variant="destructive" shape="pill" onPress={confirmDelete} disabled={busy} />
         </View>
       ) : null}
     </View>
