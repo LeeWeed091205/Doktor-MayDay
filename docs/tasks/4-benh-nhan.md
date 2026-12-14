@@ -36,6 +36,13 @@ Bệnh nhân cần **hồ sơ MAN** thì mới có UAS7 và đợt tổn thươn
 - ID trong nhóm tổn thương là **chuỗi** (`episode_id: string`).
 - Mã RN cho FormData: xem task 3.9 trong `3-bac-si-ho-so.md`.
 
+**Đã làm (2026-12-14)**
+- Lối vào là thẻ "Tổn thương da" trên trang `/today`, mở `/lesions`.
+- Bản đồ cơ thể là hình SVG đơn giản mới (`src/patient/components/lesions/body-map.tsx`), vì `/record/map` thực ra là bản đồ mục khai báo, không có hình cơ thể.
+- `body_location` lưu dạng "<vùng> (trước|sau)", ví dụ "Ngực phải (trước)". Hình cơ thể theo kiểu biểu đồ Lund–Browder: một đường viền người liền, chia vùng bằng nét mảnh. Vùng theo Lund–Browder (đầu, cổ, thân trước/sau, mông, sinh dục, cánh tay, cẳng tay, bàn tay, đùi, cẳng chân, bàn chân), thân chia nhỏ hơn (ngực/lưng trên trái phải, bụng trên/thắt lưng, bụng dưới), mặt trước thêm mí mắt và môi (vị trí phù mạch trong BA mạn). Lưỡi và thanh quản không vẽ được trên hình da.
+- Upload ảnh 2 bước, `purpose_category` là `'LESION_PHOTO'`; bước 2 lỗi thì xoá attachment vừa tạo.
+- Giới hạn ảnh của BE là 5MB (spec ghi 10MB); ảnh chọn với quality 0.7.
+
 ## 4.2 Hồ sơ bệnh án của tôi (P11–P14)
 
 **Phụ thuộc:** BE-4 (một phần). **Độ khó:** trung bình (3 màn mới, chỉ xem).

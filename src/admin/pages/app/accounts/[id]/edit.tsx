@@ -6,18 +6,33 @@ import { useAdminOperation } from '@/admin/logic/use-admin-operation';
 import { useAdminResource } from '@/admin/logic/use-admin-resource';
 import { validateDoctorDraft, type DoctorDraftErrors } from '@/admin/logic/validate-account';
 import { checkDoctorDraftConflicts, getDoctorDraft, updateDoctor, type DoctorDraft } from '@/admin/api/users';
+import { getAccountFormOptions } from '@/admin/api/backend/accounts';
+import { AdminFieldError } from '@/admin/api/backend/errors';
+import { getApiBaseUrl } from '@/shared/api/client';
 import { DoctorForm, DoctorFormFooter } from '@/admin/components/doctor-form';
 import { OperationStatus } from '@/admin/components/operation-status';
 import { AdminScreenHeader } from '@/admin/components/screen-header';
 import { AdminResourceView } from '@/admin/components/states';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 
-function EditDoctorForm({ id, initial }: { id: string; initial: DoctorDraft }) {
+type FormOptions = { units: string[]; roles: string[] };
+
+function EditDoctorForm({ id, initial, options }: { id: string; initial: DoctorDraft; options?: FormOptions }) {
   const router = useRouter();
   const [draft, setDraft] = useState<DoctorDraft>(initial);
   const [errors, setErrors] = useState<DoctorDraftErrors>({});
   const [checking, setChecking] = useState(false);
-  const operation = useAdminOperation(() => updateDoctor(id, draft));
+  // A taken phone or user name comes back from the backend as a field error: show it under the field too.
+  const operation = useAdminOperation(async () => {
+    try {
+      await updateDoctor(id, draft);
+    } catch (error) {
+      if (error instanceof AdminFieldError) {
+        setErrors(error.fields as DoctorDraftErrors);
+      }
+      throw error;
+    }
+  });
 
   function change(next: DoctorDraft) {
     // An error goes away as soon as its field is edited.
@@ -34,7 +49,7 @@ function EditDoctorForm({ id, initial }: { id: string; initial: DoctorDraft }) {
   }
 
   async function save() {
-    const found = validateDoctorDraft(draft);
+    const found = validateDoctorDraft(draft, { live: Boolean(options), initialUsername: initial.username });
     setErrors(found);
     if (Object.keys(found).length > 0) {
       return;
@@ -61,7 +76,7 @@ function EditDoctorForm({ id, initial }: { id: string; initial: DoctorDraft }) {
   return (
     <>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
-        <DoctorForm mode="edit" value={draft} onChange={change} errors={errors} />
+        <DoctorForm mode="edit" value={draft} onChange={change} errors={errors} live={options} />
         <OperationStatus operation={operation} detail={`Sửa tài khoản ${draft.username}`} />
       </ScrollView>
       <DoctorFormFooter
@@ -83,7 +98,14 @@ function EditDoctorForm({ id, initial }: { id: string; initial: DoctorDraft }) {
 export default function AdminDoctorEditScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const load = useCallback(() => getDoctorDraft(id), [id]);
+  // With the backend the form also needs its branches and roles; both load before the form shows.
+  const load = useCallback(async () => {
+    const [initial, options] = await Promise.all([
+      getDoctorDraft(id),
+      getApiBaseUrl() ? getAccountFormOptions() : Promise.resolve(undefined),
+    ]);
+    return { initial, options };
+  }, [id]);
   const resource = useAdminResource(load);
 
   return (
@@ -92,7 +114,7 @@ export default function AdminDoctorEditScreen() {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
         {/* Needs designer sign-off: no design for a load error here; the title is the agent's wording. */}
         <AdminResourceView resource={resource} emptyTitle="" errorTitle="Không tải được tài khoản">
-          {(initial) => <EditDoctorForm id={id} initial={initial} />}
+          {({ initial, options }) => <EditDoctorForm id={id} initial={initial} options={options} />}
         </AdminResourceView>
       </KeyboardAvoidingView>
     </AuthBackground>

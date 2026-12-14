@@ -31,19 +31,23 @@ export function AccountSummaryCard({ detail }: { detail: DoctorDetail }) {
           </ThemedText>
           <View style={styles.tags}>
             <AccountStatusBadge status={detail.status} />
-            {/* Needs designer sign-off: AD-21 draws only "2FA bật"; "2FA tắt" is the agent's wording for an account without 2FA. */}
-            <StatusTag label={detail.twoFactorEnabled ? '2FA bật' : '2FA tắt'} tone={detail.twoFactorEnabled ? 'primary' : 'gold'} />
+            {/* Needs designer sign-off: AD-21 draws only "2FA bật"; "2FA tắt" is the agent's wording for an account without 2FA.
+                The backend has no 2FA, so the tag is hidden there. */}
+            {detail.twoFactorEnabled === undefined ? null : (
+              <StatusTag label={detail.twoFactorEnabled ? '2FA bật' : '2FA tắt'} tone={detail.twoFactorEnabled ? 'primary' : 'gold'} />
+            )}
           </View>
         </View>
       </View>
 
       <DetailCard>
+        {/* A line the backend does not have (undefined) is hidden. */}
         <DetailField label="Vai trò" value={detail.roleLabel} />
-        <DetailField label="Chuyên khoa" value={detail.specialty} />
-        <DetailField label="Email" value={detail.email} />
+        {detail.specialty === undefined ? null : <DetailField label="Chuyên khoa" value={detail.specialty} />}
+        {detail.email === undefined ? null : <DetailField label="Email" value={detail.email} />}
         <DetailField label="SĐT" value={detail.phoneMasked} />
-        <DetailField label="Đăng nhập gần nhất" value={detail.lastLogin} />
-        <DetailField label="Tạo bởi" value={detail.createdBy} />
+        {detail.lastLogin === undefined ? null : <DetailField label="Đăng nhập gần nhất" value={detail.lastLogin} />}
+        {detail.createdBy === undefined ? null : <DetailField label="Tạo bởi" value={detail.createdBy} />}
       </DetailCard>
     </>
   );

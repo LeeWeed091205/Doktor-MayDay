@@ -4,8 +4,12 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { formatInt } from '@/admin/logic/format';
 import { useAdminResource } from '@/admin/logic/use-admin-resource';
+import { useEntityEditor } from '@/admin/logic/use-entity-editor';
 import { listPatients, type PatientListItem, type PatientStatus } from '@/admin/api/users';
+import { emptyPatientValues, getPatientValues, OCCUPATION_OPTIONS, savePatient } from '@/admin/api/backend/people';
 import { MONO_FONT } from '@/admin/components/detail-field';
+import { AdminInfoNote } from '@/admin/components/doctor-form';
+import { EntityEditorSheets, type EntityFormField } from '@/admin/components/entity-form-sheet';
 import { PatientPiiSheet } from '@/admin/components/patient-pii-sheet';
 import { AdminScreenHeader } from '@/admin/components/screen-header';
 import { AdminSearchField } from '@/admin/components/search-field';
@@ -14,9 +18,40 @@ import { StatusTag, type StatusTagTone } from '@/admin/components/user-row';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { ThemedText } from '@/shared/components/themed-text';
+import { getApiBaseUrl } from '@/shared/api/client';
 import { Colors } from '@/shared/constants/theme';
 
 const SEARCH_DELAY_MS = 300;
+
+// The backend searches the name, the phone number and the HIS code; the mock searches the patient_uuid and the HIS code.
+const SEARCH_PLACEHOLDER = getApiBaseUrl() ? 'Tìm tên, SĐT hoặc mã HIS' : 'Tìm patient_uuid hoặc mã HIS';
+
+/** iOS cannot present a modal while another one is closing: the form opens after the PII sheet is gone. */
+const SHEET_SWAP_DELAY_MS = 350;
+
+// Task 5.2 (A4): adding and editing a patient record, backend only. The person must exist first (screen "Người").
+function patientFields(editing: boolean): EntityFormField[] {
+  return [
+    {
+      key: 'phone',
+      label: 'Số điện thoại của người',
+      keyboardType: 'phone-pad',
+      placeholder: 'Người phải có sẵn ở màn Người',
+      readOnly: editing,
+    },
+    { key: 'occupation', label: 'Nghề nghiệp', kind: 'select', options: OCCUPATION_OPTIONS },
+    { key: 'ethnicity', label: 'Dân tộc', autoCapitalize: 'words' },
+    { key: 'insurance', label: 'Số thẻ BHYT', autoCapitalize: 'characters' },
+    {
+      key: 'insuranceUntil',
+      label: 'BHYT hết hạn (YYYY-MM-DD)',
+      placeholder: '2027-12-31',
+      keyboardType: 'numbers-and-punctuation',
+    },
+    { key: 'emergencyName', label: 'Người liên hệ khẩn cấp (tên, địa chỉ)', multiline: true },
+    { key: 'emergencyPhone', label: 'SĐT liên hệ khẩn cấp', keyboardType: 'phone-pad' },
+  ];
+}
 
 const STATUS_TONE: Record<PatientStatus, StatusTagTone> = {
   active: 'success',
@@ -52,6 +87,31 @@ export default function AdminPatientsScreen() {
   const resource = useAdminResource(() => listPatients(query));
   const { reload } = resource;
   const queryRef = useRef('');
+  const live = Boolean(getApiBaseUrl());
+  const editor = useEntityEditor({ empty: emptyPatientValues, save: savePatient, onDone: reload });
+  const [editLoadError, setEditLoadError] = useState<string>();
+  const editTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (editTimer.current) {
+        clearTimeout(editTimer.current);
+      }
+    },
+    [],
+  );
+
+  // From the PII sheet: it closes first, the record loads meanwhile, then the form opens.
+  function editPatient(personId: string) {
+    setSelected(null);
+    setEditLoadError(undefined);
+    const wait = new Promise<void>((resolve) => {
+      editTimer.current = setTimeout(resolve, SHEET_SWAP_DELAY_MS);
+    });
+    Promise.all([getPatientValues(personId), wait])
+      .then(([values]) => editor.openEdit(personId, values))
+      .catch(() => setEditLoadError('Không tải được hồ sơ bệnh nhân để sửa. Thử lại sau.'));
+  }
 
   // The box keeps what the admin types; the list loads again after a short pause. `useAdminResource` loads only on `reload`,
   // so the pause ends with the new query and a reload (the load function reads the new query after the render).
@@ -71,10 +131,17 @@ export default function AdminPatientsScreen() {
 
   return (
     <AuthBackground>
-      <AdminScreenHeader title="Bệnh nhân" subtitle={subtitle} onBack={() => router.back()} />
+      <AdminScreenHeader
+        title="Bệnh nhân"
+        subtitle={subtitle}
+        action={
+          live ? { icon: 'PlusOutlined', label: 'Thêm bệnh nhân', onPress: () => editor.openCreate() } : undefined
+        }
+        onBack={() => router.back()}
+      />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
         <View style={styles.searchRow}>
-          <AdminSearchField value={text} onChangeText={setText} placeholder="Tìm patient_uuid hoặc mã HIS" />
+          <AdminSearchField value={text} onChangeText={setText} placeholder={SEARCH_PLACEHOLDER} />
           {/* ASSUMPTION: the SPEC draws the filter button but no filter sheet, so it is shown and not wired yet. */}
           <Pressable
             accessibilityRole="button"
@@ -85,6 +152,8 @@ export default function AdminPatientsScreen() {
             <AntIcon name="FilterOutlined" size={18} color={Colors.primary} />
           </Pressable>
         </View>
+
+        {editLoadError ? <AdminInfoNote text={editLoadError} /> : null}
 
         {/* Needs designer sign-off: AD-25 draws no empty or error state; both titles are the agent's wording. */}
         <AdminResourceView
@@ -112,7 +181,15 @@ export default function AdminPatientsScreen() {
         </AdminResourceView>
       </ScrollView>
 
-      <PatientPiiSheet patient={selected} onClose={() => setSelected(null)} />
+      <PatientPiiSheet patient={selected} onClose={() => setSelected(null)} onEdit={live ? editPatient : undefined} />
+      {live ? (
+        <EntityEditorSheets
+          editor={editor}
+          fields={patientFields(editor.editingId !== undefined)}
+          createTitle="Thêm bệnh nhân"
+          editTitle="Sửa hồ sơ bệnh nhân"
+        />
+      ) : null}
     </AuthBackground>
   );
 }

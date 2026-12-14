@@ -222,6 +222,12 @@ export default function TodayScreen() {
               subtitle={overview.appointmentLine}
               onPress={() => router.push('/appointment')}
             />
+            <TodoCard
+              icon="PictureOutlined"
+              title="Tổn thương da"
+              subtitle="Ghi lại đợt bùng phát, vị trí và ảnh"
+              onPress={() => router.push('/lesions/list')}
+            />
           </View>
         ) : null}
       </ScrollView>

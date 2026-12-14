@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import type { AdminResource } from '@/admin/logic/use-admin-resource';
+import { ApiError } from '@/shared/api/client';
 import { PendingAccountIllustration } from '@/admin/components/illustrations/pending-account';
 import { PatientLoadFailedIllustration } from '@/patient/components/illustrations/patient-load-failed';
 import { ThemedText } from '@/shared/components/themed-text';
@@ -128,7 +129,10 @@ export function AdminResourceView<T>({
   }
 
   if (state.kind === 'error') {
-    return <AdminLoadError title={errorTitle} attempts={state.attempts} onRetry={reload} />;
+    // An answer of the backend carries a code and a sentence that says what went wrong (1009 no permission, 1005 with its
+    // lookup code): show it. A network failure or a mock error keeps the default "Máy chủ không phản hồi" text.
+    const message = state.error instanceof ApiError && state.error.code ? state.error.message : undefined;
+    return <AdminLoadError title={errorTitle} message={message} attempts={state.attempts} onRetry={reload} />;
   }
 
   if (isEmpty?.(state.data)) {

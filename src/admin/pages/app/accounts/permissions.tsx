@@ -4,20 +4,15 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { useAdminOperation } from '@/admin/logic/use-admin-operation';
 import { useAdminResource } from '@/admin/logic/use-admin-resource';
-import {
-  createDoctor,
-  getPermissionMatrix,
-  roleIdForLabel,
-  type DoctorDraft,
-  type PermissionChange,
-} from '@/admin/api/users';
+import { createDoctor, getRolePermissions, roleIdForLabel, type DoctorDraft, type RolePermissions } from '@/admin/api/users';
 import { DoctorFormFooter } from '@/admin/components/doctor-form';
 import { OperationStatus } from '@/admin/components/operation-status';
-import { PermissionMatrix, toggleChange } from '@/admin/components/permission-matrix';
+import { grantedIds, PermissionChecklist, toggleId } from '@/admin/components/permission-matrix';
 import { AdminReasonSheet } from '@/admin/components/reason-sheet';
 import { AdminScreenHeader } from '@/admin/components/screen-header';
 import { AdminResourceView } from '@/admin/components/states';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { getApiBaseUrl } from '@/shared/api/client';
 
 const DRAFT_KEYS: (keyof DoctorDraft)[] = ['fullName', 'username', 'unit', 'specialty', 'email', 'phone', 'role'];
 
@@ -42,15 +37,27 @@ export default function AdminDoctorPermissionsScreen() {
     role: params.role ?? '',
   };
 
-  const load = useCallback(() => getPermissionMatrix(roleIdForLabel(draft.role)), [draft.role]);
+  // Not loaded with the backend: the screen redirects below.
+  const load = useCallback(
+    (): Promise<RolePermissions> =>
+      getApiBaseUrl() ? new Promise(() => undefined) : getRolePermissions(roleIdForLabel(draft.role)),
+    [draft.role],
+  );
   const resource = useAdminResource(load);
+  const data = resource.state.kind === 'ready' ? resource.state.data : undefined;
 
-  const [changes, setChanges] = useState<PermissionChange[]>([]);
+  // The ticked ids start as the role's saved set. They are only shown: the mock keeps no per-account permissions.
+  const [source, setSource] = useState<RolePermissions>();
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  if (data && data !== source) {
+    setSource(data);
+    setSelected(grantedIds(data.groups));
+  }
   const [sheetOpen, setSheetOpen] = useState(false);
   // The reason the admin just typed; the operation reads it when it runs and when "Thử lại" runs it again.
   const reasonRef = useRef('');
 
-  const operation = useAdminOperation(() => createDoctor(draft, { reason: reasonRef.current, permissionChanges: changes }));
+  const operation = useAdminOperation(() => createDoctor(draft, { reason: reasonRef.current }));
   const running = operation.phase === 'running';
 
   // A create that works, at once or after "Thử lại", goes to the doctor list, which now has the new account.
@@ -60,7 +67,8 @@ export default function AdminDoctorPermissionsScreen() {
     }
   }, [operation.phase, router]);
 
-  if (!hasDraft) {
+  // With the backend there is no step 2 (task 2.4): permissions belong to the role, so a deep link goes back to the form.
+  if (!hasDraft || getApiBaseUrl()) {
     return <Redirect href="/admin/accounts/new" />;
   }
 
@@ -76,13 +84,14 @@ export default function AdminDoctorPermissionsScreen() {
       <AdminScreenHeader title="Thêm bác sĩ" subtitle="Bước 2/2 · Phân quyền" onBack={() => router.back()} />
       <ScrollView contentContainerStyle={styles.content}>
         {/* Needs designer sign-off: step 2 draws no load error; the title is the agent's wording. */}
-        <AdminResourceView resource={resource} emptyTitle="" errorTitle="Không tải được ma trận quyền">
-          {(matrix) => (
-            <PermissionMatrix
-              groups={matrix.groups}
-              changes={changes}
+        <AdminResourceView resource={resource} emptyTitle="" errorTitle="Không tải được quyền của vai trò">
+          {(permissions) => (
+            <PermissionChecklist
+              groups={permissions.groups}
+              selected={selected}
               disabled={running}
-              onToggle={(change) => setChanges((current) => toggleChange(matrix.groups, current, change))}
+              emptyMessage="Vai trò này chưa có dữ liệu mẫu."
+              onToggle={(permissionId) => setSelected((current) => toggleId(current, permissionId))}
             />
           )}
         </AdminResourceView>

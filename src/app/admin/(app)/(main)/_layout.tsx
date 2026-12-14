@@ -6,6 +6,7 @@ import { TabBar, type TabConfig } from '@/shared/components/tab-bar';
 // selected (AD-10, AD-70); the design draws the other icons the same in both states. No badges: the design has none.
 const ADMIN_TABS: Record<string, TabConfig> = {
   users: { label: 'Người dùng', idle: 'TeamOutlined', active: 'TeamOutlined' },
+  system: { label: 'Hệ thống', idle: 'SettingOutlined', active: 'SettingOutlined' },
   me: { label: 'Cá nhân', idle: 'UserOutlined', active: 'UserOutlined' },
 };
 
@@ -20,6 +21,7 @@ export default function AdminMainLayout() {
       {/* `overview` has no tab (the backend has no overview API) but stays as a route: the admin sign-in lands on it and it redirects. */}
       <Tabs.Screen name="overview" />
       <Tabs.Screen name="users" />
+      <Tabs.Screen name="system" />
       <Tabs.Screen name="me" />
     </Tabs>
   );

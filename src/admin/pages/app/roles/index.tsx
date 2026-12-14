@@ -3,19 +3,30 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAdminResource } from '@/admin/logic/use-admin-resource';
+import { useEntityEditor } from '@/admin/logic/use-entity-editor';
+import { roleFormValues, saveRole } from '@/admin/api/backend/roles';
 import { listRoles } from '@/admin/api/users';
+import { EntityEditorSheets } from '@/admin/components/entity-form-sheet';
+import { ROLE_FORM_FIELDS } from '@/admin/logic/role-form';
 import { RoleRow } from '@/admin/components/role-row';
 import { AdminScreenHeader } from '@/admin/components/screen-header';
 import { AdminResourceView } from '@/admin/components/states';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { Button } from '@/shared/components/ui/button';
+import { getApiBaseUrl } from '@/shared/api/client';
 
-/** AD-27 "Vai trò": the six roles with their head count; a row opens the permission matrix of that role (AD-28). */
+/** AD-27 "Vai trò": the roles with their head count; a row opens the permissions of that role (A7). */
 export default function AdminRolesScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const resource = useAdminResource(listRoles);
   const roles = resource.state.kind === 'ready' ? resource.state.data : undefined;
+  const live = Boolean(getApiBaseUrl());
+  const editor = useEntityEditor({
+    empty: () => roleFormValues(),
+    save: (values) => saveRole(values),
+    onDone: resource.reload,
+  });
 
   return (
     <AuthBackground>
@@ -43,10 +54,12 @@ export default function AdminRolesScreen() {
         </AdminResourceView>
       </ScrollView>
 
-      {/* ASSUMPTION: the design draws "Tạo vai trò mới" but no screen behind it, so the button is shown and turned off. */}
+      {/* The mock has no role form, so its button stays off; with the backend it opens the form of task 5.3. */}
       <View style={[styles.footer, { paddingBottom: 8 + insets.bottom }]}>
-        <Button label="Tạo vai trò mới" shape="pill" disabled />
+        <Button label="Tạo vai trò mới" shape="pill" disabled={!live} onPress={() => editor.openCreate()} />
       </View>
+
+      <EntityEditorSheets editor={editor} fields={ROLE_FORM_FIELDS} createTitle="Tạo vai trò mới" editTitle="Sửa vai trò" />
     </AuthBackground>
   );
 }

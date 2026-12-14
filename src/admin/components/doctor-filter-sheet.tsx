@@ -22,10 +22,14 @@ type DoctorFilterSheetProps = {
   value: DoctorFilter;
   onApply: (next: DoctorFilter) => void;
   onClose: () => void;
+  /** With the backend: its branch names, and no "Chưa bật 2FA" (it has no 2FA). Without it, the mock's units. */
+  live?: { units: readonly string[] };
 };
 
 /** Mounted only while the sheet is open, so the choices start from the current filter on every opening. */
-function FilterBody({ value, onApply, onClose }: Omit<DoctorFilterSheetProps, 'visible'>) {
+function FilterBody({ value, onApply, onClose, live }: Omit<DoctorFilterSheetProps, 'visible'>) {
+  const units = live ? live.units : DOCTOR_UNIT_OPTIONS;
+  const statuses = live ? STATUS_OPTIONS.filter((option) => option !== 'no-2fa') : STATUS_OPTIONS;
   const [unit, setUnit] = useState(value.unit);
   const [status, setStatus] = useState(value.status);
 
@@ -37,11 +41,11 @@ function FilterBody({ value, onApply, onClose }: Omit<DoctorFilterSheetProps, 'v
 
       <View style={styles.group}>
         <ThemedText themeColor="inkSecondary" style={styles.groupLabel}>
-          Khoa/phòng
+          {live ? 'Chi nhánh' : 'Khoa/phòng'}
         </ThemedText>
         <View style={styles.chips}>
           <FilterChip label="Tất cả" selected={unit === null} onPress={() => setUnit(null)} />
-          {DOCTOR_UNIT_OPTIONS.map((option) => (
+          {units.map((option) => (
             <FilterChip key={option} label={option} selected={unit === option} onPress={() => setUnit(option)} />
           ))}
         </View>
@@ -53,7 +57,7 @@ function FilterBody({ value, onApply, onClose }: Omit<DoctorFilterSheetProps, 'v
         </ThemedText>
         <View style={styles.chips}>
           <FilterChip label="Tất cả" selected={status === null} onPress={() => setStatus(null)} />
-          {STATUS_OPTIONS.map((option) => (
+          {statuses.map((option) => (
             <FilterChip
               key={option}
               label={ACCOUNT_STATUS_LABEL[option]}
@@ -71,10 +75,10 @@ function FilterBody({ value, onApply, onClose }: Omit<DoctorFilterSheetProps, 'v
 }
 
 /** The filter of the doctor list (AD-20): one choice of unit and one of status. The search text is not part of it. */
-export function DoctorFilterSheet({ visible, value, onApply, onClose }: DoctorFilterSheetProps) {
+export function DoctorFilterSheet({ visible, value, onApply, onClose, live }: DoctorFilterSheetProps) {
   return (
     <AdminSheetFrame visible={visible} onRequestClose={onClose}>
-      {visible ? <FilterBody value={value} onApply={onApply} onClose={onClose} /> : null}
+      {visible ? <FilterBody value={value} onApply={onApply} onClose={onClose} live={live} /> : null}
     </AdminSheetFrame>
   );
 }
