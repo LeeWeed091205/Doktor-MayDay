@@ -1,7 +1,12 @@
 import type { PatientGender } from '@/doctor/api/patients';
+import { loginPatient } from '@/patient/api/auth';
+import { ApiError, getApiBaseUrl } from '@/shared/api/client';
+import * as authService from '@/shared/api/services/auth';
+import type { Session } from '@/shared/auth/session';
 import { normalizePhone } from '@/shared/components/patients/validate';
 
-// ASSUMPTION: the backend has not published a contract yet (B2), so this module is mock-only, like `auth.ts` and `patients.ts`.
+// ASSUMPTION: the backend has not published a contract for the intake yet (B2), so this module is mock-only, like `patients.ts`,
+// except `registerPatientAccount`, which is wired to the backend (task 1.6). The rest of the draft stays on the device (BE-8).
 // Fictional data only: the HIS record below is the sample of the patient design (BN-11).
 
 export type IntakePhoto = {
@@ -96,8 +101,46 @@ export async function lookupHis(code: string): Promise<HisRecord | null> {
  * name or any data of an existing record.
  */
 export async function checkPhoneInUse(phone: string): Promise<boolean> {
+  // The backend has no pre-check: `registerPatientAccount` reports a clash when the number is taken.
+  if (getApiBaseUrl()) {
+    return false;
+  }
   await wait(MOCK_LATENCY_MS);
   return normalizePhone(phone) === MOCK_PHONE_IN_USE;
+}
+
+/** Password length the backend accepts (AUTH_REGISTER_PATIENT). */
+export const MIN_PASSWORD = 8;
+export const MAX_PASSWORD = 72;
+
+/** Whether a failed registration was refused because the phone number (also the username) already has an account. */
+export function isPhoneTakenError(error: unknown): boolean {
+  return error instanceof ApiError && (error.errorKey === 'USER_PHONE_ALREADY_EXISTS' || error.errorKey === 'USERNAME_ALREADY_EXISTS');
+}
+
+/**
+ * Creates the patient's account from the administrative step of the intake (G5) and signs in with it. The phone number is the
+ * username. The session comes from `loginPatient`, never built by hand, so it carries the right role and refresh token.
+ */
+export async function registerPatientAccount(draft: IntakeDraft, password: string, confirm: string): Promise<Session> {
+  const phone = normalizePhone(draft.phone);
+  if (!getApiBaseUrl()) {
+    await wait(MOCK_LATENCY_MS);
+    return { token: 'mock-patient-token', doctorName: '', role: 'patient', patientName: draft.fullName.trim() };
+  }
+  await authService.registerPatient({
+    body: {
+      full_name: draft.fullName.trim(),
+      phone_number: phone,
+      username: phone,
+      password,
+      confirm_password: confirm,
+      // The draft only has the birth year; the backend gives back the year only as well.
+      ...(/^\d{4}$/.test(draft.birthYear) ? { date_of_birth: `${draft.birthYear}-01-01` } : {}),
+      ...(draft.gender ? { gender: draft.gender === 'male' ? 'Nam' : 'Nu' } : {}),
+    },
+  });
+  return loginPatient(phone, password);
 }
 
 export type PreviousPhoto = {

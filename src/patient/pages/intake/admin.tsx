@@ -1,12 +1,14 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { isValidPhone } from '@/patient/api/auth';
 import { checkPhoneInUse } from '@/patient/api/intake';
 import type { PatientGender } from '@/doctor/api/patients';
+import { getApiBaseUrl } from '@/shared/api/client';
 import { resetNotice, type ResetNotice } from '@/shared/auth/reset-error';
+import { getCurrentSession } from '@/shared/auth/session';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { AuthNoticeCard } from '@/shared/components/auth/auth-notice-card';
 import { AntIcon } from '@/shared/components/icons/ant-icon';
@@ -53,7 +55,8 @@ export default function AdminScreen() {
         return;
       }
       await save();
-      router.push('/intake/lesion-type');
+      // G5: with a backend and nobody signed in, the patient creates the account before the clinical steps.
+      router.push(getApiBaseUrl() && !getCurrentSession() ? '/intake/account' : '/intake/lesion-type');
     } catch (error) {
       setNotice(resetNotice(error, 'Không lưu được thông tin'));
     } finally {
@@ -64,8 +67,8 @@ export default function AdminScreen() {
   return (
     <AuthBackground>
       <IntakeHeader step="BƯỚC 1/4 · HÀNH CHÍNH" progress={0.3} saved={saveState === 'saved'} />
-      {/* Expo docs (keyboard-handling): Android is edge-to-edge, so set `behavior` or the fields and button stay under the keyboard. */}
-      <KeyboardAvoidingView behavior="padding" style={styles.flex}>
+      {/* On Android the window already shrinks above the keyboard (as the admin forms rely on), so `padding` there would count the keyboard twice and squeeze the fields. */}
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
           {draft.fromHis ? (
             <View style={styles.tags}>
@@ -119,10 +122,9 @@ export default function AdminScreen() {
             </View>
           </View>
 
-          {/* ASSUMPTION: the design draws the occupation as a select with a chevron but lists no options, so it is a free text field. */}
+          {/* ASSUMPTION: the design draws the occupation as a select with a chevron but lists no options, so it is a free text field without the chevron. */}
           <BnInput
             label="Nghề nghiệp"
-            suffixIcon="DownOutlined"
             value={draft.occupation}
             onChangeText={(text) => update({ occupation: text })}
           />

@@ -178,7 +178,7 @@ Thử app trên máy ảo: đăng nhập, mở vài màn của cả 3 vai trò.
   Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, báo cáo theo mục 6 của RULES.
   ```
 
-- [ ] **1.6 Bệnh nhân tự đăng ký** (G5, có màn mới `/intake/account`). 2 điểm · Người làm: ______
+- [x] **1.6 Bệnh nhân tự đăng ký** (G5, có màn mới `/intake/account`). 2 điểm · Người làm: thuyhang511-lt
   ```
   Làm task docs/tasks/1.6-dang-ky-benh-nhan.md. Đọc docs/tasks/RULES.md trước.
   Màn mới dùng lại ô mật khẩu và thông báo lỗi của src/doctor/pages/auth/new-password.tsx. Giới tính gửi "Nam"/"Nu", ngày sinh gửi YYYY-01-01.
