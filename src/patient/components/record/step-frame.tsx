@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AuthBackground } from '@/shared/components/auth/auth-background';
@@ -40,8 +40,8 @@ export function StepFrame({
   return (
     <AuthBackground>
       <IntakeHeader step={title} progress={progress} saved={saved} />
-      {/* Expo docs (keyboard-handling): Android is edge-to-edge, so set `behavior` or the field and button stay under the keyboard. */}
-      <KeyboardAvoidingView behavior="padding" style={styles.flex}>
+      {/* On Android the window already shrinks above the keyboard, so `padding` there would count the keyboard twice and squeeze the content. */}
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.content, { gap }]}>
           {/* BN-72: the offline bar and the sync list, right under the header; nothing while online and nothing waits. */}
           <OfflineQueue />
