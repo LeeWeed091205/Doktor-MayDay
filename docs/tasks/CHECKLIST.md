@@ -229,7 +229,7 @@ Thử app trên máy ảo: đăng nhập, mở vài màn của cả 3 vai trò.
 
 Làn này làm phần trong một lần khám: tạo phiên, rồi các tab nhập liệu. Module mới: `src/doctor/api/exams.ts`, `src/doctor/api/catalogs.ts`. Màn chi tiết hồ sơ (3.4a) là của làn D. Làn K chỉ gắn nội dung vào tab "Phiên khám" (`src/doctor/components/medical-record/tabs/exams-tab.tsx`) và tab "Tệp" (`files-tab.tsx`) mà 3.4a để sẵn.
 
-- [ ] **5.1 Chi nhánh và phòng khám** (A8, A9, màn admin mới). 2 điểm · Người làm: ______
+- [x] **5.1 Chi nhánh và phòng khám** (A8, A9, màn admin mới). 2 điểm · Người làm: lycalm
   Làm đầu tiên: phiên khám (3.5) cần phòng khám, mà DB seed chưa có. Làm xong thì tạo sẵn 1–2 phòng khám.
   ```
   Làm mục 5.1 trong docs/tasks/5-admin-man-moi.md (đọc phần đầu file và mục 5.1). Đọc docs/tasks/RULES.md và docs/tasks/2.0-quy-uoc-admin.md trước.

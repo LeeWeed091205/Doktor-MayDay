@@ -10,10 +10,9 @@ import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { ThemedText } from '@/shared/components/themed-text';
 
 /**
- * Tab "Hệ thống": the entry to the screens that manage the backend's data (tasks 2.1, 5.2, 5.3, 5.4). The design draws no
+ * Tab "Hệ thống": the entry to the screens that manage the backend's data (tasks 2.1, 5.1, 5.2, 5.3, 5.4). The design draws no
  * such hub; the old one (`/admin/config`) lists mock-only screens, so these rows live here. Without the backend only "Vai trò"
  * works (its mock), and the other rows are hidden.
- * Task 5.1 (lane K) adds "Chi nhánh & phòng khám" to the "Dữ liệu dùng chung" group.
  */
 export default function AdminSystemScreen() {
   const router = useRouter();
@@ -78,9 +77,15 @@ export default function AdminSystemScreen() {
               hint="Thuốc · nghiệm pháp · sẩn phù"
               onPress={() => router.push(Routes.admin.medicalCatalogs())}
             />
+            <AdminMenuRow
+              icon="BankOutlined"
+              label="Chi nhánh & phòng khám"
+              hint="Nơi làm việc và phòng khám của phiên khám"
+              onPress={() => router.push(Routes.admin.branches())}
+            />
           </View>
         ) : (
-          <AdminInfoNote text="Các mục quản lý dữ liệu (người, nhân viên, danh mục y khoa, quyền) chỉ hiện khi ứng dụng nối với backend." />
+          <AdminInfoNote text="Các mục quản lý dữ liệu (người, nhân viên, danh mục y khoa, chi nhánh, quyền) chỉ hiện khi ứng dụng nối với backend." />
         )}
       </ScrollView>
     </AuthBackground>

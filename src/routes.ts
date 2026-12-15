@@ -149,6 +149,13 @@ export const Routes = {
     staff: () => '/admin/staff' as Href,
     // Removed 2026-12-13 because the backend has no API for them: overview content, templates, rules, endotype, HIS, export, compliance,
     // logs, quality, safety, CDSS, anomalies, devices, security, pending accounts, researchers, CSV import.
+    // Hệ thống (task 5.1, A8 and A9): branches and their clinics, backend only. Cast for the same reason as the routes above.
+    branches: () => '/admin/branches' as Href,
+    newBranch: () => '/admin/branches/new' as Href,
+    branch: (id: string) => `/admin/branches/${id}` as Href,
+    editBranch: (id: string) => `/admin/branches/${id}/edit` as Href,
+    newClinic: (branchId: string) => `/admin/branches/${branchId}/clinics/new` as Href,
+    clinic: (id: string) => `/admin/clinics/${id}` as Href,
   },
   // Nurse app (generated 2026-12-13 from the admin templates, all data from the backend). Dynamic routes are cast.
   nurse: {
