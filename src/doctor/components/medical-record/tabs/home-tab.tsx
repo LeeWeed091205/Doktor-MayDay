@@ -45,11 +45,21 @@ function UasPanel({ patient }: { patient: Patient }) {
       {(patient.uasRows ?? []).map((row) => (
         <View key={row.weekEnd} style={styles.row}>
           <View style={styles.rowHead}>
-            <ThemedText style={styles.rowTitle}>Tuần đến {formatDate(row.weekEnd)}</ThemedText>
+            <ThemedText style={styles.rowTitle}>
+              {row.weekStart ? `${formatDate(row.weekStart)} – ${formatDate(row.weekEnd)}` : `Tuần đến ${formatDate(row.weekEnd)}`}
+            </ThemedText>
             <ThemedText themeColor="primary" style={styles.rowScore}>
               UAS7 {row.uas}
             </ThemedText>
           </View>
+          {row.status ? (
+            <View style={[styles.cycleStatus, row.status === 'Hoàn thành' ? styles.cycleDone : styles.cycleRunning]}>
+              <ThemedText
+                style={[styles.cycleStatusText, row.status === 'Hoàn thành' ? styles.cycleDoneText : styles.cycleRunningText]}>
+                {row.status}
+              </ThemedText>
+            </View>
+          ) : null}
           <ThemedText themeColor="inkSecondary" style={styles.rowMeta}>
             ISS7 (ngứa) {row.iss} · HSS7 (sẩn phù) {row.hss}
           </ThemedText>
@@ -312,9 +322,34 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   rowTitle: {
+    flexShrink: 1,
     fontSize: 15,
     lineHeight: 22,
     fontWeight: 600,
+  },
+  // The state of the cycle: green once it is finished, the app's purple while it is running (or cancelled).
+  cycleStatus: {
+    alignSelf: 'flex-start',
+    paddingVertical: 1,
+    paddingHorizontal: 10,
+    borderRadius: 999,
+  },
+  cycleDone: {
+    backgroundColor: Colors.successSoft,
+  },
+  cycleRunning: {
+    backgroundColor: Colors.background,
+  },
+  cycleStatusText: {
+    fontSize: 12,
+    lineHeight: 18,
+    fontWeight: 600,
+  },
+  cycleDoneText: {
+    color: Colors.success,
+  },
+  cycleRunningText: {
+    color: Colors.primary,
   },
   rowScore: {
     fontSize: 16,
