@@ -1,11 +1,13 @@
 import * as ImagePicker from 'expo-image-picker';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Image, Linking, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, Pressable, StyleSheet, View } from 'react-native';
 
-import { isRecordClosed, type MedicalRecordDetail } from '@/doctor/api/medical-records';
+import { isRecordClosed, recordCode, type MedicalRecordDetail } from '@/doctor/api/medical-records';
 import { deleteRecordFile, listRecordFiles, PURPOSE_MAX, uploadRecordFile, type RecordFile } from '@/doctor/api/record-files';
 import { formatMoment } from '@/doctor/components/medical-record/dates';
+import { FileViewer, type ViewerFile } from '@/doctor/components/medical-record/file-viewer';
 import { LoadError } from '@/doctor/components/medical-record/load-error';
+import { TabEmpty } from '@/doctor/components/medical-record/tab-empty';
 import { ApiError } from '@/shared/api/client';
 import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { ThemedText } from '@/shared/components/themed-text';
@@ -25,15 +27,15 @@ function sizeText(bytes: number | null): string {
   return `${(bytes / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`;
 }
 
-function FileRow({ file, onDelete }: { file: RecordFile; onDelete?: () => void }) {
+function FileRow({ file, onOpen, onDelete }: { file: RecordFile; onOpen: () => void; onDelete?: () => void }) {
   const meta = [formatMoment(file.createdAt || null), sizeText(file.size)].filter(Boolean).join(' · ');
   return (
     <View style={styles.row}>
       <Pressable
-        accessibilityRole="link"
-        accessibilityLabel={`Mở ${file.name}`}
-        disabled={!file.url}
-        onPress={() => void Linking.openURL(file.url)}
+        accessibilityRole={file.isImage ? 'button' : undefined}
+        accessibilityLabel={`Xem ${file.name}`}
+        disabled={!file.isImage || !file.url}
+        onPress={onOpen}
         style={styles.thumb}>
         {file.isImage && file.url ? (
           <Image source={{ uri: file.url }} style={styles.thumbImage} accessibilityIgnoresInvertColors />
@@ -41,23 +43,29 @@ function FileRow({ file, onDelete }: { file: RecordFile; onDelete?: () => void }
           <AntIcon name="FileTextOutlined" size={24} color={Colors.primary} />
         )}
       </Pressable>
-      <View style={styles.rowText}>
+      <Pressable
+        accessibilityRole={file.isImage ? 'button' : undefined}
+        disabled={!file.isImage || !file.url}
+        onPress={onOpen}
+        style={styles.rowText}>
         <ThemedText numberOfLines={1} style={styles.rowTitle}>
-          {file.purpose || file.name}
+          {file.description || file.purpose || file.name}
         </ThemedText>
-        {file.description ? (
-          <ThemedText themeColor="inkSecondary" numberOfLines={2} style={styles.rowMeta}>
-            {file.description}
-          </ThemedText>
+        {file.purpose && file.description ? (
+          <View style={styles.pill}>
+            <ThemedText themeColor="primary" style={styles.pillText}>
+              {file.purpose}
+            </ThemedText>
+          </View>
         ) : null}
         {meta ? (
           <ThemedText themeColor="inkTertiary" style={styles.rowMeta}>
             {meta}
           </ThemedText>
         ) : null}
-      </View>
+      </Pressable>
       {onDelete ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={`Xoá ${file.name}`} hitSlop={12} onPress={onDelete}>
+        <Pressable accessibilityRole="button" accessibilityLabel={`Xoá ${file.name}`} hitSlop={12} onPress={onDelete} style={styles.delete}>
           <AntIcon name="DeleteOutlined" size={18} color={Colors.error} />
         </Pressable>
       ) : null}
@@ -66,7 +74,7 @@ function FileRow({ file, onDelete }: { file: RecordFile; onDelete?: () => void }
 }
 
 /**
- * D8, the "Tệp" tab of D3 (task 3.9): the photos attached to the record, newest first, opened full size in the browser.
+ * D8, the "Tệp" tab of D3 (task 3.9): the photos attached to the record, newest first; a picture opens full size in the app.
  * The doctor takes or picks a photo, with an optional purpose and description, and can delete one. Images only: the app
  * has no document picker, and the backend takes at most 5 MB.
  */
@@ -76,6 +84,7 @@ export function FilesTab({ record }: FilesTabProps) {
   const [description, setDescription] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ tone: 'error' | 'success'; text: string }>();
+  const [viewing, setViewing] = useState<ViewerFile>();
   const closed = isRecordClosed(record.status);
 
   const load = useCallback(() => {
@@ -89,6 +98,24 @@ export function FilesTab({ record }: FilesTabProps) {
   }, [record.id]);
 
   useEffect(() => load(), [load]);
+
+  /** Shows a picture. The storage link of the list is short-lived, so the list is read again for a fresh one. */
+  function open(file: RecordFile) {
+    const toViewer = (candidate: RecordFile): ViewerFile => ({
+      name: candidate.name,
+      description: candidate.description || candidate.purpose || candidate.name,
+      purpose: candidate.description ? candidate.purpose : '',
+      url: candidate.url,
+      createdAt: candidate.createdAt,
+    });
+    setViewing(toViewer(file));
+    listRecordFiles(record.id)
+      .then((fresh) => {
+        const found = fresh.find((candidate) => candidate.id === file.id);
+        if (found) setViewing((prev) => (prev?.name === file.name ? toViewer(found) : prev));
+      })
+      .catch(() => undefined);
+  }
 
   async function pick(source: 'camera' | 'library') {
     if (busy) return;
@@ -151,6 +178,14 @@ export function FilesTab({ record }: FilesTabProps) {
         </ThemedText>
       ) : (
         <View style={styles.upload}>
+          <View style={styles.uploadHead}>
+            <View style={styles.uploadTile}>
+              <AntIcon name="PictureOutlined" size={16} color={Colors.tagNewText} />
+            </View>
+            <ThemedText accessibilityRole="header" style={styles.uploadTitle}>
+              Thêm ảnh vào hồ sơ
+            </ThemedText>
+          </View>
           <TextField
             label="Mục đích (không bắt buộc)"
             placeholder="Ví dụ: Ảnh tổn thương, Kết quả xét nghiệm"
@@ -191,15 +226,18 @@ export function FilesTab({ record }: FilesTabProps) {
         />
       ) : null}
       {state.kind === 'ready' && state.files.length === 0 ? (
-        <ThemedText themeColor="inkSecondary" style={styles.note}>
-          Hồ sơ chưa có tệp nào.
-        </ThemedText>
+        <TabEmpty
+          icon="PictureOutlined"
+          title="Chưa có tệp"
+          text={`Hồ sơ ${recordCode(record.id)} chưa có ảnh hay tài liệu nào.`}
+        />
       ) : null}
       {state.kind === 'ready'
         ? state.files.map((file) => (
-            <FileRow key={file.id} file={file} onDelete={closed ? undefined : () => confirmDelete(file)} />
+            <FileRow key={file.id} file={file} onOpen={() => open(file)} onDelete={closed ? undefined : () => confirmDelete(file)} />
           ))
         : null}
+      <FileViewer file={viewing} onClose={() => setViewing(undefined)} />
     </View>
   );
 }
@@ -218,6 +256,34 @@ const styles = StyleSheet.create({
   },
   upload: {
     gap: 12,
+    padding: 16,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: Colors.borderSecondary,
+    backgroundColor: Colors.background,
+    shadowColor: Colors.primary,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 2,
+  },
+  uploadHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  uploadTile: {
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 10,
+    backgroundColor: Colors.tagNewBg,
+  },
+  uploadTitle: {
+    fontSize: 16,
+    lineHeight: 24,
+    fontWeight: 700,
   },
   actions: {
     flexDirection: 'row',
@@ -230,15 +296,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    borderRadius: 12,
-    backgroundColor: Colors.fillQuaternary,
+    padding: 14,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: Colors.borderSecondary,
+    backgroundColor: Colors.background,
+    shadowColor: Colors.primary,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 2,
   },
   thumb: {
     width: 56,
     height: 56,
-    borderRadius: 10,
+    borderRadius: 14,
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
@@ -256,10 +328,30 @@ const styles = StyleSheet.create({
   rowTitle: {
     fontSize: 15,
     lineHeight: 22,
-    fontWeight: 600,
+    fontWeight: 700,
   },
   rowMeta: {
     fontSize: 13,
     lineHeight: 20,
+  },
+  pill: {
+    alignSelf: 'flex-start',
+    paddingVertical: 1,
+    paddingHorizontal: 8,
+    borderRadius: 999,
+    backgroundColor: Colors.primarySoft,
+  },
+  pillText: {
+    fontSize: 12,
+    lineHeight: 18,
+    fontWeight: 600,
+  },
+  delete: {
+    width: 36,
+    height: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 12,
+    backgroundColor: Colors.errorSoft,
   },
 });

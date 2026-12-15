@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
@@ -14,9 +15,23 @@ import {
 import { formatDay, formatMoment } from '@/doctor/components/medical-record/dates';
 import { GeneralForm } from '@/doctor/components/medical-record/general-form';
 import { ApiError } from '@/shared/api/client';
+import { AntIcon } from '@/shared/components/icons/ant-icon';
+import type { AntIconName } from '@/shared/components/icons/ant-icon-paths';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
-import { Colors, Radius } from '@/shared/constants/theme';
+import { Colors } from '@/shared/constants/theme';
+
+type Tone = 'primary' | 'orange' | 'cyan' | 'violet' | 'green' | 'gold';
+
+/** Tile and glyph colours of each tone, taken from the tag palette so the tab matches the rest of the app. */
+const TONES: Record<Tone, { bg: string; fg: string }> = {
+  primary: { bg: Colors.primarySoft, fg: Colors.primary },
+  orange: { bg: Colors.tagNewBg, fg: Colors.tagNewText },
+  cyan: { bg: Colors.tagCyanBg, fg: Colors.tagCyanText },
+  violet: { bg: Colors.tagPurpleBg, fg: Colors.iconPurple },
+  green: { bg: Colors.successSoft, fg: Colors.success },
+  gold: { bg: Colors.tagGoldBg, fg: Colors.tagGoldText },
+};
 
 type OverviewTabProps = {
   record: MedicalRecordDetail;
@@ -30,7 +45,64 @@ function messageOf(error: unknown): string {
   return error instanceof ApiError ? error.message : 'Không lưu được. Kiểm tra kết nối rồi thử lại.';
 }
 
-/** D3 "Tổng quan": the general fields of the record, its status and deleting it. A closed record is read only. */
+function Stat({ label, value, tone }: { label: string; value: string; tone: Tone }) {
+  const look = TONES[tone];
+  return (
+    <View accessible accessibilityLabel={`${label}: ${value}`} style={[styles.stat, { backgroundColor: look.bg }]}>
+      <ThemedText style={[styles.statLabel, { color: look.fg }]}>{label}</ThemedText>
+      <ThemedText numberOfLines={2} style={[styles.statValue, { color: look.fg }]}>
+        {value}
+      </ThemedText>
+    </View>
+  );
+}
+
+function InfoCard({ title, icon, tone, children }: { title: string; icon: AntIconName; tone: Tone; children: ReactNode }) {
+  const look = TONES[tone];
+  return (
+    <View style={styles.card}>
+      <View style={styles.cardHead}>
+        <View style={[styles.tile, { backgroundColor: look.bg }]}>
+          <AntIcon name={icon} size={16} color={look.fg} />
+        </View>
+        <ThemedText accessibilityRole="header" style={styles.cardTitle}>
+          {title}
+        </ThemedText>
+      </View>
+      {children}
+    </View>
+  );
+}
+
+function Field({ label, value, icon, tone }: { label: string; value: string; icon: AntIconName; tone: Tone }) {
+  const look = TONES[tone];
+  return (
+    <View style={styles.field}>
+      <View style={[styles.fieldIcon, { backgroundColor: look.bg }]}>
+        <AntIcon name={icon} size={14} color={look.fg} />
+      </View>
+      <View style={styles.fieldText}>
+        <ThemedText themeColor="inkTertiary" style={styles.label}>
+          {label}
+        </ThemedText>
+        {value ? (
+          <ThemedText style={styles.value}>{value}</ThemedText>
+        ) : (
+          <View style={styles.empty}>
+            <ThemedText themeColor="inkTertiary" style={styles.emptyText}>
+              Chưa nhập
+            </ThemedText>
+          </View>
+        )}
+      </View>
+    </View>
+  );
+}
+
+/**
+ * D3 "Tổng quan": three colour chips with the short facts, then the general fields in cards (diagnosis, visits and
+ * treatment, history), the record's status and deleting it. A closed record is read only.
+ */
 export function OverviewTab({ record, onSaveGeneral, onChangeStatus, onDelete }: OverviewTabProps) {
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -90,25 +162,12 @@ export function OverviewTab({ record, onSaveGeneral, onChangeStatus, onDelete }:
   }
 
   const outpatient = [formatDay(record.outpatientStart), formatDay(record.outpatientEnd)];
-  const rows: { label: string; value: string }[] = [
-    { label: 'Loại bệnh án', value: record.type ? RECORD_TYPE_LABEL[record.type] : '' },
-    { label: 'Chẩn đoán tuyến trước', value: record.referralDiagnosis },
-    { label: 'Chẩn đoán ban đầu tại phòng khám', value: record.initialClinicDiagnosis },
-    { label: 'Thời gian khởi phát', value: record.onsetWeeks === null ? '' : `${record.onsetWeeks} tuần` },
-    { label: 'Khám lần đầu', value: formatMoment(record.firstExaminationAt) },
-    { label: 'Điều trị ngoại trú', value: outpatient.some(Boolean) ? outpatient.map((day) => day || '…').join(' – ') : '' },
-    { label: 'Kết quả điều trị (BHYT)', value: record.insuranceOutcome ? TREATMENT_OUTCOME_LABEL[record.insuranceOutcome] : '' },
-    {
-      label: 'Tiền sử gia đình',
-      value: record.familyHistory
-        ? [FAMILY_HISTORY_LABEL[record.familyHistory], record.familyHistoryDetails].filter(Boolean).join(': ')
-        : '',
-    },
-    {
-      label: 'Đã điều trị trước khi khám',
-      value: record.treatedBeforeFirstVisit === null ? '' : record.treatedBeforeFirstVisit ? 'Có' : 'Không',
-    },
-  ];
+  const typeLabel = record.type ? RECORD_TYPE_LABEL[record.type] : '';
+  const onset = record.onsetWeeks === null ? '' : `${record.onsetWeeks} tuần`;
+  const treated = record.treatedBeforeFirstVisit === null ? '' : record.treatedBeforeFirstVisit ? 'Có' : 'Không';
+  const family = record.familyHistory
+    ? [FAMILY_HISTORY_LABEL[record.familyHistory], record.familyHistoryDetails].filter(Boolean).join(': ')
+    : '';
 
   return (
     <View style={styles.tab}>
@@ -135,18 +194,43 @@ export function OverviewTab({ record, onSaveGeneral, onChangeStatus, onDelete }:
           }}
         />
       ) : (
-        <View style={styles.card}>
-          {rows.map((row) => (
-            <View key={row.label} style={styles.row}>
-              <ThemedText themeColor="inkTertiary" style={styles.label}>
-                {row.label}
-              </ThemedText>
-              <ThemedText themeColor={row.value ? 'text' : 'inkTertiary'} style={styles.value}>
-                {row.value || 'Chưa nhập'}
-              </ThemedText>
-            </View>
-          ))}
-        </View>
+        <>
+          <View style={styles.stats}>
+            <Stat label="Loại" value={typeLabel || '—'} tone={record.type === 'MAN' ? 'violet' : 'orange'} />
+            <Stat label="Khởi phát" value={onset || '—'} tone="cyan" />
+            <Stat label="Đã điều trị" value={treated || '—'} tone="gold" />
+          </View>
+
+          <InfoCard title="Chẩn đoán" icon="FileDoneOutlined" tone="violet">
+            <Field label="Chẩn đoán tuyến trước" value={record.referralDiagnosis} icon="FileTextOutlined" tone="violet" />
+            <Field
+              label="Chẩn đoán ban đầu tại phòng khám"
+              value={record.initialClinicDiagnosis}
+              icon="ProfileOutlined"
+              tone="violet"
+            />
+          </InfoCard>
+
+          <InfoCard title="Thăm khám và điều trị" icon="CalendarOutlined" tone="cyan">
+            <Field label="Khám lần đầu" value={formatMoment(record.firstExaminationAt)} icon="ClockCircleOutlined" tone="cyan" />
+            <Field
+              label="Điều trị ngoại trú"
+              value={outpatient.some(Boolean) ? outpatient.map((day) => day || '…').join(' – ') : ''}
+              icon="MedicineBoxOutlined"
+              tone="cyan"
+            />
+            <Field
+              label="Kết quả điều trị (BHYT)"
+              value={record.insuranceOutcome ? TREATMENT_OUTCOME_LABEL[record.insuranceOutcome] : ''}
+              icon="CheckCircleOutlined"
+              tone="cyan"
+            />
+          </InfoCard>
+
+          <InfoCard title="Tiền sử" icon="TeamOutlined" tone="green">
+            <Field label="Tiền sử gia đình" value={family} icon="TeamOutlined" tone="green" />
+          </InfoCard>
+        </>
       )}
 
       {closed ? (
@@ -157,7 +241,7 @@ export function OverviewTab({ record, onSaveGeneral, onChangeStatus, onDelete }:
 
       {!closed ? (
         <View style={styles.delete}>
-          <Button label="Xoá hồ sơ" variant="destructive" shape="pill" onPress={confirmDelete} disabled={busy} />
+          <Button label="Xoá" variant="destructive" shape="pill" onPress={confirmDelete} disabled={busy} />
         </View>
       ) : null}
     </View>
@@ -178,18 +262,77 @@ const styles = StyleSheet.create({
     minWidth: 96,
   },
   sectionTitle: {
-    fontSize: 16,
-    lineHeight: 24,
+    fontSize: 18,
+    lineHeight: 26,
+    fontWeight: 700,
+  },
+  stats: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  stat: {
+    flex: 1,
+    gap: 2,
+    paddingVertical: 12,
+    paddingHorizontal: 12,
+    borderRadius: 16,
+  },
+  statLabel: {
+    fontSize: 12,
+    lineHeight: 18,
     fontWeight: 600,
+    opacity: 0.85,
+  },
+  statValue: {
+    fontSize: 15,
+    lineHeight: 21,
+    fontWeight: 700,
   },
   card: {
-    gap: 10,
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    borderRadius: Radius.card,
-    backgroundColor: Colors.fillQuaternary,
+    gap: 14,
+    padding: 16,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: Colors.borderSecondary,
+    backgroundColor: Colors.background,
+    shadowColor: Colors.primary,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 2,
   },
-  row: {
+  cardHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  tile: {
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 10,
+  },
+  cardTitle: {
+    fontSize: 16,
+    lineHeight: 24,
+    fontWeight: 700,
+  },
+  field: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 12,
+  },
+  fieldIcon: {
+    width: 28,
+    height: 28,
+    marginTop: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 14,
+  },
+  fieldText: {
+    flex: 1,
     gap: 2,
   },
   label: {
@@ -199,15 +342,24 @@ const styles = StyleSheet.create({
   value: {
     fontSize: 15,
     lineHeight: 22,
+    fontWeight: 600,
+  },
+  empty: {
+    alignSelf: 'flex-start',
+    paddingVertical: 2,
+    paddingHorizontal: 10,
+    borderRadius: 999,
+    backgroundColor: Colors.fillTertiary,
+  },
+  emptyText: {
+    fontSize: 13,
+    lineHeight: 20,
   },
   note: {
     fontSize: 14,
     lineHeight: 22,
   },
-  chips: {
-    gap: 8,
-  },
   delete: {
-    marginTop: 8,
+    marginTop: 4,
   },
 });

@@ -1,13 +1,15 @@
-import { useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { getRedAlertScreenings, type RedAlertScreening } from '@/doctor/api/home-progress';
 import type { MedicalRecordDetail } from '@/doctor/api/medical-records';
+import { FileViewer, type ViewerFile } from '@/doctor/components/medical-record/file-viewer';
+import { getPatient, type Patient } from '@/doctor/api/patients';
 import { LoadError } from '@/doctor/components/medical-record/load-error';
-import { MenuRow } from '@/doctor/components/profile/menu-row';
-import { formatDateTime } from '@/doctor/components/worklist/format';
-import { Routes } from '@/routes';
+import { LesionGrid } from '@/doctor/components/patients/lesion-grid';
+import { UasChart } from '@/doctor/components/patients/uas-chart';
+import { AccordionCard } from '@/doctor/components/records/accordion-card';
+import { formatDate, formatDateTime } from '@/doctor/components/worklist/format';
 import { ThemedText } from '@/shared/components/themed-text';
 import { StatusBadge } from '@/shared/components/ui/status-badge';
 import { Colors } from '@/shared/constants/theme';
@@ -16,13 +18,129 @@ type HomeTabProps = {
   record: MedicalRecordDetail;
 };
 
+type LoadState =
+  | { kind: 'idle' }
+  | { kind: 'loading' }
+  | { kind: 'ready'; patient: Patient }
+  | { kind: 'error'; error: unknown };
+
+type Part = 'uas7' | 'lesions' | 'redAlert';
+
+/** Scores and lesions of the patient, read only; shown when a card is opened (BS-24 and BS-25 used to be screens of their own). */
+function UasPanel({ patient }: { patient: Patient }) {
+  const weeks = patient.uasWeeks ?? [];
+  if (weeks.length === 0) {
+    return (
+      <ThemedText themeColor="inkSecondary" style={styles.empty}>
+        Chưa có điểm UAS7 nào.
+      </ThemedText>
+    );
+  }
+  return (
+    <View style={styles.panel}>
+      <UasChart weeks={weeks} />
+      <ThemedText accessibilityRole="header" style={styles.panelTitle}>
+        Chi tiết theo tuần
+      </ThemedText>
+      {(patient.uasRows ?? []).map((row) => (
+        <View key={row.weekEnd} style={styles.row}>
+          <View style={styles.rowHead}>
+            <ThemedText style={styles.rowTitle}>Tuần đến {formatDate(row.weekEnd)}</ThemedText>
+            <ThemedText themeColor="primary" style={styles.rowScore}>
+              UAS7 {row.uas}
+            </ThemedText>
+          </View>
+          <ThemedText themeColor="inkSecondary" style={styles.rowMeta}>
+            ISS7 (ngứa) {row.iss} · HSS7 (sẩn phù) {row.hss}
+          </ThemedText>
+          <ThemedText themeColor="inkTertiary" style={styles.rowMeta}>
+            Ghi chú: {row.note}
+          </ThemedText>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+function LesionPanel({ patient }: { patient: Patient }) {
+  const [siteIndex, setSiteIndex] = useState(0);
+  const [viewing, setViewing] = useState<ViewerFile>();
+  const sites = patient.lesionSites ?? [];
+  const site = sites[Math.min(siteIndex, Math.max(sites.length - 1, 0))];
+  const episode = patient.lesionEpisode;
+
+  if (!episode || !site) {
+    return (
+      <ThemedText themeColor="inkSecondary" style={styles.empty}>
+        Chưa có đợt tổn thương nào.
+      </ThemedText>
+    );
+  }
+  return (
+    <View style={styles.panel}>
+      <View style={styles.episode}>
+        <ThemedText themeColor="onPrimary" style={styles.episodeKicker}>
+          Đợt hiện tại
+        </ThemedText>
+        <ThemedText themeColor="onPrimary" style={styles.episodeTitle}>
+          Đợt {formatDate(episode.startedAt)} – nay
+        </ThemedText>
+        <ThemedText themeColor="onPrimary" style={styles.episodeMeta}>
+          {episode.photoCount} ảnh mốc
+          {episode.peakScore !== undefined ? ` · Điểm cao nhất ${episode.peakScore}/10` : ''}
+        </ThemedText>
+      </View>
+
+      <ThemedText accessibilityRole="header" style={styles.panelTitle}>
+        Vị trí
+      </ThemedText>
+      <View style={styles.sites}>
+        {sites.map((candidate, index) => {
+          const selected = candidate === site;
+          return (
+            <Pressable
+              key={`${candidate.name}-${index}`}
+              accessibilityRole="radio"
+              accessibilityState={{ selected }}
+              onPress={() => setSiteIndex(index)}
+              style={[styles.site, selected ? styles.siteSelected : styles.siteIdle]}>
+              <ThemedText themeColor={selected ? 'onPrimary' : 'primary'} style={styles.siteLabel}>
+                {candidate.name}
+              </ThemedText>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      <ThemedText accessibilityRole="header" style={styles.panelTitle}>
+        Mốc tiến triển · {site.name}
+      </ThemedText>
+      <LesionGrid
+        milestones={site.milestones}
+        onOpen={(milestone) =>
+          milestone.imageUrl
+            ? setViewing({
+                name: milestone.label,
+                description: `${site.name} · ${milestone.label}`,
+                purpose: milestone.score === undefined ? '' : `Điểm ${milestone.score}/10`,
+                url: milestone.imageUrl,
+                createdAt: milestone.date,
+              })
+            : undefined
+        }
+      />
+      <FileViewer file={viewing} onClose={() => setViewing(undefined)} />
+    </View>
+  );
+}
+
 type ScreeningState =
   | { kind: 'loading' }
   | { kind: 'ready'; screenings: RedAlertScreening[] }
   | { kind: 'error'; error: unknown };
 
-/** The anaphylaxis screenings the patient answered on the app (red alert), newest first. */
-function RedAlertSection({ patientId }: { patientId: string }) {
+/** The anaphylaxis screenings the patient answered on the app (red alert), newest first. It loads when its card opens. */
+function RedAlertPanel({ patientId }: { patientId: string }) {
   const [state, setState] = useState<ScreeningState>({ kind: 'loading' });
 
   const load = useCallback(() => {
@@ -37,122 +155,218 @@ function RedAlertSection({ patientId }: { patientId: string }) {
 
   useEffect(() => load(), [load]);
 
-  return (
-    <View style={styles.section}>
-      <ThemedText accessibilityRole="header" style={styles.sectionTitle}>
-        Sàng lọc phản vệ
+  if (state.kind === 'loading') {
+    return <ActivityIndicator color={Colors.primary} accessibilityLabel="Đang tải sàng lọc phản vệ" />;
+  }
+  if (state.kind === 'error') {
+    return (
+      <LoadError
+        title="Không tải được sàng lọc phản vệ"
+        error={state.error}
+        onRetry={() => {
+          setState({ kind: 'loading' });
+          load();
+        }}
+      />
+    );
+  }
+  if (state.screenings.length === 0) {
+    return (
+      <ThemedText themeColor="inkSecondary" style={styles.empty}>
+        Bệnh nhân chưa làm sàng lọc phản vệ trên app.
       </ThemedText>
-      {state.kind === 'loading' ? (
-        <ActivityIndicator color={Colors.primary} accessibilityLabel="Đang tải sàng lọc phản vệ" />
-      ) : null}
-      {state.kind === 'error' ? (
-        <LoadError
-          title="Không tải được sàng lọc phản vệ"
-          error={state.error}
-          onRetry={() => {
-            setState({ kind: 'loading' });
-            load();
-          }}
-        />
-      ) : null}
-      {state.kind === 'ready' && state.screenings.length === 0 ? (
-        <ThemedText themeColor="inkSecondary" style={styles.note}>
-          Bệnh nhân chưa làm sàng lọc phản vệ trên app.
-        </ThemedText>
-      ) : null}
-      {state.kind === 'ready'
-        ? state.screenings.map((screening) => (
-            <View key={screening.id} style={styles.screening}>
-              <View style={styles.screeningHead}>
-                <ThemedText style={styles.screeningTime}>{formatDateTime(screening.at) || 'Không rõ thời điểm'}</ThemedText>
-                <StatusBadge
-                  label={screening.anaphylaxisRisk ? 'Nguy cơ phản vệ' : 'Không có dấu hiệu'}
-                  tone={screening.anaphylaxisRisk ? 'error' : 'success'}
-                />
-              </View>
-              {screening.signs.length > 0 ? (
-                <ThemedText themeColor="inkSecondary" style={styles.screeningMeta}>
-                  Dấu hiệu: {screening.signs.join(', ')}
-                </ThemedText>
-              ) : null}
-              {screening.calledEmergency ? (
-                <ThemedText themeColor="error" style={styles.screeningMeta}>
-                  Bệnh nhân đã bấm gọi cấp cứu.
-                </ThemedText>
-              ) : null}
-            </View>
-          ))
-        : null}
+    );
+  }
+  return (
+    <View style={styles.panel}>
+      {state.screenings.map((screening) => (
+        <View key={screening.id} style={styles.row}>
+          <View style={styles.rowHead}>
+            <ThemedText style={styles.rowTitle}>{formatDateTime(screening.at) || 'Không rõ thời điểm'}</ThemedText>
+            <StatusBadge
+              label={screening.anaphylaxisRisk ? 'Nguy cơ phản vệ' : 'Không có dấu hiệu'}
+              tone={screening.anaphylaxisRisk ? 'error' : 'success'}
+            />
+          </View>
+          {screening.signs.length > 0 ? (
+            <ThemedText themeColor="inkSecondary" style={styles.rowMeta}>
+              Dấu hiệu: {screening.signs.join(', ')}
+            </ThemedText>
+          ) : null}
+          {screening.calledEmergency ? (
+            <ThemedText themeColor="error" style={styles.rowMeta}>
+              Bệnh nhân đã bấm gọi cấp cứu.
+            </ThemedText>
+          ) : null}
+        </View>
+      ))}
     </View>
   );
 }
 
+function Body({ state, onRetry, children }: { state: LoadState; onRetry: () => void; children: (patient: Patient) => ReactNode }) {
+  if (state.kind === 'ready') return <>{children(state.patient)}</>;
+  if (state.kind === 'error') return <LoadError title="Không tải được dữ liệu" error={state.error} onRetry={onRetry} />;
+  return <ActivityIndicator color={Colors.primary} accessibilityLabel="Đang tải diễn biến tại nhà" />;
+}
+
 /**
- * D3 "Diễn biến tại nhà" (D7, task 3.8): what the patient records at home. UAS7 and lesions open the screens of the patient
- * profile, which read the backend; the anaphylaxis screenings are listed here. AAS7 waits for BE-5.
+ * D3 "Diễn biến tại nhà": what the patient records at home, in two cards that open in place: the UAS7 diary (chart and
+ * weeks) and the skin lesions (episode, sites, milestones). The patient's data loads once, when the first card opens.
  */
 export function HomeTab({ record }: HomeTabProps) {
-  const router = useRouter();
+  const [open, setOpen] = useState<Part>();
+  const [state, setState] = useState<LoadState>({ kind: 'idle' });
+
+  function load() {
+    setState({ kind: 'loading' });
+    getPatient(record.patientId)
+      .then((patient) => setState({ kind: 'ready', patient }))
+      .catch((error: unknown) => setState({ kind: 'error', error }));
+  }
+
+  function toggle(part: Part) {
+    setOpen((prev) => (prev === part ? undefined : part));
+    // The screenings load by themselves when their card opens; the UAS7 and lesion data of the patient load here, once.
+    if (part !== 'redAlert' && state.kind === 'idle') load();
+  }
+
+  const patient = state.kind === 'ready' ? state.patient : undefined;
+  const weekCount = patient?.uasWeeks?.length;
+  const photoCount = patient?.lesionEpisode?.photoCount;
+
   return (
     <View style={styles.tab}>
       <ThemedText themeColor="inkSecondary" style={styles.note}>
         Bệnh nhân tự ghi ở nhà: điểm UAS7 hằng ngày và các đợt tổn thương da.
       </ThemedText>
-      <View>
-        <MenuRow
+      <View style={styles.cards}>
+        <AccordionCard
+          title="Nhật ký UAS7"
+          meta={weekCount === undefined ? undefined : `${weekCount} tuần`}
           icon="LineChartOutlined"
-          label="Nhật ký UAS7"
-          onPress={() => router.push(Routes.doctor.patientUas7(record.patientId))}
-        />
-        <MenuRow
+          tone="primary"
+          expanded={open === 'uas7'}
+          onToggle={() => toggle('uas7')}>
+          <Body state={state} onRetry={load}>
+            {(loaded) => <UasPanel patient={loaded} />}
+          </Body>
+        </AccordionCard>
+        <AccordionCard
+          title="Tổn thương da"
+          meta={photoCount === undefined ? undefined : `${photoCount} ảnh`}
           icon="PictureOutlined"
-          label="Tổn thương da"
-          onPress={() => router.push(Routes.doctor.patientLesions(record.patientId))}
-        />
+          tone="warning"
+          expanded={open === 'lesions'}
+          onToggle={() => toggle('lesions')}>
+          <Body state={state} onRetry={load}>
+            {(loaded) => <LesionPanel patient={loaded} />}
+          </Body>
+        </AccordionCard>
+        <AccordionCard
+          title="Sàng lọc phản vệ"
+          icon="WarningOutlined"
+          tone="purple"
+          expanded={open === 'redAlert'}
+          onToggle={() => toggle('redAlert')}>
+          <RedAlertPanel patientId={record.patientId} />
+        </AccordionCard>
       </View>
-      <RedAlertSection patientId={record.patientId} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   tab: {
-    gap: 8,
+    gap: 12,
+  },
+  cards: {
+    gap: 12,
   },
   note: {
     fontSize: 14,
     lineHeight: 22,
   },
-  section: {
-    gap: 8,
-    paddingTop: 8,
+  panel: {
+    gap: 12,
   },
-  sectionTitle: {
-    fontSize: 16,
-    lineHeight: 24,
-    fontWeight: 600,
+  panelTitle: {
+    fontSize: 15,
+    lineHeight: 22,
+    fontWeight: 700,
   },
-  screening: {
-    gap: 4,
+  empty: {
+    fontSize: 14,
+    lineHeight: 21,
+  },
+  row: {
+    gap: 6,
     paddingVertical: 12,
     paddingHorizontal: 14,
-    borderRadius: 12,
-    backgroundColor: Colors.fillQuaternary,
+    borderRadius: 14,
+    backgroundColor: Colors.primarySoft,
   },
-  screeningHead: {
+  rowHead: {
     flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 8,
+    alignItems: 'center',
   },
-  screeningTime: {
-    flexShrink: 1,
+  rowTitle: {
     fontSize: 15,
     lineHeight: 22,
     fontWeight: 600,
   },
-  screeningMeta: {
+  rowScore: {
+    fontSize: 16,
+    lineHeight: 24,
+    fontWeight: 700,
+  },
+  rowMeta: {
     fontSize: 13,
     lineHeight: 20,
+  },
+  episode: {
+    gap: 6,
+    padding: 16,
+    borderRadius: 16,
+    backgroundColor: Colors.primary,
+  },
+  episodeKicker: {
+    fontSize: 13,
+    lineHeight: 20,
+    opacity: 0.9,
+  },
+  episodeTitle: {
+    fontSize: 18,
+    lineHeight: 26,
+    fontWeight: 700,
+  },
+  episodeMeta: {
+    fontSize: 14,
+    lineHeight: 20,
+    opacity: 0.95,
+  },
+  sites: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  site: {
+    height: 40,
+    justifyContent: 'center',
+    paddingHorizontal: 14,
+    borderRadius: 20,
+  },
+  siteSelected: {
+    backgroundColor: Colors.primary,
+  },
+  siteIdle: {
+    borderWidth: 2,
+    borderColor: Colors.primary,
+  },
+  siteLabel: {
+    fontSize: 15,
+    lineHeight: 22,
+    fontWeight: 600,
   },
 });

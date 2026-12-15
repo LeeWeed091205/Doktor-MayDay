@@ -3,9 +3,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { listExams, type ExamSummary } from '@/doctor/api/exams';
-import { isRecordClosed, type MedicalRecordDetail } from '@/doctor/api/medical-records';
+import { isRecordClosed, recordCode, type MedicalRecordDetail } from '@/doctor/api/medical-records';
 import { formatDay } from '@/doctor/components/medical-record/dates';
 import { LoadError } from '@/doctor/components/medical-record/load-error';
+import { TabEmpty } from '@/doctor/components/medical-record/tab-empty';
 import { Routes } from '@/routes';
 import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { ThemedText } from '@/shared/components/themed-text';
@@ -34,7 +35,7 @@ function ExamRow({ exam, onPress }: { exam: ExamSummary; onPress: () => void }) 
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}>
       <View style={styles.tile}>
-        <AntIcon name="CalendarOutlined" size={20} color={Colors.primary} />
+        <AntIcon name="CalendarOutlined" size={20} color={Colors.tagCyanText} />
       </View>
       <View style={styles.rowText}>
         <ThemedText style={styles.rowTitle}>{title}</ThemedText>
@@ -100,9 +101,7 @@ export function ExamsTab({ record }: ExamsTabProps) {
         />
       ) : null}
       {state.kind === 'ready' && state.exams.length === 0 ? (
-        <ThemedText themeColor="inkSecondary" style={styles.note}>
-          Hồ sơ chưa có phiên khám nào.
-        </ThemedText>
+        <TabEmpty icon="CalendarOutlined" title="Chưa có phiên khám" text={`Hồ sơ ${recordCode(record.id)} chưa có lần khám nào.`} />
       ) : null}
       {state.kind === 'ready'
         ? state.exams.map((exam) => (
@@ -125,11 +124,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    minHeight: 64,
-    paddingVertical: 12,
-    paddingHorizontal: 14,
-    borderRadius: 12,
-    backgroundColor: Colors.fillQuaternary,
+    minHeight: 72,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: Colors.borderSecondary,
+    backgroundColor: Colors.background,
+    shadowColor: Colors.primary,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 2,
   },
   rowPressed: {
     opacity: 0.7,
@@ -140,7 +146,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: Colors.tagCyanBg,
   },
   rowText: {
     flex: 1,

@@ -7,6 +7,7 @@ import { getExam, updateExam, type ExamChange, type ExamDetail } from '@/doctor/
 import { recordCode, RECORD_TYPE_LABEL } from '@/doctor/api/medical-records';
 import { formatDay, parseDayInput } from '@/doctor/components/medical-record/dates';
 import { ExamParts } from '@/doctor/components/medical-record/exam-parts';
+import { ExamSheet } from '@/doctor/components/medical-record/exam-sheet';
 import { LoadError } from '@/doctor/components/medical-record/load-error';
 import { examTitle } from '@/doctor/components/medical-record/tabs/exams-tab';
 import { PatientHeader } from '@/doctor/components/patients/patient-header';
@@ -14,6 +15,7 @@ import { ChoiceGroup } from '@/doctor/components/records/choice-group';
 import { FieldRow } from '@/doctor/components/records/field-row';
 import { ApiError } from '@/shared/api/client';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { TextField } from '@/shared/components/ui/text-field';
@@ -251,43 +253,61 @@ export default function ExamScreen() {
   return (
     <AuthBackground>
       <PatientHeader title={exam ? examTitle(exam) : 'Phiên khám'} subtitle={subtitle} />
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          {state.kind === 'loading' ? (
-            <ActivityIndicator color={Colors.primary} size="large" accessibilityLabel="Đang tải phiên khám" />
-          ) : null}
-          {state.kind === 'error' ? (
-            <LoadError
-              title="Không tải được phiên khám"
-              error={state.error}
-              onRetry={() => {
-                setState({ kind: 'loading' });
-                load();
-              }}
-            />
-          ) : null}
-          {state.kind === 'ready' ? (
-            <>
-              <View style={styles.card}>
-                <ThemedText style={styles.cardLine}>
-                  Bác sĩ: <ThemedText style={styles.cardValue}>{state.exam.doctorName || '—'}</ThemedText>
-                </ThemedText>
-                <ThemedText style={styles.cardLine}>
-                  Phòng khám: <ThemedText style={styles.cardValue}>{state.exam.clinicName || '—'}</ThemedText>
-                </ThemedText>
-              </View>
-              <ExamParts recordId={id} examId={examId} />
-              <ExamForm
-                // A reload (back from a part) starts the form again; a save keeps it and its message.
-                key={state.loadId}
-                exam={state.exam}
-                clinics={state.clinics}
-                onSaved={(saved) => setState((prev) => (prev.kind === 'ready' ? { ...prev, exam: saved } : prev))}
+      <ExamSheet>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
+          <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+            {state.kind === 'loading' ? (
+              <ActivityIndicator color={Colors.primary} size="large" accessibilityLabel="Đang tải phiên khám" />
+            ) : null}
+            {state.kind === 'error' ? (
+              <LoadError
+                title="Không tải được phiên khám"
+                error={state.error}
+                onRetry={() => {
+                  setState({ kind: 'loading' });
+                  load();
+                }}
               />
-            </>
-          ) : null}
-        </ScrollView>
-      </KeyboardAvoidingView>
+            ) : null}
+            {state.kind === 'ready' ? (
+              <>
+                <View style={styles.card}>
+                  <View style={styles.cardRow}>
+                    <View style={[styles.cardTile, styles.cardTileDoctor]}>
+                      <AntIcon name="UserOutlined" size={16} color={Colors.primary} />
+                    </View>
+                    <View style={styles.cardText}>
+                      <ThemedText themeColor="inkTertiary" style={styles.cardLabel}>
+                        Bác sĩ
+                      </ThemedText>
+                      <ThemedText style={styles.cardValue}>{state.exam.doctorName || '—'}</ThemedText>
+                    </View>
+                  </View>
+                  <View style={styles.cardRow}>
+                    <View style={[styles.cardTile, styles.cardTileClinic]}>
+                      <AntIcon name="HomeOutlined" size={16} color={Colors.tagCyanText} />
+                    </View>
+                    <View style={styles.cardText}>
+                      <ThemedText themeColor="inkTertiary" style={styles.cardLabel}>
+                        Phòng khám
+                      </ThemedText>
+                      <ThemedText style={styles.cardValue}>{state.exam.clinicName || '—'}</ThemedText>
+                    </View>
+                  </View>
+                </View>
+                <ExamParts recordId={id} examId={examId} />
+                <ExamForm
+                  // A reload (back from a part) starts the form again; a save keeps it and its message.
+                  key={state.loadId}
+                  exam={state.exam}
+                  clinics={state.clinics}
+                  onSaved={(saved) => setState((prev) => (prev.kind === 'ready' ? { ...prev, exam: saved } : prev))}
+                />
+              </>
+            ) : null}
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </ExamSheet>
     </AuthBackground>
   );
 }
@@ -298,23 +318,52 @@ const styles = StyleSheet.create({
   },
   content: {
     gap: 20,
-    padding: 24,
+    padding: 20,
+    paddingBottom: 32,
   },
   card: {
-    gap: 4,
-    paddingVertical: 12,
-    paddingHorizontal: 14,
-    borderRadius: 12,
-    backgroundColor: Colors.fillQuaternary,
+    gap: 12,
+    padding: 16,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: Colors.borderSecondary,
+    backgroundColor: Colors.background,
+    shadowColor: Colors.primary,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 2,
   },
-  cardLine: {
-    fontSize: 14,
-    lineHeight: 22,
+  cardRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  cardTile: {
+    width: 36,
+    height: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 12,
+  },
+  cardTileDoctor: {
+    backgroundColor: Colors.primarySoft,
+  },
+  cardTileClinic: {
+    backgroundColor: Colors.tagCyanBg,
+  },
+  cardText: {
+    flex: 1,
+    gap: 1,
+  },
+  cardLabel: {
+    fontSize: 12,
+    lineHeight: 18,
   },
   cardValue: {
-    fontSize: 14,
+    fontSize: 15,
     lineHeight: 22,
-    fontWeight: 600,
+    fontWeight: 700,
   },
   form: {
     gap: 16,

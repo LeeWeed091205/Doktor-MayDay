@@ -32,7 +32,9 @@ export function RecordTag({ label, tone = 'default', dot }: RecordTagProps) {
   return (
     <View style={[styles.tag, { backgroundColor: colors.background, borderColor: colors.border }]}>
       {dot ? <View style={[styles.dot, { backgroundColor: dot }]} /> : null}
-      <ThemedText style={[styles.text, { color: colors.text }]}>{label}</ThemedText>
+      <ThemedText numberOfLines={1} style={[styles.text, { color: colors.text }]}>
+        {label}
+      </ThemedText>
     </View>
   );
 }
@@ -54,9 +56,13 @@ const styles = StyleSheet.create({
     height: 7,
     borderRadius: 4,
   },
+  // Never narrower than its own width: on Android a label measured a little short wrapped its last word out of sight
+  // ("Đang xử lý" read "Đang xử").
   text: {
+    flexShrink: 0,
     fontSize: 12,
     lineHeight: 20,
     fontWeight: 500,
+    textAlign: 'center',
   },
 });

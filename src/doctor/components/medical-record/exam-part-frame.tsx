@@ -4,6 +4,7 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleShe
 
 import { getExam, type ExamDetail } from '@/doctor/api/exams';
 import { recordCode, RECORD_TYPE_LABEL } from '@/doctor/api/medical-records';
+import { ExamSheet } from '@/doctor/components/medical-record/exam-sheet';
 import { LoadError } from '@/doctor/components/medical-record/load-error';
 import { examTitle } from '@/doctor/components/medical-record/tabs/exams-tab';
 import { PatientHeader } from '@/doctor/components/patients/patient-header';
@@ -52,24 +53,26 @@ export function ExamPartFrame({ title, children }: ExamPartFrameProps) {
   return (
     <AuthBackground>
       <PatientHeader title={title} subtitle={subtitle} />
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          {state.kind === 'loading' ? (
-            <ActivityIndicator color={Colors.primary} size="large" accessibilityLabel="Đang tải phiên khám" />
-          ) : null}
-          {state.kind === 'error' ? (
-            <LoadError
-              title="Không tải được phiên khám"
-              error={state.error}
-              onRetry={() => {
-                setState({ kind: 'loading' });
-                load();
-              }}
-            />
-          ) : null}
-          {exam ? children(exam, { recordId: id, examId }) : null}
-        </ScrollView>
-      </KeyboardAvoidingView>
+      <ExamSheet>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
+          <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+            {state.kind === 'loading' ? (
+              <ActivityIndicator color={Colors.primary} size="large" accessibilityLabel="Đang tải phiên khám" />
+            ) : null}
+            {state.kind === 'error' ? (
+              <LoadError
+                title="Không tải được phiên khám"
+                error={state.error}
+                onRetry={() => {
+                  setState({ kind: 'loading' });
+                  load();
+                }}
+              />
+            ) : null}
+            {exam ? children(exam, { recordId: id, examId }) : null}
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </ExamSheet>
     </AuthBackground>
   );
 }
@@ -80,6 +83,7 @@ const styles = StyleSheet.create({
   },
   content: {
     gap: 16,
-    padding: 24,
+    padding: 20,
+    paddingBottom: 32,
   },
 });

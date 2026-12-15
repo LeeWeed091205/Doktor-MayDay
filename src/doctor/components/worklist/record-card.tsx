@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { WorklistItem, WorklistStatus } from '@/doctor/api/worklist';
+import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { ThemedText } from '@/shared/components/themed-text';
 import { initials, recordMeta, recordTimeLabel } from '@/doctor/components/worklist/format';
 import { Colors, Radius } from '@/shared/constants/theme';
@@ -72,10 +73,14 @@ type RecordCardProps = {
   tags?: ReactNode;
   /** The end of the footer, instead of the time label (for example "Mã BN 6"). */
   footerEnd?: string;
+  /** Colour of the bar at the left edge (a record of the backend: its type). */
+  accent?: string;
+  /** Colours of the avatar, instead of those of the status. */
+  avatar?: { background: string; text: string };
 };
 
 /** One record of the worklist (BS-10): avatar, name, meta, status tag, then record ID and time. */
-export function RecordCard({ item, now, onPress, tags, footerEnd }: RecordCardProps) {
+export function RecordCard({ item, now, onPress, tags, footerEnd, accent, avatar }: RecordCardProps) {
   const status = STATUS[item.status];
   const meta = recordMeta(item, now);
   const timeLabel = recordTimeLabel(item, now);
@@ -88,9 +93,12 @@ export function RecordCard({ item, now, onPress, tags, footerEnd }: RecordCardPr
       disabled={!onPress}
       onPress={onPress}
       style={styles.card}>
+      {accent ? <View pointerEvents="none" style={[styles.accent, { backgroundColor: accent }]} /> : null}
       <View style={styles.top}>
-        <View style={[styles.avatar, { backgroundColor: status.avatarBackground }]}>
-          <ThemedText style={[styles.avatarText, { color: status.avatarText }]}>{initials(item.patientName)}</ThemedText>
+        <View style={[styles.avatar, { backgroundColor: avatar?.background ?? status.avatarBackground }]}>
+          <ThemedText style={[styles.avatarText, { color: avatar?.text ?? status.avatarText }]}>
+            {initials(item.patientName)}
+          </ThemedText>
         </View>
         <View style={styles.identity}>
           <ThemedText style={styles.name}>{item.patientName}</ThemedText>
@@ -103,12 +111,15 @@ export function RecordCard({ item, now, onPress, tags, footerEnd }: RecordCardPr
           ) : null}
         </View>
         {tags ? null : <StatusTag status={item.status} />}
+        {onPress ? <AntIcon name="RightOutlined" size={14} color={Colors.inkTertiary} /> : null}
       </View>
       <View style={styles.footer}>
-        <ThemedText themeColor="inkTertiary" numberOfLines={1} style={[styles.footerText, styles.footerId]}>
-          {idLine}
-        </ThemedText>
-        <ThemedText themeColor="inkTertiary" style={styles.footerText}>
+        <View style={styles.idPill}>
+          <ThemedText themeColor="primary" numberOfLines={1} style={styles.idText}>
+            {idLine}
+          </ThemedText>
+        </View>
+        <ThemedText themeColor="inkSecondary" style={styles.footerText}>
           {footerEnd ?? timeLabel}
         </ThemedText>
       </View>
@@ -118,19 +129,39 @@ export function RecordCard({ item, now, onPress, tags, footerEnd }: RecordCardPr
 
 const styles = StyleSheet.create({
   card: {
-    gap: 10,
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    borderRadius: Radius.card,
+    gap: 12,
+    paddingVertical: 16,
+    paddingHorizontal: 18,
+    overflow: 'hidden',
+    borderRadius: 20,
     borderWidth: 1,
     borderColor: Colors.borderSecondary,
     backgroundColor: Colors.background,
-    // Design: 0 4px 16px rgba(0,0,0,0.06).
-    shadowColor: Colors.text,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.06,
-    shadowRadius: 16,
-    elevation: 2,
+    shadowColor: Colors.primary,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.1,
+    shadowRadius: 14,
+    elevation: 3,
+  },
+  // A bar of the record's colour at the left edge.
+  accent: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    bottom: 0,
+    width: 5,
+  },
+  idPill: {
+    flexShrink: 1,
+    paddingVertical: 2,
+    paddingHorizontal: 10,
+    borderRadius: 999,
+    backgroundColor: Colors.primarySoft,
+  },
+  idText: {
+    fontSize: 13,
+    lineHeight: 20,
+    fontWeight: 600,
   },
   top: {
     flexDirection: 'row',

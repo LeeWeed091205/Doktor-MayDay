@@ -16,7 +16,7 @@ import { ChoiceGroup } from '@/doctor/components/records/choice-group';
 import { FieldRow } from '@/doctor/components/records/field-row';
 import { Routes } from '@/routes';
 import { ApiError } from '@/shared/api/client';
-import { resetNotice, type ResetNotice } from '@/shared/auth/reset-error';
+import type { ResetNotice } from '@/shared/auth/reset-error';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { AuthNoticeCard } from '@/shared/components/auth/auth-notice-card';
 import { ThemedText } from '@/shared/components/themed-text';
@@ -30,6 +30,20 @@ function parseWeeks(text: string): number | undefined | null {
   if (!text.trim()) return undefined;
   const weeks = Number(text.trim().replace(',', '.'));
   return Number.isFinite(weeks) && weeks >= 0 ? weeks : null;
+}
+
+/** What the doctor reads when the backend refuses the new record: its own Vietnamese reason, not a generic "try later". */
+function noticeOf(error: unknown, patientId: string): ResetNotice {
+  const title = 'Không tạo được hồ sơ';
+  if (!(error instanceof ApiError)) return { title, message: 'Đã có lỗi. Thử lại sau ít phút.' };
+  if (error.status === undefined) return { title, message: 'Không có kết nối. Kiểm tra mạng và thử lại.' };
+  if (error.errorKey === 'USER_ACCOUNT_NOT_FOUND') {
+    return {
+      title: 'Không tìm thấy bệnh nhân',
+      message: `Không có bệnh nhân mã ${patientId}. Nhập mã bệnh nhân (số sau "Mã BN" trên thẻ hồ sơ), không phải mã hồ sơ HS-.`,
+    };
+  }
+  return { title, message: error.message };
 }
 
 /**
@@ -72,7 +86,7 @@ export default function NewMedicalRecordScreen() {
       if (error instanceof ApiError && error.errorKey === PATIENT_HAS_ACTIVE_RECORD) {
         setNotice({ title: 'Bệnh nhân đã có hồ sơ đang mở', message: error.message });
       } else {
-        setNotice(resetNotice(error, 'Không tạo được hồ sơ'));
+        setNotice(noticeOf(error, patientId.trim()));
       }
     } finally {
       setCreating(false);
@@ -93,7 +107,7 @@ export default function NewMedicalRecordScreen() {
             value={patientId}
             onChangeText={setPatientId}
             keyboardType="number-pad"
-            hint="Máy chủ chưa có tìm bệnh nhân cho bác sĩ: nhập mã bệnh nhân."
+            hint='Máy chủ chưa có tìm bệnh nhân cho bác sĩ: nhập mã bệnh nhân (số sau "Mã BN" trên thẻ hồ sơ).'
           />
         )}
         <TextField

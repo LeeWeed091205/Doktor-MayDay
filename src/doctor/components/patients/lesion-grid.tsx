@@ -1,4 +1,6 @@
-import { StyleSheet, View } from 'react-native';
+import { Image } from 'expo-image';
+import { useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Defs, Pattern, Rect } from 'react-native-svg';
 
 import type { LesionMilestone } from '@/doctor/api/patients';
@@ -36,12 +38,25 @@ function PhotoPlaceholder() {
   );
 }
 
+/** The milestone's photo; the placeholder stays when there is no link or the picture cannot be loaded. */
+function MilestonePhoto({ url }: { url?: string }) {
+  const [failed, setFailed] = useState(false);
+  if (!url || failed) return <PhotoPlaceholder />;
+  return (
+    <View style={styles.photo}>
+      <Image source={{ uri: url }} contentFit="cover" onError={() => setFailed(true)} style={StyleSheet.absoluteFill} />
+    </View>
+  );
+}
+
 type LesionGridProps = {
   milestones: LesionMilestone[];
+  /** A milestone with a photo was pressed: open it larger. */
+  onOpen?: (milestone: LesionMilestone) => void;
 };
 
-/** Three-column grid of progress milestones on BS-25: photo placeholder, coloured dot and label, "date · score". */
-export function LesionGrid({ milestones }: LesionGridProps) {
+/** Three-column grid of progress milestones: the photo (a placeholder without one), coloured dot and label, "date · score". */
+export function LesionGrid({ milestones, onOpen }: LesionGridProps) {
   const rows: LesionMilestone[][] = [];
   for (let index = 0; index < milestones.length; index += COLUMNS) {
     rows.push(milestones.slice(index, index + COLUMNS));
@@ -52,14 +67,17 @@ export function LesionGrid({ milestones }: LesionGridProps) {
       {rows.map((row, rowIndex) => (
         <View key={rowIndex} style={styles.row}>
           {row.map((milestone, cellIndex) => (
-            <View
+            <Pressable
               key={`${milestone.label}-${milestone.date}-${cellIndex}`}
               accessible
+              accessibilityRole={milestone.imageUrl ? 'button' : undefined}
               accessibilityLabel={`${milestone.label}, ${formatDate(milestone.date)}${
                 milestone.score !== undefined ? `, điểm ${milestone.score} trên 10` : ''
               }`}
+              disabled={!milestone.imageUrl || !onOpen}
+              onPress={() => onOpen?.(milestone)}
               style={styles.cell}>
-              <PhotoPlaceholder />
+              <MilestonePhoto url={milestone.imageUrl} />
               <View style={styles.labelRow}>
                 <View style={[styles.dot, { backgroundColor: TONE_COLOR[milestone.tone] }]} />
                 <ThemedText style={styles.label}>{milestone.label}</ThemedText>
@@ -68,7 +86,7 @@ export function LesionGrid({ milestones }: LesionGridProps) {
                 {formatDate(milestone.date)}
                 {milestone.score !== undefined ? ` · ${milestone.score} / 10` : ''}
               </ThemedText>
-            </View>
+            </Pressable>
           ))}
           {/* Keep the cells of a short last row the same width as the others. */}
           {Array.from({ length: COLUMNS - row.length }, (_, fill) => (
