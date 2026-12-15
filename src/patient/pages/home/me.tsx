@@ -3,17 +3,11 @@ import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import {
-  getMyProfile,
-  getNotificationSettings,
-  saveNotificationSettings,
-  type PatientProfile,
-} from '@/patient/api/home';
+import { getMyProfile, type PatientProfile } from '@/patient/api/home';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { PatientUserIllustration } from '@/patient/components/illustrations/patient-user';
 import { LogoutSheet } from '@/patient/components/logout-sheet';
 import { RecordRow } from '@/patient/components/record-row';
-import { SettingSwitch } from '@/shared/components/profile/setting-switch';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { Colors, FontFamily } from '@/shared/constants/theme';
@@ -22,32 +16,23 @@ import { Routes } from '@/routes';
 /**
  * BN-66 "Cá nhân": who the patient is (from the HIS, read-only), the settings and the sign-out, which opens BN-69.
  * "Sửa SĐT, email" and "Bảo mật & quyền riêng tư" are drawn as in the design but lead nowhere: the design has no screen for
- * them. "Cỡ chữ lớn" only remembers the choice (ASSUMPTION).
+ * them. The "Cỡ chữ lớn" row was removed: it only remembered the choice and changed nothing.
  */
 export default function MeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [profile, setProfile] = useState<PatientProfile | null>(null);
-  const [largeText, setLargeText] = useState(false);
   const [failed, setFailed] = useState(false);
   const [signOutOpen, setSignOutOpen] = useState(false);
 
   const load = useCallback(() => {
     setFailed(false);
-    Promise.all([getMyProfile(), getNotificationSettings()])
-      .then(([loadedProfile, settings]) => {
-        setProfile(loadedProfile);
-        setLargeText(settings.largeText);
-      })
+    getMyProfile()
+      .then(setProfile)
       .catch(() => setFailed(true));
   }, []);
 
   useFocusEffect(load);
-
-  function handleLargeText(next: boolean) {
-    setLargeText(next);
-    saveNotificationSettings({ largeText: next }).catch(() => setLargeText(!next));
-  }
 
   return (
     <AuthBackground>
@@ -96,12 +81,6 @@ export default function MeScreen() {
                 tile={{ background: Colors.tagCyanBg, ink: Colors.tagCyanText }}
                 title="Thông tin hành chính y tế"
                 onPress={() => router.push(Routes.patient.myMedical())}
-              />
-              <RecordRow
-                icon="FontSizeOutlined"
-                tile={{ background: Colors.fillTertiary, ink: Colors.textSecondary }}
-                title="Cỡ chữ lớn"
-                trailing={<SettingSwitch accessibilityLabel="Cỡ chữ lớn" checked={largeText} onChange={handleLargeText} />}
               />
               <RecordRow
                 icon="LogoutOutlined"
