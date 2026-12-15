@@ -236,7 +236,8 @@ Làn này làm phần trong một lần khám: tạo phiên, rồi các tab nh�
   Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, báo cáo theo mục 6 của RULES.
   ```
 
-- [ ] **3.8 Diễn biến tại nhà** (D7). 2 điểm · Người làm: ______
+- [x] **3.8 Diễn biến tại nhà** (D7). 2 điểm · Người làm: lycalm
+  Ghi chú: UAS7 và tổn thương đọc BE qua `patients.ts` (commit 169ba1b của LeeWeed091205); 3.8 thêm mục sàng lọc phản vệ vào tab "Tại nhà". AAS7 chờ BE-5.
   Không phụ thuộc 3.0. Màn đã có, chỉ đổi nguồn dữ liệu. Làm trong lúc chờ 3.0 và 3.4a.
   ```
   Làm mục 3.8 trong docs/tasks/3-bac-si-ho-so.md (đọc phần "Quy ước riêng" và mục 3.8). Đọc docs/tasks/RULES.md trước.
