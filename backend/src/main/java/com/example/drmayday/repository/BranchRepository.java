@@ -15,9 +15,9 @@ public interface BranchRepository extends JpaRepository<Branch, Long> {
     @Query("""
             SELECT b FROM Branch b
             WHERE (:active IS NULL OR b.active = :active)
-              AND (:keyword IS NULL
-                   OR LOWER(b.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
-                   OR LOWER(b.address) LIKE LOWER(CONCAT('%', :keyword, '%')))
+              AND (CAST(:keyword AS String) IS NULL
+                   OR LOWER(b.name) LIKE LOWER(CONCAT('%', CAST(:keyword AS String), '%'))
+                   OR LOWER(b.address) LIKE LOWER(CONCAT('%', CAST(:keyword AS String), '%')))
             """)
     Page<Branch> searchBranches(
             @Param("active") Boolean active,

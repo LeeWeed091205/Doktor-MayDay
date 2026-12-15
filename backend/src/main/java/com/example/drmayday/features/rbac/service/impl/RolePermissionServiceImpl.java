@@ -62,9 +62,9 @@ public class RolePermissionServiceImpl implements RolePermissionService {
                     .toList();
             rolePermissionRepository.saveAll(assignments);
             rolePermissionRepository.flush();
-            assignedAt = rolePermissionRepository.findLatestAssignedAtByRoleId(roleId);
+            assignedAt = toOffset(rolePermissionRepository.findLatestAssignedAtByRoleId(roleId));
         } else {
-            assignedAt = rolePermissionRepository.currentDatabaseTime();
+            assignedAt = toOffset(rolePermissionRepository.currentDatabaseTime());
         }
         if (assignedAt == null) {
             throw new IllegalStateException("Database did not return role-permission assignment time");
@@ -105,5 +105,9 @@ public class RolePermissionServiceImpl implements RolePermissionService {
         if (roleRepository.findById(roleId).isEmpty()) {
             throw new AppException(ErrorCode.ROLE_NOT_FOUND);
         }
+    }
+    /** Native timestamptz queries come back as Instant (Hibernate 6+), not OffsetDateTime. */
+    private static OffsetDateTime toOffset(java.time.Instant instant) {
+        return instant == null ? null : OffsetDateTime.ofInstant(instant, java.time.ZoneOffset.UTC);
     }
 }

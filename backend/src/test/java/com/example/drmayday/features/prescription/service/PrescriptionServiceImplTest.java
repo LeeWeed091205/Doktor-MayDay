@@ -68,6 +68,7 @@ class PrescriptionServiceImplTest {
     @Mock private MedicationRepository medicationRepository;
     @Mock private MedicationDiscontinuationRepository discontinuationRepository;
     @Mock private MedicalRecordRepository medicalRecordRepository;
+    @Mock private com.example.drmayday.repository.MedicalVisitRepository medicalVisitRepository;
 
     @InjectMocks private PrescriptionServiceImpl service;
 
@@ -111,6 +112,9 @@ class PrescriptionServiceImplTest {
 
     private void givenRecord() {
         when(medicalRecordRepository.findById(RECORD_ID)).thenReturn(Optional.of(record(RECORD_ID, PATIENT_ID)));
+        // Creating a prescription attaches it to the record's latest visit.
+        org.mockito.Mockito.lenient().when(medicalVisitRepository.findByMedicalRecordIdOrderByVisitNumberAsc(RECORD_ID))
+                .thenReturn(List.of(com.example.drmayday.entity.MedicalVisit.builder().medicalVisitId(77L).medicalRecordId(RECORD_ID).build()));
     }
 
     private void givenCatalog(String... medicationIds) {

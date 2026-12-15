@@ -70,7 +70,7 @@ class RolePermissionServiceTest {
             when(roleRepository.findById(ROLE_ID)).thenReturn(Optional.of(role()));
             when(permissionRepository.findAllById(List.of(PERMISSION_ID))).thenReturn(List.of(permission(PERMISSION_ID)));
             when(rolePermissionRepository.saveAll(any())).thenAnswer(invocation -> invocation.getArgument(0));
-            when(rolePermissionRepository.findLatestAssignedAtByRoleId(ROLE_ID)).thenReturn(OffsetDateTime.now());
+            when(rolePermissionRepository.findLatestAssignedAtByRoleId(ROLE_ID)).thenReturn(java.time.Instant.now());
 
             AssignedRolePermissionsResponse response = rolePermissionService.setRolePermissions(
                     ROLE_ID, SetRolePermissionsRequest.builder()
@@ -87,7 +87,7 @@ class RolePermissionServiceTest {
         @DisplayName("[Alternate Path] Empty permission IDs — clears all assignments")
         void setRolePermissions_emptyRequest_clearsAssignments() {
             when(roleRepository.findById(ROLE_ID)).thenReturn(Optional.of(role()));
-            when(rolePermissionRepository.currentDatabaseTime()).thenReturn(OffsetDateTime.now());
+            when(rolePermissionRepository.currentDatabaseTime()).thenReturn(java.time.Instant.now());
             AssignedRolePermissionsResponse response = rolePermissionService.setRolePermissions(
                     ROLE_ID, SetRolePermissionsRequest.builder().permissionIds(List.of()).build(), null);
             verify(rolePermissionRepository).deleteByRoleId(ROLE_ID);

@@ -50,6 +50,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/v1/triage/red-alert/config").permitAll()
                         // Local-storage downloads are authorized by the HMAC signature in the link, not by a JWT.
                         .requestMatchers(HttpMethod.GET, "/api/v1/files/attachments/*").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/files/avatars/*").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/triage/red-alert").permitAll()
                         .requestMatchers(HttpMethod.PUT, "/api/v1/triage/red-alert/*/emergency-call").permitAll()
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
@@ -74,23 +75,19 @@ public class SecurityConfig {
             Object authEx = request.getAttribute("AUTH_EXCEPTION");
 
             ErrorCode errorCode;
-            String detail;
             if (authEx instanceof com.example.drmayday.common.exception.AppException appEx) {
                 errorCode = appEx.getErrorCode();
-                detail = appEx.getMessage();
             } else if (authHeader == null || authHeader.isBlank()) {
                 errorCode = ErrorCode.USER_NOT_AUTHENTICATED;
-                detail = errorCode.getMessage();
             } else {
                 errorCode = ErrorCode.TOKEN_INVALID;
-                detail = errorCode.getMessage();
             }
 
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
             response.setCharacterEncoding("UTF-8");
 
-            BaseResponse<ErrorDetail> baseResponse = BaseResponse.error(errorCode, detail);
+            BaseResponse<ErrorDetail> baseResponse = BaseResponse.error(errorCode);
             response.getWriter().write(objectMapper.writeValueAsString(baseResponse));
         };
     }

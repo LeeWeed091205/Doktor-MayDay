@@ -3,7 +3,7 @@ package com.example.drmayday.features.prescription.service.impl;
 import com.example.drmayday.common.exception.AppException;
 import com.example.drmayday.common.exception.ErrorCode;
 import com.example.drmayday.common.security.SecurityUtils;
-import com.example.drmayday.entity.Medication;
+import com.example.drmayday.entity.MedicalVisit;
 import com.example.drmayday.entity.MedicationDiscontinuation;
 import com.example.drmayday.entity.Prescription;
 import com.example.drmayday.entity.PrescriptionItem;
@@ -16,6 +16,7 @@ import com.example.drmayday.features.prescription.dto.UpdatePrescriptionRequest;
 import com.example.drmayday.features.prescription.dto.UpsertStopMedicationRequest;
 import com.example.drmayday.features.prescription.service.PrescriptionService;
 import com.example.drmayday.repository.MedicalRecordRepository;
+import com.example.drmayday.repository.MedicalVisitRepository;
 import com.example.drmayday.repository.MedicationDiscontinuationRepository;
 import com.example.drmayday.repository.MedicationRepository;
 import com.example.drmayday.repository.PrescriptionItemRepository;
@@ -28,6 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -64,17 +66,20 @@ public class PrescriptionServiceImpl implements PrescriptionService {
     private final MedicationRepository medicationRepository;
     private final MedicationDiscontinuationRepository discontinuationRepository;
     private final MedicalRecordRepository medicalRecordRepository;
+    private final MedicalVisitRepository medicalVisitRepository;
 
     public PrescriptionServiceImpl(PrescriptionRepository prescriptionRepository,
                                    PrescriptionItemRepository prescriptionItemRepository,
                                    MedicationRepository medicationRepository,
                                    MedicationDiscontinuationRepository discontinuationRepository,
-                                   MedicalRecordRepository medicalRecordRepository) {
+                                   MedicalRecordRepository medicalRecordRepository,
+                                   MedicalVisitRepository medicalVisitRepository) {
         this.prescriptionRepository = prescriptionRepository;
         this.prescriptionItemRepository = prescriptionItemRepository;
         this.medicationRepository = medicationRepository;
         this.discontinuationRepository = discontinuationRepository;
         this.medicalRecordRepository = medicalRecordRepository;
+        this.medicalVisitRepository = medicalVisitRepository;
     }
 
     /** PRESCRIPTIONS_CREATE_PRESCRIPTIONS - Creates a prescription for an existing medical record and its medication items. */
@@ -96,8 +101,10 @@ public class PrescriptionServiceImpl implements PrescriptionService {
         String stopMedicationSummary = req.getThuocCanNgungTruocTaiKham();
         validateStopMedicationSummary(stopMedicationNextTime, stopMedicationSummary);
 
+        Long visitId = resolveVisitId(req.getRecordId(), req.getExamId());
         Prescription prescription = prescriptionRepository.save(Prescription.builder()
                 .medicalRecordId(req.getRecordId())
+                .medicalVisitId(visitId)
                 .prescriptionDate(req.getNgayKeDon() != null ? req.getNgayKeDon() : LocalDate.now())
                 .prescriptionStatus(status)
                 .treatmentNotes(req.getGhiChuDieuTri())
@@ -107,6 +114,26 @@ public class PrescriptionServiceImpl implements PrescriptionService {
 
         List<PrescriptionItem> items = saveItems(prescription.getPrescriptionId(), req.getItems());
         return PrescriptionResponse.from(prescription, items, medicineNames(items));
+    }
+
+    /**
+     * The visit a new prescription is attached to: the requested exam (it must belong to the record) or, when none is
+     * given, the record's latest visit. A record without any visit cannot get a prescription yet.
+     */
+    private Long resolveVisitId(Long recordId, Long examId) {
+        if (examId != null) {
+            MedicalVisit visit = medicalVisitRepository.findById(examId)
+                    .orElseThrow(() -> new AppException(ErrorCode.EXAM_NOT_FOUND));
+            if (!recordId.equals(visit.getMedicalRecordId())) {
+                throw new AppException(ErrorCode.INVALID_PARAMETER_VALUE, "exam_id không thuộc hồ sơ record_id");
+            }
+            return visit.getMedicalVisitId();
+        }
+        List<MedicalVisit> visits = medicalVisitRepository.findByMedicalRecordIdOrderByVisitNumberAsc(recordId);
+        if (visits.isEmpty()) {
+            throw new AppException(ErrorCode.EXAM_NOT_FOUND, "Hồ sơ chưa có phiên khám: hãy tạo phiên khám trước khi kê đơn");
+        }
+        return visits.get(visits.size() - 1).getMedicalVisitId();
     }
 
     /** PRESCRIPTIONS_GET_PRESCRIPTIONS - Lists prescriptions using record, status, date-range, and pagination filters. */
@@ -153,8 +180,11 @@ public class PrescriptionServiceImpl implements PrescriptionService {
                 .findByPrescriptionIdInOrderByPrescriptionItemIdAsc(ids).stream()
             .collect(Collectors.groupingBy(item -> item.getPrescriptionId()));
 
-        Map<String, String> medicineNames = medicineNames(
-                itemsByPrescription.values().stream().flatMap(List::stream).toList());
+        List<PrescriptionItem> allItems = new ArrayList<>();
+        for (List<PrescriptionItem> items : itemsByPrescription.values()) {
+            allItems.addAll(items);
+        }
+        Map<String, String> medicineNames = medicineNames(allItems);
         return prescriptions.stream()
                 .map(p -> PrescriptionResponse.from(p,
                         itemsByPrescription.getOrDefault(p.getPrescriptionId(), List.of()), medicineNames))
@@ -222,14 +252,23 @@ public class PrescriptionServiceImpl implements PrescriptionService {
     /** Loads catalog names for every medicine_id in the items with a single query (avoids N+1 lookups). */
     private Map<String, String> medicineNames(List<PrescriptionItem> items) {
         Set<String> medicineIds = items.stream()
-                .map(PrescriptionItem::getMedicationId)
+                .filter(item -> item != null)
+                .map(item -> item.getMedicationId())
                 .filter(id -> id != null)
                 .collect(Collectors.toSet());
         if (medicineIds.isEmpty()) {
             return Map.of();
         }
-        return medicationRepository.findAllById(medicineIds).stream()
-                .collect(Collectors.toMap(Medication::getMedicationId, Medication::getMedicationName, (a, b) -> a));
+
+        Map<String, String> names = new HashMap<>();
+        medicationRepository.findAllById(medicineIds).forEach(medication -> {
+            if (medication != null
+                    && medication.getMedicationId() != null
+                    && medication.getMedicationName() != null) {
+                names.put(medication.getMedicationId(), medication.getMedicationName());
+            }
+        });
+        return names;
     }
 
     /** PRESCRIPTIONS_UPSERT_STOP_MEDICATION - Replaces all medication-discontinuation instructions for a prescription. */

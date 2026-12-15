@@ -11,7 +11,6 @@ services:
       - "${DB_HOST_PORT:-5433}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./sql/init.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-drmayday}"]
       interval: 5s
@@ -84,6 +83,16 @@ services:
       MINIO_PRESIGNED_URL_EXPIRY_MINUTES: ${MINIO_PRESIGNED_URL_EXPIRY_MINUTES:-15}
       JWT_SECRET: ${JWT_SECRET:-change-this-secret-in-production-please-use-env-var}
       SERVER_PORT: 8080
+      # Vietnam time: "today" in UAS7 and other date logic must follow the clinic, not UTC (BE-13).
+      TZ: Asia/Ho_Chi_Minh
+      # Access log (client IP, method, path, status, ms) on stdout: docker compose logs -f app | grep ACCESS
+      SERVER_TOMCAT_ACCESSLOG_ENABLED: "true"
+      SERVER_TOMCAT_ACCESSLOG_DIRECTORY: /dev
+      SERVER_TOMCAT_ACCESSLOG_PREFIX: stdout
+      SERVER_TOMCAT_ACCESSLOG_SUFFIX: ""
+      SERVER_TOMCAT_ACCESSLOG_FILE_DATE_FORMAT: ""
+      SERVER_TOMCAT_ACCESSLOG_BUFFERED: "false"
+      SERVER_TOMCAT_ACCESSLOG_PATTERN: "ACCESS %{yyyy-MM-dd HH:mm:ss}t %h \"%r\" %s %{ms}Tms"
     ports:
       - "${APP_HOST_PORT:-8080}:8080"
     volumes:

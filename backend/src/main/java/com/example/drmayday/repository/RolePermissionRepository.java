@@ -35,8 +35,8 @@ public interface RolePermissionRepository extends JpaRepository<RolePermission, 
     boolean existsByIdRoleIdAndIdPermissionId(Long roleId, Long permissionId);
 
     @Query(value = "SELECT MAX(thoi_diem_gan) FROM vaitroquyenhan WHERE ma_vai_tro = :roleId", nativeQuery = true)
-    OffsetDateTime findLatestAssignedAtByRoleId(@Param("roleId") Long roleId);
+    java.time.Instant findLatestAssignedAtByRoleId(@Param("roleId") Long roleId);
 
     @Query(value = "SELECT CURRENT_TIMESTAMP", nativeQuery = true)
-    OffsetDateTime currentDatabaseTime();
+    java.time.Instant currentDatabaseTime();
 }

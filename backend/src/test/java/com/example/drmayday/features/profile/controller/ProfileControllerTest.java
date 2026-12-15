@@ -4,6 +4,7 @@ import com.example.drmayday.common.exception.AppException;
 import com.example.drmayday.common.exception.ErrorCode;
 import com.example.drmayday.common.exception.GlobalExceptionHandler;
 import com.example.drmayday.common.security.UserPrincipal;
+import com.example.drmayday.features.profile.dto.AvatarResponse;
 import com.example.drmayday.features.profile.dto.EmployeeProfileResponse;
 import com.example.drmayday.features.profile.dto.PatientProfileResponse;
 import com.example.drmayday.features.profile.dto.PersonProfileResponse;
@@ -24,7 +25,9 @@ import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.web.SecurityFilterChain;
@@ -37,12 +40,15 @@ import java.time.OffsetDateTime;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -100,7 +106,8 @@ class ProfileControllerTest {
                     .andExpect(jsonPath("$.data.phone_number").value("0912345678"))
                     .andExpect(jsonPath("$.data.province_city").value("Hà Nội"))
                     .andExpect(jsonPath("$.data.ward_commune").value("Phường A"))
-                    .andExpect(jsonPath("$.data.street_address").value("Số 1"));
+                    .andExpect(jsonPath("$.data.street_address").value("Số 1"))
+                    .andExpect(jsonPath("$.data.avatar_url").value("https://signed.example/avatars/a.png"));
 
             verify(profileService).getPersonProfile(ACCOUNT_ID);
         }
@@ -110,7 +117,7 @@ class ProfileControllerTest {
         void getPersonProfile_missingAuthentication_returnsUnauthorized() throws Exception {
             mockMvc.perform(get(BASE_URL + "/person"))
                     .andExpect(status().isUnauthorized())
-                    .andExpect(jsonPath("$.code").value("9998"));
+                    .andExpect(jsonPath("$.code").value("1002"));
 
             verify(profileService, never()).getPersonProfile(any());
         }
@@ -123,9 +130,9 @@ class ProfileControllerTest {
 
             mockMvc.perform(get(BASE_URL + "/person").with(user(testUser())))
                     .andExpect(status().isNotFound())
-                    .andExpect(jsonPath("$.code").value("9992"))
-                    .andExpect(jsonPath("$.message").value("Object is not existed"))
-                    .andExpect(jsonPath("$.data.error_key").value("USER_ACCOUNT_NOT_FOUND"));
+                    .andExpect(jsonPath("$.code").value("1004"))
+                    .andExpect(jsonPath("$.message").value("Resource was not found"))
+                    .andExpect(jsonPath("$.data").doesNotExist());
         }
     }
 
@@ -194,7 +201,7 @@ class ProfileControllerTest {
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"phone_number\":\"123\"}"))
                     .andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$.code").value("1004"));
+                    .andExpect(jsonPath("$.code").value("1001"));
 
             verify(profileService, never()).updatePersonProfile(
                     any(), any(UpdatePersonProfileRequest.class));
@@ -208,7 +215,7 @@ class ProfileControllerTest {
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"date_of_birth\":\"not-a-date\"}"))
                     .andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$.code").value("1003"));
+                    .andExpect(jsonPath("$.code").value("1001"));
 
             verify(profileService, never()).updatePersonProfile(
                     any(), any(UpdatePersonProfileRequest.class));
@@ -222,7 +229,7 @@ class ProfileControllerTest {
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"date_of_birth\":\"2999-01-01\"}"))
                     .andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$.code").value("1004"));
+                    .andExpect(jsonPath("$.code").value("1001"));
 
             verify(profileService, never()).updatePersonProfile(
                     any(), any(UpdatePersonProfileRequest.class));
@@ -239,7 +246,7 @@ class ProfileControllerTest {
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"full_name\":\"Updated Person\"}"))
                     .andExpect(status().isInternalServerError())
-                    .andExpect(jsonPath("$.code").value("1005"));
+                    .andExpect(jsonPath("$.code").value("1012"));
         }
     }
 
@@ -272,7 +279,7 @@ class ProfileControllerTest {
         void getPatientProfile_missingAuthentication_returnsUnauthorized() throws Exception {
             mockMvc.perform(get(BASE_URL + "/patient"))
                     .andExpect(status().isUnauthorized())
-                    .andExpect(jsonPath("$.code").value("9998"));
+                    .andExpect(jsonPath("$.code").value("1002"));
 
             verify(profileService, never()).getPatientProfile(any());
         }
@@ -285,7 +292,7 @@ class ProfileControllerTest {
 
             mockMvc.perform(get(BASE_URL + "/patient").with(user(testUser())))
                     .andExpect(status().isNotFound())
-                    .andExpect(jsonPath("$.code").value("9992"));
+                    .andExpect(jsonPath("$.code").value("1004"));
         }
     }
 
@@ -353,7 +360,7 @@ class ProfileControllerTest {
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"person_id\":9,\"occupation\":\"Unknown\"}"))
                     .andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$.code").value("1004"));
+                    .andExpect(jsonPath("$.code").value("1001"));
 
             verify(profileService, never()).updatePatientProfile(
                     any(), any(UpdatePatientProfileRequest.class));
@@ -367,7 +374,7 @@ class ProfileControllerTest {
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"ethnicity\":\"Tày\"}"))
                     .andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$.code").value("1002"));
+                    .andExpect(jsonPath("$.code").value("1001"));
         }
 
         @Test
@@ -381,7 +388,7 @@ class ProfileControllerTest {
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"person_id\":9,\"ethnicity\":\"Tày\"}"))
                     .andExpect(status().isInternalServerError())
-                    .andExpect(jsonPath("$.code").value("1005"));
+                    .andExpect(jsonPath("$.code").value("1012"));
         }
     }
 
@@ -408,7 +415,7 @@ class ProfileControllerTest {
         void getEmployeeProfile_missingAuthentication_returnsUnauthorized() throws Exception {
             mockMvc.perform(get(BASE_URL + "/employee"))
                     .andExpect(status().isUnauthorized())
-                    .andExpect(jsonPath("$.code").value("9998"));
+                    .andExpect(jsonPath("$.code").value("1002"));
 
             verify(profileService, never()).getEmployeeProfile(any());
         }
@@ -421,7 +428,7 @@ class ProfileControllerTest {
 
             mockMvc.perform(get(BASE_URL + "/employee").with(user(testUser())))
                     .andExpect(status().isNotFound())
-                    .andExpect(jsonPath("$.code").value("9992"));
+                    .andExpect(jsonPath("$.code").value("1004"));
         }
     }
 
@@ -459,7 +466,7 @@ class ProfileControllerTest {
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"person_id\":9}"))
                     .andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$.code").value("1002"));
+                    .andExpect(jsonPath("$.code").value("1001"));
 
             verify(profileService, never()).updateEmployeeProfile(
                     any(), any(UpdateEmployeeProfileRequest.class));
@@ -476,7 +483,7 @@ class ProfileControllerTest {
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"person_id\":9,\"branch_id\":999}"))
                     .andExpect(status().isNotFound())
-                    .andExpect(jsonPath("$.code").value("9992"));
+                    .andExpect(jsonPath("$.code").value("1004"));
         }
 
         @Test
@@ -490,7 +497,78 @@ class ProfileControllerTest {
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"person_id\":9,\"branch_id\":3}"))
                     .andExpect(status().isInternalServerError())
-                    .andExpect(jsonPath("$.code").value("1005"));
+                    .andExpect(jsonPath("$.code").value("1012"));
+        }
+    }
+
+    @Nested
+    @DisplayName("PROFILE_AVATAR_PUT")
+    class UploadAvatarTests {
+
+        @Test
+        @DisplayName("[Happy Path] Upload avatar trả 200 kèm avatar_url")
+        void uploadAvatar_validFile_returnsAvatarUrl() throws Exception {
+            MockMultipartFile file = new MockMultipartFile("file", "avatar.png", "image/png", new byte[]{1, 2, 3});
+            when(profileService.uploadAvatar(eq(ACCOUNT_ID), any()))
+                    .thenReturn(new AvatarResponse("https://signed.example/avatars/avatar.png"));
+
+            mockMvc.perform(multipart(HttpMethod.PUT, BASE_URL + "/avatar")
+                            .file(file)
+                            .with(user(testUser())))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.code").value("1000"))
+                    .andExpect(jsonPath("$.data.avatar_url").value("https://signed.example/avatars/avatar.png"));
+        }
+
+        @Test
+        @DisplayName("[Unhappy Path] Tệp sai định dạng trả 415 Unsupported Media Type")
+        void uploadAvatar_unsupportedMediaType_returns415() throws Exception {
+            MockMultipartFile file = new MockMultipartFile("file", "doc.pdf", "application/pdf", new byte[]{1});
+            when(profileService.uploadAvatar(eq(ACCOUNT_ID), any()))
+                    .thenThrow(new AppException(ErrorCode.UNSUPPORTED_MEDIA_TYPE));
+
+            mockMvc.perform(multipart(HttpMethod.PUT, BASE_URL + "/avatar")
+                            .file(file)
+                            .with(user(testUser())))
+                    .andExpect(status().isUnsupportedMediaType())
+                    .andExpect(jsonPath("$.code").value("1010"));
+        }
+
+        @Test
+        @DisplayName("[Unhappy Path] Chưa đăng nhập trả 401")
+        void uploadAvatar_unauthenticated_returns401() throws Exception {
+            mockMvc.perform(multipart(HttpMethod.PUT, BASE_URL + "/avatar"))
+                    .andExpect(status().isUnauthorized())
+                    .andExpect(jsonPath("$.code").value("1002"));
+
+            verify(profileService, never()).uploadAvatar(any(), any());
+        }
+    }
+
+    @Nested
+    @DisplayName("PROFILE_AVATAR_DELETE")
+    class DeleteAvatarTests {
+
+        @Test
+        @DisplayName("[Happy Path] Xóa avatar thành công trả 200")
+        void deleteAvatar_authenticated_returnsOk() throws Exception {
+            doNothing().when(profileService).deleteAvatar(ACCOUNT_ID);
+
+            mockMvc.perform(delete(BASE_URL + "/avatar").with(user(testUser())))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.code").value("1000"));
+
+            verify(profileService).deleteAvatar(ACCOUNT_ID);
+        }
+
+        @Test
+        @DisplayName("[Unhappy Path] Chưa đăng nhập trả 401")
+        void deleteAvatar_unauthenticated_returns401() throws Exception {
+            mockMvc.perform(delete(BASE_URL + "/avatar"))
+                    .andExpect(status().isUnauthorized())
+                    .andExpect(jsonPath("$.code").value("1002"));
+
+            verify(profileService, never()).deleteAvatar(any());
         }
     }
 
@@ -510,7 +588,8 @@ class ProfileControllerTest {
                 "Phường A",
                 "Số 1",
                 timestamp,
-                timestamp);
+                timestamp,
+                "https://signed.example/avatars/a.png");
     }
 
     private static PatientProfileResponse patientResponse() {

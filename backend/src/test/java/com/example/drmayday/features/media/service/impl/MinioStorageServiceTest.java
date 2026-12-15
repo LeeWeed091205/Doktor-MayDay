@@ -2,6 +2,7 @@ package com.example.drmayday.features.media.service.impl;
 
 import com.example.drmayday.common.exception.AppException;
 import com.example.drmayday.common.exception.ErrorCode;
+import com.example.drmayday.features.media.config.StorageProperties;
 import com.example.drmayday.features.media.service.StorageService;
 import io.minio.MakeBucketArgs;
 import io.minio.MinioClient;
@@ -43,8 +44,22 @@ class MinioStorageServiceTest {
     }
 
     private MinioStorageService service(MinioClient client, long expiryMinutes) {
+        StorageProperties properties = new StorageProperties(
+                "minio",
+                null,
+                null,
+                null,
+                new StorageProperties.Minio(
+                        "http://minio.test",
+                        "minioadmin",
+                        "minioadmin",
+                        BUCKET,
+                        URL_PREFIX,
+                        PUBLIC_ENDPOINT,
+                        "us-east-1",
+                        expiryMinutes));
         return new MinioStorageService(client, new MinioStorageConfiguration.MinioUrlSigner(SIGNER),
-                BUCKET, URL_PREFIX, expiryMinutes);
+                properties);
     }
 
     @Nested
@@ -84,6 +99,28 @@ class MinioStorageServiceTest {
         }
 
         @Test
+        @DisplayName("[Alternate Path] Lưu avatar vào tiền tố avatars/ trong MinIO")
+        void store_avatarFolder_usesAvatarsPrefix() throws Exception {
+            MinioClient client = mock(MinioClient.class);
+            MockMultipartFile file = new MockMultipartFile("file", "avatar.png", "image/png", new byte[]{1, 2});
+
+            StorageService.StoredFile result = service(client).store(file, "avatars");
+
+            assertTrue(result.storagePath().startsWith("avatars/"));
+            assertTrue(result.url().startsWith(URL_PREFIX + "/avatars/"));
+        }
+
+        @Test
+        @DisplayName("[Unhappy Path] Thư mục không hợp lệ bị từ chối")
+        void store_invalidFolder_throwsInvalidParameter() {
+            MinioClient client = mock(MinioClient.class);
+            MockMultipartFile file = new MockMultipartFile("file", "avatar.png", "image/png", new byte[]{1, 2});
+
+            AppException error = assertThrows(AppException.class, () -> service(client).store(file, "other"));
+            assertEquals(ErrorCode.INVALID_PARAMETER_VALUE, error.getErrorCode());
+        }
+
+        @Test
         @DisplayName("[Exception Path] Reports an upload failure")
         void store_minioFailure_throwsUploadFileFailed() throws Exception {
             MinioClient client = mock(MinioClient.class);
@@ -93,7 +130,7 @@ class MinioStorageServiceTest {
             AppException error = assertThrows(AppException.class, () -> service(client).store(file));
 
             assertEquals(ErrorCode.UPLOAD_FILE_FAILED, error.getErrorCode());
-            assertEquals("1007", error.getErrorCode().getCode());
+            assertEquals("1012", error.getErrorCode().getCode());
         }
     }
 

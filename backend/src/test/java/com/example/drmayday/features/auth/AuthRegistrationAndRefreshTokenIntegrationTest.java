@@ -140,8 +140,8 @@ class AuthRegistrationAndRefreshTokenIntegrationTest {
     private void expectRefreshRejected(String refreshToken) throws Exception {
         refresh(refreshToken)
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.code").value("9998"))
-                .andExpect(jsonPath("$.data.error_key").value("REFRESH_TOKEN_INVALID"));
+                .andExpect(jsonPath("$.code").value("1008"))
+                .andExpect(jsonPath("$.data").doesNotExist());
     }
 
     private JsonNode json(ResultActions actions) throws Exception {
@@ -225,8 +225,8 @@ class AuthRegistrationAndRefreshTokenIntegrationTest {
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(registerBody(username.toUpperCase(), randomUnusedPhone())))
                     .andExpect(status().isConflict())
-                    .andExpect(jsonPath("$.code").value("9996"))
-                    .andExpect(jsonPath("$.data.error_key").value("USERNAME_ALREADY_EXISTS"));
+                    .andExpect(jsonPath("$.code").value("1005"))
+                    .andExpect(jsonPath("$.data").doesNotExist());
 
             assertEquals(personsBefore, jdbcTemplate.queryForObject("SELECT COUNT(*) FROM nguoi", Integer.class));
         }
@@ -240,7 +240,8 @@ class AuthRegistrationAndRefreshTokenIntegrationTest {
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(registerBody(username + "-2", phone)))
                     .andExpect(status().isConflict())
-                    .andExpect(jsonPath("$.data.error_key").value("USER_PHONE_ALREADY_EXISTS"));
+                    .andExpect(jsonPath("$.code").value("1005"))
+                    .andExpect(jsonPath("$.data").doesNotExist());
         }
 
         @Test
@@ -253,7 +254,7 @@ class AuthRegistrationAndRefreshTokenIntegrationTest {
                                      "password":"Secret123","confirm_password":"Secret999"}
                                     """.formatted(phone, username)))
                     .andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$.code").value("1004"));
+                    .andExpect(jsonPath("$.code").value("1001"));
 
             assertEquals(0, jdbcTemplate.queryForObject(
                     "SELECT COUNT(*) FROM taikhoan WHERE lower(ten_dang_nhap) = lower(?)", Integer.class, username));
@@ -378,7 +379,7 @@ class AuthRegistrationAndRefreshTokenIntegrationTest {
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{}"))
                     .andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$.code").value("1002"));
+                    .andExpect(jsonPath("$.code").value("1001"));
         }
     }
 }

@@ -21,9 +21,9 @@ public interface PersonRepository extends JpaRepository<Person, Long> {
 
     @Query("""
             SELECT p FROM Person p
-            WHERE (:keyword IS NULL
-                OR LOWER(p.fullName) LIKE LOWER(CONCAT('%', :keyword, '%'))
-                OR p.phoneNumber LIKE CONCAT('%', :keyword, '%'))
+            WHERE (CAST(:keyword AS String) IS NULL
+                OR LOWER(p.fullName) LIKE LOWER(CONCAT('%', CAST(:keyword AS String), '%'))
+                OR p.phoneNumber LIKE CONCAT('%', CAST(:keyword AS String), '%'))
             """)
     Page<Person> searchAdminPersons(@Param("keyword") String keyword, Pageable pageable);
 
@@ -48,7 +48,7 @@ public interface PersonRepository extends JpaRepository<Person, Long> {
             return Map.of();
         }
         return findNamesByPersonIdIn(distinctIds).stream()
-                .filter(view -> view.getFullName() != null)
-                .collect(Collectors.toMap(PersonNameView::getPersonId, PersonNameView::getFullName, (a, b) -> a));
+                .filter(view -> view.getPersonId() != null && view.getFullName() != null)
+                .collect(Collectors.toMap(view -> view.getPersonId(), view -> view.getFullName(), (a, b) -> a));
     }
 }

@@ -16,9 +16,9 @@ public interface RoleRepository extends JpaRepository<Role, Long> {
 
     @Query("""
             SELECT role FROM Role role
-            WHERE :keyword IS NULL
-               OR LOWER(role.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
-               OR LOWER(role.displayName) LIKE LOWER(CONCAT('%', :keyword, '%'))
+            WHERE CAST(:keyword AS String) IS NULL
+               OR LOWER(role.name) LIKE LOWER(CONCAT('%', CAST(:keyword AS String), '%'))
+               OR LOWER(role.displayName) LIKE LOWER(CONCAT('%', CAST(:keyword AS String), '%'))
             """)
     Page<Role> searchRoles(@Param("keyword") String keyword, Pageable pageable);
 }
