@@ -199,10 +199,12 @@ async function loadDiaryWeek(now: Date = new Date()): Promise<DiaryWeek> {
   }
   activeRecordId = eligibility.active_record_id == null ? null : Number(eligibility.active_record_id);
 
-  // TODO(BE-11): send `from_date` = Monday 4 weeks back and `to_date` = this Sunday once the backend accepts them. Today any
-  // date filter answers 1005, so the whole list is read; toDiaryWeek only looks at the 5 weeks it needs.
+  // Only the 5 weeks toDiaryWeek looks at: from Monday 4 weeks back to this Sunday (the backend filters dates since BE-11).
   const monday = mondayOf(now);
-  const scores = await uas7Service.getUas7ScoresByPatient({ params: { patient_id: patientId() } });
+  const scores = await uas7Service.getUas7ScoresByPatient({
+    params: { patient_id: patientId() },
+    query: { from_date: ymd(addDays(monday, -28)), to_date: ymd(addDays(monday, 6)) },
+  });
   if (activeRecordId == null) {
     // BE-17: without the eligibility, a new score goes to the record of the patient's newest score.
     let newest: Uas7ScoreResponse | null = null;

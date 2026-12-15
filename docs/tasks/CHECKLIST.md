@@ -265,13 +265,22 @@ Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, 
 
 Sửa ở `backend/`. Sau mỗi thay đổi API, **chỉ làn B** chạy `npm run api:fetch && npm run api:types` và commit các file sinh ra trong **PR riêng**. Như vậy các file `generated/` và `services/` không bị conflict. Các làn FE không tự sinh lại.
 
-- [ ] **BE-2** `keyword` rỗng làm danh sách lỗi 1005 (7 repository). Gấp, đang chặn làn A khi thử. · Người làm: ______
+- [x] **BE-2** `keyword` rỗng làm danh sách lỗi 1005 (7 repository). Gấp, đang chặn làn A khi thử. · Người làm: dinhngoctuyen4125
+  Xong 2026-12-15: ép kiểu `keyword` ở 7 repository, 7 endpoint danh sách trả 200 khi không có keyword.
 - [ ] **BE-1** CORS cho bản web. · Người làm: ______
+  Chưa làm.
 - [ ] **BE-7** Seed đủ danh mục quyền và quyền mặc định cho từng vai trò. · Người làm: ______
-- [ ] **BE-3** API tìm và xem bệnh nhân cho bác sĩ (`GET /patients`, `GET /patients/{id}`). Mở khoá 3.2 và 3.3. · Người làm: ______
+  Chưa làm.
+- [x] **BE-3** API tìm và xem bệnh nhân cho bác sĩ (`GET /patients`, `GET /patients/{id}`). Mở khoá 3.2 và 3.3. · Người làm: dinhngoctuyen4125
+  Xong phần tìm và xem: `GET /doctor/patients/search?q=` và `GET /doctor/patients/{patient_id}` (backend chỉ trả năm sinh, không trả mã HIS). Chưa có tạo bệnh nhân và tra HIS cho bác sĩ: xem BE-21 trong `BE-requests.md`.
 - [ ] **BE-4** API "hồ sơ của tôi" cho bệnh nhân. · Người làm: ______
+  Chưa làm.
 - [ ] **BE-6** Thêm khoa/phòng, chức danh, mã nhân viên, email vào hồ sơ nhân viên (nếu nhóm chốt cần). · Người làm: ______
-- [ ] **BE-5** Merge thông báo, làm controller AAS7, PROMs, mức độ hoạt động. Báo ngày dự kiến cho nhóm. · Người làm: ______
+  Chưa làm.
+- [ ] **BE-5** Merge thông báo, làm controller AAS7, PROMs, mức độ hoạt động. Báo ngày dự kiến cho nhóm. · Người làm: dinhngoctuyen4125
+  Một phần: thông báo đã có (`/notifications`, FE đã nối). AAS7, PROMs, mức độ hoạt động vẫn chưa có controller. Thông báo khẩn có mức độ và đếm ngược: BE-22.
+- [x] **BE-11, BE-13, BE-15, BE-20** (trong `BE-requests.md`, không nằm trong danh sách trên). · Người làm: dinhngoctuyen4125
+  Xong 2026-12-15, đã thử bằng curl: lọc điểm UAS7 theo ngày (BE-11), múi giờ `Asia/Ho_Chi_Minh` trong docker-compose (BE-13), lưu quyền của vai trò (BE-15), kê đơn gắn vào phiên khám (BE-20, thêm `exam_id` tuỳ chọn). BE-18 và BE-19 backend mới đã tự hết lỗi. Còn lại chưa làm: BE-8, BE-9, BE-10, BE-12, BE-14, BE-16, BE-17.
 
 Prompt cho việc BE (Claude ở thư mục gốc repo):
 ```
@@ -281,12 +290,12 @@ Sửa xong thì chạy lại BE (cd backend && docker compose up -d --build) và
 
 Xong việc BE thì làn B làm tiếp các task FE dùng chính API mình vừa làm:
 
-- [ ] **3.2 Tab Bệnh nhân** (tìm và xem bệnh nhân). 2 điểm · Người làm: ______
-  Làm ngay sau BE-3.
-- [ ] **3.3 Tạo hồ sơ** (D2). 2 điểm · Người làm: ______
-  Sau 3.2 và 3.1 (danh sách hồ sơ của làn D).
+- [ ] **3.2 Tab Bệnh nhân** (tìm và xem bệnh nhân). 2 điểm · Người làm: dinhngoctuyen4125
+  Code đã nối (`src/doctor/api/patients.ts` gọi `/doctor/patients/**`), `tsc` và lint sạch. Chưa tick vì chưa thử trên máy ở cả hai chế độ (mock và có URL). Tạo bệnh nhân mới và lấy từ HIS chưa có API (BE-21): bản có backend báo lỗi tiếng Việt.
+- [ ] **3.3 Tạo hồ sơ** (D2). 2 điểm · Người làm: dinhngoctuyen4125
+  Code đã nối: màn tạo hồ sơ có ô tìm bệnh nhân (tên, SĐT, mã) khi có URL, mock vẫn gõ ID. `tsc` và lint sạch; chưa tick vì chưa thử trên máy.
 - [ ] **4.2 Hồ sơ của tôi** (P11–P14, chỉ xem). 2 điểm · Người làm: ______
-  Hồ sơ chưa có phiên khám thì không hiện (BE-4). Làm sau khi làn K có phiên khám thật để thử.
+  Chưa làm: cần 3 màn mới (P12–P14) mà repo chưa có thiết kế. Hồ sơ chưa có phiên khám thì không hiện (BE-4). Làm sau khi làn K có phiên khám thật để thử.
   ```
   Làm mục 4.2 trong docs/tasks/4-benh-nhan.md (đọc phần đầu file và mục 4.2). Đọc docs/tasks/RULES.md trước.
   Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, báo cáo theo mục 6 của RULES.

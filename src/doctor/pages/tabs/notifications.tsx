@@ -4,7 +4,12 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ApiError } from '@/shared/api/client';
-import { listNotifications, NotificationApiError, type NotificationItem } from '@/doctor/api/notifications';
+import {
+  acknowledgeNotification,
+  listNotifications,
+  NotificationApiError,
+  type NotificationItem,
+} from '@/doctor/api/notifications';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { InboxFilter, type InboxFilterValue } from '@/doctor/components/notifications/inbox-filter';
 import { InboxHeader } from '@/doctor/components/notifications/inbox-header';
@@ -43,6 +48,12 @@ export default function NotificationsScreen() {
 
   // Loads on every focus, so an alert acknowledged on BS-51 shows as seen when the doctor comes back.
   useFocusEffect(load);
+
+  function markRead(id: string) {
+    acknowledgeNotification(id)
+      .then(() => load())
+      .catch((error: unknown) => setState({ kind: 'error', error }));
+  }
 
   function handleRetry() {
     setState({ kind: 'loading' });
@@ -86,14 +97,16 @@ export default function NotificationsScreen() {
                 </ThemedText>
                 <View style={styles.list}>
                   {visible.map((item) => (
-                    // Only the urgent row has a detail screen (BS-51); the design draws none for the others.
+                    // Only the urgent row has a detail screen (BS-51); tapping an unread one of the others marks it read.
                     <NotificationRow
                       key={item.id}
                       item={item}
                       onPress={
                         item.level === 'urgent'
                           ? () => router.push({ pathname: '/notification/[id]', params: { id: item.id } })
-                          : undefined
+                          : item.unread
+                            ? () => markRead(item.id)
+                            : undefined
                       }
                     />
                   ))}

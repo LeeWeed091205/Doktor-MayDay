@@ -5,25 +5,25 @@ Gửi file này cho người làm BE. FE ghi thêm vào đây khi gặp việc m
 | Mã | Việc | Chặn task | Trạng thái |
 |---|---|---|---|
 | BE-1 | CORS cho bản web | thử trên web | chưa |
-| BE-2 | Danh sách có `keyword` rỗng trả 1005 | 2.x, 5.x: danh sách vai trò, tài khoản, nhân viên, người, quyền, chi nhánh trống khi chưa gõ từ khoá | chưa |
-| BE-3 | API tìm bệnh nhân cho bác sĩ (gap #1) | 3.1, cả giai đoạn 3 | chưa |
+| BE-2 | Danh sách có `keyword` rỗng trả 1005 | 2.x, 5.x: danh sách vai trò, tài khoản, nhân viên, người, quyền, chi nhánh trống khi chưa gõ từ khoá | đã sửa (2026-12-15) |
+| BE-3 | API tìm bệnh nhân cho bác sĩ (gap #1) | 3.1, cả giai đoạn 3 | một phần: có `GET /doctor/patients/search` và `/{id}`; chưa có tạo bệnh nhân, HIS |
 | BE-4 | API "hồ sơ của tôi" cho bệnh nhân (gap #4) | 4.2 | chưa |
-| BE-5 | Thông báo (gap #9); AAS7, PROMs, mức độ hoạt động (gap #8) | thông báo, `/diary/aas7`, D6d | chưa |
+| BE-5 | Thông báo (gap #9); AAS7, PROMs, mức độ hoạt động (gap #8) | thông báo, `/diary/aas7`, D6d | một phần: thông báo đã có; AAS7, PROMs, mức độ hoạt động chưa |
 | BE-6 | Hồ sơ nhân viên thiếu khoa, chức danh, mã nhân viên, email | 1.1 (một phần) | chưa |
 | BE-7 | Seed quyền và gán quyền cho vai trò | 2.1 (thử ma trận quyền) | chưa |
 | BE-8 | Bệnh nhân có được ghi khai báo bệnh án không | 4.3, 1.6 (phần khai báo) | chưa |
 | BE-9 | 2FA cho admin (nếu design bắt buộc) | 0.4 | chưa |
 | BE-10 | Chi tiết hồ sơ thiếu tên bệnh nhân; không đổi được tiền sử gia đình từ "Có" về giá trị khác | 3.4a | chưa |
-| BE-11 | Danh sách điểm UAS7 có `from_date`/`to_date` trả 1005 | 1.5, 4.3 | chưa |
+| BE-11 | Danh sách điểm UAS7 có `from_date`/`to_date` trả 1005 | 1.5, 4.3 | đã sửa (2026-12-15) |
 | BE-12 | Không điền bù được ngày UAS7 trước ngày bắt đầu chu kỳ đang chạy | 1.5 | chưa |
-| BE-13 | "Hôm nay" của UAS7 tính theo giờ UTC | 4.4 (lệch 1 ngày từ 0h đến 7h) | chưa |
+| BE-13 | "Hôm nay" của UAS7 tính theo giờ UTC | 4.4 (lệch 1 ngày từ 0h đến 7h) | đã sửa (2026-12-15): `TZ` trong docker-compose |
 | BE-14 | Điểm UAS7 đã gắn vào chu kỳ cũ không chuyển sang chu kỳ mới tạo trùng ngày | 4.3 | chưa |
-| BE-15 | Lưu quyền của vai trò (`PUT /roles/{id}/permissions`) luôn trả 1005 | 2.1 (nút lưu quyền) | chưa |
+| BE-15 | Lưu quyền của vai trò (`PUT /roles/{id}/permissions`) luôn trả 1005 | 2.1 (nút lưu quyền) | đã sửa (2026-12-15) |
 | BE-16 | Thiếu kiểm tra trùng SĐT người; trùng username trả sai mã; `detail` tiếng Anh | 2.4, 5.2, 5.4 (FE đang tự xử lý) | chưa |
 | BE-17 | `GET /uas7-scores/eligibility` trả 409 (1005) trên BE deploy | 1.5, 4.4 trên BE deploy (FE đang bỏ qua bước kiểm tra) | chưa |
-| BE-18 | Tạo phiên khám (`POST /exams`) luôn lỗi: không tạo phần CAP/MAN đi kèm | 3.5, và cả 3.6, 3.7 (không có phiên khám để nhập) | chưa |
-| BE-19 | Lưu khám lâm sàng MAN (`PUT /chronic-exam-findings`) luôn trả 1005: cột enum bị gửi kiểu varchar | 3.6 (D6a của hồ sơ MAN) | chưa |
-| BE-20 | Kê đơn (`POST /prescriptions`) luôn lỗi: `donthuoc.ma_phien_kham` bắt buộc nhưng API không có `exam_id` | 3.7 (D6g) | chưa |
+| BE-18 | Tạo phiên khám (`POST /exams`) luôn lỗi: không tạo phần CAP/MAN đi kèm | 3.5, và cả 3.6, 3.7 (không có phiên khám để nhập) | đã sửa (kiểm tra 2026-12-15: `POST /exams` tạo được phiên MAN) |
+| BE-19 | Lưu khám lâm sàng MAN (`PUT /chronic-exam-findings`) luôn trả 1005: cột enum bị gửi kiểu varchar | 3.6 (D6a của hồ sơ MAN) | đã sửa (kiểm tra 2026-12-15: `PUT /chronic-exam-findings` trả 1000) |
+| BE-20 | Kê đơn (`POST /prescriptions`) luôn lỗi: `donthuoc.ma_phien_kham` bắt buộc nhưng API không có `exam_id` | 3.7 (D6g) | đã sửa (2026-12-15): đơn gắn vào phiên khám mới nhất, hoặc `exam_id` nếu gửi |
 
 ---
 
@@ -193,3 +193,11 @@ ERROR: null value in column "ma_phien_kham" of relation "donthuoc" violates not-
 
 - Bảng `donthuoc` bắt buộc `ma_phien_kham` (khoá ngoại `(ma_phien_kham, ma_ho_so)` sang `phienkham`), nhưng `CreatePrescriptionRequest` không có trường phiên khám nào.
 - Cần chốt một trong hai: thêm `exam_id` vào request (FE sẽ gửi phiên khám đang mở), hoặc cho cột này null nếu đơn thuốc thuộc cả hồ sơ. Đến lúc đó D6g chỉ đọc được đơn có sẵn.
+
+### BE-21. Tạo bệnh nhân và HIS cho bác sĩ
+
+Màn "Bệnh nhân mới" (BS-22) của bác sĩ cần `POST` tạo bệnh nhân và tra mã HIS. BE chưa có (`POST /admin/patients` chỉ admin). Trong bản có BE, FE báo "Máy chủ chưa cho bác sĩ tạo bệnh nhân mới" (`src/doctor/api/patients.ts`: `createPatient`, `lookupHis`). Chặn: 3.2 (phần tạo bệnh nhân).
+
+### BE-22. Thông báo khẩn cho bác sĩ
+
+`GET /notifications` chỉ trả hộp thư phẳng (tiêu đề, nội dung, loại `appointment|lab_result|general`, đã đọc). Màn BS-50/BS-51 cần thêm mức khẩn (`urgent|review|info`), bệnh nhân, hồ sơ, hạn xử lý (đếm ngược) và API xem một thông báo. Khi chưa có, FE hiện mọi thông báo là "Thông tin" và chạm vào để đánh dấu đã đọc (`PUT /notifications/{id}/read`); chi tiết khẩn (BS-51) chỉ còn ở bản mock.

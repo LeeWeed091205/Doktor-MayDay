@@ -17,7 +17,7 @@ export function PatientResultCard({ patient, onPress }: PatientResultCardProps) 
   // A field the backend does not send is left out of the line (BE-3).
   const meta = [
     genderLabel(patient.gender),
-    patient.birthDate ? `Sinh ${patient.birthDate.slice(0, 4)}` : '',
+    patient.birthDate ? `Sinh ${patient.birthDate.slice(0, 4)}` : patient.birthYear ? `Sinh ${patient.birthYear}` : '',
     patient.phoneMasked ?? '',
   ]
     .filter(Boolean)

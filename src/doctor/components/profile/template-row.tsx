@@ -38,11 +38,13 @@ export function TemplateRow({ template }: { template: RecordTemplateSummary }) {
         <View style={[styles.tag, { backgroundColor: tag.background, borderColor: tag.border }]}>
           <ThemedText style={[styles.tagText, { color: tag.text }]}>{tag.label}</ThemedText>
         </View>
-        <View accessible accessibilityRole="button" accessibilityLabel={template.actionLabel} style={styles.action}>
-          <ThemedText themeColor="primary" style={styles.actionText}>
-            {template.actionLabel}
-          </ThemedText>
-        </View>
+        {template.actionLabel ? (
+          <View accessible accessibilityRole="button" accessibilityLabel={template.actionLabel} style={styles.action}>
+            <ThemedText themeColor="primary" style={styles.actionText}>
+              {template.actionLabel}
+            </ThemedText>
+          </View>
+        ) : null}
       </View>
     </View>
   );

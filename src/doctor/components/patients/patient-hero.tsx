@@ -15,7 +15,8 @@ type PatientHeroProps = {
 
 /** Purple card of BS-23: name, "code · gender · age", insurance, disease tags, with the patient illustration. */
 export function PatientHero({ patient, now }: PatientHeroProps) {
-  const age = ageFrom(patient.birthDate, now);
+  // The backend only sends the year of birth to a doctor: the age is then the difference of years.
+  const age = patient.birthDate ? ageFrom(patient.birthDate, now) : patient.birthYear ? now.getFullYear() - patient.birthYear : undefined;
   const line = [patient.code, genderLabel(patient.gender), age === undefined ? undefined : `${age} tuổi`]
     .filter(Boolean)
     .join(' · ');

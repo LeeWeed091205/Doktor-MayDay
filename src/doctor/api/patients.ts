@@ -6,13 +6,15 @@ import {
   toRecordType,
   type RecordType,
 } from '@/doctor/api/medical-records';
-import { ApiError, getApiBaseUrl, request } from '@/shared/api/client';
+import { ApiError, getApiBaseUrl } from '@/shared/api/client';
+import type { DoctorPatientDetailResponse, DoctorPatientSummaryResponse } from '@/shared/api/generated/schema';
+import * as doctorPatientService from '@/shared/api/services/doctor-patient';
 import * as lesionsService from '@/shared/api/services/lesions';
 import * as medicalRecordsService from '@/shared/api/services/medical-records';
 import * as uas7Service from '@/shared/api/services/uas7';
 
-// ASSUMPTION: the backend has not published a contract yet. These shapes, the `/patients` and `/his` paths and the
-// rules below follow the BS-20..BS-25 design and its sample data. Replace when BE delivers OpenAPI.
+// Search and patient detail use `/doctor/patients/**` (BS-20, BS-23). The backend has no endpoint to create a patient
+// as a doctor and no HIS lookup yet (BE-3, docs/tasks/BE-requests.md), so `createPatient` and `lookupHis` stay mock-only.
 export type PatientGender = 'female' | 'male';
 
 /** What a search result card (BS-20) needs. */
@@ -23,9 +25,11 @@ export type PatientSummary = {
   name: string;
   /** Not sent by the backend to a doctor (BE-3): the screens leave it out. */
   gender?: PatientGender;
-  /** ISO 8601 date (yyyy-mm-dd). Not sent by the backend to a doctor (BE-3). */
+  /** ISO 8601 date (yyyy-mm-dd). The backend only sends the year (`birthYear`) to a doctor. */
   birthDate?: string;
-  /** Already masked by the server, e.g. "0912 ••• 456". Not sent by the backend to a doctor (BE-3). */
+  /** Year of birth, when the date itself is unknown. */
+  birthYear?: number;
+  /** Masked on the device, e.g. "0912 ••• 456". */
   phoneMasked?: string;
   /** ISO 8601 date-time. Not sent by the backend to a doctor (BE-3). */
   createdAt?: string;
@@ -422,8 +426,37 @@ export async function searchPatients(query: string, mode: PatientSearchMode): Pr
     return { source: 'mock', items: items.map(toSummary) };
   }
 
-  const items = await request<PatientSummary[]>(`/patients?q=${encodeURIComponent(query)}&by=${mode}`);
-  return { source: 'http', items };
+  // The backend searches name, phone number and patient code with one keyword and refuses an empty one.
+  const keyword = mode === 'phone' ? digitsOnly(query) : query.trim();
+  if (keyword.length === 0 || (mode === 'phone' && keyword.length < 3)) {
+    return { source: 'http', items: [] };
+  }
+  const page = await doctorPatientService.searchPatients({ query: { q: keyword, page: 1, page_size: 50 } });
+  return { source: 'http', items: (page.items ?? []).map(summaryFromDto) };
+}
+
+/** "BN-000123" from the patient id: the backend has no hospital code that a doctor can read as such. */
+function patientCode(id: string | number): string {
+  return `BN-${String(id).padStart(6, '0')}`;
+}
+
+function genderFromDto(gender: string | null | undefined): PatientGender | undefined {
+  if (gender === 'Nam') {
+    return 'male';
+  }
+  return gender === 'Nu' ? 'female' : undefined;
+}
+
+function summaryFromDto(dto: DoctorPatientSummaryResponse): PatientSummary {
+  const id = String(dto.patient_id ?? '');
+  return {
+    id,
+    code: patientCode(id),
+    name: dto.full_name ?? '',
+    gender: genderFromDto(dto.gender),
+    birthYear: dto.year_of_birth ?? undefined,
+    phoneMasked: dto.phone ? maskPhone(dto.phone) : undefined,
+  };
 }
 
 type DailyScore = Awaited<ReturnType<typeof uas7Service.getUas7ScoresByPatient>>[number];
@@ -566,15 +599,28 @@ async function loadLesions(recordIds: string[]): Promise<Pick<Patient, 'lesionEp
   };
 }
 
+/** Profile part of BS-23 from `GET /doctor/patients/{id}`. The backend sends the year of birth, not the date. */
+function profileFromDto(id: string, dto: DoctorPatientDetailResponse): Patient {
+  return {
+    id,
+    code: patientCode(id),
+    name: dto.full_name ?? '',
+    gender: genderFromDto(dto.gender),
+    birthYear: dto.year_of_birth ?? undefined,
+    phone: dto.phone ?? undefined,
+    phoneMasked: dto.phone ? maskPhone(dto.phone) : undefined,
+    insuranceUntil: dto.health_insurance_valid_until ?? undefined,
+  };
+}
+
 /**
- * BS-23 from the backend. A doctor has no patient profile (BE-3: `/admin/persons` and `/admin/patients` are admin only), so
- * the patient is put together from what a doctor can read: the patient's records, the history of their exams and the UAS7
- * scores. The gender, birth date, phone number and insurance are not sent, so they are left out and the screen hides them.
- * Throws an `ApiError` with status 404 when the patient has no record at all (the name comes from a record).
+ * BS-23 from the backend: the profile (`/doctor/patients/{id}`) plus what the patient's records, exam history and UAS7 scores
+ * say. Throws an `ApiError` (404) when the patient does not exist.
  */
 async function getPatientFromBackend(id: string): Promise<Patient> {
   const patientId = id;
-  const [records, exams, scores, cycleInfo] = await Promise.all([
+  const [detail, records, exams, scores, cycleInfo] = await Promise.all([
+    doctorPatientService.getPatientDetail({ params: { patient_id: Number(patientId) } }),
     medicalRecordsService.listMedicalRecords({ query: { patient_id: patientId, page: 1, size: 100 } }),
     medicalRecordsService.getPatientRecordHistory({ params: { patient_id: patientId } }),
     uas7Service.getUas7ScoresByPatient({ params: { patient_id: patientId } }).catch(() => []),
@@ -582,8 +628,10 @@ async function getPatientFromBackend(id: string): Promise<Patient> {
   ]);
 
   const list = records.content ?? [];
+  const profile = profileFromDto(id, detail);
   if (list.length === 0) {
-    throw new ApiError('Không tìm thấy bệnh nhân.', 404);
+    // A patient without any record yet: the profile alone.
+    return { ...profile, recordCount: 0, history: [] };
   }
 
   const history: PatientHistoryItem[] = list.map((record) => {
@@ -618,9 +666,7 @@ async function getPatientFromBackend(id: string): Promise<Patient> {
   const lesions = await loadLesions(list.map((record) => String(record.record_id ?? '')));
 
   return {
-    id,
-    code: `BN-${id.padStart(6, '0')}`,
-    name: list[0].full_name ?? '',
+    ...profile,
     diseases: types.map((type) => RECORD_TYPE_LABEL[type]),
     recordCount: records.totalElements ?? list.length,
     latestUas7: uas.latest,
@@ -683,10 +729,8 @@ export async function createPatient(input: NewPatientInput): Promise<Patient> {
     return { ...created };
   }
 
-  return request<Patient>('/patients', {
-    method: 'POST',
-    body: input,
-  });
+  // BE-3: no endpoint lets a doctor create a patient (`POST /admin/patients` is admin only).
+  throw new ApiError('Máy chủ chưa cho bác sĩ tạo bệnh nhân mới. Hãy nhờ quản trị viên tạo tài khoản bệnh nhân.', 501);
 }
 
 /** BS-22 "Lấy từ HIS". Throws an `ApiError` with status 404 for a code the HIS does not know. */
@@ -699,5 +743,6 @@ export async function lookupHis(code: string): Promise<HisPatient> {
     return { ...found };
   }
 
-  return request<HisPatient>(`/his/${encodeURIComponent(code)}`);
+  // BE-3: the backend has no HIS integration yet.
+  throw new ApiError('Chưa kết nối được hệ thống HIS.', 501);
 }

@@ -65,7 +65,17 @@ Route đã có: `/medical-record/new` (D2, đang là màn chờ của task 3.3) 
 
 ## 3.2 Tab Bệnh nhân: tìm và xem bệnh nhân
 
-**Bị chặn bởi BE-3.** Bác sĩ hiện không có API tìm bệnh nhân. Không làm cho đến khi BE xong.
+**BE-3 xong phần tìm và xem** (2026-12-15).
+
+| Màn | API |
+|---|---|
+| BS-20 Tìm bệnh nhân | `doctorPatientService.searchPatients({ query: { q, page, page_size } })`. `q` khớp tên, SĐT và mã HIS; `q` rỗng trả lỗi, nên FE không gọi khi chưa gõ (SĐT cần từ 3 số) |
+| BS-23 Hồ sơ bệnh nhân | `doctorPatientService.getPatientDetail({ params: { patient_id } })`, cộng danh sách hồ sơ, lịch sử phiên khám và điểm UAS7 như trước |
+
+- Backend chỉ trả **năm sinh** (`year_of_birth`), nên FE dùng `birthYear` và tính tuổi theo năm. Giới tính là `"Nam"` hoặc `"Nu"`. Số điện thoại trả đầy đủ, FE che bằng `maskPhone`.
+- Mã `BN-000123` là FE ghép từ `patient_id`, không phải mã HIS.
+- Bệnh nhân chưa có hồ sơ vẫn mở được (trước đây báo 404).
+- **Chưa có API:** tạo bệnh nhân và tra HIS cho bác sĩ (BS-22), xem BE-21. Bản có backend báo lỗi tiếng Việt, bản mock giữ nguyên.
 
 ## 3.3 D2 Tạo hồ sơ
 
@@ -74,7 +84,7 @@ Route đã có: `/medical-record/new` (D2, đang là màn chờ của task 3.3) 
 - API: `medicalRecordsService.createMedicalRecord({ params: { patient_id }, body: { loai_benh_an, thoi_gian_khoi_phat_tuan, ... } })`.
 - Luật trên design: hệ thống **tự phân loại** CAP/MAN theo thời gian khởi phát, ngưỡng 6 tuần: nhỏ hơn 6 tuần là CAP, từ 6 tuần là MAN. Hiện kết quả cho bác sĩ xác nhận.
 - Bệnh nhân đã có hồ sơ đang mở thì BE trả 9996 `PATIENT_ALREADY_HAS_ACTIVE_RECORD`. Bắt lỗi này và đưa bác sĩ tới hồ sơ đang mở.
-- Chưa có BE-3: tạm cho nhập `patient_id` bằng tay, **chỉ ở bản dev**, và ghi chú `TODO(BE-3)`.
+- Chọn bệnh nhân: có URL thì tìm bằng `searchPatients` (xem 3.2) rồi chọn một dòng; bản mock vẫn gõ `patient_id`. Mở từ hồ sơ bệnh nhân thì đã có sẵn `patientId` trong URL.
 
 ## 3.4 D3 Chi tiết hồ sơ và D4 Bệnh án lâm sàng (form CAP/MAN)
 

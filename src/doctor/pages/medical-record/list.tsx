@@ -21,6 +21,7 @@ import { RecordStatusTag, RecordTypeTag } from '@/doctor/components/medical-reco
 import { NotFoundState } from '@/doctor/components/patients/not-found-state';
 import { initials, searchKey } from '@/doctor/components/worklist/format';
 import { RecordCard } from '@/doctor/components/worklist/record-card';
+import { countUnreadNotifications } from '@/doctor/api/notifications';
 import { WorklistHeader, WorklistSearch } from '@/doctor/components/worklist/worklist-header';
 import { WorklistSummary } from '@/doctor/components/worklist/worklist-summary';
 import { Routes } from '@/routes';
@@ -118,6 +119,16 @@ export function MedicalRecordListScreen() {
   // The summary card counts the records to handle, whatever the filter of the list below. The backend has no count call: the
   // total of a first page filtered by status is that count. A failed call just leaves the card out.
   const [counts, setCounts] = useState<{ pending: number; inProgress: number }>();
+  const [bellBadge, setBellBadge] = useState<number>();
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      countUnreadNotifications().then((count) => active && setBellBadge(count && count > 0 ? count : undefined));
+      return () => {
+        active = false;
+      };
+    }, []),
+  );
   useFocusEffect(
     useCallback(() => {
       let active = true;
@@ -190,6 +201,7 @@ export function MedicalRecordListScreen() {
         now={new Date()}
         doctorName={doctorName ? `BS. ${doctorName}` : 'Bác sĩ'}
         doctorInitials={doctorName ? initials(doctorName) : 'BS'}
+        bellBadge={bellBadge}
       />
       <WorklistSearch value={query} onChangeText={setQuery} />
       {counts ? (

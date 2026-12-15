@@ -1,11 +1,12 @@
 import { MOCK_ACCOUNT } from '@/doctor/api/auth';
 import { ApiError, getApiBaseUrl } from '@/shared/api/client';
 import * as authService from '@/shared/api/services/auth';
+import * as formTemplateService from '@/shared/api/services/form-template';
 import { clearSession, getCurrentSession } from '@/shared/auth/session';
 import { getStaffProfile } from '@/shared/auth/staff-profile';
 
-// The profile and the password change use the backend once EXPO_PUBLIC_API_URL is set. The notification settings (BS-62)
-// and the record templates (BS-64) have no backend API yet (BE-5), so they stay mock in both modes.
+// The profile, the password change and the record templates (BS-64) use the backend once EXPO_PUBLIC_API_URL is set. The
+// notification settings (BS-62) have no backend API yet (BE-5), so they stay mock in both modes.
 
 export type DoctorProfile = {
   name: string;
@@ -50,8 +51,8 @@ export type RecordTemplateSummary = {
   status: RecordTemplateStatus;
   /** "128 hồ sơ đang dùng · Cập nhật 01/09/2026". */
   meta: string;
-  /** Text button at the bottom of the card: "Tạo phiên bản mới", "Tiếp tục sửa" or "Sao chép". */
-  actionLabel: string;
+  /** Text button at the bottom of the card: "Tạo phiên bản mới", "Tiếp tục sửa" or "Sao chép". Absent: no button. */
+  actionLabel?: string;
 };
 
 /** `ApiError` only carries message and status; the profile screens also show the trace ID. */
@@ -212,13 +213,37 @@ export async function setNotificationSetting(id: string, on: boolean): Promise<N
   return copySettings();
 }
 
-/** Record templates of BS-64 (read only). */
+/** Date of an ISO time as "dd/mm/yyyy" (device time zone). */
+function shortDate(iso: string | null | undefined): string {
+  const date = iso ? new Date(iso) : undefined;
+  if (!date || Number.isNaN(date.getTime())) {
+    return '';
+  }
+  const two = (value: number) => String(value).padStart(2, '0');
+  return `${two(date.getDate())}/${two(date.getMonth() + 1)}/${date.getFullYear()}`;
+}
+
+/**
+ * Record templates of BS-64 (read only). The backend (`GET /templates/all`) knows an active flag but no draft state and
+ * no usage count, so a template is "published" or "retired" and the card has no action button.
+ */
 export async function listRecordTemplates(): Promise<RecordTemplateSummary[]> {
   if (!getApiBaseUrl()) {
     failIfErrorScenario();
+    return MOCK_TEMPLATES.map((template) => ({ ...template }));
   }
-  // BE chưa có API (BE-5): both modes answer from the mock.
-  return MOCK_TEMPLATES.map((template) => ({ ...template }));
+
+  const page = await formTemplateService.listTemplates({ query: { page: 1, limit: 100 } });
+  return (page.content ?? []).map((template) => {
+    const updated = shortDate(template.updated_at ?? template.created_at);
+    return {
+      id: template.code_template ?? '',
+      name: template.name ?? '',
+      version: template.version ? `v${template.version.replace(/^v/i, '')}` : '',
+      status: template.is_active === false ? 'retired' : 'published',
+      meta: [template.description, updated ? `Cập nhật ${updated}` : ''].filter(Boolean).join(' · '),
+    };
+  });
 }
 
 /**

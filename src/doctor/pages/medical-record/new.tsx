@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import {
   createMedicalRecord,
@@ -10,12 +10,13 @@ import {
   suggestRecordType,
   type RecordType,
 } from '@/doctor/api/medical-records';
+import { searchPatients, type PatientSummary } from '@/doctor/api/patients';
 import { RecordTypeTag } from '@/doctor/components/medical-record/record-tags';
 import { PatientHeader } from '@/doctor/components/patients/patient-header';
 import { ChoiceGroup } from '@/doctor/components/records/choice-group';
 import { FieldRow } from '@/doctor/components/records/field-row';
 import { Routes } from '@/routes';
-import { ApiError } from '@/shared/api/client';
+import { ApiError, getApiBaseUrl } from '@/shared/api/client';
 import type { ResetNotice } from '@/shared/auth/reset-error';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { AuthNoticeCard } from '@/shared/components/auth/auth-notice-card';
@@ -50,18 +51,58 @@ function noticeOf(error: unknown, patientId: string): ResetNotice {
  * D2 "Tạo hồ sơ": the patient, how long the illness has lasted, and the two diagnoses. The system proposes the type of the
  * record from the onset (under 6 weeks acute, otherwise chronic) and the doctor confirms or changes it.
  *
- * The backend has no patient search for a doctor (BE-3), so without a `patientId` in the URL the doctor types the id.
+ * Without a `patientId` in the URL the doctor looks the patient up (name, phone number or code) through the backend's patient
+ * search; the mock has no such search, so there the doctor still types the id.
  */
 export default function NewMedicalRecordScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ patientId?: string; name?: string }>();
   const [patientId, setPatientId] = useState(params.patientId ?? '');
+  const [patientQuery, setPatientQuery] = useState('');
+  const [patientResults, setPatientResults] = useState<PatientSummary[]>([]);
+  const [chosenPatient, setChosenPatient] = useState<PatientSummary | undefined>();
+  const [patientSearchError, setPatientSearchError] = useState(false);
+  const searchEnabled = Boolean(getApiBaseUrl());
   const [onset, setOnset] = useState('');
   const [picked, setPicked] = useState<RecordType | undefined>();
   const [referral, setReferral] = useState('');
   const [initial, setInitial] = useState('');
   const [creating, setCreating] = useState(false);
   const [notice, setNotice] = useState<ResetNotice | undefined>();
+
+  // Debounced patient search: the backend wants a keyword, and each keystroke would otherwise be a request.
+  const keyword = patientQuery.trim();
+  const searching = searchEnabled && !params.patientId && !chosenPatient && keyword.length >= 2;
+  useEffect(() => {
+    if (!searching) {
+      return;
+    }
+    let active = true;
+    const timer = setTimeout(() => {
+      searchPatients(keyword, /^[\d\s]+$/.test(keyword) ? 'phone' : 'name')
+        .then((result) => {
+          if (active) {
+            setPatientResults(result.items.slice(0, 6));
+            setPatientSearchError(false);
+          }
+        })
+        .catch(() => active && setPatientSearchError(true));
+    }, 300);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [searching, keyword]);
+
+  function choosePatient(patient: PatientSummary) {
+    setChosenPatient(patient);
+    setPatientId(patient.id);
+  }
+
+  function clearPatient() {
+    setChosenPatient(undefined);
+    setPatientId('');
+  }
 
   const weeks = parseWeeks(onset);
   const suggested = typeof weeks === 'number' ? suggestRecordType(weeks) : undefined;
@@ -100,14 +141,59 @@ export default function NewMedicalRecordScreen() {
         subtitle={patientKnown ? `${params.name ?? 'Bệnh nhân'} · Mã BN ${params.patientId}` : undefined}
       />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        {patientKnown ? null : (
+        {patientKnown ? null : searchEnabled ? (
+          chosenPatient ? (
+            <FieldRow label="Bệnh nhân">
+              <View style={styles.chosen}>
+                <ThemedText style={styles.chosenName}>
+                  {chosenPatient.name} · {chosenPatient.code}
+                </ThemedText>
+                <Pressable accessibilityRole="button" accessibilityLabel="Chọn bệnh nhân khác" onPress={clearPatient}>
+                  <ThemedText themeColor="primary" style={styles.change}>
+                    Đổi
+                  </ThemedText>
+                </Pressable>
+              </View>
+            </FieldRow>
+          ) : (
+            <>
+              <TextField
+                label="Bệnh nhân"
+                placeholder="Tên, số điện thoại hoặc mã bệnh nhân"
+                value={patientQuery}
+                onChangeText={setPatientQuery}
+                error={searching && patientSearchError ? 'Không tìm được bệnh nhân. Kiểm tra kết nối rồi thử lại.' : undefined}
+              />
+              {(searching ? patientResults : []).map((patient) => (
+                <Pressable
+                  key={patient.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Chọn ${patient.name}`}
+                  onPress={() => choosePatient(patient)}
+                  style={styles.result}>
+                  <ThemedText style={styles.chosenName}>{patient.name}</ThemedText>
+                  <ThemedText themeColor="inkSecondary" style={styles.hint}>
+                    {[patient.code, patient.birthYear ? `Sinh ${patient.birthYear}` : '', patient.phoneMasked ?? '']
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </ThemedText>
+                </Pressable>
+              ))}
+              {searching && patientResults.length === 0 && !patientSearchError ? (
+                <ThemedText themeColor="inkSecondary" style={styles.hint}>
+                  Chưa thấy bệnh nhân nào khớp. Bệnh nhân mới do quản trị viên tạo tài khoản.
+                </ThemedText>
+              ) : null}
+            </>
+          )
+        ) : (
           <TextField
             label="Mã bệnh nhân"
             placeholder="Ví dụ 2"
             value={patientId}
             onChangeText={setPatientId}
             keyboardType="number-pad"
-            hint='Máy chủ chưa có tìm bệnh nhân cho bác sĩ: nhập mã bệnh nhân (số sau "Mã BN" trên thẻ hồ sơ).'
+            hint='Nhập mã bệnh nhân (số sau "Mã BN" trên thẻ hồ sơ).'
           />
         )}
         <TextField
@@ -157,5 +243,27 @@ const styles = StyleSheet.create({
   hint: {
     fontSize: 13,
     lineHeight: 20,
+  },
+  chosen: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  chosenName: {
+    flexShrink: 1,
+    fontSize: 15,
+    lineHeight: 22,
+  },
+  change: {
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  result: {
+    gap: 2,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderRadius: 12,
+    backgroundColor: 'rgba(0,0,0,0.04)',
   },
 });

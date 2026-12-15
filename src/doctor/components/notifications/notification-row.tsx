@@ -66,7 +66,7 @@ export function NotificationRow({ item, onPress }: NotificationRowProps) {
         </View>
         <ThemedText style={styles.title}>{item.title}</ThemedText>
         <ThemedText themeColor="inkSecondary" style={styles.who}>
-          {item.patientName} · {item.patientCode}
+          {[item.patientName, item.patientCode].filter(Boolean).join(' · ') || item.body}
         </ThemedText>
         <View style={styles.sourceRow}>
           <ThemedText themeColor="inkTertiary" style={styles.source}>
