@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { listFiles, type RecordFile } from '@/doctor/api/exams';
-import { recordCode, type MedicalRecordDetail } from '@/doctor/api/medical-records';
+import { isRecordClosed, recordCode, type MedicalRecordDetail } from '@/doctor/api/medical-records';
+import { AddFileSheet } from '@/doctor/components/medical-record/add-file-sheet';
 import { formatMoment } from '@/doctor/components/medical-record/dates';
 import { LoadError } from '@/doctor/components/medical-record/load-error';
 import { TabEmpty } from '@/doctor/components/medical-record/tab-empty';
 import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { ThemedText } from '@/shared/components/themed-text';
+import { Button } from '@/shared/components/ui/button';
 import { Colors } from '@/shared/constants/theme';
 
 type FilesTabProps = {
@@ -17,11 +19,15 @@ type FilesTabProps = {
 type LoadState = { kind: 'loading' } | { kind: 'error'; error: unknown } | { kind: 'ready'; files: RecordFile[] };
 
 /**
- * D3 "Tệp" (D8): the files attached to the record. Read only for now: the list, not the picture itself (the backend
- * hands out a short-lived storage link), and uploading waits for a file picker.
+ * D3 "Tệp" (D8): the files attached to the record, and "Thêm ảnh" to attach one (the backend lets a doctor attach to any
+ * record). The list shows the files, not the picture itself: the backend hands out a short-lived storage link.
  */
 export function FilesTab({ record }: FilesTabProps) {
   const [state, setState] = useState<LoadState>({ kind: 'loading' });
+  const [adding, setAdding] = useState(false);
+  // Counts the uploads, so the list reloads after each one.
+  const [version, setVersion] = useState(0);
+  const closed = isRecordClosed(record.status);
 
   useEffect(() => {
     let active = true;
@@ -31,7 +37,21 @@ export function FilesTab({ record }: FilesTabProps) {
     return () => {
       active = false;
     };
-  }, [record.id]);
+  }, [record.id, version]);
+
+  const addButton = closed ? null : (
+    <View style={styles.add}>
+      <Button label="Thêm ảnh" shape="pill" onPress={() => setAdding(true)} />
+    </View>
+  );
+  const sheet = (
+    <AddFileSheet
+      visible={adding}
+      recordId={record.id}
+      onClose={() => setAdding(false)}
+      onUploaded={() => setVersion((count) => count + 1)}
+    />
+  );
 
   if (state.kind === 'loading') {
     return <ActivityIndicator color={Colors.primary} size="large" accessibilityLabel="Đang tải tệp" />;
@@ -39,19 +59,26 @@ export function FilesTab({ record }: FilesTabProps) {
   if (state.kind === 'error') return <LoadError title="Không tải được tệp" error={state.error} />;
   if (state.files.length === 0) {
     return (
-      <TabEmpty
-        icon="PictureOutlined"
-        title="Chưa có tệp"
-        text={`Hồ sơ ${recordCode(record.id)} chưa có ảnh hay tài liệu nào.`}
-      />
+      <View style={styles.tab}>
+        <TabEmpty
+          icon="PictureOutlined"
+          title="Chưa có tệp"
+          text={`Hồ sơ ${recordCode(record.id)} chưa có ảnh hay tài liệu nào.`}
+        />
+        {addButton}
+        {sheet}
+      </View>
     );
   }
 
   return (
     <View style={styles.tab}>
-      <ThemedText themeColor="inkSecondary" style={styles.note}>
-        {state.files.length} tệp đính kèm của hồ sơ {recordCode(record.id)}.
-      </ThemedText>
+      <View style={styles.head}>
+        <ThemedText themeColor="inkSecondary" style={styles.note}>
+          {state.files.length} tệp đính kèm của hồ sơ {recordCode(record.id)}.
+        </ThemedText>
+        {addButton}
+      </View>
       {state.files.map((file) => (
         <View key={file.id} style={styles.card}>
           <View style={[styles.tile, file.isImage ? styles.tileImage : styles.tileFile]}>
@@ -83,6 +110,7 @@ export function FilesTab({ record }: FilesTabProps) {
           </View>
         </View>
       ))}
+      {sheet}
     </View>
   );
 }
@@ -91,7 +119,17 @@ const styles = StyleSheet.create({
   tab: {
     gap: 12,
   },
+  head: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  add: {
+    minWidth: 120,
+  },
   note: {
+    flex: 1,
     fontSize: 14,
     lineHeight: 22,
   },

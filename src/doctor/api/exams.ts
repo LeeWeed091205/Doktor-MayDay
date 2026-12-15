@@ -1,3 +1,5 @@
+import { File } from 'expo-file-system';
+
 import * as examsService from '@/shared/api/services/exams';
 import * as mediaService from '@/shared/api/services/media';
 import * as prescriptionsService from '@/shared/api/services/prescriptions';
@@ -200,7 +202,52 @@ export async function listPrescriptions(recordId: string): Promise<PrescriptionI
     .sort((a, b) => b.date.localeCompare(a.date));
 }
 
-const PURPOSE_LABEL: Record<string, string> = { ANH_TON_THUONG: 'Ảnh tổn thương' };
+const PURPOSE_LABEL: Record<string, string> = {
+  ANH_TON_THUONG: 'Ảnh tổn thương',
+  LESION_PHOTO: 'Ảnh tổn thương',
+  LAB_RESULT: 'Kết quả xét nghiệm',
+  OTHER: 'Khác',
+};
+
+/** What a doctor can mark a new file as. The backend keeps the purpose as free text (up to 100 characters). */
+export const FILE_PURPOSES = [
+  { value: 'LESION_PHOTO', label: 'Ảnh tổn thương' },
+  { value: 'LAB_RESULT', label: 'Kết quả xét nghiệm' },
+  { value: 'OTHER', label: 'Khác' },
+] as const;
+
+export type NewFile = {
+  recordId: string;
+  /** `file://` uri from the image picker. */
+  uri: string;
+  fileName?: string;
+  mimeType?: string;
+  purpose: string;
+  description?: string;
+};
+
+/**
+ * MEDIA_CREATE_ATTACHMENT: attaches a picked picture to the record (a doctor may attach to any record, a patient only to
+ * their own). The app's fetch cannot send React Native's `{ uri, name, type }` part, so the part carries `bytes()` read
+ * with expo-file-system, as the patient app does.
+ */
+export async function uploadFile(input: NewFile): Promise<void> {
+  const form = new FormData();
+  const file = new File(input.uri);
+  form.append('file', {
+    name: input.fileName || file.name || 'tep.jpg',
+    type: input.mimeType || 'image/jpeg',
+    bytes: () => file.bytes(),
+  } as unknown as Blob);
+  await mediaService.createAttachment({
+    query: {
+      record_id: input.recordId,
+      purpose_category: input.purpose,
+      file_description: input.description?.trim() || undefined,
+    },
+    body: form,
+  });
+}
 
 function sizeLabel(bytes: number | null): string {
   if (bytes === null) return '';
@@ -222,7 +269,8 @@ export async function listFiles(recordId: string): Promise<RecordFile[]> {
         purpose: PURPOSE_LABEL[purpose] ?? purpose,
         format: str(dto.file_format).toUpperCase(),
         sizeLabel: sizeLabel(num(dto.file_size_bytes)),
-        isImage: str(dto.media_type).startsWith('image/'),
+        // The backend sends 'IMAGE' for a new upload and a MIME type ('image/jpeg') for older rows.
+        isImage: /^image(\/|$)/i.test(str(dto.media_type)),
         createdAt: str(dto.created_at),
       };
     })

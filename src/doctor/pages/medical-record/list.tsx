@@ -12,7 +12,10 @@ import {
   RECORD_TYPE_LABEL,
   type MedicalRecordFilter,
   type MedicalRecordSummary,
+  type RecordStatus,
+  type RecordType,
 } from '@/doctor/api/medical-records';
+import { FilterPill } from '@/doctor/components/medical-record/filter-pill';
 import { LoadError } from '@/doctor/components/medical-record/load-error';
 import { RecordStatusTag, RecordTypeTag } from '@/doctor/components/medical-record/record-tags';
 import { NotFoundState } from '@/doctor/components/patients/not-found-state';
@@ -25,8 +28,22 @@ import { getCurrentSession } from '@/shared/auth/session';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
-import { FilterChip } from '@/shared/components/ui/filter-chip';
 import { Colors } from '@/shared/constants/theme';
+
+/** The app's two colours mark the two kinds of record: coral for acute, purple for chronic. */
+const TYPE_COLOR: Record<RecordType, string> = { CAP: Colors.peachInk, MAN: Colors.primary };
+const TYPE_AVATAR: Record<RecordType, { background: string; text: string }> = {
+  CAP: { background: Colors.peachSoft, text: Colors.peachInk },
+  MAN: { background: Colors.primarySoft, text: Colors.primary },
+};
+/** Same colours as the dot of the status tag. */
+const STATUS_COLOR: Record<RecordStatus, string> = {
+  draft: Colors.inkTertiary,
+  pending: Colors.accent,
+  in_progress: Colors.primary,
+  completed: Colors.success,
+  cancelled: Colors.inkTertiary,
+};
 
 type ListState =
   | { kind: 'loading' }
@@ -184,45 +201,52 @@ export function MedicalRecordListScreen() {
             Hồ sơ bệnh án
           </ThemedText>
           {state.kind === 'ready' && state.total !== undefined ? (
-            <ThemedText themeColor="inkSecondary" style={styles.count}>
-              {state.total} hồ sơ
-            </ThemedText>
+            <View style={styles.countPill}>
+              <ThemedText themeColor="primary" style={styles.count}>
+                {state.total} hồ sơ
+              </ThemedText>
+            </View>
           ) : null}
         </View>
         <View style={styles.createButton}>
           <Button label="+ Hồ sơ mới" shape="pill" onPress={createRecord} />
         </View>
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-        <FilterChip
-          label="Mọi loại"
-          selected={filter.type === undefined}
-          onPress={() => changeFilter({ ...filter, type: undefined })}
-        />
-        {RECORD_TYPES.map((type) => (
-          <FilterChip
-            key={type}
-            label={RECORD_TYPE_LABEL[type]}
-            selected={filter.type === type}
-            onPress={() => changeFilter({ ...filter, type })}
+      <View style={styles.filters}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+          <FilterPill
+            label="Mọi loại"
+            selected={filter.type === undefined}
+            onPress={() => changeFilter({ ...filter, type: undefined })}
           />
-        ))}
-      </ScrollView>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-        <FilterChip
-          label="Mọi trạng thái"
-          selected={filter.status === undefined}
-          onPress={() => changeFilter({ ...filter, status: undefined })}
-        />
-        {RECORD_STATUSES.map((status) => (
-          <FilterChip
-            key={status}
-            label={RECORD_STATUS_LABEL[status]}
-            selected={filter.status === status}
-            onPress={() => changeFilter({ ...filter, status })}
+          {RECORD_TYPES.map((type) => (
+            <FilterPill
+              key={type}
+              label={RECORD_TYPE_LABEL[type]}
+              color={TYPE_COLOR[type]}
+              selected={filter.type === type}
+              onPress={() => changeFilter({ ...filter, type })}
+            />
+          ))}
+        </ScrollView>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+          <FilterPill
+            label="Mọi trạng thái"
+            selected={filter.status === undefined}
+            onPress={() => changeFilter({ ...filter, status: undefined })}
           />
-        ))}
-      </ScrollView>
+          {RECORD_STATUSES.map((status) => (
+            <FilterPill
+              key={status}
+              label={RECORD_STATUS_LABEL[status]}
+              color={STATUS_COLOR[status]}
+              dot={STATUS_COLOR[status]}
+              selected={filter.status === status}
+              onPress={() => changeFilter({ ...filter, status })}
+            />
+          ))}
+        </ScrollView>
+      </View>
     </View>
   );
 
@@ -291,6 +315,8 @@ export function MedicalRecordListScreen() {
               </>
             }
             footerEnd={`Mã BN ${item.patientId}`}
+            accent={item.type ? TYPE_COLOR[item.type] : undefined}
+            avatar={item.type ? TYPE_AVATAR[item.type] : undefined}
             onPress={() => openRecord(item)}
           />
         )}
@@ -350,22 +376,45 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   title: {
-    fontSize: 18,
-    lineHeight: 24,
-    fontWeight: 600,
+    fontSize: 20,
+    lineHeight: 28,
+    fontWeight: 700,
+  },
+  countPill: {
+    alignSelf: 'flex-start',
+    marginTop: 2,
+    paddingVertical: 1,
+    paddingHorizontal: 10,
+    borderRadius: 999,
+    backgroundColor: Colors.primarySoft,
   },
   count: {
     fontSize: 13,
     lineHeight: 20,
+    fontWeight: 600,
   },
   createButton: {
     minWidth: 128,
   },
+  // A white panel under the title holds the two rows of filters.
+  filters: {
+    gap: 10,
+    paddingVertical: 12,
+    paddingLeft: 12,
+    borderRadius: 20,
+    backgroundColor: Colors.background,
+    shadowColor: Colors.primary,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 2,
+  },
   chips: {
     gap: 8,
+    paddingRight: 12,
   },
   separator: {
-    height: 12,
+    height: 14,
   },
   footer: {
     paddingVertical: 16,
