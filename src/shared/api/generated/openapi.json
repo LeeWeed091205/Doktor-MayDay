@@ -326,6 +326,240 @@
         }
       }
     },
+    "/api/v1/templates/{id}": {
+      "get": {
+        "tags": [
+          "form-template-controller"
+        ],
+        "operationId": "getTemplateTree",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseTemplateTreeResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "form-template-controller"
+        ],
+        "operationId": "updateTemplate",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTemplateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseTemplateResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "form-template-controller"
+        ],
+        "operationId": "deleteTemplate",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/templates/sections/{section_id}": {
+      "put": {
+        "tags": [
+          "form-template-controller"
+        ],
+        "operationId": "updateSection",
+        "parameters": [
+          {
+            "name": "section_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSectionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseSectionResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "form-template-controller"
+        ],
+        "operationId": "deleteSection",
+        "parameters": [
+          {
+            "name": "section_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/templates/questions/{question_id}": {
+      "put": {
+        "tags": [
+          "form-template-controller"
+        ],
+        "operationId": "updateQuestion",
+        "parameters": [
+          {
+            "name": "question_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateQuestionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseQuestionResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "form-template-controller"
+        ],
+        "operationId": "deleteQuestion",
+        "parameters": [
+          {
+            "name": "question_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/stop-instructions": {
       "get": {
         "tags": [
@@ -767,6 +1001,59 @@
         }
       }
     },
+    "/api/v1/profile/avatar": {
+      "put": {
+        "tags": [
+          "profile-controller"
+        ],
+        "operationId": "uploadAvatar",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseAvatarResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "profile-controller"
+        ],
+        "operationId": "deleteAvatar",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/previous-episodes": {
       "put": {
         "tags": [
@@ -908,6 +1195,37 @@
         }
       }
     },
+    "/api/v1/notifications/{id}/read": {
+      "put": {
+        "tags": [
+          "notification-controller"
+        ],
+        "operationId": "setRead",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseNotificationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/medicines/{medicine_id}": {
       "get": {
         "tags": [
@@ -996,6 +1314,74 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/BaseResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/medical_records/{id}/answers": {
+      "get": {
+        "tags": [
+          "form-record-controller"
+        ],
+        "operationId": "getAnswers",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseListAnswerResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "form-record-controller"
+        ],
+        "operationId": "upsertAnswers",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertAnswersRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseAnswerCountResponse"
                 }
               }
             }
@@ -2817,6 +3203,117 @@
         }
       }
     },
+    "/api/v1/templates": {
+      "post": {
+        "tags": [
+          "form-template-controller"
+        ],
+        "operationId": "createTemplate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTemplateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseTemplateResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/templates/{template_id}/sections": {
+      "post": {
+        "tags": [
+          "form-template-controller"
+        ],
+        "operationId": "createSection",
+        "parameters": [
+          {
+            "name": "template_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSectionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseSectionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/templates/sections/{section_id}/questions": {
+      "post": {
+        "tags": [
+          "form-template-controller"
+        ],
+        "operationId": "createQuestion",
+        "parameters": [
+          {
+            "name": "section_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateQuestionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseQuestionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/roles": {
       "get": {
         "tags": [
@@ -3107,6 +3604,36 @@
         }
       }
     },
+    "/api/v1/notifications/token": {
+      "post": {
+        "tags": [
+          "notification-controller"
+        ],
+        "operationId": "setDevToken",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetDevTokenRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseFcmTokenResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/medicines": {
       "get": {
         "tags": [
@@ -3157,6 +3684,36 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/BaseResponseMedicineResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/medical_records": {
+      "post": {
+        "tags": [
+          "form-record-controller"
+        ],
+        "operationId": "createFormRecord",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFormRecordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseFormRecordResponse"
                 }
               }
             }
@@ -3961,6 +4518,36 @@
         }
       }
     },
+    "/api/v1/answer-images": {
+      "post": {
+        "tags": [
+          "answer-image-controller"
+        ],
+        "operationId": "createAnswerImage",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAnswerImageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseAnswerImageResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/users": {
       "get": {
         "tags": [
@@ -4403,6 +4990,56 @@
         }
       }
     },
+    "/api/v1/templates/all": {
+      "get": {
+        "tags": [
+          "form-template-controller"
+        ],
+        "operationId": "listTemplates",
+        "parameters": [
+          {
+            "name": "is_active",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponsePageResponseTemplateResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/permissions": {
       "get": {
         "tags": [
@@ -4491,6 +5128,48 @@
         }
       }
     },
+    "/api/v1/notifications": {
+      "get": {
+        "tags": [
+          "notification-controller"
+        ],
+        "operationId": "getNotifications",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponsePageResponseNotificationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/medical-records": {
       "get": {
         "tags": [
@@ -4557,6 +5236,118 @@
         }
       }
     },
+    "/api/v1/doctor/patients/{patient_id}": {
+      "get": {
+        "tags": [
+          "doctor-patient-controller"
+        ],
+        "operationId": "getPatientDetail",
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseDoctorPatientDetailResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/doctor/patients/search": {
+      "get": {
+        "tags": [
+          "doctor-patient-controller"
+        ],
+        "operationId": "searchPatients",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseDoctorPatientPageResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/answer-images/{answer_id}": {
+      "get": {
+        "tags": [
+          "answer-image-controller"
+        ],
+        "operationId": "getAnswerImages",
+        "parameters": [
+          {
+            "name": "answer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseListAnswerImageItemResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/roles/{role_id}/permissions/{permission_id}": {
       "delete": {
         "tags": [
@@ -4597,6 +5388,37 @@
         }
       }
     },
+    "/api/v1/notifications/{id}": {
+      "delete": {
+        "tags": [
+          "notification-controller"
+        ],
+        "operationId": "deleteNotification",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/attachments/{attachment_id}": {
       "delete": {
         "tags": [
@@ -4610,6 +5432,37 @@
             "required": true,
             "schema": {
               "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseVoid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/answer-images/{id}": {
+      "delete": {
+        "tags": [
+          "answer-image-controller"
+        ],
+        "operationId": "deleteAnswerImage",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
             }
           }
         ],
@@ -4955,6 +5808,396 @@
           },
           "standard_duration": {
             "type": "number"
+          }
+        }
+      },
+      "UpdateTemplateRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 0
+          },
+          "description": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 0
+          },
+          "is_active": {
+            "type": "boolean"
+          }
+        }
+      },
+      "BaseResponseTemplateResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/TemplateResponse"
+          }
+        }
+      },
+      "TemplateResponse": {
+        "type": "object",
+        "properties": {
+          "code_template": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "UpdateSectionRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 0
+          },
+          "order": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "is_required": {
+            "type": "boolean"
+          },
+          "filled_by": {
+            "type": "string"
+          }
+        }
+      },
+      "BaseResponseSectionResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/SectionResponse"
+          }
+        }
+      },
+      "SectionResponse": {
+        "type": "object",
+        "properties": {
+          "section_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "template_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "order": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "is_required": {
+            "type": "boolean"
+          },
+          "filled_by": {
+            "type": "string"
+          }
+        }
+      },
+      "JsonNode": {
+        "type": "object",
+        "properties": {
+          "empty": {
+            "type": "boolean"
+          },
+          "array": {
+            "type": "boolean"
+          },
+          "null": {
+            "type": "boolean"
+          },
+          "object": {
+            "type": "boolean"
+          },
+          "float": {
+            "type": "boolean"
+          },
+          "integralNumber": {
+            "type": "boolean"
+          },
+          "nodeType": {
+            "type": "string",
+            "enum": [
+              "ARRAY",
+              "BINARY",
+              "BOOLEAN",
+              "MISSING",
+              "NULL",
+              "NUMBER",
+              "OBJECT",
+              "POJO",
+              "STRING"
+            ]
+          },
+          "string": {
+            "type": "boolean"
+          },
+          "pojo": {
+            "type": "boolean"
+          },
+          "short": {
+            "type": "boolean"
+          },
+          "int": {
+            "type": "boolean"
+          },
+          "long": {
+            "type": "boolean"
+          },
+          "double": {
+            "type": "boolean"
+          },
+          "bigDecimal": {
+            "type": "boolean"
+          },
+          "bigInteger": {
+            "type": "boolean"
+          },
+          "textual": {
+            "type": "boolean",
+            "deprecated": true
+          },
+          "boolean": {
+            "type": "boolean"
+          },
+          "binary": {
+            "type": "boolean"
+          },
+          "valueNode": {
+            "type": "boolean"
+          },
+          "container": {
+            "type": "boolean"
+          },
+          "missingNode": {
+            "type": "boolean"
+          },
+          "floatingPointNumber": {
+            "type": "boolean"
+          },
+          "number": {
+            "type": "boolean"
+          },
+          "embeddedValue": {
+            "type": "boolean"
+          }
+        }
+      },
+      "UpdateOptionRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "option_text": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 0
+          },
+          "option_value": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 0
+          },
+          "order": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "has_text_input": {
+            "type": "boolean"
+          },
+          "trigger_image_upload": {
+            "type": "boolean"
+          },
+          "image_upload_label": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "option_text",
+          "option_value",
+          "order"
+        ]
+      },
+      "UpdateQuestionRequest": {
+        "type": "object",
+        "properties": {
+          "question_text": {
+            "type": "string"
+          },
+          "type_question": {
+            "type": "string"
+          },
+          "placeholder": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 0
+          },
+          "order": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "is_required": {
+            "type": "boolean"
+          },
+          "parent_question_id": {
+            "type": "string"
+          },
+          "show_if_answer": {
+            "$ref": "#/components/schemas/JsonNode"
+          },
+          "condition_rules": {
+            "$ref": "#/components/schemas/JsonNode"
+          },
+          "help_text": {
+            "type": "string"
+          },
+          "allow_image": {
+            "type": "boolean"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UpdateOptionRequest"
+            },
+            "maxItems": 50,
+            "minItems": 0
+          }
+        }
+      },
+      "BaseResponseQuestionResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/QuestionResponse"
+          }
+        }
+      },
+      "OptionResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "option_text": {
+            "type": "string"
+          },
+          "option_value": {
+            "type": "string"
+          },
+          "order": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "has_text_input": {
+            "type": "boolean"
+          },
+          "trigger_image_upload": {
+            "type": "boolean"
+          },
+          "image_upload_label": {
+            "type": "string"
+          }
+        }
+      },
+      "QuestionResponse": {
+        "type": "object",
+        "properties": {
+          "question_id": {
+            "type": "string"
+          },
+          "section_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "question_text": {
+            "type": "string"
+          },
+          "type_question": {
+            "type": "string"
+          },
+          "placeholder": {
+            "type": "string"
+          },
+          "order": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "is_required": {
+            "type": "boolean"
+          },
+          "parent_question_id": {
+            "type": "string"
+          },
+          "show_if_answer": {
+            "$ref": "#/components/schemas/JsonNode"
+          },
+          "condition_rules": {
+            "$ref": "#/components/schemas/JsonNode"
+          },
+          "help_text": {
+            "type": "string"
+          },
+          "allow_image": {
+            "type": "boolean"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OptionResponse"
+            }
           }
         }
       },
@@ -5332,6 +6575,9 @@
           "updated_at": {
             "type": "string",
             "format": "date-time"
+          },
+          "avatar_url": {
+            "type": "string"
           }
         }
       },
@@ -5456,6 +6702,28 @@
           "branch_id": {
             "type": "integer",
             "format": "int64"
+          }
+        }
+      },
+      "AvatarResponse": {
+        "type": "object",
+        "properties": {
+          "avatar_url": {
+            "type": "string"
+          }
+        }
+      },
+      "BaseResponseAvatarResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AvatarResponse"
           }
         }
       },
@@ -5741,6 +7009,63 @@
           }
         }
       },
+      "BaseResponseNotificationResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/NotificationResponse"
+          }
+        }
+      },
+      "NotificationResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "user_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "avatar": {
+            "type": "string"
+          },
+          "reference_id": {
+            "type": "string"
+          },
+          "is_read": {
+            "type": "boolean"
+          },
+          "read_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "UpdateMedicineRequest": {
         "type": "object",
         "properties": {
@@ -5791,6 +7116,66 @@
           "updated_at": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "AnswerItemRequest": {
+        "type": "object",
+        "properties": {
+          "question_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "question_option_id": {
+            "$ref": "#/components/schemas/JsonNode"
+          },
+          "answer_text": {
+            "$ref": "#/components/schemas/JsonNode"
+          },
+          "answer_value": {
+            "$ref": "#/components/schemas/JsonNode"
+          }
+        },
+        "required": [
+          "question_id"
+        ]
+      },
+      "UpsertAnswersRequest": {
+        "type": "object",
+        "properties": {
+          "answers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnswerItemRequest"
+            },
+            "maxItems": 200,
+            "minItems": 0
+          }
+        },
+        "required": [
+          "answers"
+        ]
+      },
+      "AnswerCountResponse": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "BaseResponseAnswerCountResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AnswerCountResponse"
           }
         }
       },
@@ -5918,6 +7303,9 @@
             "format": "int64"
           },
           "record_type": {
+            "type": "string"
+          },
+          "template_id": {
             "type": "string"
           },
           "status": {
@@ -8501,6 +9889,155 @@
           }
         }
       },
+      "CreateTemplateRequest": {
+        "type": "object",
+        "properties": {
+          "code_template": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 0
+          },
+          "description": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 0
+          },
+          "is_active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code_template",
+          "name"
+        ]
+      },
+      "CreateSectionRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 0
+          },
+          "order": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "is_required": {
+            "type": "boolean"
+          },
+          "filled_by": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "order",
+          "title"
+        ]
+      },
+      "CreateOptionRequest": {
+        "type": "object",
+        "properties": {
+          "option_text": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 0
+          },
+          "option_value": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 0
+          },
+          "order": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "has_text_input": {
+            "type": "boolean"
+          },
+          "trigger_image_upload": {
+            "type": "boolean"
+          },
+          "image_upload_label": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "option_text",
+          "option_value",
+          "order"
+        ]
+      },
+      "CreateQuestionRequest": {
+        "type": "object",
+        "properties": {
+          "question_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "question_text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type_question": {
+            "type": "string",
+            "minLength": 1
+          },
+          "order": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "placeholder": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 0
+          },
+          "is_required": {
+            "type": "boolean"
+          },
+          "parent_question_id": {
+            "type": "string"
+          },
+          "show_if_answer": {
+            "$ref": "#/components/schemas/JsonNode"
+          },
+          "condition_rules": {
+            "$ref": "#/components/schemas/JsonNode"
+          },
+          "help_text": {
+            "type": "string"
+          },
+          "allow_image": {
+            "type": "boolean"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateOptionRequest"
+            },
+            "maxItems": 50,
+            "minItems": 0
+          }
+        },
+        "required": [
+          "order",
+          "question_id",
+          "question_text",
+          "type_question"
+        ]
+      },
       "CreateRoleRequest": {
         "type": "object",
         "properties": {
@@ -8567,6 +10104,10 @@
         "type": "object",
         "properties": {
           "record_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "exam_id": {
             "type": "integer",
             "format": "int64"
           },
@@ -8655,6 +10196,67 @@
           "loai_benh_an"
         ]
       },
+      "SetDevTokenRequest": {
+        "type": "object",
+        "properties": {
+          "fcm_token": {
+            "type": "string",
+            "maxLength": 512,
+            "minLength": 0,
+            "pattern": "\\S+"
+          },
+          "device_type": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "android|ios|web"
+          }
+        },
+        "required": [
+          "device_type",
+          "fcm_token"
+        ]
+      },
+      "BaseResponseFcmTokenResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/FcmTokenResponse"
+          }
+        }
+      },
+      "FcmTokenResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "user_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "fcm_token": {
+            "type": "string"
+          },
+          "device_type": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "CreateMedicineRequest": {
         "type": "object",
         "properties": {
@@ -8669,6 +10271,86 @@
           },
           "treatment_group": {
             "type": "string"
+          }
+        }
+      },
+      "CreateFormRecordRequest": {
+        "type": "object",
+        "properties": {
+          "template_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "loai_benh_an": {
+            "type": "string",
+            "minLength": 1
+          },
+          "patient_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "answers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnswerItemRequest"
+            },
+            "maxItems": 200,
+            "minItems": 0
+          }
+        },
+        "required": [
+          "loai_benh_an",
+          "template_id"
+        ]
+      },
+      "BaseResponseFormRecordResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/FormRecordResponse"
+          }
+        }
+      },
+      "FormRecordResponse": {
+        "type": "object",
+        "properties": {
+          "medical_record_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "patient_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "record_type": {
+            "type": "string"
+          },
+          "template_id": {
+            "type": "string"
+          },
+          "assigned_doctor_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "created_by": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "status": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -9362,6 +11044,71 @@
           }
         }
       },
+      "CreateAnswerImageRequest": {
+        "type": "object",
+        "properties": {
+          "answer_id": {
+            "type": "integer",
+            "format": "int64",
+            "exclusiveMinimum": 0
+          },
+          "attachment_id": {
+            "type": "integer",
+            "format": "int64",
+            "exclusiveMinimum": 0
+          },
+          "option_value": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "answer_id",
+          "attachment_id"
+        ]
+      },
+      "AnswerImageResponse": {
+        "type": "object",
+        "properties": {
+          "answer_image_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "answer_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "attachment_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "option_value": {
+            "type": "string"
+          },
+          "file_url": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "BaseResponseAnswerImageResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AnswerImageResponse"
+          }
+        }
+      },
       "CreateUserRequest": {
         "type": "object",
         "properties": {
@@ -9759,6 +11506,126 @@
           }
         }
       },
+      "BaseResponseTemplateTreeResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/TemplateTreeResponse"
+          }
+        }
+      },
+      "SectionTreeResponse": {
+        "type": "object",
+        "properties": {
+          "section_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "template_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "order": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "is_required": {
+            "type": "boolean"
+          },
+          "filled_by": {
+            "type": "string"
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionResponse"
+            }
+          }
+        }
+      },
+      "TemplateTreeResponse": {
+        "type": "object",
+        "properties": {
+          "code_template": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SectionTreeResponse"
+            }
+          }
+        }
+      },
+      "BaseResponsePageResponseTemplateResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PageResponseTemplateResponse"
+          }
+        }
+      },
+      "PageResponseTemplateResponse": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TemplateResponse"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total_elements": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "total_pages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "BaseResponseRbacPageResponseRoleResponse": {
         "type": "object",
         "properties": {
@@ -10090,6 +11957,47 @@
           }
         }
       },
+      "BaseResponsePageResponseNotificationResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PageResponseNotificationResponse"
+          }
+        }
+      },
+      "PageResponseNotificationResponse": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationResponse"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total_elements": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "total_pages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "BaseResponseListMedicineResponse": {
         "type": "object",
         "properties": {
@@ -10103,6 +12011,61 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/MedicineResponse"
+            }
+          }
+        }
+      },
+      "AnswerResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "medical_record_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "question_id": {
+            "type": "string"
+          },
+          "question_option_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "answer_text": {
+            "type": "string"
+          },
+          "answer_value": {
+            "$ref": "#/components/schemas/JsonNode"
+          },
+          "answered_by": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "BaseResponseListAnswerResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnswerResponse"
             }
           }
         }
@@ -10221,6 +12184,9 @@
             "format": "int64"
           },
           "record_type": {
+            "type": "string"
+          },
+          "template_id": {
             "type": "string"
           },
           "status": {
@@ -10399,6 +12365,145 @@
           "clinical_findings": {}
         }
       },
+      "BaseResponseDoctorPatientDetailResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/DoctorPatientDetailResponse"
+          }
+        }
+      },
+      "DoctorPatientDetailResponse": {
+        "type": "object",
+        "properties": {
+          "patient_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "full_name": {
+            "type": "string"
+          },
+          "year_of_birth": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "gender": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "province_city": {
+            "type": "string"
+          },
+          "ward_commune": {
+            "type": "string"
+          },
+          "street_address": {
+            "type": "string"
+          },
+          "occupation": {
+            "type": "string"
+          },
+          "ethnicity": {
+            "type": "string"
+          },
+          "health_insurance_number": {
+            "type": "string"
+          },
+          "health_insurance_valid_until": {
+            "type": "string",
+            "format": "date"
+          },
+          "emergency_contact_name_and_address": {
+            "type": "string"
+          },
+          "emergency_contact_phone_number": {
+            "type": "string"
+          },
+          "first_examination_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "outpatient_treatment_start_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "outpatient_treatment_end_date": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "BaseResponseDoctorPatientPageResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/DoctorPatientPageResponse"
+          }
+        }
+      },
+      "DoctorPatientPageResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DoctorPatientSummaryResponse"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "page_size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total_items": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "total_pages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "DoctorPatientSummaryResponse": {
+        "type": "object",
+        "properties": {
+          "patient_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "full_name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "year_of_birth": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "gender": {
+            "type": "string"
+          }
+        }
+      },
       "BaseResponseTopologyPageResponseBranchResponse": {
         "type": "object",
         "properties": {
@@ -10470,6 +12575,53 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AttachmentResponse"
+            }
+          }
+        }
+      },
+      "AnswerImageItemResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "option_value": {
+            "type": "string"
+          },
+          "attachment": {
+            "$ref": "#/components/schemas/AttachmentDetail"
+          }
+        }
+      },
+      "AttachmentDetail": {
+        "type": "object",
+        "properties": {
+          "attachment_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "file_url": {
+            "type": "string"
+          },
+          "file_name": {
+            "type": "string"
+          }
+        }
+      },
+      "BaseResponseListAnswerImageItemResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnswerImageItemResponse"
             }
           }
         }

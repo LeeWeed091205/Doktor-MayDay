@@ -206,6 +206,44 @@ export type AllergyContextResponse = {
   other_trigger_history_details?: string;
 };
 
+export type AnswerCountResponse = {
+  count?: number;
+};
+
+export type AnswerImageItemResponse = {
+  id?: number;
+  option_value?: string;
+  attachment?: AttachmentDetail;
+};
+
+export type AnswerImageResponse = {
+  answer_image_id?: number;
+  answer_id?: number;
+  attachment_id?: number;
+  option_value?: string;
+  file_url?: string;
+  created_at?: string;
+};
+
+export type AnswerItemRequest = {
+  question_id: string;
+  question_option_id?: JsonNode;
+  answer_text?: JsonNode;
+  answer_value?: JsonNode;
+};
+
+export type AnswerResponse = {
+  id?: number;
+  medical_record_id?: number;
+  question_id?: string;
+  question_option_id?: number;
+  answer_text?: string;
+  answer_value?: JsonNode;
+  answered_by?: number;
+  created_at?: string;
+  updated_at?: string;
+};
+
 export type AssignUserRoleRequest = {
   role_id: number;
 };
@@ -224,6 +262,12 @@ export type AssignedUserRoleResponse = {
   updated_at?: string;
 };
 
+export type AttachmentDetail = {
+  attachment_id?: number;
+  file_url?: string;
+  file_name?: string;
+};
+
 export type AttachmentLink = {
   attachment_id?: number;
   file_url?: string;
@@ -240,6 +284,10 @@ export type AttachmentResponse = {
   purpose_category?: string;
   file_description?: string;
   created_at?: string;
+};
+
+export type AvatarResponse = {
+  avatar_url?: string;
 };
 
 export type BranchResponse = {
@@ -318,6 +366,12 @@ export type ClinicResponse = {
   clinic_name?: string;
 };
 
+export type CreateAnswerImageRequest = {
+  answer_id: number;
+  attachment_id: number;
+  option_value?: string;
+};
+
 export type CreateBranchRequest = {
   branch_name: string;
   address: string;
@@ -342,6 +396,13 @@ export type CreateExamRequest = {
   visit_summary?: string;
   next_visit_plan?: string;
   instructions?: string;
+};
+
+export type CreateFormRecordRequest = {
+  template_id: string;
+  loai_benh_an: string;
+  patient_id?: number;
+  answers?: AnswerItemRequest[];
 };
 
 export type CreateLesionEpisodeRequest = {
@@ -404,6 +465,15 @@ export type CreateMedicineRequest = {
   treatment_group?: string;
 };
 
+export type CreateOptionRequest = {
+  option_text: string;
+  option_value: string;
+  order: number;
+  has_text_input?: boolean;
+  trigger_image_upload?: boolean;
+  image_upload_label?: string;
+};
+
 export type CreatePatientRequest = {
   person_id: number;
   occupation?: string;
@@ -427,6 +497,7 @@ export type CreatePersonRequest = {
 
 export type CreatePrescriptionRequest = {
   record_id?: number;
+  exam_id?: number;
   prescribed_date?: string;
   prescription_status?: string;
   treatment_notes?: string;
@@ -435,10 +506,32 @@ export type CreatePrescriptionRequest = {
   items?: PrescriptionItemRequest[];
 };
 
+export type CreateQuestionRequest = {
+  question_id: string;
+  question_text: string;
+  type_question: string;
+  order: number;
+  placeholder?: string;
+  is_required?: boolean;
+  parent_question_id?: string;
+  show_if_answer?: JsonNode;
+  condition_rules?: JsonNode;
+  help_text?: string;
+  allow_image?: boolean;
+  options?: CreateOptionRequest[];
+};
+
 export type CreateRoleRequest = {
   role_name: string;
   display_name: string;
   role_description?: string;
+};
+
+export type CreateSectionRequest = {
+  title: string;
+  order: number;
+  is_required?: boolean;
+  filled_by?: string;
 };
 
 export type CreateStaffRequest = {
@@ -448,6 +541,14 @@ export type CreateStaffRequest = {
 
 export type CreateStimulationTestResultsRequest = {
   items?: StimulationTestResultInput[];
+};
+
+export type CreateTemplateRequest = {
+  code_template: string;
+  name: string;
+  description?: string;
+  version?: string;
+  is_active?: boolean;
 };
 
 export type CreateTestTypeRequest = {
@@ -489,6 +590,42 @@ export type CreatedUserResponse = {
   is_active?: boolean;
   created_at?: string;
   updated_at?: string;
+};
+
+export type DoctorPatientDetailResponse = {
+  patient_id?: number;
+  full_name?: string;
+  year_of_birth?: number;
+  gender?: string;
+  phone?: string;
+  province_city?: string;
+  ward_commune?: string;
+  street_address?: string;
+  occupation?: string;
+  ethnicity?: string;
+  health_insurance_number?: string;
+  health_insurance_valid_until?: string;
+  emergency_contact_name_and_address?: string;
+  emergency_contact_phone_number?: string;
+  first_examination_at?: string;
+  outpatient_treatment_start_date?: string;
+  outpatient_treatment_end_date?: string;
+};
+
+export type DoctorPatientPageResponse = {
+  items?: DoctorPatientSummaryResponse[];
+  page?: number;
+  page_size?: number;
+  total_items?: number;
+  total_pages?: number;
+};
+
+export type DoctorPatientSummaryResponse = {
+  patient_id?: number;
+  full_name?: string;
+  phone?: string;
+  year_of_birth?: number;
+  gender?: string;
 };
 
 export type EmployeeProfileResponse = {
@@ -558,8 +695,29 @@ export type ExamResponse = {
   clinic?: ExamClinicResponse;
 };
 
+export type FcmTokenResponse = {
+  id?: number;
+  user_id?: number;
+  fcm_token?: string;
+  device_type?: string;
+  created_at?: string;
+  updated_at?: string;
+};
+
 export type ForgotPasswordRequest = {
   phone_number: string;
+};
+
+export type FormRecordResponse = {
+  medical_record_id?: number;
+  patient_id?: number;
+  record_type?: string;
+  template_id?: string;
+  assigned_doctor_id?: number;
+  created_by?: number;
+  status?: string;
+  instructions?: string;
+  created_at?: string;
 };
 
 export type InfectionStatusResponse = {
@@ -582,6 +740,33 @@ export type InfectionStatusResponse = {
   other_infection_details?: string;
   other_symptom_duration?: number;
   other_symptom_interval?: number;
+};
+
+export type JsonNode = {
+  empty?: boolean;
+  array?: boolean;
+  null?: boolean;
+  object?: boolean;
+  float?: boolean;
+  integralNumber?: boolean;
+  nodeType?: "ARRAY" | "BINARY" | "BOOLEAN" | "MISSING" | "NULL" | "NUMBER" | "OBJECT" | "POJO" | "STRING";
+  string?: boolean;
+  pojo?: boolean;
+  short?: boolean;
+  int?: boolean;
+  long?: boolean;
+  double?: boolean;
+  bigDecimal?: boolean;
+  bigInteger?: boolean;
+  textual?: boolean;
+  boolean?: boolean;
+  binary?: boolean;
+  valueNode?: boolean;
+  container?: boolean;
+  missingNode?: boolean;
+  floatingPointNumber?: boolean;
+  number?: boolean;
+  embeddedValue?: boolean;
 };
 
 export type LabResultResponse = {
@@ -738,6 +923,7 @@ export type MedicalRecordDetailResponse = {
   record_id?: number;
   patient_id?: number;
   record_type?: string;
+  template_id?: string;
   status?: string;
   referral_diagnosis?: string;
   initial_clinic_diagnosis?: string;
@@ -769,6 +955,7 @@ export type MedicalRecordResponse = {
   record_id?: number;
   patient_id?: number;
   record_type?: string;
+  template_id?: string;
   status?: string;
   referral_diagnosis?: string;
   initial_clinic_diagnosis?: string;
@@ -790,6 +977,46 @@ export type MedicineResponse = {
   treatment_group?: string;
   created_at?: string;
   updated_at?: string;
+};
+
+export type NotificationResponse = {
+  id?: number;
+  user_id?: number;
+  title?: string;
+  body?: string;
+  type?: string;
+  avatar?: string;
+  reference_id?: string;
+  is_read?: boolean;
+  read_at?: string;
+  created_at?: string;
+  updated_at?: string;
+};
+
+export type OptionResponse = {
+  id?: number;
+  option_text?: string;
+  option_value?: string;
+  order?: number;
+  has_text_input?: boolean;
+  trigger_image_upload?: boolean;
+  image_upload_label?: string;
+};
+
+export type PageResponseNotificationResponse = {
+  content?: NotificationResponse[];
+  page?: number;
+  size?: number;
+  total_elements?: number;
+  total_pages?: number;
+};
+
+export type PageResponseTemplateResponse = {
+  content?: TemplateResponse[];
+  page?: number;
+  size?: number;
+  total_elements?: number;
+  total_pages?: number;
 };
 
 export type PatientProfileResponse = {
@@ -830,6 +1057,7 @@ export type PersonProfileResponse = {
   street_address?: string;
   created_at?: string;
   updated_at?: string;
+  avatar_url?: string;
 };
 
 export type PrescriptionItemRequest = {
@@ -883,6 +1111,22 @@ export type QuestionItem = {
   field_key?: string;
   label?: string;
   description?: string;
+};
+
+export type QuestionResponse = {
+  question_id?: string;
+  section_id?: number;
+  question_text?: string;
+  type_question?: string;
+  placeholder?: string;
+  order?: number;
+  is_required?: boolean;
+  parent_question_id?: string;
+  show_if_answer?: JsonNode;
+  condition_rules?: JsonNode;
+  help_text?: string;
+  allow_image?: boolean;
+  options?: OptionResponse[];
 };
 
 export type RbacPageResponsePermissionResponse = {
@@ -1012,6 +1256,25 @@ export type RoleUpdateResponse = {
   updated_at?: string;
 };
 
+export type SectionResponse = {
+  section_id?: number;
+  template_id?: string;
+  title?: string;
+  order?: number;
+  is_required?: boolean;
+  filled_by?: string;
+};
+
+export type SectionTreeResponse = {
+  section_id?: number;
+  template_id?: string;
+  title?: string;
+  order?: number;
+  is_required?: boolean;
+  filled_by?: string;
+  questions?: QuestionResponse[];
+};
+
 export type SelfHistoryResponse = {
   record_id?: number;
   personal_history_id?: number;
@@ -1038,6 +1301,11 @@ export type SelfHistoryResponse = {
   chronic_infection_history_details?: string;
   other_disease_history?: boolean;
   other_disease_history_details?: string;
+};
+
+export type SetDevTokenRequest = {
+  fcm_token: string;
+  device_type: string;
 };
 
 export type SetRolePermissionsRequest = {
@@ -1126,6 +1394,27 @@ export type SubmitRedAlertRequest = {
   emergency_call_pressed_at?: string;
   started_at?: string;
   completed_at?: string;
+};
+
+export type TemplateResponse = {
+  code_template?: string;
+  name?: string;
+  description?: string;
+  version?: string;
+  is_active?: boolean;
+  created_at?: string;
+  updated_at?: string;
+};
+
+export type TemplateTreeResponse = {
+  code_template?: string;
+  name?: string;
+  description?: string;
+  version?: string;
+  is_active?: boolean;
+  created_at?: string;
+  updated_at?: string;
+  sections?: SectionTreeResponse[];
 };
 
 export type TestTypeResponse = {
@@ -1337,6 +1626,16 @@ export type UpdateMedicineRequest = {
   treatment_group?: string;
 };
 
+export type UpdateOptionRequest = {
+  id?: number;
+  option_text: string;
+  option_value: string;
+  order: number;
+  has_text_input?: boolean;
+  trigger_image_upload?: boolean;
+  image_upload_label?: string;
+};
+
 export type UpdatePatientProfileRequest = {
   person_id: number;
   occupation?: string;
@@ -1370,10 +1669,31 @@ export type UpdatePrescriptionRequest = {
   items?: PrescriptionItemRequest[];
 };
 
+export type UpdateQuestionRequest = {
+  question_text?: string;
+  type_question?: string;
+  placeholder?: string;
+  order?: number;
+  is_required?: boolean;
+  parent_question_id?: string;
+  show_if_answer?: JsonNode;
+  condition_rules?: JsonNode;
+  help_text?: string;
+  allow_image?: boolean;
+  options?: UpdateOptionRequest[];
+};
+
 export type UpdateRoleRequest = {
   role_name?: string;
   display_name?: string;
   role_description?: string;
+};
+
+export type UpdateSectionRequest = {
+  title?: string;
+  order?: number;
+  is_required?: boolean;
+  filled_by?: string;
 };
 
 export type UpdateStimulationTestResultRequest = {
@@ -1386,6 +1706,13 @@ export type UpdateStimulationTestResultRequest = {
   itch_nrs_score?: number;
   pain_nrs_score?: number;
   burning_nrs_score?: number;
+};
+
+export type UpdateTemplateRequest = {
+  name?: string;
+  description?: string;
+  version?: string;
+  is_active?: boolean;
 };
 
 export type UpdateTestTypeRequest = {
@@ -1486,6 +1813,10 @@ export type UpsertAllergyContextRequest = {
   previous_other_trigger_reaction?: boolean;
   other_trigger_history_type?: string;
   other_trigger_history_details?: string;
+};
+
+export type UpsertAnswersRequest = {
+  answers: AnswerItemRequest[];
 };
 
 export type UpsertChronicDiagnosisRequest = {
@@ -1862,6 +2193,31 @@ export type ApiPaths = {
       data: AllergyContextResponse;
     };
   };
+  "/answer-images": {
+    /** createAnswerImage */
+    post: {
+      body: CreateAnswerImageRequest;
+      data: AnswerImageResponse;
+    };
+  };
+  "/answer-images/{answer_id}": {
+    /** getAnswerImages */
+    get: {
+      params: {
+        answer_id: number;
+      };
+      data: AnswerImageItemResponse[];
+    };
+  };
+  "/answer-images/{id}": {
+    /** deleteAnswerImage */
+    delete: {
+      params: {
+        id: number;
+      };
+      data: Record<string, unknown>;
+    };
+  };
   "/attachments": {
     /** getAttachments */
     get: {
@@ -2033,6 +2389,26 @@ export type ApiPaths = {
         clinic_id: number;
       };
       data: Record<string, unknown>;
+    };
+  };
+  "/doctor/patients/search": {
+    /** searchPatients */
+    get: {
+      query?: {
+        q?: string;
+        page?: number;
+        page_size?: number;
+      };
+      data: DoctorPatientPageResponse;
+    };
+  };
+  "/doctor/patients/{patient_id}": {
+    /** getPatientDetail */
+    get: {
+      params: {
+        patient_id: number;
+      };
+      data: DoctorPatientDetailResponse;
     };
   };
   "/exams": {
@@ -2320,6 +2696,30 @@ export type ApiPaths = {
       data: StimulationTestResultResponse[];
     };
   };
+  "/medical_records": {
+    /** createFormRecord */
+    post: {
+      body: CreateFormRecordRequest;
+      data: FormRecordResponse;
+    };
+  };
+  "/medical_records/{id}/answers": {
+    /** getAnswers */
+    get: {
+      params: {
+        id: string;
+      };
+      data: AnswerResponse[];
+    };
+    /** upsertAnswers */
+    put: {
+      params: {
+        id: string;
+      };
+      body: UpsertAnswersRequest;
+      data: AnswerCountResponse;
+    };
+  };
   "/medicines": {
     /** getMedicines */
     get: {
@@ -2356,6 +2756,41 @@ export type ApiPaths = {
         medicine_id: string;
       };
       data: Record<string, unknown>;
+    };
+  };
+  "/notifications": {
+    /** getNotifications */
+    get: {
+      query?: {
+        page?: number;
+        page_size?: number;
+      };
+      data: PageResponseNotificationResponse;
+    };
+  };
+  "/notifications/token": {
+    /** setDevToken */
+    post: {
+      body: SetDevTokenRequest;
+      data: FcmTokenResponse;
+    };
+  };
+  "/notifications/{id}": {
+    /** deleteNotification */
+    delete: {
+      params: {
+        id: number;
+      };
+      data: Record<string, unknown>;
+    };
+  };
+  "/notifications/{id}/read": {
+    /** setRead */
+    put: {
+      params: {
+        id: number;
+      };
+      data: NotificationResponse;
     };
   };
   "/patients/{patient_id}/medical-records": {
@@ -2457,6 +2892,17 @@ export type ApiPaths = {
     put: {
       body: UpsertPreviousEpisodesRequest;
       data: PreviousEpisodesResponse;
+    };
+  };
+  "/profile/avatar": {
+    /** uploadAvatar */
+    put: {
+      body: FormData;
+      data: AvatarResponse;
+    };
+    /** deleteAvatar */
+    delete: {
+      data: Record<string, unknown>;
     };
   };
   "/profile/employee": {
@@ -2595,6 +3041,102 @@ export type ApiPaths = {
     put: {
       body: UpsertStopMedicationRequest;
       data: StopMedicationResponse;
+    };
+  };
+  "/templates": {
+    /** createTemplate */
+    post: {
+      body: CreateTemplateRequest;
+      data: TemplateResponse;
+    };
+  };
+  "/templates/all": {
+    /** listTemplates */
+    get: {
+      query?: {
+        is_active?: boolean;
+        page?: number;
+        limit?: number;
+      };
+      data: PageResponseTemplateResponse;
+    };
+  };
+  "/templates/questions/{question_id}": {
+    /** updateQuestion */
+    put: {
+      params: {
+        question_id: string;
+      };
+      body: UpdateQuestionRequest;
+      data: QuestionResponse;
+    };
+    /** deleteQuestion */
+    delete: {
+      params: {
+        question_id: string;
+      };
+      data: Record<string, unknown>;
+    };
+  };
+  "/templates/sections/{section_id}": {
+    /** updateSection */
+    put: {
+      params: {
+        section_id: number;
+      };
+      body: UpdateSectionRequest;
+      data: SectionResponse;
+    };
+    /** deleteSection */
+    delete: {
+      params: {
+        section_id: number;
+      };
+      data: Record<string, unknown>;
+    };
+  };
+  "/templates/sections/{section_id}/questions": {
+    /** createQuestion */
+    post: {
+      params: {
+        section_id: number;
+      };
+      body: CreateQuestionRequest;
+      data: QuestionResponse;
+    };
+  };
+  "/templates/{id}": {
+    /** getTemplateTree */
+    get: {
+      params: {
+        id: string;
+      };
+      data: TemplateTreeResponse;
+    };
+    /** updateTemplate */
+    put: {
+      params: {
+        id: string;
+      };
+      body: UpdateTemplateRequest;
+      data: TemplateResponse;
+    };
+    /** deleteTemplate */
+    delete: {
+      params: {
+        id: string;
+      };
+      data: Record<string, unknown>;
+    };
+  };
+  "/templates/{template_id}/sections": {
+    /** createSection */
+    post: {
+      params: {
+        template_id: string;
+      };
+      body: CreateSectionRequest;
+      data: SectionResponse;
     };
   };
   "/test-types": {

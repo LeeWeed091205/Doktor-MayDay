@@ -4,6 +4,16 @@
 import { call, type ApiArgs, type ApiData, type CallOptions } from '@/shared/api/typed';
 
 /**
+ * (no API ID: add it to scripts/api/api-ids.json) · DELETE /profile/avatar
+ */
+export function deleteAvatar(
+  args?: ApiArgs<'/profile/avatar', 'delete'>,
+  options?: CallOptions,
+): Promise<ApiData<'/profile/avatar', 'delete'>> {
+  return call('delete', '/profile/avatar', args ?? {}, options);
+}
+
+/**
  * PROFILE_EMPLOYEE_GET · GET /profile/employee
  */
 export function getEmployeeProfile(
@@ -61,4 +71,14 @@ export function updatePersonProfile(
   options?: CallOptions,
 ): Promise<ApiData<'/profile/person', 'put'>> {
   return call('put', '/profile/person', args, options);
+}
+
+/**
+ * (no API ID: add it to scripts/api/api-ids.json) · PUT /profile/avatar
+ */
+export function uploadAvatar(
+  args: ApiArgs<'/profile/avatar', 'put'>,
+  options?: CallOptions,
+): Promise<ApiData<'/profile/avatar', 'put'>> {
+  return call('put', '/profile/avatar', args, options);
 }
