@@ -47,7 +47,14 @@ export type UasWeek = { week: string; score: number };
 export type UasRow = { weekEnd: string; iss: number; hss: number; uas: number; note: string };
 
 /** `score` is the highest NRS (0-10) of the photo; the backend may not send it, then the screen leaves it out. */
-export type LesionMilestone = { label: string; date: string; score?: number; tone: 'warning' | 'error' | 'success' };
+export type LesionMilestone = {
+  label: string;
+  date: string;
+  score?: number;
+  tone: 'warning' | 'error' | 'success';
+  /** Short-lived storage link of the photo (about 15 minutes); absent when the backend sent none. */
+  imageUrl?: string;
+};
 
 export type LesionSite = { name: string; milestones: LesionMilestone[] };
 
@@ -504,6 +511,7 @@ async function loadLesions(recordIds: string[]): Promise<Pick<Patient, 'lesionEp
       date: photo.captured_at ?? photo.created_at ?? '',
       score,
       tone: lesionTone(score),
+      imageUrl: photo.attachment?.file_url || undefined,
     };
   };
   const byDate = (a: LesionMilestone, b: LesionMilestone) => a.date.localeCompare(b.date);

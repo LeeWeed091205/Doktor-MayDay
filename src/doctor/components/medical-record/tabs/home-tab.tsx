@@ -1,7 +1,9 @@
 import { useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
+import type { RecordFile } from '@/doctor/api/exams';
 import type { MedicalRecordDetail } from '@/doctor/api/medical-records';
+import { FileViewer } from '@/doctor/components/medical-record/file-viewer';
 import { getPatient, type Patient } from '@/doctor/api/patients';
 import { LoadError } from '@/doctor/components/medical-record/load-error';
 import { LesionGrid } from '@/doctor/components/patients/lesion-grid';
@@ -61,6 +63,7 @@ function UasPanel({ patient }: { patient: Patient }) {
 
 function LesionPanel({ patient }: { patient: Patient }) {
   const [siteIndex, setSiteIndex] = useState(0);
+  const [viewing, setViewing] = useState<RecordFile>();
   const sites = patient.lesionSites ?? [];
   const site = sites[Math.min(siteIndex, Math.max(sites.length - 1, 0))];
   const episode = patient.lesionEpisode;
@@ -111,7 +114,25 @@ function LesionPanel({ patient }: { patient: Patient }) {
       <ThemedText accessibilityRole="header" style={styles.panelTitle}>
         Mốc tiến triển · {site.name}
       </ThemedText>
-      <LesionGrid milestones={site.milestones} />
+      <LesionGrid
+        milestones={site.milestones}
+        onOpen={(milestone) =>
+          milestone.imageUrl
+            ? setViewing({
+                id: `${site.name}-${milestone.date}`,
+                name: milestone.label,
+                description: `${site.name} · ${milestone.label}`,
+                purpose: milestone.score === undefined ? '' : `Điểm ${milestone.score}/10`,
+                format: '',
+                sizeLabel: '',
+                isImage: true,
+                url: milestone.imageUrl,
+                createdAt: milestone.date,
+              })
+            : undefined
+        }
+      />
+      <FileViewer file={viewing} onClose={() => setViewing(undefined)} />
     </View>
   );
 }

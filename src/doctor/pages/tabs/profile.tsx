@@ -20,7 +20,7 @@ type LoadState = { kind: 'loading' } | { kind: 'ready'; profile: DoctorProfile }
 
 /**
  * Tab "Cá nhân": BS-60 (profile and settings) and the sign-out sheet BS-63. "Đổi mật khẩu", "Cài đặt thông báo" and
- * "Mẫu bệnh án" open their screens; "Cỡ chữ" and "Trợ giúp & hỗ trợ" are display only (no design screen behind them).
+ * "Mẫu bệnh án" open their screens. "Cỡ chữ" and "Trợ giúp & hỗ trợ" were removed: they only displayed, with no screen behind them.
  */
 export default function ProfileScreen() {
   const router = useRouter();
@@ -82,8 +82,6 @@ export default function ProfileScreen() {
               <MenuRow icon="EditOutlined" label="Sửa thông tin cá nhân" onPress={() => router.push(Routes.doctor.accountPerson())} />
               <MenuRow icon="BankOutlined" label="Chi nhánh công tác" onPress={() => router.push(Routes.doctor.accountEmployee())} />
               <MenuRow icon="LockOutlined" label="Đổi mật khẩu" onPress={() => router.push('/account/password')} />
-              <MenuRow icon="FontSizeOutlined" label="Cỡ chữ" hint="Lớn" />
-              <MenuRow icon="QuestionCircleOutlined" label="Trợ giúp & hỗ trợ" />
               <MenuRow icon="LogoutOutlined" label="Đăng xuất" destructive onPress={() => setSheetOpen(true)} />
             </View>
           </>

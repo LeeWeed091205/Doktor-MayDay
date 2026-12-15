@@ -59,6 +59,8 @@ export type RecordFile = {
   format: string;
   sizeLabel: string;
   isImage: boolean;
+  /** Short-lived storage link (about 15 minutes): read it fresh before showing the picture. */
+  url: string;
   createdAt: string;
 };
 
@@ -271,6 +273,7 @@ export async function listFiles(recordId: string): Promise<RecordFile[]> {
         sizeLabel: sizeLabel(num(dto.file_size_bytes)),
         // The backend sends 'IMAGE' for a new upload and a MIME type ('image/jpeg') for older rows.
         isImage: /^image(\/|$)/i.test(str(dto.media_type)),
+        url: str(dto.file_url),
         createdAt: str(dto.created_at),
       };
     })

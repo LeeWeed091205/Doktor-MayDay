@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { listFiles, type RecordFile } from '@/doctor/api/exams';
 import { isRecordClosed, recordCode, type MedicalRecordDetail } from '@/doctor/api/medical-records';
 import { AddFileSheet } from '@/doctor/components/medical-record/add-file-sheet';
 import { formatMoment } from '@/doctor/components/medical-record/dates';
+import { FileViewer } from '@/doctor/components/medical-record/file-viewer';
 import { LoadError } from '@/doctor/components/medical-record/load-error';
 import { TabEmpty } from '@/doctor/components/medical-record/tab-empty';
 import { AntIcon } from '@/shared/components/icons/ant-icon';
@@ -27,7 +28,19 @@ export function FilesTab({ record }: FilesTabProps) {
   const [adding, setAdding] = useState(false);
   // Counts the uploads, so the list reloads after each one.
   const [version, setVersion] = useState(0);
+  const [viewing, setViewing] = useState<RecordFile>();
   const closed = isRecordClosed(record.status);
+
+  /** Shows a picture. The storage link in the list is short-lived, so the list is read again for a fresh one. */
+  function openFile(file: RecordFile) {
+    setViewing(file);
+    listFiles(record.id)
+      .then((fresh) => {
+        const found = fresh.find((candidate) => candidate.id === file.id);
+        if (found) setViewing((prev) => (prev?.id === file.id ? found : prev));
+      })
+      .catch(() => undefined);
+  }
 
   useEffect(() => {
     let active = true;
@@ -80,7 +93,13 @@ export function FilesTab({ record }: FilesTabProps) {
         {addButton}
       </View>
       {state.files.map((file) => (
-        <View key={file.id} style={styles.card}>
+        <Pressable
+          key={file.id}
+          accessibilityRole={file.isImage ? 'button' : undefined}
+          accessibilityLabel={file.isImage ? `Xem ảnh ${file.description || file.name}` : undefined}
+          disabled={!file.isImage}
+          onPress={() => openFile(file)}
+          style={styles.card}>
           <View style={[styles.tile, file.isImage ? styles.tileImage : styles.tileFile]}>
             <AntIcon
               name={file.isImage ? 'PictureOutlined' : 'FileTextOutlined'}
@@ -108,9 +127,11 @@ export function FilesTab({ record }: FilesTabProps) {
               </ThemedText>
             </View>
           </View>
-        </View>
+          {file.isImage ? <AntIcon name="RightOutlined" size={14} color={Colors.inkTertiary} /> : null}
+        </Pressable>
       ))}
       {sheet}
+      <FileViewer file={viewing} onClose={() => setViewing(undefined)} />
     </View>
   );
 }
