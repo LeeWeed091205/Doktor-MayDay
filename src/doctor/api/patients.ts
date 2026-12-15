@@ -44,7 +44,17 @@ export type PatientHistoryItem = {
 
 export type UasWeek = { week: string; score: number };
 
-export type UasRow = { weekEnd: string; iss: number; hss: number; uas: number; note: string };
+export type UasRow = {
+  /** First and last day of the cycle ('YYYY-MM-DD'); the last scored day when the backend has no cycle for the week. */
+  weekStart?: string;
+  weekEnd: string;
+  iss: number;
+  hss: number;
+  uas: number;
+  note: string;
+  /** State of the cycle in words ("Đang theo dõi", "Hoàn thành", "Đã huỷ"); absent without a cycle. */
+  status?: string;
+};
 
 /** `score` is the highest NRS (0-10) of the photo; the backend may not send it, then the screen leaves it out. */
 export type LesionMilestone = {
@@ -417,6 +427,13 @@ export async function searchPatients(query: string, mode: PatientSearchMode): Pr
 }
 
 type DailyScore = Awaited<ReturnType<typeof uas7Service.getUas7ScoresByPatient>>[number];
+type CycleInfo = Awaited<ReturnType<typeof uas7Service.getUas7CyclesByPatient>>[number];
+
+const CYCLE_STATUS: Record<string, string> = {
+  DANG_THEO_DOI: 'Đang theo dõi',
+  HOAN_THANH: 'Hoàn thành',
+  HUY: 'Đã huỷ',
+};
 
 const UAS_CYCLE_DAYS = 7;
 const UAS_WEEKS_SHOWN = 8;
@@ -425,24 +442,29 @@ const UAS_WEEKS_SHOWN = 8;
  * BS-24 from the daily scores: one week per cycle, the weekly UAS7 being the sum of its daily scores (0-42), the same for
  * ISS7 (itch) and HSS7 (wheals). A week with fewer than seven scored days says so in the note.
  */
-function buildUas(scores: DailyScore[]): { weeks: UasWeek[]; rows: UasRow[]; latest?: number } {
+function buildUas(scores: DailyScore[], cycleInfo: CycleInfo[]): { weeks: UasWeek[]; rows: UasRow[]; latest?: number } {
+  const infoById = new Map(cycleInfo.map((cycle) => [String(cycle.cycle_id), cycle]));
   const cycles = new Map<string, DailyScore[]>();
   for (const score of scores) {
     const key = String(score.cycle_id ?? 'none');
     cycles.set(key, [...(cycles.get(key) ?? []), score]);
   }
 
-  const all = [...cycles.values()]
-    .map((days) => {
+  const all = [...cycles.entries()]
+    .map(([key, days]) => {
+      const info = infoById.get(key);
       const sorted = [...days].sort((a, b) => String(a.score_date ?? '').localeCompare(String(b.score_date ?? '')));
       const sum = (pick: (day: DailyScore) => number | undefined) =>
         sorted.reduce((total, day) => total + (pick(day) ?? 0), 0);
       return {
-        weekEnd: String(sorted[sorted.length - 1].score_date ?? ''),
+        weekStart: info?.start_date ?? undefined,
+        // The cycle's own last day when there is one: a running cycle ends later than its last scored day.
+        weekEnd: String(info?.end_date ?? sorted[sorted.length - 1].score_date ?? ''),
+        status: info?.cycle_status ? (CYCLE_STATUS[info.cycle_status] ?? info.cycle_status) : undefined,
         iss: sum((day) => day.iss_score),
         hss: sum((day) => day.hss_score),
         uas: sum((day) => day.total_score ?? (day.iss_score ?? 0) + (day.hss_score ?? 0)),
-        days: sorted.length,
+        days: info?.eligible_day_count ?? sorted.length,
       };
     })
     .filter((week) => week.weekEnd)
@@ -456,6 +478,8 @@ function buildUas(scores: DailyScore[]): { weeks: UasWeek[]; rows: UasRow[]; lat
     latest: latestFull?.uas,
     weeks: shown.map((week, index) => ({ week: `T${first + index + 1}`, score: week.uas })),
     rows: [...shown].reverse().map((week) => ({
+      weekStart: week.weekStart,
+      status: week.status,
       weekEnd: week.weekEnd,
       iss: week.iss,
       hss: week.hss,
@@ -550,10 +574,11 @@ async function loadLesions(recordIds: string[]): Promise<Pick<Patient, 'lesionEp
  */
 async function getPatientFromBackend(id: string): Promise<Patient> {
   const patientId = id;
-  const [records, exams, scores] = await Promise.all([
+  const [records, exams, scores, cycleInfo] = await Promise.all([
     medicalRecordsService.listMedicalRecords({ query: { patient_id: patientId, page: 1, size: 100 } }),
     medicalRecordsService.getPatientRecordHistory({ params: { patient_id: patientId } }),
     uas7Service.getUas7ScoresByPatient({ params: { patient_id: patientId } }).catch(() => []),
+    uas7Service.getUas7CyclesByPatient({ params: { patient_id: patientId } }).catch(() => []),
   ]);
 
   const list = records.content ?? [];
@@ -589,7 +614,7 @@ async function getPatientFromBackend(id: string): Promise<Patient> {
   const types = [...new Set(list.map((record) => toRecordType(record.record_type)))].filter(
     (type): type is RecordType => type !== null,
   );
-  const uas = buildUas(scores ?? []);
+  const uas = buildUas(scores ?? [], cycleInfo ?? []);
   const lesions = await loadLesions(list.map((record) => String(record.record_id ?? '')));
 
   return {
