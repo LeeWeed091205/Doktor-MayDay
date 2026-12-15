@@ -53,6 +53,18 @@ export const Routes = {
     /** D4; `section` is the part to open first (a RecordSectionKey of src/doctor/api/medical-records.ts). */
     medicalRecordClinical: (id: string, section?: string) =>
       (section ? `/medical-record/${id}/clinical?section=${section}` : `/medical-record/${id}/clinical`) as Href,
+    /** D5 "Tạo phiên khám" of a record (task 3.5). */
+    newExam: (recordId: string) => `/medical-record/${recordId}/exams/new` as Href,
+    /** D6, one exam session of a record (task 3.5); its parts D6a–D6g hang under it. */
+    exam: (recordId: string, examId: string) => `/medical-record/${recordId}/exams/${examId}` as Href,
+    /** D6a–D6c of an exam (task 3.6). */
+    examClinical: (recordId: string, examId: string) => `/medical-record/${recordId}/exams/${examId}/clinical` as Href,
+    examVitals: (recordId: string, examId: string) => `/medical-record/${recordId}/exams/${examId}/vitals` as Href,
+    examLesions: (recordId: string, examId: string) => `/medical-record/${recordId}/exams/${examId}/lesions` as Href,
+    /** D6e–D6g of an exam (task 3.7). */
+    examLabs: (recordId: string, examId: string) => `/medical-record/${recordId}/exams/${examId}/labs` as Href,
+    examStimulation: (recordId: string, examId: string) => `/medical-record/${recordId}/exams/${examId}/stimulation` as Href,
+    examPrescriptions: (recordId: string, examId: string) => `/medical-record/${recordId}/exams/${examId}/prescriptions` as Href,
   },
   patient: {
     welcome: '/welcome',
