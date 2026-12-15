@@ -1,16 +1,17 @@
-import { useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
-import type { RecordFile } from '@/doctor/api/exams';
+import { getRedAlertScreenings, type RedAlertScreening } from '@/doctor/api/home-progress';
 import type { MedicalRecordDetail } from '@/doctor/api/medical-records';
-import { FileViewer } from '@/doctor/components/medical-record/file-viewer';
+import { FileViewer, type ViewerFile } from '@/doctor/components/medical-record/file-viewer';
 import { getPatient, type Patient } from '@/doctor/api/patients';
 import { LoadError } from '@/doctor/components/medical-record/load-error';
 import { LesionGrid } from '@/doctor/components/patients/lesion-grid';
 import { UasChart } from '@/doctor/components/patients/uas-chart';
 import { AccordionCard } from '@/doctor/components/records/accordion-card';
-import { formatDate } from '@/doctor/components/worklist/format';
+import { formatDate, formatDateTime } from '@/doctor/components/worklist/format';
 import { ThemedText } from '@/shared/components/themed-text';
+import { StatusBadge } from '@/shared/components/ui/status-badge';
 import { Colors } from '@/shared/constants/theme';
 
 type HomeTabProps = {
@@ -23,7 +24,7 @@ type LoadState =
   | { kind: 'ready'; patient: Patient }
   | { kind: 'error'; error: unknown };
 
-type Part = 'uas7' | 'lesions';
+type Part = 'uas7' | 'lesions' | 'redAlert';
 
 /** Scores and lesions of the patient, read only; shown when a card is opened (BS-24 and BS-25 used to be screens of their own). */
 function UasPanel({ patient }: { patient: Patient }) {
@@ -63,7 +64,7 @@ function UasPanel({ patient }: { patient: Patient }) {
 
 function LesionPanel({ patient }: { patient: Patient }) {
   const [siteIndex, setSiteIndex] = useState(0);
-  const [viewing, setViewing] = useState<RecordFile>();
+  const [viewing, setViewing] = useState<ViewerFile>();
   const sites = patient.lesionSites ?? [];
   const site = sites[Math.min(siteIndex, Math.max(sites.length - 1, 0))];
   const episode = patient.lesionEpisode;
@@ -119,13 +120,9 @@ function LesionPanel({ patient }: { patient: Patient }) {
         onOpen={(milestone) =>
           milestone.imageUrl
             ? setViewing({
-                id: `${site.name}-${milestone.date}`,
                 name: milestone.label,
                 description: `${site.name} · ${milestone.label}`,
                 purpose: milestone.score === undefined ? '' : `Điểm ${milestone.score}/10`,
-                format: '',
-                sizeLabel: '',
-                isImage: true,
                 url: milestone.imageUrl,
                 createdAt: milestone.date,
               })
@@ -133,6 +130,76 @@ function LesionPanel({ patient }: { patient: Patient }) {
         }
       />
       <FileViewer file={viewing} onClose={() => setViewing(undefined)} />
+    </View>
+  );
+}
+
+type ScreeningState =
+  | { kind: 'loading' }
+  | { kind: 'ready'; screenings: RedAlertScreening[] }
+  | { kind: 'error'; error: unknown };
+
+/** The anaphylaxis screenings the patient answered on the app (red alert), newest first. It loads when its card opens. */
+function RedAlertPanel({ patientId }: { patientId: string }) {
+  const [state, setState] = useState<ScreeningState>({ kind: 'loading' });
+
+  const load = useCallback(() => {
+    let active = true;
+    getRedAlertScreenings(patientId)
+      .then((screenings) => active && setState({ kind: 'ready', screenings }))
+      .catch((error: unknown) => active && setState({ kind: 'error', error }));
+    return () => {
+      active = false;
+    };
+  }, [patientId]);
+
+  useEffect(() => load(), [load]);
+
+  if (state.kind === 'loading') {
+    return <ActivityIndicator color={Colors.primary} accessibilityLabel="Đang tải sàng lọc phản vệ" />;
+  }
+  if (state.kind === 'error') {
+    return (
+      <LoadError
+        title="Không tải được sàng lọc phản vệ"
+        error={state.error}
+        onRetry={() => {
+          setState({ kind: 'loading' });
+          load();
+        }}
+      />
+    );
+  }
+  if (state.screenings.length === 0) {
+    return (
+      <ThemedText themeColor="inkSecondary" style={styles.empty}>
+        Bệnh nhân chưa làm sàng lọc phản vệ trên app.
+      </ThemedText>
+    );
+  }
+  return (
+    <View style={styles.panel}>
+      {state.screenings.map((screening) => (
+        <View key={screening.id} style={styles.row}>
+          <View style={styles.rowHead}>
+            <ThemedText style={styles.rowTitle}>{formatDateTime(screening.at) || 'Không rõ thời điểm'}</ThemedText>
+            <StatusBadge
+              label={screening.anaphylaxisRisk ? 'Nguy cơ phản vệ' : 'Không có dấu hiệu'}
+              tone={screening.anaphylaxisRisk ? 'error' : 'success'}
+            />
+          </View>
+          {screening.signs.length > 0 ? (
+            <ThemedText themeColor="inkSecondary" style={styles.rowMeta}>
+              Dấu hiệu: {screening.signs.join(', ')}
+            </ThemedText>
+          ) : null}
+          {screening.calledEmergency ? (
+            <ThemedText themeColor="error" style={styles.rowMeta}>
+              Bệnh nhân đã bấm gọi cấp cứu.
+            </ThemedText>
+          ) : null}
+        </View>
+      ))}
     </View>
   );
 }
@@ -160,7 +227,8 @@ export function HomeTab({ record }: HomeTabProps) {
 
   function toggle(part: Part) {
     setOpen((prev) => (prev === part ? undefined : part));
-    if (state.kind === 'idle') load();
+    // The screenings load by themselves when their card opens; the UAS7 and lesion data of the patient load here, once.
+    if (part !== 'redAlert' && state.kind === 'idle') load();
   }
 
   const patient = state.kind === 'ready' ? state.patient : undefined;
@@ -194,6 +262,14 @@ export function HomeTab({ record }: HomeTabProps) {
           <Body state={state} onRetry={load}>
             {(loaded) => <LesionPanel patient={loaded} />}
           </Body>
+        </AccordionCard>
+        <AccordionCard
+          title="Sàng lọc phản vệ"
+          icon="WarningOutlined"
+          tone="purple"
+          expanded={open === 'redAlert'}
+          onToggle={() => toggle('redAlert')}>
+          <RedAlertPanel patientId={record.patientId} />
         </AccordionCard>
       </View>
     </View>

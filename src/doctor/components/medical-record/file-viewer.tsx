@@ -3,15 +3,26 @@ import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { RecordFile } from '@/doctor/api/exams';
 import { formatMoment } from '@/doctor/components/medical-record/dates';
 import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Colors } from '@/shared/constants/theme';
 
+/** What the viewer needs of a picture: both the attached files and the lesion photos fit it. */
+export type ViewerFile = {
+  name: string;
+  description: string;
+  /** Short note under the title (the file's purpose, a score...). */
+  purpose: string;
+  /** Short-lived storage link. */
+  url: string;
+  /** ISO moment or 'YYYY-MM-DD', or ''. */
+  createdAt: string;
+};
+
 type FileViewerProps = {
   /** The file to show; `undefined` keeps the viewer closed. */
-  file?: RecordFile;
+  file?: ViewerFile;
   onClose: () => void;
 };
 

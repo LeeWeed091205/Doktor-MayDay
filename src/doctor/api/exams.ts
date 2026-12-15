@@ -1,281 +1,143 @@
-import { File } from 'expo-file-system';
-
+import { toRecordType, type RecordType } from '@/doctor/api/medical-records';
+import type { ExamDetailResponse, ExamResponse, UpdateExamRequest } from '@/shared/api/generated/schema';
 import * as examsService from '@/shared/api/services/exams';
-import * as mediaService from '@/shared/api/services/media';
-import * as prescriptionsService from '@/shared/api/services/prescriptions';
 
-// Read side of D5 (exams of a record), D6 (one exam), D6g (prescriptions) and D8 (files). Creating an exam or a prescription
-// is blocked by the backend today (`POST /exams` and `POST /prescriptions` fail), so these screens only read.
+// Exam sessions of a medical record (MEDICAL_RECORDS_*_EXAM*), for the "Phiên khám" tab of D3 (D5) and the exam screen
+// D6. Like medical-records.ts, these screens only open with EXPO_PUBLIC_API_URL, so this module has no mock: see
+// docs/tasks/3-bac-si-ho-so.md, tasks 3.5 to 3.7.
 
 export type ExamSummary = {
   id: string;
+  recordId: string;
+  /** Type of the record the exam belongs to; decides the CAP or MAN forms of D6a. */
+  recordType: RecordType | null;
+  /** "Lần khám thứ", counted by the backend from 1. */
   visitNumber: number | null;
-  /** 'YYYY-MM-DD'. */
-  date: string;
-  doctor: string;
-  clinic: string;
-  summary: string;
+  /** 'YYYY-MM-DD', or null. */
+  date: string | null;
+  /** Free text of the backend ("loai_phien_kham"), '' when not set. */
+  sessionType: string;
+  doctorName: string;
+  /** '' when the exam has no clinic. */
+  clinicId: string;
+  clinicName: string;
 };
-
-export type VitalSigns = {
-  consciousness: string;
-  temperature: number | null;
-  heartRate: number | null;
-  bloodPressure: string;
-  respiratoryRate: number | null;
-  oxygenSaturation: number | null;
-};
-
-export type LabLine = { label: string; value: string };
 
 export type ExamDetail = ExamSummary & {
+  serumCollected: boolean | null;
   hasFever: boolean | null;
-  feverTemperature: number | null;
-  followUpDate: string;
-  nextVisitPlan: string;
+  /** °C, or null. */
+  temperature: number | null;
+  /** 'YYYY-MM-DD', or null. */
+  followUpDate: string | null;
+  summary: string;
+  nextPlan: string;
   instructions: string;
-  vitals: VitalSigns | null;
-  labs: LabLine[];
-  lesionCount: number;
+  /** The CAP or MAN clinical findings of the exam as the backend returns them (D6a, task 3.6), or null. */
+  clinicalFindings: Record<string, unknown> | null;
 };
 
-export type PrescriptionItem = { name: string; dosage: string; duration: string };
+// The list of exams has no type in the OpenAPI document ("data: object"); these are the fields of the backend's
+// ExamSummaryResponse that the list uses, the same names as in ExamResponse.
+type ExamSummaryDto = Pick<
+  ExamResponse,
+  'exam_id' | 'record_id' | 'record_type' | 'visit_number' | 'exam_date' | 'exam_session_type' | 'doctor' | 'clinic' | 'clinic_id'
+>;
 
-export type PrescriptionInfo = {
-  id: string;
-  /** 'YYYY-MM-DD'. */
-  date: string;
-  status: string;
-  notes: string;
-  stopNote: string;
-  items: PrescriptionItem[];
-};
-
-export type RecordFile = {
-  id: string;
-  name: string;
-  description: string;
-  purpose: string;
-  format: string;
-  sizeLabel: string;
-  isImage: boolean;
-  /** Short-lived storage link (about 15 minutes): read it fresh before showing the picture. */
-  url: string;
-  createdAt: string;
-};
-
-const num = (value: unknown): number | null => (typeof value === 'number' && Number.isFinite(value) ? value : null);
-const str = (value: unknown): string => (typeof value === 'string' ? value : '');
-
-function asList(data: unknown): Record<string, unknown>[] {
-  if (Array.isArray(data)) return data as Record<string, unknown>[];
-  const content = (data as { content?: unknown } | null)?.content;
-  return Array.isArray(content) ? (content as Record<string, unknown>[]) : [];
-}
-
-function toSummary(dto: Record<string, unknown>): ExamSummary {
-  const doctor = dto.doctor as { doctor_name?: string } | undefined;
-  const clinic = dto.clinic as { clinic_name?: string } | undefined;
+function toSummary(dto: ExamSummaryDto): ExamSummary {
+  const clinicId = dto.clinic?.clinic_id ?? dto.clinic_id;
   return {
-    id: String(dto.exam_id),
-    visitNumber: num(dto.visit_number),
-    date: str(dto.exam_date),
-    doctor: doctor?.doctor_name ?? '',
-    clinic: clinic?.clinic_name ?? '',
-    summary: str(dto.visit_summary),
+    id: String(dto.exam_id ?? ''),
+    recordId: String(dto.record_id ?? ''),
+    recordType: toRecordType(dto.record_type),
+    visitNumber: dto.visit_number ?? null,
+    date: dto.exam_date ?? null,
+    sessionType: dto.exam_session_type ?? '',
+    doctorName: dto.doctor?.doctor_name ?? '',
+    clinicId: clinicId == null ? '' : String(clinicId),
+    clinicName: dto.clinic?.clinic_name ?? '',
   };
 }
 
-/** D5: the exams of a record, newest first. */
-export async function listExams(recordId: string): Promise<ExamSummary[]> {
-  const data = await examsService.getListExams({ query: { record_id: Number(recordId) } });
-  return asList(data)
-    .map(toSummary)
-    .sort((a, b) => b.date.localeCompare(a.date) || (b.visitNumber ?? 0) - (a.visitNumber ?? 0));
-}
-
-const RESULT_LABEL: Record<string, string> = { 'Duong tinh': 'Dương tính', 'Am tinh': 'Âm tính', 'Chua lam': 'Chưa làm' };
-
-/** The lab fields the backend filled in, as label and value (fields it left empty are not listed). */
-function labLines(dto: Record<string, unknown>): LabLine[] {
-  const numbers: [string, string, string][] = [
-    ['wbc', 'WBC', ''],
-    ['crp', 'CRP', ' mg/L'],
-    ['total_ige', 'IgE toàn phần', ''],
-    ['eosinophils', 'Bạch cầu ái toan', ''],
-    ['basophils', 'Bạch cầu ái kiềm', ''],
-    ['lymphocytes', 'Lympho', ''],
-    ['neutrophils', 'Neutro', ''],
-    ['platelets', 'Tiểu cầu', ''],
-    ['acute_tryptase', 'Tryptase cấp', ''],
-    ['baseline_tryptase', 'Tryptase nền', ''],
-    ['anti_tpo', 'Anti-TPO', ''],
-    ['tsh', 'TSH', ''],
-    ['ft4', 'FT4', ''],
-    ['ft3', 'FT3', ''],
-    ['asst_wheal_diameter_mm', 'ASST (đường kính sẩn)', ' mm'],
-  ];
-  const results: [string, string][] = [
-    ['autologous_serum_skin_test_result', 'Test huyết thanh tự thân'],
-    ['anti_tpo_ige_result', 'IgE kháng TPO'],
-    ['basophil_activation_test_result', 'BAT'],
-    ['anti_il24_ige_result', 'IgE kháng IL-24'],
-    ['ana_hep2_result', 'ANA Hep-2'],
-  ];
-  const lines: LabLine[] = [];
-  for (const [key, label, unit] of numbers) {
-    const value = num(dto[key]);
-    if (value !== null) lines.push({ label, value: `${value}${unit}` });
-  }
-  for (const [key, label] of results) {
-    const value = str(dto[key]);
-    if (value) lines.push({ label, value: RESULT_LABEL[value] ?? value });
-  }
-  const ultrasound = str(dto.thyroid_ultrasound);
-  if (ultrasound) lines.push({ label: 'Siêu âm tuyến giáp', value: ultrasound });
-  const other = str(dto.other_tests);
-  if (other) lines.push({ label: 'Xét nghiệm khác', value: other });
-  return lines;
-}
-
-/** D6: one exam with its vital signs, lab results and lesion count. The parts the backend has none of are left empty. */
-export async function getExamDetail(examId: string): Promise<ExamDetail> {
-  const id = Number(examId);
-  const [exam, vitals, labs, lesions] = await Promise.all([
-    examsService.getExamDetails({ params: { exam_id: id } }),
-    examsService.getListVitalSigns({ query: { exam_id: examId } }).catch(() => []),
-    examsService.getLabResults({ query: { exam_id: id } }).catch(() => null),
-    examsService.getListLesionDetails({ query: { exam_id: examId } }).catch(() => []),
-  ]);
-
-  const dto = exam as unknown as Record<string, unknown>;
-  const vital = (Array.isArray(vitals) ? vitals[0] : vitals) as Record<string, unknown> | undefined;
-  const systolic = num(vital?.systolic_blood_pressure);
-  const diastolic = num(vital?.diastolic_blood_pressure);
-
+function toDetail(dto: ExamDetailResponse): ExamDetail {
   return {
     ...toSummary(dto),
-    hasFever: typeof dto.has_fever === 'boolean' ? dto.has_fever : null,
-    feverTemperature: num(dto.fever_temperature_c),
-    followUpDate: str(dto.follow_up_date),
-    nextVisitPlan: str(dto.next_visit_plan),
-    instructions: str(dto.instructions),
-    vitals: vital
-      ? {
-          consciousness: str(vital.consciousness_level),
-          temperature: num(vital.temperature) === null ? null : Math.round((num(vital.temperature) as number) * 10) / 10,
-          heartRate: num(vital.heart_rate),
-          bloodPressure: systolic !== null && diastolic !== null ? `${systolic}/${diastolic}` : '',
-          respiratoryRate: num(vital.respiratory_rate),
-          oxygenSaturation: num(vital.oxygen_saturation),
-        }
-      : null,
-    labs: labs ? labLines(labs as unknown as Record<string, unknown>) : [],
-    lesionCount: Array.isArray(lesions) ? lesions.length : 0,
+    serumCollected: dto.serum_sample_collected ?? null,
+    hasFever: dto.has_fever ?? null,
+    temperature: dto.fever_temperature_c ?? null,
+    followUpDate: dto.follow_up_date ?? null,
+    summary: dto.visit_summary ?? '',
+    nextPlan: dto.next_visit_plan ?? '',
+    instructions: dto.instructions ?? '',
+    clinicalFindings: dto.clinical_findings ?? null,
   };
 }
 
-const PRESCRIPTION_STATUS: Record<string, string> = {
-  DANG_DIEU_TRI: 'Đang điều trị',
-  HOAN_THANH: 'Hoàn thành',
-  HUY: 'Đã huỷ',
-};
-
-/** D6g: the prescriptions of a record. The backend does not tie one to an exam (BE bug), so they hang off the record. */
-export async function listPrescriptions(recordId: string): Promise<PrescriptionInfo[]> {
-  const data = await prescriptionsService.getPrescriptions({ query: { record_id: Number(recordId) } });
-  return asList(data)
-    .map((dto) => {
-      const status = str(dto.prescription_status);
-      const items = Array.isArray(dto.items) ? (dto.items as Record<string, unknown>[]) : [];
-      return {
-        id: String(dto.prescription_id),
-        date: str(dto.prescribed_date),
-        status: PRESCRIPTION_STATUS[status] ?? status,
-        notes: str(dto.treatment_notes),
-        stopNote: dto.stop_medication_next_time === true ? str(dto.medications_to_stop_before_follow_up) || 'Ngừng thuốc trước lần khám sau' : '',
-        items: items.map((item) => ({
-          name: str(item.medicine_name) || str(item.custom_medicine_name),
-          dosage: str(item.dosage),
-          duration: str(item.duration),
-        })),
-      };
-    })
-    .sort((a, b) => b.date.localeCompare(a.date));
+/** D5: every exam of the record, by visit number. Asked without a page, the backend returns them all as one list. */
+export async function listExams(recordId: string): Promise<ExamSummary[]> {
+  const data: unknown = await examsService.getListExams({ query: { record_id: Number(recordId) } });
+  const list = Array.isArray(data) ? data : ((data as { items?: unknown[] } | null)?.items ?? []);
+  return (list as ExamSummaryDto[]).map(toSummary);
 }
 
-const PURPOSE_LABEL: Record<string, string> = {
-  ANH_TON_THUONG: 'Ảnh tổn thương',
-  LESION_PHOTO: 'Ảnh tổn thương',
-  LAB_RESULT: 'Kết quả xét nghiệm',
-  OTHER: 'Khác',
-};
+export async function getExam(id: string): Promise<ExamDetail> {
+  return toDetail(await examsService.getExamDetails({ params: { exam_id: Number(id) } }));
+}
 
-/** What a doctor can mark a new file as. The backend keeps the purpose as free text (up to 100 characters). */
-export const FILE_PURPOSES = [
-  { value: 'LESION_PHOTO', label: 'Ảnh tổn thương' },
-  { value: 'LAB_RESULT', label: 'Kết quả xét nghiệm' },
-  { value: 'OTHER', label: 'Khác' },
-] as const;
-
-export type NewFile = {
+export type NewExamInput = {
   recordId: string;
-  /** `file://` uri from the image picker. */
-  uri: string;
-  fileName?: string;
-  mimeType?: string;
-  purpose: string;
-  description?: string;
+  clinicId: string;
+  /** 'YYYY-MM-DD'. */
+  date: string;
+  /** '' to leave it unset. */
+  sessionType: string;
 };
+
+/** D5 "Tạo phiên khám". The backend numbers the visit itself. Returns the new exam's id. */
+export async function createExam(input: NewExamInput): Promise<string> {
+  const sessionType = input.sessionType.trim();
+  const dto = await examsService.createExam({
+    body: {
+      record_id: Number(input.recordId),
+      clinic_id: Number(input.clinicId),
+      exam_date: input.date,
+      ...(sessionType === '' ? {} : { exam_session_type: sessionType }),
+    },
+  });
+  return String(dto.exam_id ?? '');
+}
 
 /**
- * MEDIA_CREATE_ATTACHMENT: attaches a picked picture to the record (a doctor may attach to any record, a patient only to
- * their own). The app's fetch cannot send React Native's `{ uri, name, type }` part, so the part carries `bytes()` read
- * with expo-file-system, as the patient app does.
+ * D6: the fields of the exam the doctor changed. A field left out keeps its value: the backend's update ignores absent
+ * fields, so a field cannot be emptied once set.
  */
-export async function uploadFile(input: NewFile): Promise<void> {
-  const form = new FormData();
-  const file = new File(input.uri);
-  form.append('file', {
-    name: input.fileName || file.name || 'tep.jpg',
-    type: input.mimeType || 'image/jpeg',
-    bytes: () => file.bytes(),
-  } as unknown as Blob);
-  await mediaService.createAttachment({
-    query: {
-      record_id: input.recordId,
-      purpose_category: input.purpose,
-      file_description: input.description?.trim() || undefined,
-    },
-    body: form,
-  });
-}
+export type ExamChange = {
+  clinicId?: string;
+  date?: string;
+  sessionType?: string;
+  serumCollected?: boolean;
+  hasFever?: boolean;
+  temperature?: number;
+  followUpDate?: string;
+  summary?: string;
+  nextPlan?: string;
+  instructions?: string;
+};
 
-function sizeLabel(bytes: number | null): string {
-  if (bytes === null) return '';
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
-/** D8: the files attached to a record, newest first. */
-export async function listFiles(recordId: string): Promise<RecordFile[]> {
-  const data = await mediaService.getAttachments({ query: { record_id: recordId } });
-  return asList(data)
-    .map((dto) => {
-      const purpose = str(dto.purpose_category);
-      return {
-        id: String(dto.attachment_id),
-        name: str(dto.original_file_name),
-        description: str(dto.file_description),
-        purpose: PURPOSE_LABEL[purpose] ?? purpose,
-        format: str(dto.file_format).toUpperCase(),
-        sizeLabel: sizeLabel(num(dto.file_size_bytes)),
-        // The backend sends 'IMAGE' for a new upload and a MIME type ('image/jpeg') for older rows.
-        isImage: /^image(\/|$)/i.test(str(dto.media_type)),
-        url: str(dto.file_url),
-        createdAt: str(dto.created_at),
-      };
-    })
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+export async function updateExam(id: string, change: ExamChange): Promise<ExamDetail> {
+  const body: UpdateExamRequest = {
+    clinic_id: change.clinicId === undefined ? undefined : Number(change.clinicId),
+    exam_date: change.date,
+    exam_session_type: change.sessionType,
+    serum_sample_collected: change.serumCollected,
+    has_fever: change.hasFever,
+    fever_temperature_c: change.temperature,
+    follow_up_date: change.followUpDate,
+    visit_summary: change.summary,
+    next_visit_plan: change.nextPlan,
+    instructions: change.instructions,
+  };
+  await examsService.updateExam({ params: { exam_id: Number(id) }, body });
+  // The update answers an ExamResponse without the clinical findings: read the whole exam again.
+  return getExam(id);
 }

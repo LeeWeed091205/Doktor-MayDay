@@ -20,6 +20,10 @@ Gửi file này cho người làm BE. FE ghi thêm vào đây khi gặp việc m
 | BE-14 | Điểm UAS7 đã gắn vào chu kỳ cũ không chuyển sang chu kỳ mới tạo trùng ngày | 4.3 | chưa |
 | BE-15 | Lưu quyền của vai trò (`PUT /roles/{id}/permissions`) luôn trả 1005 | 2.1 (nút lưu quyền) | chưa |
 | BE-16 | Thiếu kiểm tra trùng SĐT người; trùng username trả sai mã; `detail` tiếng Anh | 2.4, 5.2, 5.4 (FE đang tự xử lý) | chưa |
+| BE-17 | `GET /uas7-scores/eligibility` trả 409 (1005) trên BE deploy | 1.5, 4.4 trên BE deploy (FE đang bỏ qua bước kiểm tra) | chưa |
+| BE-18 | Tạo phiên khám (`POST /exams`) luôn lỗi: không tạo phần CAP/MAN đi kèm | 3.5, và cả 3.6, 3.7 (không có phiên khám để nhập) | chưa |
+| BE-19 | Lưu khám lâm sàng MAN (`PUT /chronic-exam-findings`) luôn trả 1005: cột enum bị gửi kiểu varchar | 3.6 (D6a của hồ sơ MAN) | chưa |
+| BE-20 | Kê đơn (`POST /prescriptions`) luôn lỗi: `donthuoc.ma_phien_kham` bắt buộc nhưng API không có `exam_id` | 3.7 (D6g) | chưa |
 
 ---
 
@@ -143,3 +147,49 @@ java.lang.ClassCastException: class java.time.Instant cannot be cast to class ja
 3. Nhiều lỗi có `detail` tiếng Anh ("Medicine ID already exists", "Resource conflict"). Thuốc trùng mã và sẩn phù trùng tên dùng chung `RESOURCE_CONFLICT`. FE đang dịch theo `error_key` của từng màn; nếu BE trả `detail` tiếng Việt thì FE bớt được bảng dịch.
 4. `PUT /admin/persons/{id}` và `PUT /admin/patients/{id}` bỏ qua trường không gửi, nên không xoá được một trường đã nhập (giống ghi chú ở BE-10). Form của FE để trống một ô thì BE giữ giá trị cũ.
 
+### BE-17. `GET /uas7-scores/eligibility` lỗi 409 trên BE deploy
+
+Trên BE deploy (`http://160.191.46.107:8090`), token bệnh nhân 0912345678, `GET /api/v1/uas7-scores/eligibility` trả HTTP 409:
+
+```
+{ "code": "1005", "message": "Request conflicts with the current resource state" }
+```
+
+- Câu lỗi này không có trong `backend/` của repo, nên BE deploy đang chạy bản khác. Với BE local (`backend/`), API này chạy đúng.
+- Nguyên nhân (đã kiểm tra 2026-12-15): DB deploy chưa có hồ sơ MAN cho bệnh nhân này (chưa chạy seed lâm sàng). Đã tạo bằng admin: `POST /patients/2/medical-records` -> `record_id` 3, sau đó eligibility chạy đúng.
+- Cần BE: khi thiếu hồ sơ thì trả `9994 UAS7_NO_ACTIVE_RECORD` như `backend/`, không trả 409 chung chung; và seed dữ liệu demo lên DB deploy.
+- FE (trang Hôm nay, nhật ký UAS7) tạm thời: gặp 1005/409 ở API này thì bỏ qua bước kiểm tra, vẫn đọc danh sách điểm; lỗi nhật ký chỉ hiện trong ô nhật ký, không làm hỏng cả trang.
+
+### BE-18. Tạo phiên khám luôn lỗi
+
+`POST /exams` (token bác sĩ, body `{"record_id":3,"clinic_id":1,"exam_date":"2026-12-15"}`) trả `1004 INVALID_PARAMETER_VALUE`, với hồ sơ CAP cũng như MAN. Log:
+
+```
+ERROR: insert or update on table "phienkham" violates foreign key constraint "fk_phien_bat_buoc_man"
+```
+
+- Bảng `phienkham` có khoá ngoại bắt buộc (deferred) sang `phienkhamcap`/`phienkhamman` theo loại bệnh án. `ExamServiceImpl.createExam` chỉ lưu `phienkham`, chưa tạo dòng con, dù chú thích của hàm ghi là "initializes the matching empty CAP or MAN exam subtype".
+- Sửa: trong cùng transaction, sau khi lưu phiên khám thì lưu thêm một dòng rỗng vào `phienkhamcap` hoặc `phienkhamman`.
+- Để thử 3.5–3.7, FE đã tạo tạm phiên khám bằng SQL (một `phienkham` và một `phienkhamman` trong cùng transaction); các API còn lại của phiên khám chạy được trên phiên đó.
+
+### BE-19. Lưu khám lâm sàng MAN luôn trả 1005
+
+`PUT /chronic-exam-findings` trả `1005 UNKNOWN_ERROR` với mọi body, kể cả khi không gửi hai trường thời gian phù mạch. Log:
+
+```
+ERROR: column "thoi_gian_ton_tai_phu_mach_co_dung_thuoc" is of type thoi_gian_ton_tai_phu_mach_co_dung_thuoc_enum but expression is of type character varying
+```
+
+- Entity của `phienkhamman` map hai cột enum Postgres (`thoi_gian_ton_tai_phu_mach_co_dung_thuoc`, `thoi_gian_ton_tai_phu_mach_khong_dung_thuoc`) thành `String` thường, nên Hibernate gửi `varchar`, kể cả giá trị null.
+- Sửa: khai báo kiểu enum cho hai cột (ví dụ `@JdbcTypeCode(SqlTypes.NAMED_ENUM)` hoặc `columnDefinition` kèm cast). Nên xem luôn các cột enum khác của `phienkhamcap` (chưa thử được vì mỗi bệnh nhân seed chỉ có một hồ sơ đang mở).
+
+### BE-20. Kê đơn luôn lỗi
+
+`POST /prescriptions` (body `{"record_id":3,"prescription_status":"DANG_DIEU_TRI","items":[{"medicine_id":"BILASTIN20","dosage":"1 viên x 2 lần/ngày","duration":"4 tuần"}]}`) trả `1004`. Log:
+
+```
+ERROR: null value in column "ma_phien_kham" of relation "donthuoc" violates not-null constraint
+```
+
+- Bảng `donthuoc` bắt buộc `ma_phien_kham` (khoá ngoại `(ma_phien_kham, ma_ho_so)` sang `phienkham`), nhưng `CreatePrescriptionRequest` không có trường phiên khám nào.
+- Cần chốt một trong hai: thêm `exam_id` vào request (FE sẽ gửi phiên khám đang mở), hoặc cho cột này null nếu đơn thuốc thuộc cả hồ sơ. Đến lúc đó D6g chỉ đọc được đơn có sẵn.

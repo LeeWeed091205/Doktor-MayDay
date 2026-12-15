@@ -53,6 +53,18 @@ export const Routes = {
     /** D4; `section` is the part to open first (a RecordSectionKey of src/doctor/api/medical-records.ts). */
     medicalRecordClinical: (id: string, section?: string) =>
       (section ? `/medical-record/${id}/clinical?section=${section}` : `/medical-record/${id}/clinical`) as Href,
+    /** D5 "Tạo phiên khám" of a record (task 3.5). */
+    newExam: (recordId: string) => `/medical-record/${recordId}/exams/new` as Href,
+    /** D6, one exam session of a record (task 3.5); its parts D6a–D6g hang under it. */
+    exam: (recordId: string, examId: string) => `/medical-record/${recordId}/exams/${examId}` as Href,
+    /** D6a–D6c of an exam (task 3.6). */
+    examClinical: (recordId: string, examId: string) => `/medical-record/${recordId}/exams/${examId}/clinical` as Href,
+    examVitals: (recordId: string, examId: string) => `/medical-record/${recordId}/exams/${examId}/vitals` as Href,
+    examLesions: (recordId: string, examId: string) => `/medical-record/${recordId}/exams/${examId}/lesions` as Href,
+    /** D6e–D6g of an exam (task 3.7). */
+    examLabs: (recordId: string, examId: string) => `/medical-record/${recordId}/exams/${examId}/labs` as Href,
+    examStimulation: (recordId: string, examId: string) => `/medical-record/${recordId}/exams/${examId}/stimulation` as Href,
+    examPrescriptions: (recordId: string, examId: string) => `/medical-record/${recordId}/exams/${examId}/prescriptions` as Href,
   },
   patient: {
     welcome: '/welcome',
@@ -149,6 +161,13 @@ export const Routes = {
     staff: () => '/admin/staff' as Href,
     // Removed 2026-12-13 because the backend has no API for them: overview content, templates, rules, endotype, HIS, export, compliance,
     // logs, quality, safety, CDSS, anomalies, devices, security, pending accounts, researchers, CSV import.
+    // Hệ thống (task 5.1, A8 and A9): branches and their clinics, backend only. Cast for the same reason as the routes above.
+    branches: () => '/admin/branches' as Href,
+    newBranch: () => '/admin/branches/new' as Href,
+    branch: (id: string) => `/admin/branches/${id}` as Href,
+    editBranch: (id: string) => `/admin/branches/${id}/edit` as Href,
+    newClinic: (branchId: string) => `/admin/branches/${branchId}/clinics/new` as Href,
+    clinic: (id: string) => `/admin/clinics/${id}` as Href,
   },
   // Nurse app (generated 2026-12-13 from the admin templates, all data from the backend). Dynamic routes are cast.
   nurse: {

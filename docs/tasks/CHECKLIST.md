@@ -229,14 +229,15 @@ Thử app trên máy ảo: đăng nhập, mở vài màn của cả 3 vai trò.
 
 Làn này làm phần trong một lần khám: tạo phiên, rồi các tab nhập liệu. Module mới: `src/doctor/api/exams.ts`, `src/doctor/api/catalogs.ts`. Màn chi tiết hồ sơ (3.4a) là của làn D. Làn K chỉ gắn nội dung vào tab "Phiên khám" (`src/doctor/components/medical-record/tabs/exams-tab.tsx`) và tab "Tệp" (`files-tab.tsx`) mà 3.4a để sẵn.
 
-- [ ] **5.1 Chi nhánh và phòng khám** (A8, A9, màn admin mới). 2 điểm · Người làm: ______
+- [x] **5.1 Chi nhánh và phòng khám** (A8, A9, màn admin mới). 2 điểm · Người làm: lycalm
   Làm đầu tiên: phiên khám (3.5) cần phòng khám, mà DB seed chưa có. Làm xong thì tạo sẵn 1–2 phòng khám.
   ```
   Làm mục 5.1 trong docs/tasks/5-admin-man-moi.md (đọc phần đầu file và mục 5.1). Đọc docs/tasks/RULES.md và docs/tasks/2.0-quy-uoc-admin.md trước.
   Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, báo cáo theo mục 6 của RULES.
   ```
 
-- [ ] **3.8 Diễn biến tại nhà** (D7). 2 điểm · Người làm: ______
+- [x] **3.8 Diễn biến tại nhà** (D7). 2 điểm · Người làm: lycalm
+  Ghi chú: UAS7 và tổn thương đọc BE qua `patients.ts` (commit 169ba1b của LeeWeed091205); 3.8 thêm mục sàng lọc phản vệ vào tab "Tại nhà". AAS7 chờ BE-5.
   Không phụ thuộc 3.0. Màn đã có, chỉ đổi nguồn dữ liệu. Làm trong lúc chờ 3.0 và 3.4a.
   ```
   Làm mục 3.8 trong docs/tasks/3-bac-si-ho-so.md (đọc phần "Quy ước riêng" và mục 3.8). Đọc docs/tasks/RULES.md trước.
@@ -244,12 +245,13 @@ Làn này làm phần trong một lần khám: tạo phiên, rồi các tab nh�
   Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, báo cáo theo mục 6 của RULES.
   ```
 
-- [ ] **3.5 Phiên khám: danh sách và tổng quan** (D5, D6). 2 điểm · Người làm: ______
+- [x] **3.5 Phiên khám: danh sách và tổng quan** (D5, D6). 2 điểm · Người làm: lycalm
   Cần 3.4a (màn chi tiết hồ sơ có sẵn tab "Phiên khám" để gắn vào) và có phòng khám (5.1).
-- [ ] **3.6 Tab khám lâm sàng, sinh tồn, chi tiết tổn thương** (D6a–c). 3 điểm · Người làm: ______
-- [ ] **3.7 Tab cận lâm sàng, test kích thích, đơn thuốc** (D6e–g). 3 điểm · Người làm: ______
+- [x] **3.6 Tab khám lâm sàng, sinh tồn, chi tiết tổn thương** (D6a–c). 3 điểm · Người làm: lycalm
+- [x] **3.7 Tab cận lâm sàng, test kích thích, đơn thuốc** (D6e–g). 3 điểm · Người làm: lycalm
+  Ghi chú (2026-12-15): phần FE xong và đã thử với BE. Còn bị chặn bởi BE-18 (tạo phiên khám), BE-19 (lưu D6a của hồ sơ MAN), BE-20 (kê đơn); D6d chờ BE-5.
   Phụ thuộc 3.5 và 5.4 (danh mục thuốc của làn A).
-- [ ] **3.9 Tệp đính kèm hồ sơ** (D8). 2 điểm · Người làm: ______
+- [x] **3.9 Tệp đính kèm hồ sơ** (D8). 2 điểm · Người làm: lycalm
   Phụ thuộc 3.4a.
 
 Prompt cho 3.5, 3.6, 3.7, 3.9 (thay số mục; task 3 điểm thì bật plan mode trước):
