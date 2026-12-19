@@ -144,16 +144,17 @@ const styles = StyleSheet.create({
   },
   // Record code and status side by side; the patient code stays at the right.
   codes: {
-    flexShrink: 1,
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-end',
     gap: 6,
   },
   footer: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 8,
+    flexWrap: 'wrap',
+    columnGap: 8,
+    rowGap: 8,
     paddingTop: 12,
     borderTopWidth: 1,
     borderTopColor: RP.chipBorder,
