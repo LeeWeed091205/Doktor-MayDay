@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { listTestTypes } from '@/doctor/api/catalogs';
 import {
@@ -18,11 +18,13 @@ import type { RecordSection } from '@/doctor/api/medical-records';
 import type { ChoiceOption } from '@/doctor/api/record-sections';
 import { ExamPartFrame } from '@/doctor/components/medical-record/exam-part-frame';
 import { LoadError } from '@/doctor/components/medical-record/load-error';
+import { PartCard } from '@/doctor/components/medical-record/part-card';
 import { SectionForm } from '@/doctor/components/medical-record/section-form';
 import { ApiError } from '@/shared/api/client';
 import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
+import { showAlert } from '@/shared/components/ui/dialog';
 import { Colors } from '@/shared/constants/theme';
 
 type LoadState =
@@ -80,7 +82,7 @@ function StimulationPart({ exam, recordId }: { exam: ExamDetail; recordId: strin
   }
 
   function confirmDelete(result: StimulationResult) {
-    Alert.alert('Xoá kết quả?', `Kết quả "${result.title}" sẽ bị xoá.`, [
+    showAlert('Xoá kết quả?', `Kết quả "${result.title}" sẽ bị xoá.`, [
       { text: 'Huỷ', style: 'cancel' },
       {
         text: 'Xoá',
@@ -100,7 +102,7 @@ function StimulationPart({ exam, recordId }: { exam: ExamDetail; recordId: strin
 
   return (
     <>
-      <View style={styles.section}>
+      <PartCard title="Ngừng thuốc trước test" icon="BulbFilled" tone="warning">
         <SectionForm
           groups={STIMULATION_SESSION_GROUPS}
           data={session}
@@ -112,12 +114,13 @@ function StimulationPart({ exam, recordId }: { exam: ExamDetail; recordId: strin
             return saved;
           }}
         />
-      </View>
+      </PartCard>
 
-      <View style={styles.section}>
-        <ThemedText accessibilityRole="header" style={styles.sectionTitle}>
-          Kết quả từng nghiệm pháp
-        </ThemedText>
+      <PartCard
+        title="Kết quả từng nghiệm pháp"
+        icon="ExperimentOutlined"
+        tone="purple"
+        meta={results.length > 0 ? `${results.length} kết quả` : undefined}>
         {!session ? (
           <ThemedText themeColor="inkSecondary" style={styles.note}>
             Lưu phần ngừng thuốc trước test ở trên rồi mới thêm kết quả.
@@ -183,7 +186,7 @@ function StimulationPart({ exam, recordId }: { exam: ExamDetail; recordId: strin
             </ThemedText>
           )
         ) : null}
-      </View>
+      </PartCard>
     </>
   );
 }
@@ -209,14 +212,6 @@ export default function ExamStimulationScreen() {
 }
 
 const styles = StyleSheet.create({
-  section: {
-    gap: 12,
-  },
-  sectionTitle: {
-    fontSize: 16,
-    lineHeight: 24,
-    fontWeight: 600,
-  },
   note: {
     fontSize: 14,
     lineHeight: 22,
@@ -225,8 +220,8 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingVertical: 12,
     paddingHorizontal: 14,
-    borderRadius: 12,
-    backgroundColor: Colors.fillQuaternary,
+    borderRadius: 14,
+    backgroundColor: Colors.primarySoft,
   },
   cardHead: {
     flexDirection: 'row',

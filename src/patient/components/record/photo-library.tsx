@@ -7,6 +7,7 @@ import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { PhotoPlaceholder } from '@/patient/components/photo-placeholder';
 import { ChoicePill } from '@/patient/components/record/date-chips';
 import { DeleteConfirm } from '@/patient/components/record/delete-confirm';
+import { HardButton } from '@/shared/components/flat-records/hard-button';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Colors } from '@/shared/constants/theme';
 
@@ -125,12 +126,9 @@ export function PhotoLibrary({ visits, lesionType, onLesionType, onAddPhoto }: P
                     />
                   ))}
                 </View>
-                <Pressable accessibilityRole="button" accessibilityLabel="Thêm ảnh cho lần khám này" onPress={onAddPhoto} style={styles.add}>
-                  <AntIcon name="CameraOutlined" size={16} color={Colors.primary} />
-                  <ThemedText themeColor="primary" style={styles.addText}>
-                    Thêm ảnh cho lần khám này
-                  </ThemedText>
-                </Pressable>
+                <View style={styles.addRow}>
+                  <HardButton icon="camera" label="Thêm ảnh cho lần khám này" variant="outline" onPress={onAddPhoto} />
+                </View>
               </>
             ) : null}
           </View>
@@ -216,20 +214,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: 8,
   },
-  add: {
-    minHeight: 64,
+  addRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    borderRadius: 14,
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: Colors.primaryBorder,
-  },
-  addText: {
-    fontSize: 14,
-    lineHeight: 20,
-    fontWeight: 600,
   },
 });

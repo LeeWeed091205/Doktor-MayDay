@@ -157,16 +157,16 @@ export const Colors = {
   recordResultTeal: '#08979c',
 } as const;
 
-/** Page background of the design (`--scr-bg`): coral to purple wash over white. */
+/** Page background of the design (`--scr-bg`): a stronger coral wash fading to a light purple at the foot, over white. */
 export const Gradients = {
   screen: {
     colors: [
-      'rgba(255,138,92,0.28)',
-      'rgba(255,138,92,0.10)',
-      'rgba(75,75,163,0.08)',
-      'rgba(75,75,163,0.22)',
+      'rgba(255,138,92,0.42)',
+      'rgba(255,138,92,0.26)',
+      'rgba(255,138,92,0.12)',
+      'rgba(75,75,163,0.14)',
     ],
-    locations: [0, 0.3, 0.65, 1],
+    locations: [0, 0.35, 0.7, 1],
   },
 } as const;
 

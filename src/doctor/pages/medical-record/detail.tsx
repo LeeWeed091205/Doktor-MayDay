@@ -18,10 +18,12 @@ import {
 } from '@/doctor/api/medical-records';
 import { LoadError } from '@/doctor/components/medical-record/load-error';
 import { RecordTabs, recordTabIndex, type RecordTab } from '@/doctor/components/medical-record/record-tabs';
-import { RecordStatusTag } from '@/doctor/components/medical-record/record-tags';
+import { RecordStatusTag } from '@/doctor/components/medical-record/record-status-tag';
+import { StatusTag } from '@/shared/components/flat-records/status-tag';
 import { TabTransition, type TabDirection } from '@/doctor/components/medical-record/tab-transition';
 import { ClinicalTab } from '@/doctor/components/medical-record/tabs/clinical-tab';
 import { ExamsTab } from '@/doctor/components/medical-record/tabs/exams-tab';
+import { FormTab } from '@/doctor/components/medical-record/tabs/form-tab';
 import { FilesTab } from '@/doctor/components/medical-record/tabs/files-tab';
 import { HomeTab } from '@/doctor/components/medical-record/tabs/home-tab';
 import { OverviewTab } from '@/doctor/components/medical-record/tabs/overview-tab';
@@ -30,7 +32,6 @@ import { PatientHeader, patientHeaderStyles } from '@/doctor/components/patients
 import { PatientHero } from '@/doctor/components/patients/patient-hero';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { AntIcon } from '@/shared/components/icons/ant-icon';
-import { ThemedText } from '@/shared/components/themed-text';
 import { Colors } from '@/shared/constants/theme';
 
 type LoadState =
@@ -149,10 +150,11 @@ export default function MedicalRecordScreen() {
             <PatientHero patient={patient} now={new Date()} />
           </View>
           <View style={styles.tags}>
-            <ThemedText themeColor="inkSecondary" style={styles.recordCode}>
-              Hồ sơ {recordCode(id)}
-            </ThemedText>
-            <RecordStatusTag status={record.status} />
+            {/* The same 12 px of room above as the status tag keeps for its picture, so the two boxes sit on one line. */}
+            <View style={styles.codeTag}>
+              <StatusTag label={`Hồ sơ ${recordCode(id)}`} tone="outline" icon="doc" fontSize={15} large />
+            </View>
+            <RecordStatusTag status={record.status} size="lg" />
           </View>
         </>
       ) : null}
@@ -179,6 +181,7 @@ export default function MedicalRecordScreen() {
                 <OverviewTab record={record} onSaveGeneral={saveGeneral} onChangeStatus={changeStatus} onDelete={remove} />
               ) : null}
               {view.tab === 'clinical' ? <ClinicalTab record={record} onSaved={keepSaved} /> : null}
+              {view.tab === 'form' ? <FormTab record={record} /> : null}
               {view.tab === 'exams' ? <ExamsTab record={record} /> : null}
               {view.tab === 'home' ? <HomeTab record={record} /> : null}
               {view.tab === 'files' ? <FilesTab record={record} /> : null}
@@ -199,15 +202,13 @@ const styles = StyleSheet.create({
   tags: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     gap: 8,
     paddingHorizontal: 24,
     paddingBottom: 12,
   },
-  recordCode: {
-    fontSize: 14,
-    lineHeight: 22,
-    fontWeight: 600,
+  codeTag: {
+    paddingTop: 12,
   },
   // The white sheet the tabs and their content sit on; it clips the content while it slides in.
   sheet: {

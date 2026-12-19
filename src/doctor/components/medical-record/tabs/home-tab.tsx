@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { getRedAlertScreenings, type RedAlertScreening } from '@/doctor/api/home-progress';
-import type { MedicalRecordDetail } from '@/doctor/api/medical-records';
+import { isRecordClosed, type MedicalRecordDetail } from '@/doctor/api/medical-records';
+import { UasDays } from '@/doctor/components/medical-record/uas7-days';
 import { FileViewer, type ViewerFile } from '@/doctor/components/medical-record/file-viewer';
 import { getPatient, type Patient } from '@/doctor/api/patients';
 import { LoadError } from '@/doctor/components/medical-record/load-error';
@@ -27,8 +28,24 @@ type LoadState =
 type Part = 'uas7' | 'lesions' | 'redAlert';
 
 /** Scores and lesions of the patient, read only; shown when a card is opened (BS-24 and BS-25 used to be screens of their own). */
-function UasPanel({ patient }: { patient: Patient }) {
-  const weeks = patient.uasWeeks ?? [];
+function UasPanel({ patient, readOnly }: { patient: Patient; readOnly: boolean }) {
+  // Scores the doctor corrected, by score id: the week totals and the chart are worked out again from them.
+  const [corrected, setCorrected] = useState<Record<string, { iss: number; hss: number }>>({});
+  const [openWeek, setOpenWeek] = useState<string>();
+  const baseRows = patient.uasRows ?? [];
+  const rows = baseRows.map((row) => {
+    const days = (row.days ?? []).map((day) => ({ ...day, ...corrected[day.id] }));
+    const touched = days.some((day) => corrected[day.id]);
+    if (!touched) {
+      return { ...row, days };
+    }
+    // A day is `iss + hss`, so the week sums follow the days; days the patient did not score count 0, as before.
+    const iss = days.reduce((total, day) => total + day.iss, 0);
+    const hss = days.reduce((total, day) => total + day.hss, 0);
+    return { ...row, days, iss, hss, uas: iss + hss };
+  });
+  // The chart lists the weeks oldest first, the rows newest first.
+  const weeks = (patient.uasWeeks ?? []).map((week, index) => ({ ...week, score: rows[rows.length - 1 - index]?.uas ?? week.score }));
   if (weeks.length === 0) {
     return (
       <ThemedText themeColor="inkSecondary" style={styles.empty}>
@@ -42,7 +59,7 @@ function UasPanel({ patient }: { patient: Patient }) {
       <ThemedText accessibilityRole="header" style={styles.panelTitle}>
         Chi tiết theo tuần
       </ThemedText>
-      {(patient.uasRows ?? []).map((row) => (
+      {rows.map((row) => (
         <View key={row.weekEnd} style={styles.row}>
           <View style={styles.rowHead}>
             <ThemedText style={styles.rowTitle}>
@@ -66,6 +83,22 @@ function UasPanel({ patient }: { patient: Patient }) {
           <ThemedText themeColor="inkTertiary" style={styles.rowMeta}>
             Ghi chú: {row.note}
           </ThemedText>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ expanded: openWeek === row.weekEnd }}
+            onPress={() => setOpenWeek((prev) => (prev === row.weekEnd ? undefined : row.weekEnd))}
+            hitSlop={8}>
+            <ThemedText themeColor="primary" style={styles.rowToggle}>
+              {openWeek === row.weekEnd ? 'Ẩn từng ngày' : readOnly ? 'Xem từng ngày' : 'Xem và sửa từng ngày'}
+            </ThemedText>
+          </Pressable>
+          {openWeek === row.weekEnd ? (
+            <UasDays
+              days={row.days}
+              readOnly={readOnly}
+              onSaved={(id, scores) => setCorrected((prev) => ({ ...prev, [id]: scores }))}
+            />
+          ) : null}
         </View>
       ))}
     </View>
@@ -259,7 +292,7 @@ export function HomeTab({ record }: HomeTabProps) {
           expanded={open === 'uas7'}
           onToggle={() => toggle('uas7')}>
           <Body state={state} onRetry={load}>
-            {(loaded) => <UasPanel patient={loaded} />}
+            {(loaded) => <UasPanel patient={loaded} readOnly={isRecordClosed(record.status)} />}
           </Body>
         </AccordionCard>
         <AccordionCard
@@ -315,6 +348,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderRadius: 14,
     backgroundColor: Colors.primarySoft,
+  },
+  rowToggle: {
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: 600,
   },
   rowHead: {
     flexDirection: 'row',

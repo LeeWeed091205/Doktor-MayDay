@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { listWhealCharacteristics } from '@/doctor/api/catalogs';
 import {
@@ -16,11 +16,13 @@ import type { ChoiceOption } from '@/doctor/api/record-sections';
 import { formatMoment, parseMomentInput } from '@/doctor/components/medical-record/dates';
 import { ExamPartFrame } from '@/doctor/components/medical-record/exam-part-frame';
 import { LoadError } from '@/doctor/components/medical-record/load-error';
+import { PartHint } from '@/doctor/components/medical-record/part-card';
 import { SectionForm } from '@/doctor/components/medical-record/section-form';
 import { ApiError } from '@/shared/api/client';
 import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
+import { showAlert } from '@/shared/components/ui/dialog';
 import { Colors } from '@/shared/constants/theme';
 
 type LoadState =
@@ -64,7 +66,7 @@ function LesionsPart({ exam }: { exam: ExamDetail }) {
   useEffect(() => load(), [load]);
 
   function confirmDelete(detail: LesionDetail) {
-    Alert.alert('Xoá tổn thương?', `"${detail.title}" sẽ bị xoá khỏi phiên khám.`, [
+    showAlert('Xoá tổn thương?', `"${detail.title}" sẽ bị xoá khỏi phiên khám.`, [
       { text: 'Huỷ', style: 'cancel' },
       {
         text: 'Xoá',
@@ -116,9 +118,7 @@ function LesionsPart({ exam }: { exam: ExamDetail }) {
   return (
     <>
       {state.details.length === 0 ? (
-        <ThemedText themeColor="inkSecondary" style={styles.note}>
-          Phiên khám chưa ghi tổn thương nào.
-        </ThemedText>
+        <PartHint>Phiên khám chưa ghi tổn thương nào.</PartHint>
       ) : null}
       {state.details.map((detail) => {
         const open = editing?.kind === 'edit' && editing.detail.id === detail.id;
@@ -188,10 +188,16 @@ const styles = StyleSheet.create({
   },
   card: {
     gap: 12,
-    paddingVertical: 12,
-    paddingHorizontal: 14,
-    borderRadius: 12,
-    backgroundColor: Colors.fillQuaternary,
+    padding: 14,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: Colors.borderSecondary,
+    backgroundColor: Colors.background,
+    shadowColor: Colors.primary,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 2,
   },
   cardHead: {
     flexDirection: 'row',

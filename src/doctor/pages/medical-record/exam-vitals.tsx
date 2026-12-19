@@ -5,6 +5,7 @@ import { addVitalSigns, listVitalSigns, type NewVitalSigns, type VitalSigns } fr
 import { formatMoment, parseMomentInput } from '@/doctor/components/medical-record/dates';
 import { ExamPartFrame } from '@/doctor/components/medical-record/exam-part-frame';
 import { LoadError } from '@/doctor/components/medical-record/load-error';
+import { PartCard } from '@/doctor/components/medical-record/part-card';
 import { ApiError } from '@/shared/api/client';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
@@ -141,10 +142,11 @@ function VitalSignsPart({ examId }: { examId: string }) {
 
   return (
     <>
-      <View style={styles.section}>
-        <ThemedText accessibilityRole="header" style={styles.sectionTitle}>
-          Các lần đo
-        </ThemedText>
+      <PartCard
+        title="Các lần đo"
+        icon="DashboardOutlined"
+        tone="cyan"
+        meta={state.kind === 'ready' && state.list.length > 0 ? `${state.list.length} lần` : undefined}>
         {state.kind === 'loading' ? <ActivityIndicator color={Colors.primary} accessibilityLabel="Đang tải sinh tồn" /> : null}
         {state.kind === 'error' ? (
           <LoadError
@@ -162,12 +164,9 @@ function VitalSignsPart({ examId }: { examId: string }) {
           </ThemedText>
         ) : null}
         {state.kind === 'ready' ? state.list.map((vitals) => <VitalRow key={vitals.id} vitals={vitals} />) : null}
-      </View>
+      </PartCard>
 
-      <View style={styles.section}>
-        <ThemedText accessibilityRole="header" style={styles.sectionTitle}>
-          Thêm lần đo
-        </ThemedText>
+      <PartCard title="Thêm lần đo" icon="PlusOutlined" tone="primary">
         <TextField
           label="Thời điểm đo"
           placeholder="25/12/2026 08:30"
@@ -236,7 +235,7 @@ function VitalSignsPart({ examId }: { examId: string }) {
           </ThemedText>
         ) : null}
         <Button label="Thêm lần đo" shape="pill" loading={saving} disabled={saving} onPress={save} />
-      </View>
+      </PartCard>
     </>
   );
 }
@@ -247,14 +246,6 @@ export default function ExamVitalsScreen() {
 }
 
 const styles = StyleSheet.create({
-  section: {
-    gap: 12,
-  },
-  sectionTitle: {
-    fontSize: 16,
-    lineHeight: 24,
-    fontWeight: 600,
-  },
   note: {
     fontSize: 14,
     lineHeight: 22,
@@ -263,8 +254,8 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingVertical: 12,
     paddingHorizontal: 14,
-    borderRadius: 12,
-    backgroundColor: Colors.fillQuaternary,
+    borderRadius: 14,
+    backgroundColor: Colors.primarySoft,
   },
   rowTitle: {
     fontSize: 15,

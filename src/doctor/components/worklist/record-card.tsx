@@ -92,7 +92,12 @@ export function RecordCard({ item, now, onPress, tags, footerEnd, accent, avatar
       accessibilityLabel={`${item.patientName}, ${status.label}, ${item.recordId}`}
       disabled={!onPress}
       onPress={onPress}
-      style={styles.card}>
+      style={({ pressed }) => [
+        styles.card,
+        // The border takes a faint tint of the record's colour, so a card reads as acute or chronic before it is read.
+        accent ? { borderColor: `${accent}33` } : null,
+        pressed && styles.cardPressed,
+      ]}>
       {accent ? <View pointerEvents="none" style={[styles.accent, { backgroundColor: accent }]} /> : null}
       <View style={styles.top}>
         <View style={[styles.avatar, { backgroundColor: avatar?.background ?? status.avatarBackground }]}>
@@ -101,7 +106,9 @@ export function RecordCard({ item, now, onPress, tags, footerEnd, accent, avatar
           </ThemedText>
         </View>
         <View style={styles.identity}>
-          <ThemedText style={styles.name}>{item.patientName}</ThemedText>
+          <ThemedText numberOfLines={1} style={styles.name}>
+            {item.patientName}
+          </ThemedText>
           {tags ? (
             <View style={styles.tags}>{tags}</View>
           ) : meta ? (
@@ -111,17 +118,25 @@ export function RecordCard({ item, now, onPress, tags, footerEnd, accent, avatar
           ) : null}
         </View>
         {tags ? null : <StatusTag status={item.status} />}
-        {onPress ? <AntIcon name="RightOutlined" size={14} color={Colors.inkTertiary} /> : null}
+        {onPress ? (
+          <View style={styles.chevron}>
+            <AntIcon name="RightOutlined" size={12} color={Colors.primary} />
+          </View>
+        ) : null}
       </View>
       <View style={styles.footer}>
         <View style={styles.idPill}>
+          <AntIcon name="FileTextOutlined" size={13} color={Colors.primary} />
           <ThemedText themeColor="primary" numberOfLines={1} style={styles.idText}>
             {idLine}
           </ThemedText>
         </View>
-        <ThemedText themeColor="inkSecondary" style={styles.footerText}>
-          {footerEnd ?? timeLabel}
-        </ThemedText>
+        <View style={styles.footerEnd}>
+          {footerEnd ? <AntIcon name="UserOutlined" size={13} color={Colors.inkSecondary} /> : null}
+          <ThemedText themeColor="inkSecondary" style={styles.footerText}>
+            {footerEnd ?? timeLabel}
+          </ThemedText>
+        </View>
       </View>
     </Pressable>
   );
@@ -131,9 +146,10 @@ const styles = StyleSheet.create({
   card: {
     gap: 12,
     paddingVertical: 16,
-    paddingHorizontal: 18,
+    paddingLeft: 22,
+    paddingRight: 16,
     overflow: 'hidden',
-    borderRadius: 20,
+    borderRadius: 24,
     borderWidth: 1,
     borderColor: Colors.borderSecondary,
     backgroundColor: Colors.background,
@@ -143,20 +159,40 @@ const styles = StyleSheet.create({
     shadowRadius: 14,
     elevation: 3,
   },
-  // A bar of the record's colour at the left edge.
+  cardPressed: {
+    opacity: 0.85,
+  },
+  // A rounded bar of the record's colour, inset from the left edge.
   accent: {
     position: 'absolute',
-    left: 0,
-    top: 0,
-    bottom: 0,
-    width: 5,
+    left: 8,
+    top: 18,
+    bottom: 18,
+    width: 4,
+    borderRadius: 2,
+  },
+  chevron: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.primarySoft,
   },
   idPill: {
     flexShrink: 1,
-    paddingVertical: 2,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingVertical: 3,
     paddingHorizontal: 10,
     borderRadius: 999,
     backgroundColor: Colors.primarySoft,
+  },
+  footerEnd: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
   },
   idText: {
     fontSize: 13,
@@ -169,16 +205,16 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   avatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: 52,
+    height: 52,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarText: {
-    fontSize: 16,
+    fontSize: 17,
     lineHeight: 24,
-    fontWeight: 600,
+    fontWeight: 700,
   },
   identity: {
     flex: 1,
@@ -191,9 +227,9 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   name: {
-    fontSize: 16,
+    fontSize: 17,
     lineHeight: 24,
-    fontWeight: 600,
+    fontWeight: 700,
   },
   meta: {
     fontSize: 13,

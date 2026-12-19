@@ -24,6 +24,8 @@ export const Routes = {
     accountNotifications: '/account/notifications',
     accountPassword: '/account/password',
     accountTemplates: '/account/templates',
+    // Cast until a Metro run regenerates the typed routes.
+    accountCatalogs: () => '/account/catalogs' as Href,
     // Shared profile screens (window navigation C1). Cast until a Metro run regenerates the typed routes.
     accountPerson: () => '/account/person' as Href,
     accountEmployee: () => '/account/employee' as Href,

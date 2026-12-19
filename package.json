@@ -54,6 +54,8 @@
     "api:types": "node ./scripts/api/generate-types.mjs && node ./scripts/api/generate-services.mjs",
     "backend:seed": "docker exec -i drmayday-postgres psql -U postgres -d drmayday -v ON_ERROR_STOP=1 < scripts/dev-seed.sql",
     "backend:seed:clinical": "docker exec -i drmayday-postgres psql -U postgres -d drmayday < scripts/dev-seed-clinical.sql",
+    "backend:seed:forms": "docker exec -i drmayday-postgres psql -U postgres -d drmayday -v ON_ERROR_STOP=1 < scripts/dev-seed-forms.sql",
+    "backend:seed:notifications": "docker exec -i drmayday-postgres psql -U postgres -d drmayday -v ON_ERROR_STOP=1 < scripts/dev-seed-notifications.sql",
     "backend:seed:bulk": "docker exec -i drmayday-postgres psql -U postgres -d drmayday -v ON_ERROR_STOP=1 < scripts/dev-seed-bulk.sql",
     "api:show": "node ./scripts/api/show.mjs"
   },

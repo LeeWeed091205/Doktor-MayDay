@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import {
   FAMILY_HISTORY_LABEL,
@@ -19,6 +19,7 @@ import { AntIcon } from '@/shared/components/icons/ant-icon';
 import type { AntIconName } from '@/shared/components/icons/ant-icon-paths';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
+import { showAlert } from '@/shared/components/ui/dialog';
 import { Colors } from '@/shared/constants/theme';
 
 type Tone = 'primary' | 'orange' | 'cyan' | 'violet' | 'green' | 'gold';
@@ -132,7 +133,7 @@ export function OverviewTab({ record, onSaveGeneral, onChangeStatus, onDelete }:
     try {
       await action();
     } catch (error) {
-      Alert.alert(failTitle, messageOf(error));
+      showAlert(failTitle, messageOf(error));
     } finally {
       setBusy(false);
     }
@@ -141,7 +142,7 @@ export function OverviewTab({ record, onSaveGeneral, onChangeStatus, onDelete }:
   function requestSave(change: GeneralInfoChange, status?: RecordStatus) {
     if (status && isRecordClosed(status)) {
       // Completed and cancelled are final: the screens never move a record out of them.
-      Alert.alert(
+      showAlert(
         `Chuyển sang "${RECORD_STATUS_LABEL[status]}"?`,
         'Sau bước này hồ sơ chỉ còn xem, không sửa được nữa.',
         [
@@ -155,7 +156,7 @@ export function OverviewTab({ record, onSaveGeneral, onChangeStatus, onDelete }:
   }
 
   function confirmDelete() {
-    Alert.alert('Xoá hồ sơ này?', 'Chỉ xoá được hồ sơ chưa có phiên khám. Không khôi phục lại được.', [
+    showAlert('Xoá hồ sơ này?', 'Chỉ xoá được hồ sơ chưa có phiên khám. Không khôi phục lại được.', [
       { text: 'Huỷ', style: 'cancel' },
       { text: 'Xoá', style: 'destructive', onPress: () => void run(onDelete, 'Không xoá được hồ sơ') },
     ]);

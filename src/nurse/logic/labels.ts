@@ -1,4 +1,5 @@
 import type { StatusTagTone } from '@/admin/components/user-row';
+import type { StickerKind } from '@/shared/components/flat-records/stickers';
 
 /**
  * Words for the values the backend sends. The backend keeps Vietnamese values without accents (CONVENTIONS.md) or English codes; the
@@ -14,6 +15,22 @@ export function recordTypeLabel(type: string | null): string {
     return 'Mày đay cấp';
   }
   return type ?? '—';
+}
+
+/**
+ * The status of a record as a sticker tag: the five values the backend lists for `GET /medical-records` (the doctor app reads
+ * the same endpoint) with their words. Another value has no sticker: the screen shows it as it is.
+ */
+const RECORD_STATUS: Record<string, { kind: StickerKind; label: string }> = {
+  draft: { kind: 'draft', label: 'Nháp' },
+  pending: { kind: 'pending', label: 'Chờ xử lý' },
+  in_progress: { kind: 'doing', label: 'Đang xử lý' },
+  completed: { kind: 'done', label: 'Hoàn tất' },
+  cancelled: { kind: 'cancel', label: 'Đã huỷ' },
+};
+
+export function recordStatusSticker(status: string | null): { kind: StickerKind; label: string } | undefined {
+  return RECORD_STATUS[status ?? ''];
 }
 
 export function recordStatusTone(status: string | null): StatusTagTone {

@@ -48,7 +48,19 @@ export type PatientHistoryItem = {
 
 export type UasWeek = { week: string; score: number };
 
+/** One day of a UAS7 week, as the patient noted it (ISS = itch, HSS = wheals, 0-3 each). */
+export type UasDay = {
+  /** Id of the score (`PUT /uas7-scores/{id}`). */
+  id: string;
+  /** 'YYYY-MM-DD'. */
+  date: string;
+  iss: number;
+  hss: number;
+};
+
 export type UasRow = {
+  /** The scored days of the week, oldest first; absent in the old sample rows. */
+  days?: UasDay[];
   /** First and last day of the cycle ('YYYY-MM-DD'); the last scored day when the backend has no cycle for the week. */
   weekStart?: string;
   weekEnd: string;
@@ -498,6 +510,14 @@ function buildUas(scores: DailyScore[], cycleInfo: CycleInfo[]): { weeks: UasWee
         hss: sum((day) => day.hss_score),
         uas: sum((day) => day.total_score ?? (day.iss_score ?? 0) + (day.hss_score ?? 0)),
         days: info?.eligible_day_count ?? sorted.length,
+        dayList: sorted
+          .filter((day) => day.uas7_id != null)
+          .map((day): UasDay => ({
+            id: String(day.uas7_id),
+            date: String(day.score_date ?? ''),
+            iss: day.iss_score ?? 0,
+            hss: day.hss_score ?? 0,
+          })),
       };
     })
     .filter((week) => week.weekEnd)
@@ -511,6 +531,7 @@ function buildUas(scores: DailyScore[], cycleInfo: CycleInfo[]): { weeks: UasWee
     latest: latestFull?.uas,
     weeks: shown.map((week, index) => ({ week: `T${first + index + 1}`, score: week.uas })),
     rows: [...shown].reverse().map((week) => ({
+      days: week.dayList,
       weekStart: week.weekStart,
       status: week.status,
       weekEnd: week.weekEnd,

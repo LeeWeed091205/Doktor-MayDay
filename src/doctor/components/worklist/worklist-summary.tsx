@@ -56,6 +56,9 @@ export function WorklistSummary({
   const pendingShare = total === 0 ? 0 : (pending / total) * 100;
 
   return (
+    // The doctor is a sibling of the card, not its child: it must be drawn after (above) the card and the rows around it,
+    // and on Android only a higher `elevation` puts a view above another that has one.
+    <View style={styles.wrap}>
     <LinearGradient
       colors={[Colors.worklistHeroStart, Colors.primary, Colors.worklistHeroEnd]}
       locations={[0, 0.45, 1]}
@@ -72,8 +75,6 @@ export function WorklistSummary({
         <View style={styles.ringLarge} />
         <View style={styles.ringSmall} />
       </View>
-
-      <DoctorChatIllustration size={140} style={styles.illustration} />
 
       <View style={styles.headline}>
         <View style={styles.datePill}>
@@ -123,12 +124,18 @@ export function WorklistSummary({
 
       {showRedAlert ? <RedAlertBar /> : null}
     </LinearGradient>
+    <DoctorChatIllustration size={140} style={styles.illustration} />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
+  wrap: {
     marginTop: 14,
+    // Above the rows before and after it, so the doctor that leaves the card is never hidden by them.
+    zIndex: 5,
+  },
+  card: {
     gap: 16,
     padding: 20,
     borderRadius: 24,
@@ -174,10 +181,13 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: Colors.worklistHeroRingFaint,
   },
+  // Where the design puts it: past the top-right corner of the card, rotated, and above it.
   illustration: {
     position: 'absolute',
     right: -34,
     top: -38,
+    zIndex: 6,
+    elevation: 20,
     transform: [{ rotate: '8deg' }],
   },
   headline: {

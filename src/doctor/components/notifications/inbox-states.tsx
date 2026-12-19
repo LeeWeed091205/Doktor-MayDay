@@ -1,7 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
 import { AuthNoticeCard } from '@/shared/components/auth/auth-notice-card';
-import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { Colors } from '@/shared/constants/theme';
 
@@ -52,15 +51,6 @@ export function InboxError({ status, traceId, onRetry }: InboxErrorProps) {
   );
 }
 
-/** Shown when the filter or the inbox itself has no row. */
-export function InboxEmpty({ filtered }: { filtered: boolean }) {
-  return (
-    <ThemedText themeColor="inkSecondary" style={styles.empty}>
-      {filtered ? 'Không có thông báo phù hợp.' : 'Chưa có thông báo nào.'}
-    </ThemedText>
-  );
-}
-
 const styles = StyleSheet.create({
   skeletonList: {
     gap: 10,
@@ -92,11 +82,5 @@ const styles = StyleSheet.create({
   },
   error: {
     gap: 16,
-  },
-  empty: {
-    paddingVertical: 24,
-    fontSize: 15,
-    lineHeight: 22,
-    textAlign: 'center',
   },
 });

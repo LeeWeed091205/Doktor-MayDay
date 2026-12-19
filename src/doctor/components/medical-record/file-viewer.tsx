@@ -4,6 +4,7 @@ import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatMoment } from '@/doctor/components/medical-record/dates';
+import { reachableMedia } from '@/shared/api/media-url';
 import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Colors } from '@/shared/constants/theme';
@@ -62,7 +63,7 @@ export function FileViewer({ file, onClose }: FileViewerProps) {
               </View>
             ) : (
               <Image
-                source={{ uri: file.url }}
+                source={reachableMedia(file.url)}
                 contentFit="contain"
                 accessibilityLabel={file.description || file.name}
                 onError={() => setFailed(true)}
