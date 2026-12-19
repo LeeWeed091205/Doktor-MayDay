@@ -1,6 +1,6 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAdminResource } from '@/admin/logic/use-admin-resource';
@@ -18,6 +18,17 @@ import {
   templateFormValues,
   type LiveTemplateDetail,
 } from '@/admin/api/backend/templates';
+import {
+  deleteQuestion,
+  deleteSection,
+  isEditableQuestion,
+  QUESTION_FORM_FIELDS,
+  questionFormValues,
+  saveQuestion,
+  saveSection,
+  SECTION_FORM_FIELDS,
+  sectionFormValues,
+} from '@/admin/api/backend/template-editor';
 import { EntityEditorSheets } from '@/admin/components/entity-form-sheet';
 import { AdminScreenHeader } from '@/admin/components/screen-header';
 import { AdminResourceView } from '@/admin/components/states';
@@ -157,7 +168,8 @@ function sizeLabel(detail: LiveTemplateDetail): string {
 /**
  * AD-31 with the backend: status and size of the template, its sections with their question counts, and the actions the
  * backend has: edit the details or delete (pencil in the header), switch "Đang dùng" / "Ngừng dùng", and preview. The backend
- * keeps no version history, so the history list of the mock is not drawn. Sections and questions are edited by task 6.11.
+ * keeps no version history, so the history list of the mock is not drawn. Sections and questions are edited here too
+ * (task 6.11): tap a section or a question to edit or delete it, or use "Thêm câu hỏi" and "Thêm phần".
  */
 function LiveTemplateDetailScreen() {
   const router = useRouter();
@@ -187,6 +199,24 @@ function LiveTemplateDetailScreen() {
     },
     remove: deleteLiveTemplate,
     onDone: (action) => (action === 'deleted' ? router.back() : reload()),
+  });
+
+  const sectionEditor = useEntityEditor({
+    empty: () => sectionFormValues(),
+    save: async (values, sectionId) => {
+      if (detail) await saveSection(detail, values, sectionId);
+    },
+    remove: deleteSection,
+    onDone: () => reload(),
+  });
+
+  const questionEditor = useEntityEditor({
+    empty: () => questionFormValues(''),
+    save: async (values, questionId) => {
+      if (detail) await saveQuestion(detail, values, questionId);
+    },
+    remove: deleteQuestion,
+    onDone: () => reload(),
   });
 
   function confirmSwitch(target: LiveTemplateDetail) {
@@ -268,23 +298,55 @@ function LiveTemplateDetailScreen() {
                   </ThemedText>
                 ) : (
                   data.sections.map((section, index) => (
-                    <View
-                      key={section.id}
-                      accessible
-                      accessibilityLabel={`Phần ${index + 1}, ${section.title}, ${section.questions.length} câu, ${section.filledByLabel}`}
-                      style={styles.liveSection}>
-                      <View style={styles.structureRow}>
-                        <ThemedText style={styles.structureName}>{`${index + 1}. ${section.title}`}</ThemedText>
-                        <ThemedText themeColor="textSecondary" style={styles.structureCount}>
-                          {`${section.questions.length} câu`}
+                    <View key={section.id} style={styles.liveSection}>
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={`Phần ${index + 1}, ${section.title}, ${section.questions.length} câu, ${section.filledByLabel}. Sửa phần này`}
+                        onPress={() => sectionEditor.openEdit(section.id, sectionFormValues(section))}
+                        style={({ pressed }) => [styles.sectionHead, pressed && styles.pressed]}>
+                        <View style={styles.structureRow}>
+                          <ThemedText style={styles.sectionName}>{`${index + 1}. ${section.title}`}</ThemedText>
+                          <ThemedText themeColor="textSecondary" style={styles.structureCount}>
+                            {`${section.questions.length} câu`}
+                          </ThemedText>
+                        </View>
+                        <ThemedText themeColor="inkTertiary" style={styles.sectionMeta}>
+                          {section.required ? `${section.filledByLabel} · bắt buộc` : section.filledByLabel}
                         </ThemedText>
+                      </Pressable>
+                      {section.questions.map((question, questionIndex) => {
+                        const editable = isEditableQuestion(question);
+                        return (
+                          <Pressable
+                            key={question.id}
+                            accessibilityRole={editable ? 'button' : 'text'}
+                            accessibilityLabel={`Câu ${questionIndex + 1}, ${question.text}, ${question.typeLabel}${editable ? '. Sửa câu hỏi' : ''}`}
+                            disabled={!editable}
+                            onPress={() => questionEditor.openEdit(question.id, questionFormValues(section.id, question))}
+                            style={({ pressed }) => [styles.questionRow, pressed && styles.pressed]}>
+                            <ThemedText numberOfLines={2} style={styles.questionText}>
+                              {`${questionIndex + 1}. ${question.text}`}
+                            </ThemedText>
+                            <ThemedText themeColor="inkTertiary" style={styles.sectionMeta}>
+                              {[question.typeLabel, question.required ? 'bắt buộc' : '', question.options.length > 0 ? `${question.options.length} lựa chọn` : '']
+                                .filter(Boolean)
+                                .join(' · ')}
+                            </ThemedText>
+                          </Pressable>
+                        );
+                      })}
+                      <View style={styles.addQuestion}>
+                        <Button
+                          label="Thêm câu hỏi"
+                          variant="secondary"
+                          shape="pill"
+                          onPress={() => questionEditor.openCreate(questionFormValues(section.id))}
+                        />
                       </View>
-                      <ThemedText themeColor="inkTertiary" style={styles.sectionMeta}>
-                        {section.required ? `${section.filledByLabel} · bắt buộc` : section.filledByLabel}
-                      </ThemedText>
                     </View>
                   ))
                 )}
+                <Button label="Thêm phần" variant="secondary" shape="pill" onPress={() => sectionEditor.openCreate()} />
               </View>
             </>
           )}
@@ -309,6 +371,22 @@ function LiveTemplateDetailScreen() {
         </View>
       ) : null}
 
+      <EntityEditorSheets
+        editor={sectionEditor}
+        fields={SECTION_FORM_FIELDS}
+        createTitle="Thêm phần"
+        editTitle="Sửa phần"
+        deleteTitle="Xoá phần này?"
+        deleteMessage="Xoá cả các câu hỏi trong phần. Phần đã có câu trả lời trong hồ sơ thì máy chủ không cho xoá."
+      />
+      <EntityEditorSheets
+        editor={questionEditor}
+        fields={QUESTION_FORM_FIELDS}
+        createTitle="Thêm câu hỏi"
+        editTitle="Sửa câu hỏi"
+        deleteTitle="Xoá câu hỏi này?"
+        deleteMessage="Câu hỏi đã có câu trả lời trong hồ sơ thì máy chủ không cho xoá."
+      />
       <EntityEditorSheets
         editor={editor}
         fields={TEMPLATE_FORM_FIELDS.edit}
@@ -398,7 +476,34 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   liveSection: {
+    gap: 6,
+    paddingTop: 6,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: Colors.borderSecondary,
+  },
+  sectionHead: {
     gap: 2,
+  },
+  sectionName: {
+    flexShrink: 1,
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: 600,
+  },
+  questionRow: {
+    gap: 2,
+    marginLeft: 12,
+    paddingVertical: 4,
+  },
+  questionText: {
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  addQuestion: {
+    marginLeft: 12,
+  },
+  pressed: {
+    opacity: 0.6,
   },
   sectionMeta: {
     fontSize: 12,
