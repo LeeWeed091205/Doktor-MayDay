@@ -4,7 +4,7 @@
 import { call, type ApiArgs, type ApiData, type CallOptions } from '@/shared/api/typed';
 
 /**
- * (no API ID: add it to scripts/api/api-ids.json) · GET /activity-assessments
+ * CHRONIC_GET_ACTIVITY_ASSESSMENT · GET /activity-assessments
  */
 export function getActivityAssessment(
   args?: ApiArgs<'/activity-assessments', 'get'>,
@@ -14,7 +14,7 @@ export function getActivityAssessment(
 }
 
 /**
- * (no API ID: add it to scripts/api/api-ids.json) · PUT /activity-assessments
+ * CHRONIC_UPSERT_ACTIVITY_ASSESSMENT · PUT /activity-assessments
  */
 export function upsertActivityAssessment(
   args: ApiArgs<'/activity-assessments', 'put'>,

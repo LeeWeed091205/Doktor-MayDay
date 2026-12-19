@@ -1,4 +1,6 @@
 {
+  "GET /activity-assessments": "CHRONIC_GET_ACTIVITY_ASSESSMENT",
+  "PUT /activity-assessments": "CHRONIC_UPSERT_ACTIVITY_ASSESSMENT",
   "PUT /acute-diagnosis": "MEDICAL_RECORDS_UPSERT_ACUTE_DIAGNOSIS",
   "PUT /acute-exam-findings": "MEDICAL_RECORDS_UPSERT_ACUTE_EXAM_FINDINGS",
   "GET /admin/patients/{person_id}": "ADMIN_GET_PATIENT",
@@ -98,6 +100,8 @@
   "PUT /profile/patient": "PROFILE_PATIENT_PUT",
   "GET /profile/person": "PROFILE_PERSON_GET",
   "PUT /profile/person": "PROFILE_PERSON_PUT",
+  "GET /proms": "CHRONIC_GET_PROMS",
+  "PUT /proms": "CHRONIC_UPSERT_PROMS",
   "DELETE /roles/{role_id}/permissions/{permission_id}": "RBAC_REMOVE_ROLE_PERMISSION",
   "GET /roles/{role_id}/permissions": "RBAC_LIST_ROLE_PERMISSIONS",
   "PUT /roles/{role_id}/permissions": "RBAC_ASSIGN_ROLE_PERMISSIONS",

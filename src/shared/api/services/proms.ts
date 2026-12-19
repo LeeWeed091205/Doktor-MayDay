@@ -4,7 +4,7 @@
 import { call, type ApiArgs, type ApiData, type CallOptions } from '@/shared/api/typed';
 
 /**
- * (no API ID: add it to scripts/api/api-ids.json) · GET /proms
+ * CHRONIC_GET_PROMS · GET /proms
  */
 export function getProms(
   args?: ApiArgs<'/proms', 'get'>,
@@ -14,7 +14,7 @@ export function getProms(
 }
 
 /**
- * (no API ID: add it to scripts/api/api-ids.json) · PUT /proms
+ * CHRONIC_UPSERT_PROMS · PUT /proms
  */
 export function upsertProms(
   args: ApiArgs<'/proms', 'put'>,
