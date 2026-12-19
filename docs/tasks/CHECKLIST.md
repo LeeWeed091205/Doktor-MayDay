@@ -265,19 +265,22 @@ Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, 
 
 Sửa ở `backend/`. Sau mỗi thay đổi API, **chỉ làn B** chạy `npm run api:fetch && npm run api:types` và commit các file sinh ra trong **PR riêng**. Như vậy các file `generated/` và `services/` không bị conflict. Các làn FE không tự sinh lại.
 
+**Từ 2026-12-19 nhóm chỉ làm FE.** Việc BE còn mở (BE-4, BE-5 phần AAS7, BE-6, BE-7 và các mục "chưa" trong `BE-requests.md`) là yêu cầu gửi nhóm BE, không giao cho ai trong nhóm. Tuyển vẫn là người chép bản BE mới vào `backend/` và sinh lại `generated/`, `services/` trong PR riêng.
+- BE-11, BE-13, BE-15, BE-20 do nhóm tự sửa trong `backend/` (ghi chú bên dưới: "đã gắn lại" sau khi thay backend mới). Tuyển kiểm tra repo của nhóm BE đã có các sửa này chưa; chưa có thì gửi cho họ, nếu không lần chép BE sau sẽ mất.
+
 - [x] **BE-2** `keyword` rỗng làm danh sách lỗi 1005 (7 repository). Gấp, đang chặn làn A khi thử. · Người làm: dinhngoctuyen4125
   Xong 2026-12-15: ép kiểu `keyword` ở 7 repository, 7 endpoint danh sách trả 200 khi không có keyword. Backend bản mới (2026-12-19) sửa bằng `LikePatternUtils`; đã thử lại 7 danh sách, đều 200.
 - [x] **BE-1** CORS cho bản web. · Người làm: dinhngoctuyen4125
   Xong 2026-12-19: `SecurityConfig` + `app.cors.allowed-origin-patterns`; preflight từ `http://localhost:8081` trả 200 kèm `Access-Control-Allow-Origin`.
-- [ ] **BE-7** Seed đủ danh mục quyền và quyền mặc định cho từng vai trò. · Người làm: dinhngoctuyen4125 (đợt 2)
-  Chưa làm (làm trong đợt 2, xem bên dưới).
+- [ ] **BE-7** Seed đủ danh mục quyền và quyền mặc định cho từng vai trò. · Người làm: nhóm BE
+  Chưa làm. Cần gửi nhóm BE (nhóm chỉ làm FE từ 2026-12-19).
 - [x] **BE-3** API tìm và xem bệnh nhân cho bác sĩ (`GET /patients`, `GET /patients/{id}`). Mở khoá 3.2 và 3.3. · Người làm: dinhngoctuyen4125
   Xong phần tìm và xem: `GET /doctor/patients/search?q=` và `GET /doctor/patients/{patient_id}` (bản backend 2026-12-19 trả thêm `his_code`, `date_of_birth`, `current_record`; FE hiển thị mã HIS và ngày sinh). Chưa có tạo bệnh nhân và tra HIS cho bác sĩ: xem BE-21 trong `BE-requests.md`.
-- [ ] **BE-4** API "hồ sơ của tôi" cho bệnh nhân. · Người làm: dinhngoctuyen4125 (đợt 2)
-  Chưa làm. Cần cho 6.6 (làm trong đợt 2, xem bên dưới).
-- [ ] **BE-6** Thêm khoa/phòng, chức danh, mã nhân viên, email vào hồ sơ nhân viên (nếu nhóm chốt cần). · Người làm: ______
+- [ ] **BE-4** API "hồ sơ của tôi" cho bệnh nhân. · Người làm: nhóm BE
+  Chưa làm. Cần gửi nhóm BE. 6.6 không chờ: tạm gom hồ sơ từ lịch sử phiên khám (xem mục 6.6).
+- [ ] **BE-6** Thêm khoa/phòng, chức danh, mã nhân viên, email vào hồ sơ nhân viên (nếu nhóm chốt cần). · Người làm: nhóm BE
   Chưa làm.
-- [ ] **BE-5** Merge thông báo, làm controller AAS7, PROMs, mức độ hoạt động. Báo ngày dự kiến cho nhóm. · Người làm: dinhngoctuyen4125
+- [ ] **BE-5** Merge thông báo, làm controller AAS7, PROMs, mức độ hoạt động. Báo ngày dự kiến cho nhóm. · Người làm: nhóm BE (phần FE D6d: dinhngoctuyen4125)
   Một phần: thông báo đã có (`/notifications`, FE đã nối). PROMs (`/proms`) và mức độ hoạt động (`/activity-assessments`) đã có từ 2026-12-19, FE D6d đã nối (chỉ phiên khám MAN). AAS7 phía bác sĩ vẫn chờ. Thông báo khẩn có mức độ và đếm ngược: BE-22.
 - [x] **BE-11, BE-13, BE-15, BE-20** (trong `BE-requests.md`, không nằm trong danh sách trên). · Người làm: dinhngoctuyen4125
   Xong 2026-12-15, đã gắn lại và thử lại bằng curl sau khi thay backend mới (2026-12-19): lọc điểm UAS7 theo ngày (BE-11), múi giờ `Asia/Ho_Chi_Minh` trong docker-compose (BE-13), lưu quyền của vai trò (BE-15), kê đơn gắn vào phiên khám (BE-20, thêm `exam_id` tuỳ chọn). BE-18 và BE-19 backend mới đã tự hết lỗi. Còn lại chưa làm: BE-8, BE-9, BE-10, BE-12, BE-14, BE-16, BE-17.
@@ -316,17 +319,20 @@ Mỗi người 8 điểm (cách tính điểm như đầu file). Quy trình như
 | Người | Việc | Điểm |
 |---|---|---|
 | NguyenDucManh (Mạnh) | Admin: 6.9, 6.10 (template), 6.12 (tài khoản), 6.14 (màn chưa có API); review và merge | 3 + 2 + 2 + 1 = 8 |
-| dinhngoctuyen4125 (Tuyển) | BE-4, BE-7; admin: 6.11 (soạn mục, câu hỏi), 6.13 (tổng quan) | 2 + 1 + 3 + 2 = 8 |
+| dinhngoctuyen4125 (Tuyển) | Admin: 6.11 (soạn mục, câu hỏi), 6.13 (tổng quan); bác sĩ: 6.16 (trường mới của bệnh nhân); bệnh nhân: 6.15 (điểm phiên khám) | 3 + 2 + 2 + 1 = 8 |
 | lycalm (Ly) | Bệnh nhân: 6.6, 6.7, 6.8 (hồ sơ, phiên khám, đơn thuốc, tệp) | 3 + 3 + 2 = 8 |
 | thuyhang511-lt (Hằng) | Bệnh nhân: 6.1 (hộp thư), 6.2 (tài khoản), 6.3 (sửa vị trí), 6.4 (màn chưa có API), 6.5 (thử lại) | 2 + 2 + 1 + 2 + 1 = 8 |
 
-**Thứ tự:** 6.9, 6.12, 6.14 của Mạnh làm trước, vì 6.11 (Tuyển), 6.2 và 6.4 (Hằng) cần. BE-4 của Tuyển làm sớm, vì 6.6 của Ly cần. Ai chờ thì làm task không phụ thuộc trước.
+**Chia lại (tối 2026-12-19), sau khi master nhận backend mới (`bf91180`):** nhóm chỉ làm FE, nên BE-4 và BE-7 (3 điểm của Tuyển) chuyển thành yêu cầu gửi nhóm BE. Backend mới có PROMs, mức độ hoạt động và thêm trường cho `/doctor/patients/{id}`, sinh ra hai task FE: 6.15 và 6.16, giao cho Tuyển (Tuyển đã nối D6d phía bác sĩ). Phần của Mạnh, Ly, Hằng giữ nguyên số điểm. Mô tả ở cuối `6-dot-2-benh-nhan-admin.md`.
+
+**Thứ tự:** 6.9, 6.12, 6.14 của Mạnh đã xong, nên 6.11 (Tuyển), 6.2 và 6.4 (Hằng) làm được ngay. 6.6 của Ly không chờ BE-4. 6.15 làm component trước, rồi gắn vào P13 khi 6.7 có màn. Ai chờ thì làm task không phụ thuộc trước.
 
 **Tránh conflict trong đợt 2:**
 - `src/patient/api/home.ts`: chỉ Hằng sửa. Code mới của Ly (6.6–6.8) đặt trong `src/patient/api/my-records.ts`; trong `home.ts`, Ly chỉ đổi `getMyRecords` thành một dòng rẽ nhánh.
 - `src/admin/api/templates.ts` là của Mạnh. Code của Tuyển (6.11) nằm trong `src/admin/api/backend/template-editor.ts`.
 - `src/admin/api/overview.ts` và màn tổng quan: chỉ Tuyển sửa (6.13). Task 6.14 không đụng màn tổng quan.
-- `src/doctor/api/*`: chỉ import để dùng lại. Cần chuyển hàm sang `src/shared/` thì ghi rõ trong PR, sửa import của bác sĩ trong cùng PR.
+- `src/doctor/api/*`: chỉ import để dùng lại. Cần chuyển hàm sang `src/shared/` thì ghi rõ trong PR, sửa import của bác sĩ trong cùng PR. Ngoại lệ: 6.16 của Tuyển sửa `src/doctor/api/patients.ts`, `src/doctor/pages/medical-record/detail.tsx` và `tabs/overview-tab.tsx`.
+- Màn P13 là của Ly (6.7). Code của 6.15 nằm trong file riêng (`src/patient/api/exam-scores.ts`, `src/patient/components/records/exam-scores-card.tsx`); Ly chỉ thêm một dòng gắn component.
 - `src/routes.ts`: conflict chỉ là dòng thêm vào, giữ cả hai bên.
 
 ### Mạnh (NguyenDucManh): admin
@@ -345,13 +351,14 @@ Mỗi người 8 điểm (cách tính điểm như đầu file). Quy trình như
   - Mã lỗi 409 của BE cho template thiếu `error_key`: BE-23.
   - Cho người khác: 6.2 và 6.4 (Hằng) dùng được `ChangePasswordScreen` và `NotOnServer`; 6.11 (Tuyển) gắn vào thẻ "Cấu trúc" của màn chi tiết; 6.13 (Tuyển) phải đưa tab Tổng quan trở lại (xem file task).
 
-### Tuyển (dinhngoctuyen4125): backend và admin
+### Tuyển (dinhngoctuyen4125): admin, bác sĩ và điểm phiên khám
 
-- [ ] **BE-4** API "hồ sơ của tôi" cho bệnh nhân (mục BE-4 trong `BE-requests.md`). 2 điểm · Người làm: dinhngoctuyen4125
-  Liệt kê **mọi** hồ sơ của bệnh nhân đang đăng nhập, kể cả hồ sơ chưa có phiên khám. Sau đó chạy `npm run api:fetch && npm run api:types`, commit file sinh ra trong PR riêng, rồi báo Ly.
-- [ ] **BE-7** Seed danh mục quyền và quyền mặc định cho từng vai trò (mục BE-7). 1 điểm · Người làm: dinhngoctuyen4125
 - [ ] **6.11 Template: soạn mục và câu hỏi**. 3 điểm · Người làm: dinhngoctuyen4125
 - [ ] **6.13 Tổng quan admin bằng số liệu thật** (AD-10). 2 điểm · Người làm: dinhngoctuyen4125
+- [ ] **6.16 Bác sĩ: dùng các trường mới của `/doctor/patients/{id}`** (mã HIS trên D3, thẻ thông tin bệnh nhân, hồ sơ đang mở). 2 điểm · Người làm: dinhngoctuyen4125
+- [ ] **6.15 Bệnh nhân: điểm hoạt động và PROMs của phiên khám, chỉ xem** (component cho P13). 1 điểm · Người làm: dinhngoctuyen4125
+
+  BE-4 và BE-7 không còn ở đây: nhóm chỉ làm FE, đã chuyển thành yêu cầu gửi nhóm BE (mục "Làn B").
 
 ### Ly (lycalm): bệnh nhân, hồ sơ
 
@@ -382,6 +389,8 @@ Làm mục 6.11 trong docs/tasks/6-dot-2-benh-nhan-admin.md (đọc phần "Quy 
 Code gọi BE đặt trong src/admin/api/backend/; file mock chỉ thêm dòng rẽ nhánh.
 Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, báo cáo theo mục 6 của RULES.
 ```
+
+Task bác sĩ 6.16: dùng prompt của task bệnh nhân, thay số mục và bỏ câu "Dùng lại map trong src/doctor/api".
 
 Task 3 điểm (6.6, 6.7, 6.9, 6.11): bật plan mode trước, duyệt kế hoạch rồi mới cho code.
 

@@ -102,7 +102,7 @@ Xem `CHECKLIST.md`: 5 làn (Admin, Bệnh nhân, Hồ sơ bệnh án kèm điề
 | Phần FE | Lý do |
 |---|---|
 | Cài đặt thông báo, FCM (`POST /notifications/token` cần `expo-notifications`) | BE không có cài đặt; app chưa có FCM. Thông báo bác sĩ đã nối, hộp thư bệnh nhân làm ở 6.1 |
-| AAS7 (`/diary/aas7`), PROMs, mức độ hoạt động (D6d) | BE-5 |
+| AAS7 (`/diary/aas7`) | BE-5. PROMs và mức độ hoạt động (D6d) đã có API và đã nối từ 2026-12-19; bệnh nhân xem ở 6.15 |
 | Khai báo bệnh án của bệnh nhân (`/record/step`, phần lâm sàng của intake) | BE-8 |
 | Worklist, đồng bộ HIS, xung đột đồng bộ, `lookupHis` | không có trong spec. 3.0 đã chốt: chỉ còn ở chế độ mock, màn mới không có |
 | Admin: chất lượng, an toàn, CDSS, bất thường; các thẻ thống kê của tổng quan | BE không có API thống kê. Tổng quan (6.13) chỉ dùng số tổng của các danh sách |

@@ -20,7 +20,6 @@ const SEARCH_DELAY_MS = 400;
 /**
  * A8 "Chi nhánh" (task 5.1): the branches of the backend, searched on the backend by keyword. A row opens the branch and
  * its clinics (A9). Reached from "Hệ thống" on the config hub, which shows the row only when EXPO_PUBLIC_API_URL is set.
- * BE-2: while the backend answers 1005 to a list without keyword, this screen shows that error until a keyword is typed.
  */
 export default function AdminBranchesScreen() {
   const router = useRouter();

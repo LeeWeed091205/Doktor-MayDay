@@ -11,7 +11,7 @@ import * as topologyService from '@/shared/api/services/topology';
 // the backend: a person (`nguoi`), a staff member (`nhanvien`, with the branch) and a user (`taikhoan`, with the role).
 // `DoctorAccount.id` is the `user_id`; the person and staff calls need the `person_id`, read with `getUser`.
 
-/** Labels of the built-in roles, used when the role list cannot load (BE-2). */
+/** Labels of the built-in roles, used when the role list cannot load. */
 const BUILT_IN_ROLE_LABEL: Record<string, string> = {
   admin: 'Quản trị viên',
   bac_si: 'Bác sĩ',

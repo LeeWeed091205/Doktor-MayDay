@@ -4,6 +4,12 @@ Bác sĩ đã nối xong API (trừ các chỗ BE đang lỗi, xem `BE-requests.
 
 Mỗi mục là một task. Ai làm và tiến độ ghi ở `CHECKLIST.md`, mục "Đợt 2". Đọc kèm `RULES.md`; task admin đọc thêm `2.0-quy-uoc-admin.md`.
 
+**Cập nhật tối 2026-12-19, sau khi master nhận backend mới (`bf91180`):**
+- **Nhóm chỉ làm FE.** BE-4 và BE-7 không còn là task của Tuyển: chúng là yêu cầu gửi nhóm BE (`BE-requests.md`). Tuyển nhận 6.15 và 6.16 thay vào.
+- Backend mới có `GET/PUT /proms` và `GET/PUT /activity-assessments`. Mỗi API nhận `exam_id` và chỉ dùng cho phiên khám MAN. Bác sĩ đã nối D6d. Bệnh nhân được đọc của chính mình (6.15), không được ghi.
+- `GET /doctor/patients/{id}` trả thêm nhiều trường (6.16). Danh sách không có `keyword` đã chạy (BE-2). Bản web gọi thẳng BE được vì đã có CORS (BE-1), không cần proxy.
+- AAS7 vẫn chưa có API. `/activity-assessments` là điểm UAS7 do **bác sĩ** nhập cho một phiên khám, không thay được nhật ký AAS7 của bệnh nhân.
+
 ## Quy ước chung của đợt 2
 
 - Nhánh mock giữ nguyên như mọi task trước: không có URL thì app chạy như cũ.
@@ -62,7 +68,7 @@ Các chỗ dưới đây **không có API**. Có URL thì ẩn lối vào hoặc
 | `/appointment` | `getAppointment` | BE không có lịch hẹn |
 | Thẻ tiến độ khai báo trên `/today` | `getTodayOverview` | BE không có |
 | `/notification-settings` | `getNotificationSettings`, `saveNotificationSettings` | BE không có |
-| `/diary/aas7` | `getAasToday`, `saveAasDay` | BE-5 (chưa có controller AAS7) |
+| `/diary/aas7` | `getAasToday`, `saveAasDay` | BE-5 (chưa có controller AAS7; `/activity-assessments` là điểm bác sĩ nhập, không dùng ở đây) |
 | `/phone-login`, `/otp` | `requestOtp`, `verifyOtp` | BE đăng nhập bằng mật khẩu, không có OTP |
 | `/record/*`, phần lâm sàng của `/intake/*`, `/record/photos` | `src/patient/api/record.ts`, `uploadPhoto`, `lookupHis` | BE-8 (bệnh nhân không được ghi khai báo) |
 | Dòng "dữ liệu chưa đồng bộ" của tờ đăng xuất | `getPendingCount`, `syncPending` | dữ liệu giả; bác sĩ đã bỏ dòng này |
@@ -86,13 +92,13 @@ Lỗi nhỏ sửa luôn. Lỗi do BE thì ghi `BE-requests.md`. Ghi ngắn trong
 
 ### 6.6 Hồ sơ của tôi: danh sách và chi tiết (P11, P12)
 
-**Phụ thuộc:** BE-4 (một phần). **Độ khó:** khó.
+**Phụ thuộc:** không. BE-4 là yêu cầu gửi nhóm BE, chưa có ngày; làm theo cách dưới đây trước. **Độ khó:** khó.
 
 - Tab `/records` (`src/patient/pages/home/records.tsx`) đang gọi `getMyRecords` (mock). Có URL thì:
   - đọc `MEDICAL_RECORDS_GET_PATIENT_RECORD_HISTORY` (`patient_id` = `getCurrentSession()?.personId`);
   - API này trả **từng phiên khám** (kèm `record_id`, tên bác sĩ, phòng khám), không trả hồ sơ. Gom theo `record_id` thành danh sách hồ sơ;
   - **ẩn** nút "Bắt đầu khai báo" (BE-8).
-- Hồ sơ chưa có phiên khám nào thì không hiện (BE-4). Danh sách rỗng ghi: "Hồ sơ sẽ hiện sau lần khám đầu tiên." Khi Tuyển xong BE-4, đổi sang API mới.
+- Hồ sơ chưa có phiên khám nào thì không hiện (BE-4). Danh sách rỗng ghi: "Hồ sơ sẽ hiện sau lần khám đầu tiên." Khi nhóm BE làm xong BE-4, đổi sang API mới.
 - P12 chi tiết hồ sơ (màn mới, `src/patient/pages/my-records/[id].tsx`): `MEDICAL_RECORDS_GET_MEDICAL_RECORD` (bệnh nhân được gọi). Hiện loại, trạng thái, chẩn đoán, tiền sử; danh sách phiên khám của hồ sơ (`getListExams({ query: { record_id } })`); chạm một phiên thì mở 6.7.
 - Dùng thẻ và tag phẳng ở `src/shared/components/flat-records/` (`RecordListCard`, `StickerTag`, `recordTone`), giống danh sách của bác sĩ và điều dưỡng.
 
@@ -103,7 +109,7 @@ Lỗi nhỏ sửa luôn. Lỗi do BE thì ghi `BE-requests.md`. Ghi ngắn trong
 - P13 chi tiết phiên khám (màn mới): `MEDICAL_RECORDS_GET_EXAM_DETAILS`, `MEDICAL_RECORDS_GET_LIST_VITAL_SIGNS`, `getListLesionDetails`, `LAB_GET_LAB_RESULTS`, `STIM_TEST_SESSION_GET`. Bệnh nhân được gọi cả 5 API.
 - P14 đơn thuốc: `PRESCRIPTIONS_GET_PRESCRIPTIONS` (`record_id`), `PRESCRIPTIONS_GET_STOP_MEDICATION`; tên thuốc từ `catalogsService.getMedicine`.
 - Dùng lại map của làn K: `src/doctor/api/exams.ts`, `src/doctor/api/exam-orders.ts`. Không có nút sửa; bệnh nhân chỉ xem.
-- Tab UAS7, PROMs trong phiên khám: BE-5, không làm.
+- Điểm hoạt động (UAS7) và PROMs của phiên khám: Tuyển làm component ở 6.15. P13 chỉ thêm một dòng `<ExamScoresCard examId={...} recordType={...} />`. Phiên khám CAP thì component không hiện gì.
 
 ### 6.8 Tệp đính kèm của hồ sơ cho bệnh nhân
 
@@ -211,3 +217,52 @@ Có URL thì ẩn lối vào các màn dưới đây; mock giữ nguyên.
 - 30 màn bọc `mockOnlyScreen` (`src/admin/logic/mock-only.tsx`): mọi màn trong danh sách trên, cùng so sánh, nháp, publish template và danh mục của template (6.10).
 - Lối vào: sau `131a926`, các lối còn lại vào những màn này đều nằm trong nhánh mock (tổng quan mock, chip Quy tắc/Danh mục của màn template mock), nên không phải ẩn thêm. Đặt lại mật khẩu bác sĩ và bật lại 2FA không còn màn nào gọi.
 - Màn mới không có API thì bọc như sau: đổi `export default function X` thành `function X`, rồi thêm `export default mockOnlyScreen(X, 'Tiêu đề')`.
+
+---
+
+## Bổ sung sau backend 2026-12-19
+
+### 6.15 Bệnh nhân: điểm hoạt động và PROMs của phiên khám (chỉ xem)
+
+**Phụ thuộc:** không để làm component; gắn vào P13 sau khi 6.7 có màn. **Độ khó:** dễ.
+
+- API: `CHRONIC_GET_ACTIVITY_ASSESSMENT` (`activityService.getActivityAssessment({ query: { exam_id } })`) và `CHRONIC_GET_PROMS` (`promsService.getProms`).
+  - Bệnh nhân chỉ đọc được phiên khám của chính mình. Ghi bị từ chối (403), nên không có nút sửa.
+  - Chỉ có ở phiên khám của hồ sơ MAN. Phiên CAP trả 400 (`RECORD_TYPE_MISMATCH`). Bác sĩ chưa nhập điểm thì trả 404.
+- Dùng lại code của bác sĩ trong `src/doctor/api/exam-orders.ts`, không chép:
+  - `getActivity`, `getProms`: đã đổi 404 thành `null`;
+  - nhãn và khoảng điểm: `ACTIVITY_GROUPS`, `PROMS_GROUPS`.
+- Code:
+  - API: `src/patient/api/exam-scores.ts`. Không có URL thì trả một bộ điểm mẫu cho phiên MAN.
+  - Component: `src/patient/components/records/exam-scores-card.tsx`, props `examId`, `recordType`. Chỉ xem:
+    - UAS7: tổng ở ba cột (không dùng thuốc, dùng thuốc đều, dùng thuốc không đều), HSS7, ISS7, có đủ 7 ngày hay không;
+    - PROMs: UCT, AECT, DLQI, CU-Q2oL;
+    - người đánh giá (`assessor_name`) và ngày;
+    - ô trống thì ẩn dòng;
+    - chưa có điểm: "Bác sĩ chưa nhập điểm cho lần khám này";
+    - hồ sơ CAP: không render gì.
+- Ly gắn component vào P13 (6.7) bằng một dòng. Không sửa file của Ly.
+- Thử: bác sĩ nhập điểm ở D6d, rồi đăng nhập bệnh nhân `0912345678` và mở phiên khám đó. Nếu 6.7 chưa xong, gắn tạm vào một màn bệnh nhân để thử, nhưng không commit chỗ gắn tạm.
+
+### 6.16 Bác sĩ: dùng các trường mới của `/doctor/patients/{id}`
+
+**Phụ thuộc:** không. **Độ khó:** TB.
+
+- BE trả thêm (xem bằng `npm run -s api:show -- DoctorPatientDetailResponse`):
+  - `his_code`, `date_of_birth`, `avatar_url`;
+  - địa chỉ (`street_address`, `ward_commune`, `province_city`), `occupation`, `ethnicity`;
+  - `health_insurance_number`, `health_insurance_valid_until`;
+  - `emergency_contact_name_and_address`, `emergency_contact_phone_number`;
+  - `current_record`: hồ sơ đang mở (loại, trạng thái, chẩn đoán) kèm `latest_exam`, `latest_uas7`, `latest_uct`.
+- Đã nối ở `bf91180`: `his_code` và `date_of_birth` trong `profileFromDto` (`src/doctor/api/patients.ts`).
+- Còn làm:
+  - Thẻ bệnh nhân trên D3 (`src/doctor/pages/medical-record/detail.tsx`, chỗ tạo `code: BN-…`) vẫn hiện mã tự sinh `BN-000002`. Có URL thì hiện `his_code`; không có thì giữ `BN-…`.
+  - Thẻ "Thông tin bệnh nhân" ở đầu tab Tổng quan của D3 (`src/doctor/components/medical-record/tabs/overview-tab.tsx`):
+    - ngày sinh, giới, SĐT, địa chỉ, nghề nghiệp, dân tộc;
+    - số và hạn BHYT;
+    - người liên hệ khẩn cấp;
+    - ảnh, qua `reachableMedia`.
+  - Thêm các trường đó vào kiểu `Patient` và `profileFromDto`. Mock thêm vài giá trị mẫu.
+  - Phần "Hồ sơ đang mở" từ `current_record`: lần khám gần nhất (lần thứ mấy, ngày), UAS7 gần nhất (`latest_uas7.latest_score`), UCT và DLQI gần nhất. Trường null thì ẩn dòng.
+  - Nghề nghiệp là mã không dấu (`"Khac"`). Bảng nhãn đã có: `OCCUPATIONS` trong `src/admin/api/backend/people.ts`. Cần dùng chung thì chuyển sang `src/shared/` trong cùng PR. Không để mã lọt ra màn.
+- BS-23 (màn hồ sơ bệnh nhân riêng) đã bỏ ở `f794a44`: không dựng lại.

@@ -106,7 +106,7 @@ function personRow(dto: AdminPersonSummaryResponse): PersonRow {
   };
 }
 
-/** `query` is the keyword (name or phone). An empty keyword fails until BE-2 is fixed. */
+/** `query` is the keyword (name or phone); an empty one is left out and lists everybody. */
 export async function listPersons(query: string): Promise<PersonRow[]> {
   const keyword = query.trim();
   const page = await adminService.listPersons({ query: { keyword: keyword === '' ? undefined : keyword, page_size: 100 } });
@@ -201,7 +201,7 @@ function staffRow(dto: AdminStaffResponse): PersonRow {
   };
 }
 
-/** `branchId` undefined is every branch. An empty keyword fails until BE-2 is fixed. */
+/** `branchId` undefined is every branch; an empty keyword is left out and lists everybody. */
 export async function listStaff(query: string, branchId?: number): Promise<PersonRow[]> {
   const keyword = query.trim();
   const page = await adminService.listStaff({
