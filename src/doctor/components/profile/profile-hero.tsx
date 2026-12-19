@@ -1,6 +1,10 @@
-import { StyleSheet, View } from 'react-native';
+import { Image } from 'expo-image';
+import { useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { reachableMedia } from '@/shared/api/media-url';
 import { DoctorFemaleIllustration } from '@/shared/components/auth/illustrations/doctor-female';
+import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Colors } from '@/shared/constants/theme';
 
@@ -13,20 +17,41 @@ type ProfileHeroProps = {
   name: string;
   /** Not shown when ''. */
   email: string;
+  /** Link of the uploaded avatar; the doctor illustration is drawn when absent. */
+  avatarUrl?: string;
+  /** When set, the avatar is a button (change or remove the photo). */
+  onEditAvatar?: () => void;
 };
 
 /**
  * Avatar, name and email of BS-60. ASSUMPTION [Unverified]: the design's drop-shadow on the artwork is not drawn
  * (react-native-svg has no filter); this is a known deviation.
  */
-export function ProfileHero({ name, email }: ProfileHeroProps) {
+export function ProfileHero({ name, email, avatarUrl, onEditAvatar }: ProfileHeroProps) {
+  // A link that cannot be loaded (e.g. the MinIO host is out of reach) falls back to the illustration, not a blank circle.
+  const [failedUrl, setFailedUrl] = useState<string>();
+  const photo = avatarUrl && avatarUrl !== failedUrl ? avatarUrl : undefined;
   return (
     <View style={styles.hero}>
-      <View style={styles.ring}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Đổi ảnh đại diện"
+        disabled={!onEditAvatar}
+        onPress={onEditAvatar}
+        style={styles.ring}>
         <View style={styles.avatar}>
-          <DoctorFemaleIllustration size={ARTWORK} />
+          {photo ? (
+            <Image source={reachableMedia(photo)} style={styles.photo} contentFit="cover" onError={() => setFailedUrl(photo)} />
+          ) : (
+            <DoctorFemaleIllustration size={ARTWORK} />
+          )}
         </View>
-      </View>
+        {onEditAvatar ? (
+          <View style={styles.camera}>
+            <AntIcon name="CameraOutlined" size={14} color={Colors.onPrimary} />
+          </View>
+        ) : null}
+      </Pressable>
       <ThemedText style={styles.name}>{name}</ThemedText>
       {email ? (
         <ThemedText themeColor="inkSecondary" style={styles.email}>
@@ -58,6 +83,23 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     overflow: 'hidden',
     backgroundColor: Colors.primarySoft,
+  },
+  photo: {
+    width: AVATAR,
+    height: AVATAR,
+  },
+  camera: {
+    position: 'absolute',
+    right: 2,
+    bottom: 2,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: Colors.background,
+    backgroundColor: Colors.accent,
   },
   name: {
     marginTop: 6,

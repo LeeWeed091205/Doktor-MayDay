@@ -16,6 +16,7 @@ import {
   type StopInstruction,
 } from '@/doctor/api/exam-orders';
 import { formatDay, parseDayInput } from '@/doctor/components/medical-record/dates';
+import { PartHint } from '@/doctor/components/medical-record/part-card';
 import { ExamPartFrame } from '@/doctor/components/medical-record/exam-part-frame';
 import { LoadError } from '@/doctor/components/medical-record/load-error';
 import { ChoiceGroup } from '@/doctor/components/records/choice-group';
@@ -334,9 +335,7 @@ function PrescriptionsPart({ recordId }: { recordId: string }) {
 
   return (
     <>
-      <ThemedText themeColor="inkSecondary" style={styles.note}>
-        Đơn thuốc thuộc cả hồ sơ, không riêng phiên khám này.
-      </ThemedText>
+      <PartHint>Đơn thuốc thuộc cả hồ sơ, không riêng phiên khám này.</PartHint>
       {state.prescriptions.length === 0 && editing?.kind !== 'new' ? (
         <ThemedText themeColor="inkSecondary" style={styles.note}>
           Hồ sơ chưa có đơn thuốc.
@@ -456,10 +455,16 @@ const styles = StyleSheet.create({
   },
   card: {
     gap: 12,
-    paddingVertical: 12,
-    paddingHorizontal: 14,
-    borderRadius: 12,
-    backgroundColor: Colors.fillQuaternary,
+    padding: 14,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: Colors.borderSecondary,
+    backgroundColor: Colors.background,
+    shadowColor: Colors.primary,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 2,
   },
   cardHead: {
     flexDirection: 'row',

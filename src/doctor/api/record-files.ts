@@ -58,10 +58,10 @@ export type PickedFile = {
 };
 
 /**
- * Uploads one photo to the record. The file goes in the multipart field `file`; the record, purpose and description go
+ * Uploads one photo to the record and resolves to the id of the new attachment. The file goes in the multipart field `file`; the record, purpose and description go
  * in the query. A file known to be over 5 MB is refused here, before it is sent.
  */
-export async function uploadRecordFile(recordId: string, file: PickedFile, purpose: string, description: string): Promise<void> {
+export async function uploadRecordFile(recordId: string, file: PickedFile, purpose: string, description: string): Promise<number> {
   if (file.fileSize !== undefined && file.fileSize > MAX_FILE_BYTES) {
     throw new ApiError('Ảnh lớn hơn 5 MB. Chọn ảnh nhỏ hơn.', 413);
   }
@@ -82,7 +82,7 @@ export async function uploadRecordFile(recordId: string, file: PickedFile, purpo
   }
   const trimmedPurpose = purpose.trim();
   const trimmedDescription = description.trim();
-  await mediaService.createAttachment({
+  const created = await mediaService.createAttachment({
     query: {
       record_id: recordId,
       ...(trimmedPurpose === '' ? {} : { purpose_category: trimmedPurpose }),
@@ -90,6 +90,7 @@ export async function uploadRecordFile(recordId: string, file: PickedFile, purpo
     },
     body: form,
   });
+  return created.attachment_id ?? 0;
 }
 
 /** A file still linked elsewhere (e.g. to a lesion photo) is refused with ATTACHMENT_IN_USE. */

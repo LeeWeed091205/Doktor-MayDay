@@ -12,15 +12,14 @@ import {
   RECORD_TYPE_LABEL,
   type MedicalRecordFilter,
   type MedicalRecordSummary,
-  type RecordStatus,
-  type RecordType,
 } from '@/doctor/api/medical-records';
-import { FilterPill } from '@/doctor/components/medical-record/filter-pill';
+import { FilterChip } from '@/shared/components/flat-records/filter-chip';
 import { LoadError } from '@/doctor/components/medical-record/load-error';
-import { RecordStatusTag, RecordTypeTag } from '@/doctor/components/medical-record/record-tags';
+import { RecordListCard } from '@/shared/components/flat-records/record-list-card';
+import { RecordStatusTag } from '@/doctor/components/medical-record/record-status-tag';
+import { RecordTypeTag, recordTone } from '@/shared/components/flat-records/record-tags';
 import { NotFoundState } from '@/doctor/components/patients/not-found-state';
 import { initials, searchKey } from '@/doctor/components/worklist/format';
-import { RecordCard } from '@/doctor/components/worklist/record-card';
 import { countUnreadNotifications } from '@/doctor/api/notifications';
 import { WorklistHeader, WorklistSearch } from '@/doctor/components/worklist/worklist-header';
 import { WorklistSummary } from '@/doctor/components/worklist/worklist-summary';
@@ -31,20 +30,6 @@ import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { Colors } from '@/shared/constants/theme';
 
-/** The app's two colours mark the two kinds of record: coral for acute, purple for chronic. */
-const TYPE_COLOR: Record<RecordType, string> = { CAP: Colors.peachInk, MAN: Colors.primary };
-const TYPE_AVATAR: Record<RecordType, { background: string; text: string }> = {
-  CAP: { background: Colors.peachSoft, text: Colors.peachInk },
-  MAN: { background: Colors.primarySoft, text: Colors.primary },
-};
-/** Same colours as the dot of the status tag. */
-const STATUS_COLOR: Record<RecordStatus, string> = {
-  draft: Colors.inkTertiary,
-  pending: Colors.accent,
-  in_progress: Colors.primary,
-  completed: Colors.success,
-  cancelled: Colors.inkTertiary,
-};
 
 type ListState =
   | { kind: 'loading' }
@@ -221,38 +206,42 @@ export function MedicalRecordListScreen() {
           ) : null}
         </View>
         <View style={styles.createButton}>
-          <Button label="+ Hồ sơ mới" shape="pill" onPress={createRecord} />
+          <Button label="+ Hồ sơ mới" onPress={createRecord} />
         </View>
       </View>
       <View style={styles.filters}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-          <FilterPill
+          <FilterChip
+            group="Loại bệnh"
             label="Mọi loại"
             selected={filter.type === undefined}
             onPress={() => changeFilter({ ...filter, type: undefined })}
           />
           {RECORD_TYPES.map((type) => (
-            <FilterPill
+            <FilterChip
               key={type}
+              group="Loại bệnh"
               label={RECORD_TYPE_LABEL[type]}
-              color={TYPE_COLOR[type]}
+              tone={recordTone(type)}
               selected={filter.type === type}
               onPress={() => changeFilter({ ...filter, type })}
             />
           ))}
         </ScrollView>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-          <FilterPill
+          <FilterChip
+            group="Trạng thái"
             label="Mọi trạng thái"
             selected={filter.status === undefined}
             onPress={() => changeFilter({ ...filter, status: undefined })}
           />
           {RECORD_STATUSES.map((status) => (
-            <FilterPill
+            <FilterChip
               key={status}
+              group="Trạng thái"
               label={RECORD_STATUS_LABEL[status]}
-              color={STATUS_COLOR[status]}
-              dot={STATUS_COLOR[status]}
+              // The backend has no count per status; the two the summary card already reads are shown.
+              count={status === 'pending' ? counts?.pending : status === 'in_progress' ? counts?.inProgress : undefined}
               selected={filter.status === status}
               onPress={() => changeFilter({ ...filter, status })}
             />
@@ -310,25 +299,14 @@ export function MedicalRecordListScreen() {
         data={visible}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
-          // The original card of the worklist (BS-10), with the type and the status of the backend record as its tags.
-          <RecordCard
-            item={{
-              id: item.id,
-              patientName: item.patientName || 'Bệnh nhân chưa có tên',
-              recordId: recordCode(item.id),
-              status: 'in_progress',
-              createdAt: '',
-            }}
-            now={new Date()}
-            tags={
-              <>
-                <RecordTypeTag type={item.type} />
-                <RecordStatusTag status={item.status} />
-              </>
-            }
-            footerEnd={`Mã BN ${item.patientId}`}
-            accent={item.type ? TYPE_COLOR[item.type] : undefined}
-            avatar={item.type ? TYPE_AVATAR[item.type] : undefined}
+          <RecordListCard
+            patientName={item.patientName || 'Bệnh nhân chưa có tên'}
+            initials={initials(item.patientName || 'BN')}
+            tone={recordTone(item.type)}
+            tags={<RecordTypeTag type={item.type} tone={recordTone(item.type)} fontSize={13} />}
+            status={<RecordStatusTag status={item.status} />}
+            recordCode={recordCode(item.id)}
+            patientCode={`Mã BN ${item.patientId}`}
             onPress={() => openRecord(item)}
           />
         )}
@@ -376,7 +354,7 @@ const styles = StyleSheet.create({
   },
   header: {
     gap: 16,
-    marginBottom: 12,
+    marginBottom: 40,
   },
   titleRow: {
     flexDirection: 'row',
@@ -397,7 +375,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
     paddingVertical: 1,
     paddingHorizontal: 10,
-    borderRadius: 999,
+    borderRadius: 8,
     backgroundColor: Colors.primarySoft,
   },
   count: {
@@ -413,20 +391,18 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingVertical: 12,
     paddingLeft: 12,
-    borderRadius: 20,
+    borderRadius: 18,
+    borderWidth: 1.5,
+    borderColor: '#E6E1F3',
     backgroundColor: Colors.background,
-    shadowColor: Colors.primary,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    elevation: 2,
   },
   chips: {
     gap: 8,
     paddingRight: 12,
   },
+  // Room for the folders that poke 30 px out of the top of the next card.
   separator: {
-    height: 14,
+    height: 42,
   },
   footer: {
     paddingVertical: 16,

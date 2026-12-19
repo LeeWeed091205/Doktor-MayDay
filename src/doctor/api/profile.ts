@@ -1,7 +1,11 @@
+import { File as FileSystemFile } from 'expo-file-system';
+
 import { MOCK_ACCOUNT } from '@/doctor/api/auth';
+import type { PickedFile } from '@/doctor/api/record-files';
 import { ApiError, getApiBaseUrl } from '@/shared/api/client';
 import * as authService from '@/shared/api/services/auth';
 import * as formTemplateService from '@/shared/api/services/form-template';
+import * as profileService from '@/shared/api/services/profile';
 import { clearSession, getCurrentSession } from '@/shared/auth/session';
 import { getStaffProfile } from '@/shared/auth/staff-profile';
 
@@ -20,6 +24,8 @@ export type DoctorProfile = {
   role: string;
   /** Absent with the backend, which has no staff code (BE-6): the row is hidden. */
   staffId?: string;
+  /** Link of the avatar the doctor uploaded (a short-lived signed link), absent when there is none. */
+  avatarUrl?: string;
 };
 
 export type ProfileResult = {
@@ -180,8 +186,35 @@ export async function getProfile(): Promise<ProfileResult> {
     email: username.includes('@') ? username : '',
     department: branchName,
     role: 'Bác sĩ',
+    avatarUrl: person.avatar_url || undefined,
   };
   return { source: 'http', profile };
+}
+
+/** The backend refuses an avatar over 5 MB [Inference: same limit as the record files]; checked here before sending. */
+const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
+
+/** "Đổi ảnh đại diện": `PUT /profile/avatar`, the file in the multipart field `file`. Resolves to the new link. */
+export async function uploadAvatar(file: PickedFile): Promise<string | undefined> {
+  if (file.fileSize !== undefined && file.fileSize > MAX_AVATAR_BYTES) {
+    throw new ApiError('Ảnh lớn hơn 5 MB. Chọn ảnh nhỏ hơn.', 413);
+  }
+  const name = file.fileName || 'avatar.jpg';
+  const form = new FormData();
+  if (file.webFile) {
+    form.append('file', file.webFile, name);
+  } else {
+    // expo/fetch cannot send React Native's `{ uri, name, type }` part: the bytes are read with expo-file-system.
+    const picked = new FileSystemFile(file.uri);
+    form.append('file', { name, type: file.mimeType || 'image/jpeg', bytes: () => picked.bytes() } as unknown as Blob);
+  }
+  const result = await profileService.uploadAvatar({ body: form });
+  return result.avatar_url || undefined;
+}
+
+/** "Xoá ảnh đại diện": `DELETE /profile/avatar`. */
+export async function removeAvatar(): Promise<void> {
+  await profileService.deleteAvatar();
 }
 
 /** Switches of BS-62 in the design's order. */

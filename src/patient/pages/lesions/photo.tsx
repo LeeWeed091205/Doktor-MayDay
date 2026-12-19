@@ -20,6 +20,7 @@ import { ScreenHeader } from '@/patient/components/lesions/screen-header';
 import { ApiError } from '@/shared/api/client';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { ThemedText } from '@/shared/components/themed-text';
+import { HardButton } from '@/shared/components/flat-records/hard-button';
 import { Button } from '@/shared/components/ui/button';
 import { Colors } from '@/shared/constants/theme';
 
@@ -132,12 +133,8 @@ export default function LesionPhotoScreen() {
               {uri ? <Image source={{ uri }} contentFit="cover" style={styles.preview} accessibilityLabel="Ảnh đã chọn" /> : null}
               {photoId == null ? (
                 <View style={styles.actions}>
-                  <View style={styles.flex}>
-                    <Button shape="pill" variant="secondary" label="Chụp ảnh" disabled={busy} onPress={handleCamera} />
-                  </View>
-                  <View style={styles.flex}>
-                    <Button shape="pill" variant="secondary" label="Chọn từ thư viện" disabled={busy} onPress={handleLibrary} />
-                  </View>
+                  <HardButton icon="camera" label="Chụp ảnh" variant="solid" disabled={busy} onPress={handleCamera} />
+                  <HardButton icon="image" label="Thư viện" variant="outline" phase={1} disabled={busy} onPress={handleLibrary} />
                 </View>
               ) : null}
               <ThemedText themeColor="textSecondary" style={styles.small}>

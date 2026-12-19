@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet } from 'react-native';
+import { ActivityIndicator } from 'react-native';
 
 import { getLabResults, labGroups, saveLabResults } from '@/doctor/api/exam-orders';
 import type { ExamDetail } from '@/doctor/api/exams';
@@ -7,8 +7,8 @@ import type { RecordSection } from '@/doctor/api/medical-records';
 import { formatMoment, parseMomentInput } from '@/doctor/components/medical-record/dates';
 import { ExamPartFrame } from '@/doctor/components/medical-record/exam-part-frame';
 import { LoadError } from '@/doctor/components/medical-record/load-error';
+import { PartCard, PartHint } from '@/doctor/components/medical-record/part-card';
 import { SectionForm } from '@/doctor/components/medical-record/section-form';
-import { ThemedText } from '@/shared/components/themed-text';
 import { Colors } from '@/shared/constants/theme';
 
 type LoadState = { kind: 'loading' } | { kind: 'error'; error: unknown } | { kind: 'ready'; data: RecordSection | null };
@@ -50,15 +50,15 @@ function LabsPart({ exam, recordId }: { exam: ExamDetail; recordId: string }) {
 
   return (
     <>
-      <ThemedText themeColor="inkSecondary" style={styles.note}>
-        Nhập kết quả xét nghiệm của lần khám này. Mỗi lần lưu thay toàn bộ kết quả: ô để trống sẽ được lưu là trống.
-      </ThemedText>
-      <SectionForm
-        groups={labGroups(exam.recordType)}
-        data={forForm(state.data)}
-        readOnly={false}
-        onSave={async (body) => forForm(await saveLabResults(recordId, exam.id, body, parseMomentInput)) ?? body}
-      />
+      <PartHint>Nhập kết quả xét nghiệm của lần khám này. Mỗi lần lưu thay toàn bộ kết quả: ô để trống sẽ được lưu là trống.</PartHint>
+      <PartCard title="Kết quả xét nghiệm" icon="ExperimentOutlined" tone="cyan">
+        <SectionForm
+          groups={labGroups(exam.recordType)}
+          data={forForm(state.data)}
+          readOnly={false}
+          onSave={async (body) => forForm(await saveLabResults(recordId, exam.id, body, parseMomentInput)) ?? body}
+        />
+      </PartCard>
     </>
   );
 }
@@ -67,10 +67,3 @@ function LabsPart({ exam, recordId }: { exam: ExamDetail; recordId: string }) {
 export default function ExamLabsScreen() {
   return <ExamPartFrame title="Cận lâm sàng">{(exam, { recordId }) => <LabsPart exam={exam} recordId={recordId} />}</ExamPartFrame>;
 }
-
-const styles = StyleSheet.create({
-  note: {
-    fontSize: 14,
-    lineHeight: 22,
-  },
-});

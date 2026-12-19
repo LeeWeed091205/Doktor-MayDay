@@ -1,10 +1,11 @@
+import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ApiError } from '@/shared/api/client';
-import { getProfile, ProfileApiError, type DoctorProfile } from '@/doctor/api/profile';
+import { ApiError, getApiBaseUrl } from '@/shared/api/client';
+import { getProfile, ProfileApiError, removeAvatar, uploadAvatar, type DoctorProfile } from '@/doctor/api/profile';
 import { logout } from '@/shared/auth/logout';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { InfoCard } from '@/doctor/components/profile/info-card';
@@ -12,8 +13,7 @@ import { LogoutSheet } from '@/doctor/components/profile/logout-sheet';
 import { MenuRow } from '@/doctor/components/profile/menu-row';
 import { ProfileHero } from '@/doctor/components/profile/profile-hero';
 import { ProfileError, ProfileLoading } from '@/doctor/components/profile/profile-states';
-import { ThemedText } from '@/shared/components/themed-text';
-import { FontFamily } from '@/shared/constants/theme';
+import { showAlert } from '@/shared/components/ui/dialog';
 import { Routes } from '@/routes';
 
 type LoadState = { kind: 'loading' } | { kind: 'ready'; profile: DoctorProfile } | { kind: 'error'; error: unknown };
@@ -46,6 +46,38 @@ export default function ProfileScreen() {
     load();
   }
 
+  async function pickAvatar(source: 'camera' | 'library') {
+    try {
+      const options: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.7 };
+      const result =
+        source === 'camera' ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
+      if (result.canceled) return;
+      const asset = result.assets[0];
+      await uploadAvatar({ uri: asset.uri, fileName: asset.fileName, fileSize: asset.fileSize, mimeType: asset.mimeType, webFile: asset.file });
+      handleRetry();
+    } catch (error) {
+      showAlert('Không đổi được ảnh', error instanceof ApiError ? error.message : 'Thử lại sau.');
+    }
+  }
+
+  async function dropAvatar() {
+    try {
+      await removeAvatar();
+      handleRetry();
+    } catch (error) {
+      showAlert('Không xoá được ảnh', error instanceof ApiError ? error.message : 'Thử lại sau.');
+    }
+  }
+
+  function handleEditAvatar(hasPhoto: boolean) {
+    showAlert('Ảnh đại diện', undefined, [
+      { text: 'Chọn từ thư viện', onPress: () => void pickAvatar('library') },
+      { text: 'Chụp ảnh', onPress: () => void pickAvatar('camera') },
+      ...(hasPhoto ? [{ text: 'Xoá ảnh', style: 'destructive' as const, onPress: () => void dropAvatar() }] : []),
+      { text: 'Đóng', style: 'cancel' as const },
+    ]);
+  }
+
   async function handleSignOut() {
     setSigningOut(true);
     try {
@@ -60,10 +92,6 @@ export default function ProfileScreen() {
   return (
     <AuthBackground>
       <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + 8 }]}>
-        <ThemedText accessibilityRole="header" style={styles.title}>
-          Cá nhân
-        </ThemedText>
-
         {state.kind === 'loading' ? <ProfileLoading /> : null}
 
         {state.kind === 'error' ? (
@@ -76,11 +104,17 @@ export default function ProfileScreen() {
 
         {state.kind === 'ready' ? (
           <>
-            <ProfileHero name={state.profile.name} email={state.profile.email} />
+            <ProfileHero
+              name={state.profile.name}
+              email={state.profile.email}
+              avatarUrl={state.profile.avatarUrl}
+              onEditAvatar={getApiBaseUrl() ? () => handleEditAvatar(Boolean(state.profile.avatarUrl)) : undefined}
+            />
             <InfoCard profile={state.profile} />
             <View>
               <MenuRow icon="EditOutlined" label="Sửa thông tin cá nhân" onPress={() => router.push(Routes.doctor.accountPerson())} />
               <MenuRow icon="BankOutlined" label="Chi nhánh công tác" onPress={() => router.push(Routes.doctor.accountEmployee())} />
+              <MenuRow icon="MedicineBoxOutlined" label="Danh mục" onPress={() => router.push(Routes.doctor.accountCatalogs())} />
               <MenuRow icon="LockOutlined" label="Đổi mật khẩu" onPress={() => router.push('/account/password')} />
               <MenuRow icon="LogoutOutlined" label="Đăng xuất" destructive onPress={() => setSheetOpen(true)} />
             </View>
@@ -100,11 +134,5 @@ const styles = StyleSheet.create({
     gap: 16,
     paddingHorizontal: 24,
     paddingBottom: 24,
-  },
-  title: {
-    fontFamily: FontFamily.heading,
-    fontSize: 26,
-    lineHeight: 34,
-    fontWeight: 700,
   },
 });

@@ -11,6 +11,7 @@ import {
 } from '@/patient/api/home';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { AntIcon } from '@/shared/components/icons/ant-icon';
+import { NotificationEmptyIllustration } from '@/shared/components/illustrations/notification-empty';
 import { InboxRow } from '@/patient/components/inbox-row';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Colors, FontFamily } from '@/shared/constants/theme';
@@ -89,11 +90,20 @@ export default function InboxScreen() {
           </ThemedText>
         ) : null}
 
-        <View>
-          {shown.map((item) => (
-            <InboxRow key={item.id} item={item} />
-          ))}
-        </View>
+        {shown.length === 0 && !failed ? (
+          <View style={styles.emptyBox}>
+            <NotificationEmptyIllustration />
+            <ThemedText themeColor="inkSecondary" style={styles.emptyText}>
+              {items.length === 0 ? 'Chưa có thông báo nào.' : 'Không có thông báo phù hợp.'}
+            </ThemedText>
+          </View>
+        ) : (
+          <View>
+            {shown.map((item) => (
+              <InboxRow key={item.id} item={item} />
+            ))}
+          </View>
+        )}
 
         <View style={styles.note}>
           <View style={styles.noteIcon}>
@@ -109,6 +119,15 @@ export default function InboxScreen() {
 }
 
 const styles = StyleSheet.create({
+  emptyBox: {
+    alignItems: 'center',
+    gap: 4,
+    paddingVertical: 16,
+  },
+  emptyText: {
+    fontSize: 15,
+    lineHeight: 22,
+  },
   content: {
     gap: 14,
     paddingHorizontal: 24,

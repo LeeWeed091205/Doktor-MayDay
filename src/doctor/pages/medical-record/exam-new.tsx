@@ -6,10 +6,11 @@ import { listMyClinics, type ClinicOption } from '@/doctor/api/catalogs';
 import { createExam } from '@/doctor/api/exams';
 import { recordCode } from '@/doctor/api/medical-records';
 import { formatDay, parseDayInput } from '@/doctor/components/medical-record/dates';
+import { ExamSheet } from '@/doctor/components/medical-record/exam-sheet';
 import { LoadError } from '@/doctor/components/medical-record/load-error';
+import { PartCard, PartHint } from '@/doctor/components/medical-record/part-card';
 import { PatientHeader } from '@/doctor/components/patients/patient-header';
 import { ChoiceGroup } from '@/doctor/components/records/choice-group';
-import { FieldRow } from '@/doctor/components/records/field-row';
 import { Routes } from '@/routes';
 import { ApiError } from '@/shared/api/client';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
@@ -81,69 +82,74 @@ export default function NewExamScreen() {
   return (
     <AuthBackground>
       <PatientHeader title="Tạo phiên khám" subtitle={recordCode(id)} />
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <FieldRow label="Phòng khám">
-            {clinics.kind === 'loading' ? (
-              <ActivityIndicator color={Colors.primary} accessibilityLabel="Đang tải phòng khám" />
-            ) : null}
-            {clinics.kind === 'error' ? (
-              <LoadError
-                title="Không tải được phòng khám"
-                error={clinics.error}
-                onRetry={() => {
-                  setClinics({ kind: 'loading' });
-                  load();
+      <ExamSheet>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
+          <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+            <PartHint>Phiên khám mới được đánh số tự động. Sau khi tạo, bạn nhập từng phần của phiên khám.</PartHint>
+            <PartCard title="Phòng khám" icon="BankOutlined" tone="primary">
+              {clinics.kind === 'loading' ? (
+                <ActivityIndicator color={Colors.primary} accessibilityLabel="Đang tải phòng khám" />
+              ) : null}
+              {clinics.kind === 'error' ? (
+                <LoadError
+                  title="Không tải được phòng khám"
+                  error={clinics.error}
+                  onRetry={() => {
+                    setClinics({ kind: 'loading' });
+                    load();
+                  }}
+                />
+              ) : null}
+              {clinics.kind === 'ready' && clinics.clinics.length === 0 ? (
+                <ThemedText themeColor="inkSecondary" style={styles.note}>
+                  Chi nhánh của bạn chưa có phòng khám. Nhờ quản trị thêm ở mục &quot;Chi nhánh &amp; phòng khám&quot;.
+                </ThemedText>
+              ) : null}
+              {clinics.kind === 'ready' && clinics.clinics.length > 0 ? (
+                <ChoiceGroup
+                  accessibilityLabel="Phòng khám"
+                  options={clinics.clinics.map((clinic) => ({ value: clinic.id, label: clinic.name }))}
+                  value={clinicId}
+                  onChange={(value) => {
+                    setClinicId(value);
+                    setErrors((prev) => ({ ...prev, clinic: undefined }));
+                  }}
+                  layout="list"
+                />
+              ) : null}
+              {errors.clinic ? (
+                <ThemedText themeColor="error" style={styles.note}>
+                  {errors.clinic}
+                </ThemedText>
+              ) : null}
+            </PartCard>
+            <PartCard title="Thời gian và loại khám" icon="CalendarOutlined" tone="cyan">
+              <TextField
+                label="Ngày khám"
+                placeholder="25/12/2026"
+                value={date}
+                onChangeText={(value) => {
+                  setDate(value);
+                  setErrors((prev) => ({ ...prev, date: undefined }));
                 }}
+                error={errors.date}
               />
-            ) : null}
-            {clinics.kind === 'ready' && clinics.clinics.length === 0 ? (
-              <ThemedText themeColor="inkSecondary" style={styles.note}>
-                Chi nhánh của bạn chưa có phòng khám. Nhờ quản trị thêm ở mục &quot;Chi nhánh &amp; phòng khám&quot;.
-              </ThemedText>
-            ) : null}
-            {clinics.kind === 'ready' && clinics.clinics.length > 0 ? (
-              <ChoiceGroup
-                accessibilityLabel="Phòng khám"
-                options={clinics.clinics.map((clinic) => ({ value: clinic.id, label: clinic.name }))}
-                value={clinicId}
-                onChange={(value) => {
-                  setClinicId(value);
-                  setErrors((prev) => ({ ...prev, clinic: undefined }));
-                }}
-                layout="list"
+              <TextField
+                label="Loại phiên khám (không bắt buộc)"
+                placeholder="Ví dụ: Khám lần đầu, Tái khám"
+                value={sessionType}
+                onChangeText={setSessionType}
               />
-            ) : null}
-            {errors.clinic ? (
+            </PartCard>
+            {saveError ? (
               <ThemedText themeColor="error" style={styles.note}>
-                {errors.clinic}
+                {saveError}
               </ThemedText>
             ) : null}
-          </FieldRow>
-          <TextField
-            label="Ngày khám"
-            placeholder="25/12/2026"
-            value={date}
-            onChangeText={(value) => {
-              setDate(value);
-              setErrors((prev) => ({ ...prev, date: undefined }));
-            }}
-            error={errors.date}
-          />
-          <TextField
-            label="Loại phiên khám (không bắt buộc)"
-            placeholder="Ví dụ: Khám lần đầu, Tái khám"
-            value={sessionType}
-            onChangeText={setSessionType}
-          />
-          {saveError ? (
-            <ThemedText themeColor="error" style={styles.note}>
-              {saveError}
-            </ThemedText>
-          ) : null}
-          <Button label="Tạo phiên khám" shape="pill" loading={saving} disabled={saving} onPress={save} />
-        </ScrollView>
-      </KeyboardAvoidingView>
+            <Button label="Tạo phiên khám" shape="pill" loading={saving} disabled={saving} onPress={save} />
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </ExamSheet>
     </AuthBackground>
   );
 }
@@ -153,8 +159,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
-    gap: 16,
-    padding: 24,
+    gap: 14,
+    padding: 20,
+    paddingBottom: 32,
   },
   note: {
     fontSize: 14,

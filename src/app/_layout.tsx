@@ -10,6 +10,7 @@ import { useEffect } from 'react';
 
 import { setSessionExpiredHandler } from '@/shared/api/client';
 import { getCurrentSession, isAdminSession, isPatientSession } from '@/shared/auth/session';
+import { DialogHost } from '@/shared/components/ui/dialog';
 import { FontFamily } from '@/shared/constants/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -71,6 +72,7 @@ export default function TabLayout() {
   return (
     <ThemeProvider value={DefaultTheme}>
       <Stack screenOptions={{ headerShown: false }} />
+      <DialogHost />
     </ThemeProvider>
   );
 }

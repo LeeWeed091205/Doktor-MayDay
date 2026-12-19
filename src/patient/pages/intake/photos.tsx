@@ -9,7 +9,7 @@ import { resetNotice, type ResetNotice } from '@/shared/auth/reset-error';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { AuthNoticeCard } from '@/shared/components/auth/auth-notice-card';
 import { AntIcon } from '@/shared/components/icons/ant-icon';
-import type { AntIconName } from '@/shared/components/icons/ant-icon-paths';
+import { HardButton } from '@/shared/components/flat-records/hard-button';
 import { PatientInjuryPhotoIllustration } from '@/patient/components/illustrations/patient-injury-photo';
 import { IntakeHeader } from '@/patient/components/intake-header';
 import { PhotoTile } from '@/patient/components/photo-tile';
@@ -122,8 +122,8 @@ export default function PhotosScreen() {
         {hasFailed ? null : (
           <>
             <View style={styles.sources}>
-              <SourceButton icon="CameraFilled" label="Chụp bằng camera" primary onPress={() => void pick('camera')} />
-              <SourceButton icon="PictureOutlined" label="Chọn từ thư viện" onPress={() => void pick('library')} />
+              <HardButton icon="camera" label="Chụp ảnh" variant="solid" onPress={() => void pick('camera')} />
+              <HardButton icon="image" label="Thư viện" variant="outline" phase={1} onPress={() => void pick('library')} />
             </View>
 
             <View style={styles.tip}>
@@ -232,31 +232,6 @@ export default function PhotosScreen() {
   );
 }
 
-function SourceButton({
-  icon,
-  label,
-  primary = false,
-  onPress,
-}: {
-  icon: AntIconName;
-  label: string;
-  primary?: boolean;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={onPress}
-      style={({ pressed }) => [styles.source, primary ? styles.sourcePrimary : styles.sourcePeach, pressed && styles.pressed]}>
-      <AntIcon name={icon} size={28} color={primary ? Colors.onPrimary : Colors.peachInk} />
-      <ThemedText themeColor={primary ? 'onPrimary' : undefined} style={[styles.sourceLabel, !primary && { color: Colors.peachInk }]}>
-        {label}
-      </ThemedText>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   content: {
     gap: 18,
@@ -273,33 +248,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 12,
   },
-  source: {
-    flex: 1,
-    minHeight: 96,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    borderRadius: 18,
-  },
-  sourcePrimary: {
-    backgroundColor: Colors.primary,
-    // Design: 0 10px 20px -8px rgba(75,75,163,.55).
-    shadowColor: Colors.primary,
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.55,
-    shadowRadius: 8,
-    elevation: 6,
-  },
-  sourcePeach: {
-    backgroundColor: Colors.peachSoft,
-  },
   pressed: {
     opacity: 0.85,
-  },
-  sourceLabel: {
-    fontSize: 15,
-    lineHeight: 22,
-    fontWeight: 600,
   },
   tip: {
     flexDirection: 'row',

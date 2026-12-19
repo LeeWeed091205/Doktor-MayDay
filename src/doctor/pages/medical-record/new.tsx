@@ -11,7 +11,9 @@ import {
   type RecordType,
 } from '@/doctor/api/medical-records';
 import { searchPatients, type PatientSummary } from '@/doctor/api/patients';
-import { RecordTypeTag } from '@/doctor/components/medical-record/record-tags';
+import { listRecordTemplates, type RecordTemplateSummary } from '@/doctor/api/profile';
+import { createFormRecord } from '@/doctor/api/record-forms';
+import { RecordTypeTag } from '@/shared/components/flat-records/record-tags';
 import { PatientHeader } from '@/doctor/components/patients/patient-header';
 import { ChoiceGroup } from '@/doctor/components/records/choice-group';
 import { FieldRow } from '@/doctor/components/records/field-row';
@@ -23,6 +25,9 @@ import { AuthNoticeCard } from '@/shared/components/auth/auth-notice-card';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { TextField } from '@/shared/components/ui/text-field';
+
+/** The choice "no template" of the form picker. */
+const NO_TEMPLATE = '';
 
 const TYPE_OPTIONS = RECORD_TYPES.map((value) => ({ value, label: RECORD_TYPE_LABEL[value] }));
 
@@ -68,6 +73,22 @@ export default function NewMedicalRecordScreen() {
   const [referral, setReferral] = useState('');
   const [initial, setInitial] = useState('');
   const [creating, setCreating] = useState(false);
+  // Form templates the doctor may base the record on (GET /templates/all); none is the plain record of D1.
+  const [templates, setTemplates] = useState<RecordTemplateSummary[]>([]);
+  const [templateId, setTemplateId] = useState(NO_TEMPLATE);
+  useEffect(() => {
+    if (!searchEnabled) {
+      return;
+    }
+    let active = true;
+    listRecordTemplates()
+      .then((list) => active && setTemplates(list.filter((template) => template.status === 'published')))
+      // The picker is optional: without the list the record is created the plain way.
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [searchEnabled]);
   const [notice, setNotice] = useState<ResetNotice | undefined>();
 
   // Debounced patient search: the backend wants a keyword, and each keystroke would otherwise be a request.
@@ -115,13 +136,15 @@ export default function NewMedicalRecordScreen() {
     setCreating(true);
     setNotice(undefined);
     try {
-      const id = await createMedicalRecord({
-        patientId: patientId.trim(),
-        type,
-        onsetWeeks: weeks ?? undefined,
-        referralDiagnosis: referral.trim() || undefined,
-        initialClinicDiagnosis: initial.trim() || undefined,
-      });
+      const id = templateId
+        ? await createFormRecord({ patientId: patientId.trim(), type, templateId })
+        : await createMedicalRecord({
+            patientId: patientId.trim(),
+            type,
+            onsetWeeks: weeks ?? undefined,
+            referralDiagnosis: referral.trim() || undefined,
+            initialClinicDiagnosis: initial.trim() || undefined,
+          });
       router.replace(Routes.doctor.medicalRecord(id, params.name));
     } catch (error) {
       if (error instanceof ApiError && error.errorKey === PATIENT_HAS_ACTIVE_RECORD) {
@@ -221,8 +244,35 @@ export default function NewMedicalRecordScreen() {
           <ChoiceGroup accessibilityLabel="Loại hồ sơ" options={TYPE_OPTIONS} value={type} onChange={setPicked} />
         </FieldRow>
 
-        <TextField label="Chẩn đoán tuyến trước" value={referral} onChangeText={setReferral} multiline />
-        <TextField label="Chẩn đoán ban đầu tại phòng khám" value={initial} onChangeText={setInitial} multiline />
+        {templates.length > 0 ? (
+          <FieldRow label="Biểu mẫu">
+            <ChoiceGroup
+              layout="list"
+              accessibilityLabel="Biểu mẫu của hồ sơ"
+              options={[
+                { value: NO_TEMPLATE, label: 'Không dùng biểu mẫu' },
+                ...templates.map((template) => ({
+                  value: template.id,
+                  label: template.version ? `${template.name} (${template.version})` : template.name,
+                })),
+              ]}
+              value={templateId}
+              onChange={setTemplateId}
+            />
+            {templateId ? (
+              <ThemedText themeColor="inkSecondary" style={styles.hint}>
+                Chẩn đoán và thời gian khởi phát sẽ điền trong tab “Biểu mẫu” của hồ sơ.
+              </ThemedText>
+            ) : null}
+          </FieldRow>
+        ) : null}
+
+        {templateId ? null : (
+          <>
+            <TextField label="Chẩn đoán tuyến trước" value={referral} onChangeText={setReferral} multiline />
+            <TextField label="Chẩn đoán ban đầu tại phòng khám" value={initial} onChangeText={setInitial} multiline />
+          </>
+        )}
 
         {notice ? <AuthNoticeCard tone="error" icon="CloseCircleFilled" title={notice.title} message={notice.message} /> : null}
         <Button label="Tạo hồ sơ" shape="pill" loading={creating} disabled={!canCreate} onPress={() => void handleCreate()} />

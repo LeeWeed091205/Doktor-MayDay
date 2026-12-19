@@ -1,25 +1,31 @@
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AntIcon } from '@/shared/components/icons/ant-icon';
+import { NP } from '@/doctor/components/notifications/notification-palette';
 import { ThemedText } from '@/shared/components/themed-text';
-import { Colors, FontFamily } from '@/shared/constants/theme';
+import { FontFamily } from '@/shared/constants/theme';
 
-/**
- * Title row of BS-50: "Thông báo" and two icons. Both icons are display only: the design has no filter sheet, and the
- * notification settings screen belongs to the profile phase (BS-63).
- */
-export function InboxHeader() {
+type InboxHeaderProps = {
+  /** "Đánh dấu đã đọc": marks every unread notification seen. Disabled when none is left. */
+  onMarkAll: () => void;
+  canMarkAll: boolean;
+};
+
+/** Title row of BS-50: "Thông báo" and the text button "Đánh dấu đã đọc" at the right. */
+export function InboxHeader({ onMarkAll, canMarkAll }: InboxHeaderProps) {
   return (
     <View style={styles.row}>
       <ThemedText accessibilityRole="header" style={styles.title}>
         Thông báo
       </ThemedText>
-      <View accessible accessibilityLabel="Lọc thông báo" style={styles.icon}>
-        <AntIcon name="FilterOutlined" size={22} color={Colors.text} />
-      </View>
-      <View accessible accessibilityLabel="Cài đặt thông báo" style={styles.icon}>
-        <AntIcon name="SettingOutlined" size={22} color={Colors.text} />
-      </View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Đánh dấu tất cả thông báo đã đọc"
+        accessibilityState={{ disabled: !canMarkAll }}
+        disabled={!canMarkAll}
+        hitSlop={10}
+        onPress={onMarkAll}>
+        <ThemedText style={[styles.link, canMarkAll ? styles.linkOn : styles.linkOff]}>Đánh dấu đã đọc</ThemedText>
+      </Pressable>
     </View>
   );
 }
@@ -33,14 +39,22 @@ const styles = StyleSheet.create({
   title: {
     flex: 1,
     fontFamily: FontFamily.heading,
-    fontSize: 26,
-    lineHeight: 34,
+    fontSize: 30,
+    lineHeight: 38,
+    fontWeight: 800,
+    color: NP.ink,
+  },
+  link: {
+    fontSize: 13.5,
+    lineHeight: 20,
     fontWeight: 700,
   },
-  icon: {
-    width: 44,
-    height: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
+  linkOn: {
+    color: NP.purpleDeep,
+    textDecorationLine: 'underline',
+    textDecorationColor: NP.linkUnderline,
+  },
+  linkOff: {
+    color: NP.linkDisabled,
   },
 });

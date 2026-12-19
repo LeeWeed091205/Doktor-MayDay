@@ -164,6 +164,8 @@ export type MedicalRecordDetail = MedicalRecordSummary & {
   familyHistory: FamilyHistory | null;
   familyHistoryDetails: string;
   treatedBeforeFirstVisit: boolean | null;
+  /** Code of the form template the record follows (D3 "Biểu mẫu"), or '' when it follows none. */
+  templateId: string;
   /** Each part as the backend returns it, or null when the record has none. */
   sections: Record<RecordSectionKey, RecordSection | null>;
 };
@@ -203,6 +205,7 @@ export async function getMedicalRecord(id: string): Promise<MedicalRecordDetail>
     familyHistory: FAMILY_HISTORIES.find((value) => value === dto.family_history) ?? null,
     familyHistoryDetails: dto.family_history_details ?? '',
     treatedBeforeFirstVisit: dto.treated_before_first_visit ?? null,
+    templateId: dto.template_id ?? '',
     sections: {
       diagnosis: asSection(dto.diagnosis),
       infectionStatus: asSection(dto.infection_status),
