@@ -2,6 +2,7 @@ import { AdminFieldError, translateErrors } from '@/admin/api/backend/errors';
 import type { AdminPersonSummaryResponse, AdminStaffResponse, BranchResponse } from '@/shared/api/generated/schema';
 import * as adminService from '@/shared/api/services/admin';
 import * as topologyService from '@/shared/api/services/topology';
+import { OCCUPATIONS } from '@/shared/constants/occupations';
 
 // Task 5.2: A2 "Người", A5 "Nhân viên" and the add / edit form of A4 "Bệnh nhân". Backend only. A person is the base row;
 // a staff member and a patient are extra rows on a person, found here by the person's phone number.
@@ -232,15 +233,7 @@ export async function saveStaff(values: Record<string, string>, branches: Branch
 
 // --- A4 Bệnh nhân: add and edit -------------------------------------------------------------------------------------------------
 
-// The backend accepts exactly these occupations (without marks); the form shows the label.
-const OCCUPATIONS: { value: string; label: string }[] = [
-  { value: 'Cong nhan', label: 'Công nhân' },
-  { value: 'Nong dan', label: 'Nông dân' },
-  { value: 'Hoc sinh - Sinh vien', label: 'Học sinh - Sinh viên' },
-  { value: 'Can bo cong chuc', label: 'Cán bộ công chức' },
-  { value: 'Khac', label: 'Khác' },
-];
-
+// The backend accepts exactly the occupations of `OCCUPATIONS` (without marks); the form shows the label.
 export const OCCUPATION_NONE = 'Chưa rõ';
 export const OCCUPATION_OPTIONS: readonly string[] = [OCCUPATION_NONE, ...OCCUPATIONS.map((item) => item.label)];
 

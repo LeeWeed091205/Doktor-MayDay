@@ -27,7 +27,7 @@ import { FormTab } from '@/doctor/components/medical-record/tabs/form-tab';
 import { FilesTab } from '@/doctor/components/medical-record/tabs/files-tab';
 import { HomeTab } from '@/doctor/components/medical-record/tabs/home-tab';
 import { OverviewTab } from '@/doctor/components/medical-record/tabs/overview-tab';
-import type { Patient } from '@/doctor/api/patients';
+import { getPatientProfile, type Patient } from '@/doctor/api/patients';
 import { PatientHeader, patientHeaderStyles } from '@/doctor/components/patients/patient-header';
 import { PatientHero } from '@/doctor/components/patients/patient-hero';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
@@ -119,12 +119,27 @@ export default function MedicalRecordScreen() {
     };
   }, [needsName, patientId]);
 
-  // The backend's record detail has no gender, age or insurance for a doctor (BE-3), so the card shows what it has.
+  // The record detail has no gender, age or insurance for a doctor: they come from the patient's own profile
+  // (`/doctor/patients/{id}`, with the hospital code `his_code`). Until it loads, or when it fails, the card shows what the
+  // record has and the generated `BN-…` code.
+  const [profile, setProfile] = useState<Patient | null>(null);
+  useEffect(() => {
+    if (!patientId) return;
+    let active = true;
+    getPatientProfile(patientId)
+      .then((found) => active && setProfile(found))
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [patientId]);
+
   const patient: Patient | undefined = record
     ? {
+        ...(profile?.id === record.patientId ? profile : undefined),
         id: record.patientId,
-        code: `BN-${record.patientId.padStart(6, '0')}`,
-        name: record.patientName || name || fetchedName,
+        code: profile?.id === record.patientId ? profile.code : `BN-${record.patientId.padStart(6, '0')}`,
+        name: record.patientName || name || fetchedName || profile?.name || '',
         diseases: record.type ? [RECORD_TYPE_LABEL[record.type]] : undefined,
       }
     : undefined;
@@ -178,7 +193,7 @@ export default function MedicalRecordScreen() {
           {record ? (
             <TabTransition tabKey={view.tab} direction={view.direction}>
               {view.tab === 'overview' ? (
-                <OverviewTab record={record} onSaveGeneral={saveGeneral} onChangeStatus={changeStatus} onDelete={remove} />
+                <OverviewTab record={record} patient={profile?.id === record.patientId ? patient : undefined} onSaveGeneral={saveGeneral} onChangeStatus={changeStatus} onDelete={remove} />
               ) : null}
               {view.tab === 'clinical' ? <ClinicalTab record={record} onSaved={keepSaved} /> : null}
               {view.tab === 'form' ? <FormTab record={record} /> : null}
