@@ -5,6 +5,8 @@ import { TabBar, type TabConfig } from '@/shared/components/tab-bar';
 // Tab names match the route files in this group. Same icon rule as the other bars: only Tổng quan turns solid when
 // selected (AD-10, AD-70); the design draws the other icons the same in both states. No badges: the design has none.
 const ADMIN_TABS: Record<string, TabConfig> = {
+  // Back since task 6.13: the totals of the backend's lists (patients, staff, pending records, templates).
+  overview: { label: 'Tổng quan', idle: 'DashboardOutlined', active: 'DashboardFilled' },
   users: { label: 'Người dùng', idle: 'TeamOutlined', active: 'TeamOutlined' },
   // Back since task 6.9: the backend has form templates now (`/templates/**`).
   templates: { label: 'Template', idle: 'AppstoreOutlined', active: 'AppstoreOutlined' },
@@ -16,11 +18,10 @@ function AdminTabBar(props: BottomTabBarProps) {
   return <TabBar {...props} tabs={ADMIN_TABS} />;
 }
 
-// The four admin tabs. The gate is in the parent `(app)` layout.
+// The five admin tabs. The gate is in the parent `(app)` layout.
 export default function AdminMainLayout() {
   return (
     <Tabs screenOptions={{ headerShown: false }} tabBar={(props) => <AdminTabBar {...props} />}>
-      {/* `overview` has no tab (the backend has no overview API) but stays as a route: the admin sign-in lands on it and it redirects. */}
       <Tabs.Screen name="overview" />
       <Tabs.Screen name="users" />
       <Tabs.Screen name="templates" />

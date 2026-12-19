@@ -1,4 +1,6 @@
+import * as backendOverview from '@/admin/api/backend/overview';
 import { adminRequest } from '@/admin/api/scenario';
+import { getApiBaseUrl } from '@/shared/api/client';
 import type { AntIconName } from '@/shared/components/icons/ant-icon-paths';
 
 // ASSUMPTION (B2): the backend has not published a contract, so this is a mock. The numbers and names are the example data
@@ -26,10 +28,14 @@ export type AttentionItem = {
 };
 
 export type Overview = {
+  /** True for the figures of the backend (6.13): the screen then leaves out what only the mock has (bell, "Cần xử lý", links). */
+  live?: boolean;
   dateLabel: string;
   statusLine: string;
-  stats: { activePatients: number; newRecords: number; doctorsOnline: number };
-  bellCount: number;
+  /** The tiles on the purple card. */
+  stats: { label: string; value: number }[];
+  /** The mock's open alerts; absent with the backend, which has none. */
+  bellCount?: number;
   attention: AttentionItem[];
 };
 
@@ -40,7 +46,11 @@ function overviewData(): Overview {
     // ASSUMPTION: the date is the fixed one of the design, not the device clock.
     dateLabel: 'Hôm nay, 18/10/2026',
     statusLine: 'Hệ thống hoạt động bình thường',
-    stats: { activePatients: 1284, newRecords: 37, doctorsOnline: 12 },
+    stats: [
+      { label: 'BN active', value: 1284 },
+      { label: 'BA mới', value: 37 },
+      { label: 'BS online', value: 12 },
+    ],
     bellCount: 4,
     attention: [
       {
@@ -81,6 +91,7 @@ function overviewData(): Overview {
 
 /** AD-10. The `empty` scenario returns the same overview with nothing to handle. */
 export function getOverview(): Promise<Overview> {
+  if (getApiBaseUrl()) return backendOverview.getOverview();
   return adminRequest(overviewData, () => ({ ...overviewData(), attention: [] }));
 }
 
