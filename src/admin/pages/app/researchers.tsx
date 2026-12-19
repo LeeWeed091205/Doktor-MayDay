@@ -12,6 +12,7 @@ import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { Colors } from '@/shared/constants/theme';
+import { mockOnlyScreen } from '@/admin/logic/mock-only';
 
 const ACCESS_TONE: Record<ResearcherAccount['access'], StatusTagTone> = {
   'Chỉ xem ẩn danh': 'cyan',
@@ -19,7 +20,7 @@ const ACCESS_TONE: Record<ResearcherAccount['access'], StatusTagTone> = {
 };
 
 /** AD-26 "Nghiên cứu viên": the researcher accounts and what each may do. The rows do not open anything (the SPEC has no detail). */
-export default function AdminResearchersScreen() {
+function AdminResearchersScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const resource = useAdminResource(listResearchers);
@@ -105,3 +106,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
 });
+
+export default mockOnlyScreen(AdminResearchersScreen, 'Nghiên cứu viên');

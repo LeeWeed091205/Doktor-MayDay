@@ -12,9 +12,10 @@ import { AdminResourceView } from '@/admin/components/states';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Colors, Radius } from '@/shared/constants/theme';
+import { mockOnlyScreen } from '@/admin/logic/mock-only';
 
 /** AD-51 "Chi tiết sự kiện": who did it, when and from where, why, and what changed. */
-export default function AdminLogEventScreen() {
+function AdminLogEventScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const load = useCallback(() => getAuditEvent(id), [id]);
@@ -105,3 +106,5 @@ const styles = StyleSheet.create({
     fontWeight: 600,
   },
 });
+
+export default mockOnlyScreen(AdminLogEventScreen, 'Chi tiết sự kiện');

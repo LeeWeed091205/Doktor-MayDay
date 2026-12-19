@@ -331,10 +331,19 @@ Mỗi người 8 điểm (cách tính điểm như đầu file). Quy trình như
 
 ### Mạnh (NguyenDucManh): admin
 
-- [ ] **6.9 Template: danh sách, chi tiết, xem trước** (AD-30, AD-31, AD-32). 3 điểm · Người làm: NguyenDucManh
-- [ ] **6.10 Template: tạo, sửa, bật/tắt, xoá**. 2 điểm · Người làm: NguyenDucManh
-- [ ] **6.12 Đổi mật khẩu dùng chung, vô hiệu tài khoản, chi tiết quyền**. 2 điểm · Người làm: NguyenDucManh
-- [ ] **6.14 Màn admin chưa có API** (ẩn khi có URL, component `NotOnServer`). 1 điểm · Người làm: NguyenDucManh
+- [x] **6.9 Template: danh sách, chi tiết, xem trước** (AD-30, AD-31, AD-32). 3 điểm · Người làm: NguyenDucManh
+- [x] **6.10 Template: tạo, sửa, bật/tắt, xoá**. 2 điểm · Người làm: NguyenDucManh
+- [x] **6.12 Đổi mật khẩu dùng chung, vô hiệu tài khoản, chi tiết quyền**. 2 điểm · Người làm: NguyenDucManh
+- [x] **6.14 Màn admin chưa có API** (ẩn khi có URL, component `NotOnServer`). 1 điểm · Người làm: NguyenDucManh
+
+  Xong 2026-12-19. Đã thử với BE local (Docker), cả có URL và mock, trên web (Chrome cỡ điện thoại):
+  - Template: danh sách và lọc, chi tiết, xem trước theo bệnh nhân và bác sĩ, tạo (lỗi bỏ trống, mã trùng), sửa, bật/tắt, xoá, xoá bị từ chối khi đã có hồ sơ.
+  - Đổi mật khẩu: bác sĩ và admin. Sai mật khẩu hiện tại thì báo lỗi; đổi thật rồi đổi lại; màn "Đã đổi mật khẩu" về đúng màn đăng nhập.
+  - Màn chưa có API: có URL thì hiện `NotOnServer`, mock thì vẫn hiện dữ liệu giả.
+  - `tsc`, lint và `expo export --platform android` sạch.
+  - Không thêm vô hiệu tài khoản và chi tiết quyền: BE trùng với chức năng đã có (lý do ở mục 6.12 của file task).
+  - Mã lỗi 409 của BE cho template thiếu `error_key`: BE-23.
+  - Cho người khác: 6.2 và 6.4 (Hằng) dùng được `ChangePasswordScreen` và `NotOnServer`; 6.11 (Tuyển) gắn vào thẻ "Cấu trúc" của màn chi tiết; 6.13 (Tuyển) phải đưa tab Tổng quan trở lại (xem file task).
 
 ### Tuyển (dinhngoctuyen4125): backend và admin
 

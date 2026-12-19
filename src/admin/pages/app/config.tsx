@@ -6,6 +6,7 @@ import { AdminScreenHeader } from '@/admin/components/screen-header';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Routes } from '@/routes';
+import { mockOnlyScreen } from '@/admin/logic/mock-only';
 
 /**
  * Hub of the admin-config phase: the one entry to the configuration and compliance screens (AD-40 to AD-66).
@@ -13,7 +14,7 @@ import { Routes } from '@/routes';
  * the agent's. Needs designer sign-off: the title, the group titles and where the screens are listed.
  * Later plans of admin-config add their groups here and leave the rows of this plan alone.
  */
-export default function AdminConfigScreen() {
+function AdminConfigScreen() {
   const router = useRouter();
 
   return (
@@ -64,3 +65,5 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
   },
 });
+
+export default mockOnlyScreen(AdminConfigScreen, 'Cấu hình & tuân thủ');

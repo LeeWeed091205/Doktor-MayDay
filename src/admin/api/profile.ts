@@ -1,6 +1,8 @@
+import { ADMIN_MOCK_ACCOUNT } from '@/admin/api/auth';
 import { adminRequest } from '@/admin/api/scenario';
-import { getApiBaseUrl } from '@/shared/api/client';
-import { getCurrentSession } from '@/shared/auth/session';
+import { ApiError, getApiBaseUrl } from '@/shared/api/client';
+import * as authService from '@/shared/api/services/auth';
+import { clearSession, getCurrentSession } from '@/shared/auth/session';
 import { getStaffProfile } from '@/shared/auth/staff-profile';
 
 // The profile comes from the backend once EXPO_PUBLIC_API_URL is set; without it, the example data of AD-70 in the design
@@ -82,4 +84,24 @@ function securityData(): AdminSecurity {
 /** How this admin account is protected. The `empty` scenario returns the same data: the summary has no empty state. */
 export function getAdminSecurity(): Promise<AdminSecurity> {
   return adminRequest(securityData, securityData);
+}
+
+/**
+ * Task 6.12: the admin changes their own password (AUTH_CHANGE_PASSWORD) on the shared change-password screen. The backend
+ * signs every session out, so the session is cleared and `true` tells the screen to send the admin to sign in again. A wrong
+ * current password answers 401, which the screen shows on the first field.
+ * Mock: the current password must be the one of `ADMIN_MOCK_ACCOUNT`; nothing is stored and the admin stays signed in.
+ */
+export async function changeAdminPassword(current: string, next: string): Promise<boolean> {
+  if (!getApiBaseUrl()) {
+    return adminRequest(() => {
+      if (current !== ADMIN_MOCK_ACCOUNT.password) {
+        throw new ApiError('Mật khẩu hiện tại không đúng.', 401);
+      }
+      return false;
+    });
+  }
+  await authService.changePassword({ body: { current_password: current, new_password: next, confirm_password: next } });
+  await clearSession();
+  return true;
 }

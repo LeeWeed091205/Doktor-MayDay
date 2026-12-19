@@ -35,7 +35,10 @@ Mỗi mục là một task. Ai làm và tiến độ ghi ở `CHECKLIST.md`, m�
 
 **Phụ thuộc:** 6.12 (trang đổi mật khẩu dùng chung). **Độ khó:** TB.
 
-- Đổi mật khẩu: thêm dòng "Đổi mật khẩu" vào `src/patient/pages/home/me.tsx`, mở trang dùng chung `src/shared/pages/account/password.tsx` (6.12 làm), gọi `AUTH_CHANGE_PASSWORD`. Route mới: `src/app/(patient)/account/password.tsx`, chỉ re-export.
+- Đổi mật khẩu: thêm dòng "Đổi mật khẩu" vào `src/patient/pages/home/me.tsx`, mở trang mới `src/patient/pages/account/password.tsx`. Trang này chỉ bọc màn dùng chung (6.12 đã làm):
+  - `<ChangePasswordScreen submit={...} signedOutHref="/password-changed" />` từ `src/shared/pages/account/change-password.tsx`;
+  - `submit(current, next)` gọi `authService.changePassword` (`AUTH_CHANGE_PASSWORD`), rồi `clearSession()` và trả `true` (BE thu hồi mọi token). Mock: sai mật khẩu hiện tại thì ném `ApiError(..., 401)`, đúng thì trả `false` (quay lại). Mẫu: `changePassword` trong `src/doctor/api/profile.ts`, `changeAdminPassword` trong `src/admin/api/profile.ts`;
+  - route mới `src/app/(patient)/account/password.tsx`, chỉ re-export.
 - Ảnh đại diện: `PUT /profile/avatar` (multipart, field `file`), `DELETE /profile/avatar`. Ảnh hiện từ `avatar_url` của `GET /profile/person`. Chưa có ảnh thì giữ hình minh hoạ `PatientUserIllustration`.
   - Xem cách bác sĩ làm: `src/doctor/api/profile.ts`, `src/doctor/pages/tabs/profile.tsx`.
   - Link ảnh MinIO là `localhost:9000`: dùng `reachableMedia` (`src/shared/api/media-url.ts`) như bác sĩ.
@@ -64,7 +67,8 @@ Các chỗ dưới đây **không có API**. Có URL thì ẩn lối vào hoặc
 | `/record/*`, phần lâm sàng của `/intake/*`, `/record/photos` | `src/patient/api/record.ts`, `uploadPhoto`, `lookupHis` | BE-8 (bệnh nhân không được ghi khai báo) |
 | Dòng "dữ liệu chưa đồng bộ" của tờ đăng xuất | `getPendingCount`, `syncPending` | dữ liệu giả; bác sĩ đã bỏ dòng này |
 
-- Trạng thái chung dùng `NotOnServer` (`src/shared/components/ui/not-on-server.tsx`, 6.14 làm). Đừng viết cái mới.
+- Trạng thái chung dùng `NotOnServer` (`src/shared/components/ui/not-on-server.tsx`, 6.14 đã làm). Đừng viết cái mới.
+  - Admin bọc cả màn bằng `mockOnlyScreen(Screen, 'Tiêu đề')` (`src/admin/logic/mock-only.tsx`): có URL thì hiện header kèm nút quay lại và `NotOnServer`, không có URL thì hiện màn cũ. Bệnh nhân làm một hàm giống vậy trong `src/patient/logic/`, dùng header của bệnh nhân.
 - Ghi vào báo cáo: chỗ nào ẩn hẳn, chỗ nào hiện trạng thái.
 
 ### 6.5 Thử lại luồng bệnh nhân trên master mới
@@ -127,6 +131,12 @@ Lỗi nhỏ sửa luôn. Lỗi do BE thì ghi `BE-requests.md`. Ghi ngắn trong
 - AD-32: dựng xem trước từ cây mục và câu hỏi (số thứ tự, mục, câu, lựa chọn).
 - Dữ liệu thử: `npm run backend:seed:forms` tạo `MAN-KHAM-DAU-V1` và `CAP-KHAM-DAU-V1`.
 
+**Đã làm (2026-12-19):**
+- Mô hình của BE khác mock quá nhiều nên rẽ nhánh ở **màn**, không ở `templates.ts`: mỗi màn có `Live...Screen` (có URL) và `Mock...Screen` (màn cũ, giữ nguyên). Code gọi BE và map ở `src/admin/api/backend/templates.ts` (`listLiveTemplates`, `getLiveTemplate`, `previewQuestions`).
+- Tab "Template" có lại trong thanh tab admin (`src/app/admin/(app)/(main)/_layout.tsx`).
+- AD-30: chip Tất cả / Đang dùng / Ngừng dùng. AD-31: số câu hỏi (không tính `label`, `group_questions`), danh sách mục kèm số câu và ai điền. AD-32: tab Bệnh nhân / Bác sĩ lọc mục theo `filled_by`, câu bắt buộc có `*`, hiện lựa chọn, gợi ý và chú thích.
+- Lịch sử phiên bản không hiện: BE chỉ có một chuỗi `version`.
+
 ### 6.10 Template: tạo, sửa, bật/tắt, xoá
 
 **Phụ thuộc:** 6.9. **Độ khó:** TB.
@@ -135,6 +145,12 @@ Lỗi nhỏ sửa luôn. Lỗi do BE thì ghi `BE-requests.md`. Ghi ngắn trong
 - Sửa thông tin: `updateTemplate`. Bật hoặc tắt dùng = `is_active`; màn publish (AD-33, AD-34) dùng cho việc này.
 - Xoá: `deleteTemplate`. Hỏi xác nhận bằng `AdminReasonSheet`. BE từ chối khi template đã có hồ sơ thì hiện `message`.
 - Không có ở BE, ẩn khi có URL: so sánh phiên bản (AD-35), xung đột bản nháp (AD-37), danh mục của template (AD-36, `getCatalog`).
+
+**Đã làm (2026-12-19):**
+- Tạo: nút "+" ở danh sách, tờ nhập mã, tên, mô tả, phiên bản, trạng thái; lưu xong mở chi tiết. Mã chỉ gồm chữ, số, `-`, `_`. Mã trùng báo ngay dưới ô mã.
+- Sửa và xoá: nút bút ở chi tiết. Mã không sửa được. Xoá hỏi lý do (`AdminReasonSheet`); template đã có hồ sơ thì báo "Đã có hồ sơ bệnh án tạo từ template này nên không xoá được..." (BE trả 409 chung chung, xem BE-23).
+- Bật/tắt: nút "Ngừng dùng template" / "Dùng lại template" ở chi tiết, hỏi xác nhận bằng `showAlert`. **Không** dùng màn publish (AD-33, AD-34): màn đó là quy trình nhiều bước của mock.
+- Có URL thì các màn so sánh, nháp, publish, danh mục hiện `NotOnServer` (bọc `mockOnlyScreen`, xem 6.14).
 
 ### 6.11 Template: soạn mục và câu hỏi
 
@@ -145,7 +161,8 @@ Lỗi nhỏ sửa luôn. Lỗi do BE thì ghi `BE-requests.md`. Ghi ngắn trong
   - Kiểu câu hỏi bác sĩ đang hiển thị được: `text`, `date`, `number`, `radio`, `checkbox`, `mix_text_image`, `image_upload`, `label` (`src/doctor/api/record-forms.ts`). Chỉ cho chọn các kiểu này.
   - `show_if_answer`, `condition_rules` (JSON) chưa làm: bác sĩ cũng chưa xử lý.
 - Code đặt trong file riêng `src/admin/api/backend/template-editor.ts`, để không đụng file của 6.9 và 6.10.
-- Kiểm tra: tạo mục và câu hỏi ở admin, rồi mở tab "Biểu mẫu" của một hồ sơ bên bác sĩ thấy đúng.
+- Chỗ gắn vào giao diện (6.9 đã làm): thẻ "Cấu trúc" trong `LiveTemplateDetailScreen` (`src/admin/pages/app/templates/[id]/index.tsx`). Kiểu `LiveSection`, `LiveQuestion` và `getLiveTemplate` ở `src/admin/api/backend/templates.ts`; mở rộng kiểu ở đó nếu cần thêm trường. Màn chi tiết đọc lại khi được focus, nên sửa ở màn con xong quay về là thấy.
+- Kiểm tra: tạo mục và câu hỏi ở admin, rồi mở tab "Biểu mẫu" của một hồ sơ bên bác sĩ thấy đúng. Nút "Xem như bệnh nhân / bác sĩ" ở chi tiết cũng cho xem nhanh.
 
 ### 6.12 Tài khoản: đổi mật khẩu dùng chung, xoá tài khoản, chi tiết quyền
 
@@ -155,10 +172,20 @@ Lỗi nhỏ sửa luôn. Lỗi do BE thì ghi `BE-requests.md`. Ghi ngắn trong
 - Vô hiệu tài khoản: `ADMIN_DELETE_USER` (`adminService.deactivateUser`) ở màn chi tiết tài khoản. Khác với khoá: xem BE làm gì trước khi đặt tên nút.
 - Quyền: `RBAC_GET_PERMISSION_DETAIL` ở màn danh sách quyền; `RBAC_REMOVE_ROLE_PERMISSION` để gỡ một quyền khỏi vai trò, nếu màn chi tiết vai trò cần (lưu cả danh sách đã có `setRolePermissions`).
 
+**Đã làm (2026-12-19):**
+- Màn dùng chung: `ChangePasswordScreen({ submit, signedOutHref })` ở `src/shared/pages/account/change-password.tsx`. Ô mật khẩu, thẻ điều kiện và luật chuyển từ `src/doctor/components/profile/` sang `src/shared/components/account/`.
+- Bác sĩ: `src/doctor/pages/account/password.tsx` chỉ còn bọc màn chung, chạy như cũ.
+- Admin: dòng "Đổi mật khẩu" ở tab Cá nhân, mở `/admin/password` (`changeAdminPassword` trong `src/admin/api/profile.ts`). Đổi xong thì BE đăng xuất mọi phiên; màn "Đã đổi mật khẩu" nhận `?role=admin` để nút quay về đăng nhập admin.
+- **Không thêm** nút vô hiệu tài khoản: `ADMIN_DELETE_USER` của BE chỉ đặt `is_active=false`, giống hệt nút "Khoá tài khoản" đã có.
+- **Không thêm** chi tiết quyền: `RBAC_GET_PERMISSION_DETAIL` trả đúng các trường mà danh sách quyền đã hiện. `RBAC_REMOVE_ROLE_PERMISSION` cũng không cần, vì màn vai trò lưu cả danh sách bằng `setRolePermissions`.
+
 ### 6.13 Tổng quan admin (AD-10) bằng số liệu thật
 
 **Phụ thuộc:** không. **Độ khó:** TB.
 
+- Hiện tại không có tab Tổng quan. Commit `131a926` của Huy đã bỏ tab vì BE không có API tổng quan, và route `src/app/admin/(app)/(main)/overview.tsx` chuyển thẳng sang `/admin/users`. Task này đưa tab trở lại:
+  - route `overview.tsx` re-export lại `src/admin/pages/app/main/overview.tsx`;
+  - thêm `overview` vào `ADMIN_TABS` trong `src/app/admin/(app)/(main)/_layout.tsx`, đứng đầu. Tab Template (6.9) đã có trong file này, giữ nguyên.
 - `getOverview` (`src/admin/api/overview.ts`) là mock. Có URL thì lấy số từ trường tổng của danh sách, gọi `page_size: 1`:
   - bệnh nhân: `total_items` của `ADMIN_LIST_PATIENTS`;
   - nhân viên: `total_items` của `ADMIN_LIST_STAFF`;
@@ -179,3 +206,8 @@ Có URL thì ẩn lối vào các màn dưới đây; mock giữ nguyên.
 - Thiết bị, bảo mật (`/admin/devices`, `/admin/security`).
 
 - Mở thẳng bằng đường dẫn thì hiện trạng thái chung, không hiện dữ liệu giả. Component `NotOnServer` (`src/shared/components/ui/not-on-server.tsx`) làm ở task này; 6.4 của bệnh nhân dùng lại.
+
+**Đã làm (2026-12-19):**
+- 30 màn bọc `mockOnlyScreen` (`src/admin/logic/mock-only.tsx`): mọi màn trong danh sách trên, cùng so sánh, nháp, publish template và danh mục của template (6.10).
+- Lối vào: sau `131a926`, các lối còn lại vào những màn này đều nằm trong nhánh mock (tổng quan mock, chip Quy tắc/Danh mục của màn template mock), nên không phải ẩn thêm. Đặt lại mật khẩu bác sĩ và bật lại 2FA không còn màn nào gọi.
+- Màn mới không có API thì bọc như sau: đổi `export default function X` thành `function X`, rồi thêm `export default mockOnlyScreen(X, 'Tiêu đề')`.

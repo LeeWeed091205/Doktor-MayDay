@@ -227,6 +227,10 @@ export type PreviewQuestion = {
   section: string | null;
   text: string | null;
   options: { label: string; reveals: string | null }[];
+  /** A question without options: what the answer box says ("Chọn ngày", the placeholder). Backend templates only. */
+  hint?: string;
+  /** The grey help line under the question. Backend templates only. */
+  help?: string;
 };
 
 export type QuestionPreviewData = {

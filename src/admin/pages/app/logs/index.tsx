@@ -15,6 +15,7 @@ import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Colors, FontFamily } from '@/shared/constants/theme';
+import { mockOnlyScreen } from '@/admin/logic/mock-only';
 
 // ASSUMPTION: the name of the SPEC example, used when the session carries none (as AD-10 does).
 const FALLBACK_ADMIN_NAME = 'Trần Thu Hà';
@@ -52,7 +53,7 @@ function AuditList({ filter }: { filter: AuditFilter }) {
 }
 
 /** AD-50 "Nhật ký hệ thống": who did what, when and to what, narrowed by the shared filter. */
-export default function AdminLogsScreen() {
+function AdminLogsScreen() {
   const router = useRouter();
   const { filter, setFilter } = useAuditFilter();
   const description = describeFilter(filter);
@@ -272,3 +273,5 @@ const styles = StyleSheet.create({
     fontWeight: 600,
   },
 });
+
+export default mockOnlyScreen(AdminLogsScreen, 'Nhật ký hệ thống');

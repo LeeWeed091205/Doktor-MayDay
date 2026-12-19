@@ -51,6 +51,7 @@ export default function AdminMeScreen() {
               <View>
                 <AdminMenuRow icon="EditOutlined" label="Sửa thông tin cá nhân" onPress={() => router.push(Routes.admin.profilePerson())} />
                 <AdminMenuRow icon="BankOutlined" label="Chi nhánh công tác" onPress={() => router.push(Routes.admin.profileEmployee())} />
+                <AdminMenuRow icon="LockOutlined" label="Đổi mật khẩu" onPress={() => router.push(Routes.admin.password())} />
                 {signOutRow}
               </View>
             </>

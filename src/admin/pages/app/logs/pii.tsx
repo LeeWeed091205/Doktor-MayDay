@@ -15,6 +15,7 @@ import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { Colors } from '@/shared/constants/theme';
+import { mockOnlyScreen } from '@/admin/logic/mock-only';
 
 type PiiTab = 'all' | 'afterHours' | 'noPurpose';
 
@@ -29,7 +30,7 @@ function filterAccesses(items: PiiAccess[], tab: PiiTab): PiiAccess[] {
 }
 
 /** AD-52 "Truy cập PII": who opened which patient's data, when and why. Patients show only as a shortened patient_uuid. */
-export default function AdminLogsPiiScreen() {
+function AdminLogsPiiScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const resource = useAdminResource(listPiiAccess);
@@ -233,3 +234,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
 });
+
+export default mockOnlyScreen(AdminLogsPiiScreen, 'Truy cập PII');

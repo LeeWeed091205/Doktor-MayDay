@@ -9,6 +9,7 @@ import { AdminResourceView } from '@/admin/components/states';
 import { useAdminResource } from '@/admin/logic/use-admin-resource';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { FilterChip } from '@/shared/components/ui/filter-chip';
+import { mockOnlyScreen } from '@/admin/logic/mock-only';
 
 type Filter = 'all' | DiffKind;
 
@@ -17,7 +18,7 @@ type Filter = 'all' | DiffKind;
  * Not drawn (outside the phone frame in the design): "Bản mobile xếp cũ/mới song song theo từng trường. Bản đầy đủ nằm trên web."
  * Needs designer sign-off: "Không tải được so sánh" and "Không có thay đổi" are the agent's wording.
  */
-export default function AdminCompareScreen() {
+function AdminCompareScreen() {
   const router = useRouter();
   const { id, from, to } = useLocalSearchParams<{ id: string; from?: string; to?: string }>();
   const fromVersion = from ?? 'v2.1';
@@ -82,3 +83,5 @@ const styles = StyleSheet.create({
     gap: 8,
   },
 });
+
+export default mockOnlyScreen(AdminCompareScreen, 'So sánh phiên bản');

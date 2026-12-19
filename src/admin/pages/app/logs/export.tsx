@@ -16,6 +16,7 @@ import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { Colors, FontFamily } from '@/shared/constants/theme';
+import { mockOnlyScreen } from '@/admin/logic/mock-only';
 
 // Design note under the phone, not shown in the app: "Thời hạn lưu tối thiểu 5 năm, chờ BA xác nhận theo từng cơ sở."
 // The retention period is waiting for the BA to confirm (see SPEC), so the date in the notice below is RETENTION_START_LABEL.
@@ -68,7 +69,7 @@ function ChoiceCard({ role, selected, label, caption, onPress }: ChoiceCardProps
 }
 
 /** AD-54 "Xuất nhật ký": asks for the events of the current filter as a file. The reason is required. */
-export default function AdminLogsExportScreen() {
+function AdminLogsExportScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { filter } = useAuditFilter();
@@ -351,3 +352,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
 });
+
+export default mockOnlyScreen(AdminLogsExportScreen, 'Xuất nhật ký');

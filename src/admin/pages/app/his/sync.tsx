@@ -25,6 +25,7 @@ import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { FilterChip } from '@/shared/components/ui/filter-chip';
 import { Colors } from '@/shared/constants/theme';
+import { mockOnlyScreen } from '@/admin/logic/mock-only';
 
 const SCOPES: HisSyncScope[] = ['admin', 'lab', 'appointments'];
 // Design (AD-61): "Hành chính" and "Cận lâm sàng" are chosen, "Lịch hẹn" is not.
@@ -57,7 +58,7 @@ function DateBox({ label, value }: { label: string; value: string }) {
  * The run lives in `his.ts`, so leaving the screen and coming back shows the same run; while it runs the screen asks for the
  * state every second and keeps the old numbers when a poll fails.
  */
-export default function AdminHisSyncScreen() {
+function AdminHisSyncScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const resource = useAdminResource(getHisSyncJob);
@@ -278,3 +279,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
 });
+
+export default mockOnlyScreen(AdminHisSyncScreen, 'Đồng bộ thủ công');

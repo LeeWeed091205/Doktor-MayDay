@@ -7,13 +7,14 @@ import { AdminScreenHeader } from '@/admin/components/screen-header';
 import { AdminResourceView } from '@/admin/components/states';
 import { StatusTag, UserRow } from '@/admin/components/user-row';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { mockOnlyScreen } from '@/admin/logic/mock-only';
 
 /**
  * AD-04 "Phiên & thiết bị": the devices signed in to this account. The design draws no cell for it (the index lists it), so this
  * is the agent's layout, built from the rows of AD-26. Read-only. Needs designer sign-off: the layout, the titles and the lack of a
  * sign-out action.
  */
-export default function AdminDevicesScreen() {
+function AdminDevicesScreen() {
   const router = useRouter();
   const resource = useAdminResource(listAdminDevices);
   const subtitle = resource.state.kind === 'ready' ? `${resource.state.data.items.length} thiết bị` : undefined;
@@ -55,3 +56,5 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
   },
 });
+
+export default mockOnlyScreen(AdminDevicesScreen, 'Phiên & thiết bị');

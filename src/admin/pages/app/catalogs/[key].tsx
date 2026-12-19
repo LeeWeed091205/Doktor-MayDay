@@ -17,6 +17,7 @@ import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { Colors, Radius } from '@/shared/constants/theme';
+import { mockOnlyScreen } from '@/admin/logic/mock-only';
 
 type Sheet = { kind: 'none' } | { kind: 'add' } | { kind: 'toggle'; value: CatalogValue };
 
@@ -42,7 +43,7 @@ function fold(text: string): string {
  * "Thêm giá trị" reuses the reason sheet as a required input, so its field is the new label and not a reason.
  * Needs designer sign-off: "Không tải được danh mục", "Thêm giá trị", "Ẩn “…” khỏi lựa chọn mới?", "Hiện lại “…”?" (agent's wording).
  */
-export default function AdminCatalogScreen() {
+function AdminCatalogScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { key } = useLocalSearchParams<{ key: string }>();
@@ -224,3 +225,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
 });
+
+export default mockOnlyScreen(AdminCatalogScreen, 'Danh mục đóng');

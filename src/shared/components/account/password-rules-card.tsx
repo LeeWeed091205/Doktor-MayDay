@@ -4,7 +4,7 @@ import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Colors } from '@/shared/constants/theme';
 
-import type { ChangePasswordRuleResult } from '@/doctor/components/profile/change-password-rules';
+import type { ChangePasswordRuleResult } from '@/shared/components/account/change-password-rules';
 
 /**
  * Rule list of BS-61. A met rule is a green tick; an unmet one turns into a red cross only once its field has text,

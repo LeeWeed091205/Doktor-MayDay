@@ -27,6 +27,7 @@ import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { Colors } from '@/shared/constants/theme';
+import { mockOnlyScreen } from '@/admin/logic/mock-only';
 
 type DraftData = { session: DraftSession; conflict: DraftConflict | null };
 
@@ -42,7 +43,7 @@ const KIND_TONE = { add: 'success', edit: 'gold', remove: 'error' } as const;
  * the entries to AD-35 and AD-33 from here are not drawn in the SPEC. Needs designer sign-off, with "Không tải được bản nháp"
  * and "So sánh với v2.1" (agent's wording). The sentence "Khoá lạc quan theo version, không ghi đè ngầm." is outside the frame.
  */
-export default function AdminDraftScreen() {
+function AdminDraftScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -261,3 +262,5 @@ const styles = StyleSheet.create({
     lineHeight: 21,
   },
 });
+
+export default mockOnlyScreen(AdminDraftScreen, 'Bản nháp');

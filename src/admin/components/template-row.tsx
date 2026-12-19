@@ -21,7 +21,8 @@ export function TemplateStatusBadge({ status }: { status: TemplateStatus }) {
 }
 
 type AdminTemplateRowProps = {
-  item: TemplateListItem;
+  /** A row of the mock list, or a backend template mapped to these four fields (task 6.9). */
+  item: Pick<TemplateListItem, 'name' | 'version' | 'status' | 'meta'>;
   onPress: () => void;
 };
 

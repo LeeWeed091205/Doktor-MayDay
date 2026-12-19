@@ -41,6 +41,18 @@ export function QuestionPreview({ question, progress }: QuestionPreviewProps) {
       ) : (
         <ThemedText style={styles.text}>{question.text}</ThemedText>
       )}
+      {question.help ? (
+        <ThemedText themeColor="inkSecondary" style={styles.help}>
+          {question.help}
+        </ThemedText>
+      ) : null}
+      {question.hint ? (
+        <View style={styles.answerBox}>
+          <ThemedText themeColor="inkTertiary" style={styles.answerHint}>
+            {question.hint}
+          </ThemedText>
+        </View>
+      ) : null}
 
       {question.options.map((option) => {
         const chosen = option.reveals !== null;
@@ -103,6 +115,27 @@ const styles = StyleSheet.create({
     fontWeight: 600,
   },
   empty: {
+    fontSize: 14,
+    lineHeight: 21,
+    fontWeight: 400,
+  },
+  help: {
+    fontSize: 13,
+    lineHeight: 20,
+    fontWeight: 400,
+  },
+  // A question without options (backend templates): the box the answer goes in, drawn like an option row.
+  answerBox: {
+    minHeight: 52,
+    justifyContent: 'center',
+    paddingVertical: 11,
+    paddingHorizontal: 13,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: Colors.borderSecondary,
+    backgroundColor: Colors.background,
+  },
+  answerHint: {
     fontSize: 14,
     lineHeight: 21,
     fontWeight: 400,

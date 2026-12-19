@@ -23,6 +23,7 @@ import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { StatusBadge } from '@/shared/components/ui/status-badge';
 import { Colors, FontFamily } from '@/shared/constants/theme';
+import { mockOnlyScreen } from '@/admin/logic/mock-only';
 
 // Design note under the phone, not shown in the app: "Thời hạn xử lý và phạm vi xoá chờ BA chốt." Both wait for the BA
 // (SPEC): the "Còn 9 ngày" label is a constant of the mock and the scope is fixed (`DELETION_SCOPE`), with no control to change it.
@@ -44,7 +45,7 @@ function outcomeLines(outcome: DeletionOutcome): string[] {
  * AD-65 "Yêu cầu xoá dữ liệu": the one request of a patient (BN 5e02…b17). The scope is fixed: account and PII and the lesion
  * photos are deleted, clinical records are only anonymized, the system log is never deleted. Both actions need a reason.
  */
-export default function AdminDeletionRequestScreen() {
+function AdminDeletionRequestScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const resource = useAdminResource(getDeletionRequest);
@@ -308,3 +309,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
 });
+
+export default mockOnlyScreen(AdminDeletionRequestScreen, 'Yêu cầu xoá dữ liệu');

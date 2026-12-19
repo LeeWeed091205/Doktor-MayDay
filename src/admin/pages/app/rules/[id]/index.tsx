@@ -16,6 +16,7 @@ import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { Routes } from '@/routes';
+import { mockOnlyScreen } from '@/admin/logic/mock-only';
 
 type PendingToggle = { facility: RuleFacility; enabled: boolean };
 
@@ -23,7 +24,7 @@ type PendingToggle = { facility: RuleFacility; enabled: boolean };
  * AD-41 "Chi tiết & bật theo cơ sở": the condition of TC4 and one switch per facility. A switch never changes by itself:
  * it opens the reason sheet (turning off adds a second confirmation, because an alert that is off reaches no patient).
  */
-export default function AdminRuleDetailScreen() {
+function AdminRuleDetailScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const ruleId = id as RuleId;
@@ -146,3 +147,5 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
   },
 });
+
+export default mockOnlyScreen(AdminRuleDetailScreen, 'Quy tắc an toàn');

@@ -14,6 +14,7 @@ import { AdminScreenHeader } from '@/admin/components/screen-header';
 import { AdminResourceView } from '@/admin/components/states';
 import type { AvatarTone } from '@/admin/components/user-row';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { mockOnlyScreen } from '@/admin/logic/mock-only';
 
 // AD-23 draws the three avatars in these tones (NT, HP, DK); a longer list repeats them.
 const AVATAR_TONES: AvatarTone[] = ['peach', 'cyan', 'purple'];
@@ -21,7 +22,7 @@ const AVATAR_TONES: AvatarTone[] = ['peach', 'cyan', 'purple'];
 type PendingTarget = { id: string; name: string; action: 'approve' | 'reject' };
 
 /** AD-23 "Chờ duyệt": the doctors who asked for an account. "Duyệt" runs at once; "Từ chối" asks for a reason first. */
-export default function AdminPendingAccountsScreen() {
+function AdminPendingAccountsScreen() {
   const router = useRouter();
   const resource = useAdminResource(listPendingAccounts);
   const items = resource.state.kind === 'ready' ? resource.state.data : undefined;
@@ -125,3 +126,5 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
   },
 });
+
+export default mockOnlyScreen(AdminPendingAccountsScreen, 'Chờ duyệt');

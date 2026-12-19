@@ -12,6 +12,7 @@ import { AiAssistantIllustration } from '@/shared/components/attachments/illustr
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Colors, Radius } from '@/shared/constants/theme';
+import { mockOnlyScreen } from '@/admin/logic/mock-only';
 
 // Colours of the three endotype segments, in the order of the data: Type I, Type IIb, Chưa phân (the grey of "undecided").
 const ENDOTYPE_COLORS = [Colors.primary, Colors.accent, Colors.tagDefaultBorder];
@@ -22,7 +23,7 @@ function share(part: number, total: number): number {
 }
 
 /** AD-13 "CDSS & nghiên cứu" (P2): alert rate, estimated false positives, CSU endotype split and the Edge-CV photo gate. */
-export default function AdminCdssScreen() {
+function AdminCdssScreen() {
   const router = useRouter();
   const resource = useAdminResource(getCdssKpi);
   const kpi = resource.state.kind === 'ready' ? resource.state.data : undefined;
@@ -161,3 +162,5 @@ const styles = StyleSheet.create({
     fontWeight: 400,
   },
 });
+
+export default mockOnlyScreen(AdminCdssScreen, 'CDSS & nghiên cứu');

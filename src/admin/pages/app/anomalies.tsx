@@ -10,11 +10,12 @@ import { AdminEmptyState, AdminResourceView } from '@/admin/components/states';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Colors } from '@/shared/constants/theme';
+import { mockOnlyScreen } from '@/admin/logic/mock-only';
 
 type AnomalyTab = 'open' | 'handled';
 
 /** AD-14 "Hoạt động bất thường": open alerts (default) and handled ones. */
-export default function AdminAnomaliesScreen() {
+function AdminAnomaliesScreen() {
   const router = useRouter();
   const resource = useAdminResource(listAnomalies);
   const [tab, setTab] = useState<AnomalyTab>('open');
@@ -132,3 +133,5 @@ const styles = StyleSheet.create({
     lineHeight: 22,
   },
 });
+
+export default mockOnlyScreen(AdminAnomaliesScreen, 'Hoạt động bất thường');

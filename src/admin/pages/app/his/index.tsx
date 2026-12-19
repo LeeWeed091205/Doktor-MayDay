@@ -15,13 +15,14 @@ import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { Colors } from '@/shared/constants/theme';
 import { Routes } from '@/routes';
+import { mockOnlyScreen } from '@/admin/logic/mock-only';
 
 /**
  * AD-60 "Cấu hình kết nối": the state of the HIS link, its settings and the field mappings. "Bảng ánh xạ UUID ↔ PII" is only for
  * the Auditor: an admin who taps it lands on AD-02. The two other mappings have no detail screen in the design, so they are
  * plain rows (ASSUMPTION).
  */
-export default function AdminHisConnectionScreen() {
+function AdminHisConnectionScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const resource = useAdminResource(getHisConnection);
@@ -133,3 +134,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
 });
+
+export default mockOnlyScreen(AdminHisConnectionScreen, 'Kết nối HIS');

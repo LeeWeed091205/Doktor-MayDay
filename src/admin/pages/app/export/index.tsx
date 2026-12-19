@@ -17,6 +17,7 @@ import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { Colors, FontFamily } from '@/shared/constants/theme';
 import { Routes } from '@/routes';
+import { mockOnlyScreen } from '@/admin/logic/mock-only';
 
 // Design note under the phone, not shown in the app: "Người duyệt và phê duyệt 2 bước chờ chốt." The reviewer and the
 // two-step approval wait for the BA (SPEC), so the screen only sends the request; nothing here names who approves.
@@ -25,7 +26,7 @@ import { Routes } from '@/routes';
  * AD-63 "Xuất dataset nghiên cứu": the Zero-PII checks of the dataset and "Gửi duyệt xuất" with a required reason. The
  * authoritative PII scan runs when the request is sent; a finding blocks the request and opens AD-64.
  */
-export default function AdminDataExportScreen() {
+function AdminDataExportScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const resource = useAdminResource(getExportDraft);
@@ -265,3 +266,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
 });
+
+export default mockOnlyScreen(AdminDataExportScreen, 'Xuất dataset nghiên cứu');

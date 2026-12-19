@@ -13,9 +13,10 @@ import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { FirstAidKitIllustration } from '@/patient/components/illustrations/first-aid-kit';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Colors } from '@/shared/constants/theme';
+import { mockOnlyScreen } from '@/admin/logic/mock-only';
 
 /** AD-12 "An toàn 24 giờ": alert counts by level and the latest alerts. Patients show as a shortened patient_uuid only. */
-export default function AdminSafetyScreen() {
+function AdminSafetyScreen() {
   const router = useRouter();
   const resource = useAdminResource(getSafety24h);
   const safety = resource.state.kind === 'ready' ? resource.state.data : undefined;
@@ -135,3 +136,5 @@ const styles = StyleSheet.create({
     fontWeight: 400,
   },
 });
+
+export default mockOnlyScreen(AdminSafetyScreen, 'An toàn 24 giờ');

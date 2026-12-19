@@ -10,13 +10,14 @@ import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Colors } from '@/shared/constants/theme';
+import { mockOnlyScreen } from '@/admin/logic/mock-only';
 
 /**
  * AD-05 "Bảo mật & 2FA": how this account is protected. The design draws no cell for it (the index lists it), so this is the
  * agent's layout, built from the detail card of AD-51 and the note of AD-26. Read-only. Needs designer sign-off: the layout, the
  * labels and the lack of a "change method" or "change password" action.
  */
-export default function AdminSecurityScreen() {
+function AdminSecurityScreen() {
   const router = useRouter();
   const resource = useAdminResource(getAdminSecurity);
 
@@ -81,3 +82,5 @@ const styles = StyleSheet.create({
     fontWeight: 400,
   },
 });
+
+export default mockOnlyScreen(AdminSecurityScreen, 'Bảo mật & 2FA');

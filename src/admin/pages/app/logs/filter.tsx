@@ -10,6 +10,7 @@ import { AUDIT_ACTIONS, AUDIT_ROLES, countAuditEvents, type AuditFilter, type Au
 import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { Colors } from '@/shared/constants/theme';
+import { mockOnlyScreen } from '@/admin/logic/mock-only';
 
 const RANGES: AuditRange[] = ['today', '7d', '30d', 'custom'];
 
@@ -64,7 +65,7 @@ function ApplyButton({ draft, onApply }: { draft: AuditFilter; onApply: () => vo
  * AD-53 "Bộ lọc": a sheet over AD-50 to change the time range, the actions and the roles. The shared filter changes only
  * when "Xem n sự kiện" is pressed; closing the sheet any other way leaves it as it was.
  */
-export default function AdminLogsFilterScreen() {
+function AdminLogsFilterScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { filter, setFilter } = useAuditFilter();
@@ -265,3 +266,5 @@ const styles = StyleSheet.create({
     fontWeight: 400,
   },
 });
+
+export default mockOnlyScreen(AdminLogsFilterScreen, 'Lọc nhật ký');

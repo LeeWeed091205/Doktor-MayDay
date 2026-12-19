@@ -107,6 +107,10 @@ export const Routes = {
     security: '/admin/security',
     profilePerson: () => '/admin/profile/person' as Href,
     profileEmployee: () => '/admin/profile/employee' as Href,
+    // Task 6.12. Casts until a Metro run regenerates the typed routes.
+    password: () => '/admin/password' as Href,
+    /** The doctor's "Đã đổi mật khẩu" screen, leading to the admin sign-in instead of /login. */
+    passwordChanged: () => '/password-changed?role=admin' as Href,
     sessionExpired: '/admin/session-expired',
     newAccount: '/admin/accounts/new',
     importAccounts: '/admin/accounts/import',

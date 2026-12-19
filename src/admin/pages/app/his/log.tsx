@@ -17,6 +17,7 @@ import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { Colors } from '@/shared/constants/theme';
+import { mockOnlyScreen } from '@/admin/logic/mock-only';
 
 type Tab = 'errors' | 'handled';
 type RetryState = { phase: 'idle' } | { phase: 'running'; attempt: number } | { phase: 'success' } | { phase: 'failed'; message: string };
@@ -33,7 +34,7 @@ function isListed(issue: SyncIssue, tab: Tab): boolean {
  * AD-62 "Log đồng bộ & xung đột": the problems of the last run. "Giữ trong app" keeps a record that was deleted at the HIS;
  * "Thử lại" runs the network retry with backoff and shows "lần n/3"; after the last attempt it asks for manual handling.
  */
-export default function AdminHisLogScreen() {
+function AdminHisLogScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const resource = useAdminResource(getSyncLog);
@@ -190,3 +191,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
 });
+
+export default mockOnlyScreen(AdminHisLogScreen, 'Log đồng bộ');

@@ -26,6 +26,7 @@ import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { FilterChip } from '@/shared/components/ui/filter-chip';
 import { Colors } from '@/shared/constants/theme';
+import { mockOnlyScreen } from '@/admin/logic/mock-only';
 
 const PUBLISH_RULE_TEXT = 'Phải chạy đủ ca mẫu và khớp 100% mới được xuất bản quy tắc.';
 
@@ -36,7 +37,7 @@ type Action = 'edit' | 'publish';
  * AD-42 "Chạy thử ca mẫu": runs the sample cases on the working version of TC4 (the draft when there is one). The publish button
  * is on only when `canPublishRule` says so; `publishRule` checks the same rule again, so the button is not the only guard.
  */
-export default function AdminRuleTestScreen() {
+function AdminRuleTestScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const ruleId = id as RuleId;
@@ -204,3 +205,5 @@ const styles = StyleSheet.create({
     gap: 8,
   },
 });
+
+export default mockOnlyScreen(AdminRuleTestScreen, 'Chạy thử quy tắc');

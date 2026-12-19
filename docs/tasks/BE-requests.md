@@ -24,6 +24,7 @@ Gửi file này cho người làm BE. FE ghi thêm vào đây khi gặp việc m
 | BE-18 | Tạo phiên khám (`POST /exams`) luôn lỗi: không tạo phần CAP/MAN đi kèm | 3.5, và cả 3.6, 3.7 (không có phiên khám để nhập) | đã sửa (kiểm tra 2026-12-15: `POST /exams` tạo được phiên MAN) |
 | BE-19 | Lưu khám lâm sàng MAN (`PUT /chronic-exam-findings`) luôn trả 1005: cột enum bị gửi kiểu varchar | 3.6 (D6a của hồ sơ MAN) | đã sửa (kiểm tra 2026-12-15: `PUT /chronic-exam-findings` trả 1000) |
 | BE-20 | Kê đơn (`POST /prescriptions`) luôn lỗi: `donthuoc.ma_phien_kham` bắt buộc nhưng API không có `exam_id` | 3.7 (D6g) | đã sửa (2026-12-15): đơn gắn vào phiên khám mới nhất, hoặc `exam_id` nếu gửi |
+| BE-23 | Lỗi 409 (mã template trùng, template đã có hồ sơ) chỉ trả `1005` chung, mất `error_key` và câu tiếng Việt | 6.10 (FE đang tự đoán theo HTTP 409) | chưa |
 
 ---
 
@@ -201,3 +202,18 @@ Màn "Bệnh nhân mới" (BS-22) của bác sĩ cần `POST` tạo bệnh nhân
 ### BE-22. Thông báo khẩn cho bác sĩ
 
 `GET /notifications` chỉ trả hộp thư phẳng (tiêu đề, nội dung, loại `appointment|lab_result|general`, đã đọc). Màn BS-50/BS-51 cần thêm mức khẩn (`urgent|review|info`), bệnh nhân, hồ sơ, hạn xử lý (đếm ngược) và API xem một thông báo. Khi chưa có, FE hiện mọi thông báo là "Thông tin" và chạm vào để đánh dấu đã đọc (`PUT /notifications/{id}/read`); chi tiết khẩn (BS-51) chỉ còn ở bản mock.
+
+### BE-23. Lỗi 409 của template mất `error_key` và câu tiếng Việt
+
+Thử trên BE local (2026-12-19), token admin:
+
+- `POST /templates` với mã đã có (`MAN-KHAM-DAU-V1`) trả HTTP 409:
+
+```
+{ "code": "1005", "message": "Request conflicts with the current resource state" }
+```
+
+- `DELETE /templates/{id}` của template đã có hồ sơ cũng trả đúng câu đó.
+- `ErrorCode` đã có `TEMPLATE_CODE_ALREADY_EXISTS` ("Mã mẫu phiếu đã tồn tại") và `TEMPLATE_IN_USE` ("Mẫu phiếu đã được dùng để tạo hồ sơ bệnh án"). Nhưng `GlobalExceptionHandler.handleAppException` gọi `BaseResponse.error(errorCode)` khi không có custom message, nên chỉ còn mã chung `1005` của `StandardResponseCode.CONFLICT`: không có `error_key`, không có `detail`.
+- Cần BE: trả `error_key` (tên `ErrorCode`) và câu tiếng Việt của `ErrorCode` trong `detail` (hoặc `message`). Lỗi 409 nào dùng `AppException` không kèm câu riêng đều bị như vậy, không chỉ template.
+- FE (6.10) tạm thời: tạo bị 409 thì báo "Mã này đã có template khác dùng." dưới ô mã; xoá bị 409 thì báo template đã có hồ sơ (`src/admin/api/backend/templates.ts`). Khi BE trả `error_key`, FE vẫn chạy vì đã kiểm tra cả `error_key`.

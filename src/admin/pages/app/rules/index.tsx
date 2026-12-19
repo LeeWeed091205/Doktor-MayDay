@@ -16,6 +16,7 @@ import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { Colors } from '@/shared/constants/theme';
 import { Routes } from '@/routes';
+import { mockOnlyScreen } from '@/admin/logic/mock-only';
 
 type Section = 'template' | 'rules' | 'catalog';
 
@@ -32,7 +33,7 @@ const FIRST_CATALOG_KEY = 'tinh_trang_benh';
  * AD-40 "Bảng an toàn phản vệ": the four WAO / EAACI standards. Only TC4 has a detail (AD-41). The screen reloads when it
  * gets focus again, so the scope label shows a facility turned off on AD-41.
  */
-export default function AdminRulesScreen() {
+function AdminRulesScreen() {
   const router = useRouter();
   const resource = useAdminResource(listRules);
   const firstFocus = useRef(true);
@@ -126,3 +127,5 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
 });
+
+export default mockOnlyScreen(AdminRulesScreen, 'Tiêu chuẩn phản vệ');

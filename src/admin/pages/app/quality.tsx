@@ -12,6 +12,7 @@ import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { MicroscopeIllustration } from '@/shared/components/auth/illustrations/microscope';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Colors, Radius } from '@/shared/constants/theme';
+import { mockOnlyScreen } from '@/admin/logic/mock-only';
 
 // ASSUMPTION [Inference]: the design colours the bar by how bad the rate is (1 % green, 6 % and 9 % purple, 12 % orange,
 // 18 % red) but gives no thresholds. These cut-offs reproduce the five bars of AD-11.
@@ -29,7 +30,7 @@ function sectionColor(percent: number): string {
 }
 
 /** AD-11 "Chất lượng dữ liệu": missing and invalid rates, missing rate by form section, and the most missed fields. */
-export default function AdminQualityScreen() {
+function AdminQualityScreen() {
   const router = useRouter();
   const resource = useAdminResource(getDataQuality);
   const quality = resource.state.kind === 'ready' ? resource.state.data : undefined;
@@ -118,3 +119,5 @@ const styles = StyleSheet.create({
     fontWeight: 600,
   },
 });
+
+export default mockOnlyScreen(AdminQualityScreen, 'Chất lượng dữ liệu');

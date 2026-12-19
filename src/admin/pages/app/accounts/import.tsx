@@ -22,6 +22,7 @@ import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { Colors } from '@/shared/constants/theme';
+import { mockOnlyScreen } from '@/admin/logic/mock-only';
 
 function CountBar({ label, count, total, color }: { label: string; count: number; total: number; color: string }) {
   const percent = total > 0 ? Math.round((count / total) * 100) : 0;
@@ -46,7 +47,7 @@ function CountBar({ label, count, total, color }: { label: string; count: number
  * ASSUMPTION [Inference]: importing needs no reason (the SPEC does not ask for one); the event is still logged.
  * The design remark "Giới hạn số dòng mỗi file chờ chốt." is a note for the BA (open question), so it is not drawn.
  */
-export default function AdminAccountImportScreen() {
+function AdminAccountImportScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const load = useCallback(() => runCsvDryRun(SAMPLE_CSV_FILE_NAME), []);
@@ -226,3 +227,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
 });
+
+export default mockOnlyScreen(AdminAccountImportScreen, 'Nhập danh sách bác sĩ');

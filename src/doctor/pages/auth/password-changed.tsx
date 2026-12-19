@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -10,9 +10,12 @@ import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { Colors } from '@/shared/constants/theme';
 
+/** `?role=admin` (the admin's change of password, task 6.12) leads to the admin sign-in; anything else to /login. */
 export default function PasswordChangedScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { role } = useLocalSearchParams<{ role?: string }>();
+  const signIn = role === 'admin' ? '/admin/login' : '/login';
 
   return (
     <AuthBackground>
@@ -33,7 +36,7 @@ export default function PasswordChangedScreen() {
             Các phiên đăng nhập khác đã được đăng xuất. Hãy đăng nhập lại bằng mật khẩu mới.
           </ThemedText>
           <View style={styles.action}>
-            <Button shape="pill" label="Về màn đăng nhập" onPress={() => router.replace('/login')} />
+            <Button shape="pill" label="Về màn đăng nhập" onPress={() => router.replace(signIn)} />
           </View>
         </View>
       </View>

@@ -14,12 +14,13 @@ import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { Colors } from '@/shared/constants/theme';
+import { mockOnlyScreen } from '@/admin/logic/mock-only';
 
 /**
  * AD-66 "Báo cáo định kỳ": the compliance reports with their state in words. The rows are not pressable (the SPEC has no
  * report viewer, ASSUMPTION). "Tạo báo cáo mới" adds a draft.
  */
-export default function AdminComplianceReportsScreen() {
+function AdminComplianceReportsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const resource = useAdminResource(listComplianceReports);
@@ -98,3 +99,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
 });
+
+export default mockOnlyScreen(AdminComplianceReportsScreen, 'Báo cáo định kỳ');

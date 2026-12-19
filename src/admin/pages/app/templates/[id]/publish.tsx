@@ -18,6 +18,7 @@ import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { Colors, Radius } from '@/shared/constants/theme';
+import { mockOnlyScreen } from '@/admin/logic/mock-only';
 
 type Sheet = 'none' | 'breaking' | 'reason' | 'revert';
 
@@ -31,7 +32,7 @@ type Sheet = 'none' | 'breaking' | 'reason' | 'revert';
  * ASSUMPTION [Inference]: the line "6 thay đổi" opens the compare screen (AD-35); the SPEC draws no entry to it. Needs designer
  * sign-off, as do "Không tải được quy trình xuất bản", "Xuất bản v2.2?" and "Quay về bản nháp v2.2?" (agent's wording).
  */
-export default function AdminPublishScreen() {
+function AdminPublishScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -308,3 +309,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
 });
+
+export default mockOnlyScreen(AdminPublishScreen, 'Xuất bản template');

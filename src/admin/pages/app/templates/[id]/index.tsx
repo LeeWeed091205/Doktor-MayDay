@@ -1,17 +1,33 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback } from 'react';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useCallback, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAdminResource } from '@/admin/logic/use-admin-resource';
+import { useEntityEditor } from '@/admin/logic/use-entity-editor';
 import { getTemplateDetail } from '@/admin/api/templates';
+import {
+  deleteLiveTemplate,
+  getLiveTemplate,
+  kindLabel,
+  saveLiveTemplate,
+  setLiveTemplateActive,
+  TEMPLATE_ACTIVE_LABEL,
+  TEMPLATE_FORM_FIELDS,
+  TEMPLATE_INACTIVE_LABEL,
+  templateFormValues,
+  type LiveTemplateDetail,
+} from '@/admin/api/backend/templates';
+import { EntityEditorSheets } from '@/admin/components/entity-form-sheet';
 import { AdminScreenHeader } from '@/admin/components/screen-header';
 import { AdminResourceView } from '@/admin/components/states';
 import { StatusTag } from '@/admin/components/user-row';
 import { VersionRow } from '@/admin/components/version-row';
+import { getApiBaseUrl } from '@/shared/api/client';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
+import { showAlert } from '@/shared/components/ui/dialog';
 import { MedicalRecordIllustration } from '@/shared/components/worklist/illustrations/medical-record';
 import { Colors, Radius } from '@/shared/constants/theme';
 import { Routes } from '@/routes';
@@ -19,8 +35,13 @@ import { Routes } from '@/routes';
 /**
  * AD-31 "Chi tiết template": the version in use with its record count, the structure A/B/C/D and the version history.
  * Nothing here deletes a template or a version; only the draft row opens something (the draft screen of plan 05).
+ * With the backend the screen is `LiveTemplateDetailScreen` (tasks 6.9, 6.10).
  */
 export default function AdminTemplateDetailScreen() {
+  return getApiBaseUrl() ? <LiveTemplateDetailScreen /> : <MockTemplateDetailScreen />;
+}
+
+function MockTemplateDetailScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -123,6 +144,183 @@ export default function AdminTemplateDetailScreen() {
   );
 }
 
+// --- With the backend (tasks 6.9, 6.10) ------------------------------------------------------------------------------------------
+
+/** "12 câu hỏi · 3 phần", or what is missing. */
+function sizeLabel(detail: LiveTemplateDetail): string {
+  if (detail.sections.length === 0) {
+    return 'Chưa có phần nào';
+  }
+  return `${detail.questionCount} câu hỏi · ${detail.sections.length} phần`;
+}
+
+/**
+ * AD-31 with the backend: status and size of the template, its sections with their question counts, and the actions the
+ * backend has: edit the details or delete (pencil in the header), switch "Đang dùng" / "Ngừng dùng", and preview. The backend
+ * keeps no version history, so the history list of the mock is not drawn. Sections and questions are edited by task 6.11.
+ */
+function LiveTemplateDetailScreen() {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const resource = useAdminResource(() => getLiveTemplate(id));
+  const { reload } = resource;
+  const detail = resource.state.kind === 'ready' ? resource.state.data : undefined;
+  const [switching, setSwitching] = useState(false);
+  const firstFocus = useRef(true);
+
+  // Back from the preview, or from the section editor of task 6.11.
+  useFocusEffect(
+    useCallback(() => {
+      if (firstFocus.current) {
+        firstFocus.current = false;
+        return;
+      }
+      reload();
+    }, [reload]),
+  );
+
+  const editor = useEntityEditor({
+    empty: () => (detail ? templateFormValues(detail) : {}),
+    save: async (values, editingId) => {
+      await saveLiveTemplate(values, editingId);
+    },
+    remove: deleteLiveTemplate,
+    onDone: (action) => (action === 'deleted' ? router.back() : reload()),
+  });
+
+  function confirmSwitch(target: LiveTemplateDetail) {
+    const nextActive = !target.active;
+    showAlert(
+      nextActive ? 'Dùng lại template này?' : 'Ngừng dùng template này?',
+      nextActive
+        ? 'Bác sĩ sẽ chọn được template này khi tạo hồ sơ mới.'
+        : 'Bác sĩ không chọn được template này cho hồ sơ mới nữa. Hồ sơ đã tạo từ template vẫn giữ nguyên.',
+      [
+        { text: 'Huỷ', style: 'cancel' },
+        {
+          text: nextActive ? TEMPLATE_ACTIVE_LABEL : TEMPLATE_INACTIVE_LABEL,
+          onPress: () => {
+            setSwitching(true);
+            setLiveTemplateActive(target.id, nextActive)
+              .then(reload)
+              .catch((error: unknown) =>
+                showAlert('Không đổi được trạng thái', error instanceof Error ? error.message : 'Thử lại sau.'),
+              )
+              .finally(() => setSwitching(false));
+          },
+        },
+      ],
+    );
+  }
+
+  return (
+    <AuthBackground>
+      <AdminScreenHeader
+        title={detail?.name ?? 'Template'}
+        subtitle={detail ? `${detail.id} · ${detail.versionLabel}` : undefined}
+        illustration={detail ? <MedicalRecordIllustration size={66} /> : undefined}
+        action={
+          detail
+            ? { icon: 'EditOutlined', label: 'Sửa template', onPress: () => editor.openEdit(detail.id, templateFormValues(detail)) }
+            : undefined
+        }
+        onBack={() => router.back()}
+      />
+
+      <ScrollView contentContainerStyle={styles.content}>
+        <AdminResourceView resource={resource} emptyTitle="Không có template" errorTitle="Không tải được template">
+          {(data) => (
+            <>
+              <View style={styles.hero}>
+                <View pointerEvents="none" style={styles.disc}>
+                  <View style={styles.discShape} />
+                </View>
+                <View style={styles.heroText}>
+                  <View style={styles.tagRow}>
+                    <StatusTag
+                      label={`${data.versionLabel} · ${data.active ? TEMPLATE_ACTIVE_LABEL : TEMPLATE_INACTIVE_LABEL}`}
+                      tone={data.active ? 'success' : 'default'}
+                    />
+                    <StatusTag label={kindLabel(data.kind)} tone="default" />
+                  </View>
+                  <ThemedText accessibilityRole="header" themeColor="onPrimary" style={styles.usage}>
+                    {sizeLabel(data)}
+                  </ThemedText>
+                  {data.description !== '' ? (
+                    <ThemedText themeColor="onPrimary" style={styles.published}>
+                      {data.description}
+                    </ThemedText>
+                  ) : null}
+                  {data.updatedLabel !== '' ? (
+                    <ThemedText themeColor="onPrimary" style={styles.published}>
+                      {`Sửa lần cuối ${data.updatedLabel}`}
+                    </ThemedText>
+                  ) : null}
+                </View>
+              </View>
+
+              <View style={styles.structure}>
+                <ThemedText style={styles.structureTitle}>Cấu trúc</ThemedText>
+                {data.sections.length === 0 ? (
+                  <ThemedText themeColor="textSecondary" style={styles.structureName}>
+                    Template chưa có phần nào.
+                  </ThemedText>
+                ) : (
+                  data.sections.map((section, index) => (
+                    <View
+                      key={section.id}
+                      accessible
+                      accessibilityLabel={`Phần ${index + 1}, ${section.title}, ${section.questions.length} câu, ${section.filledByLabel}`}
+                      style={styles.liveSection}>
+                      <View style={styles.structureRow}>
+                        <ThemedText style={styles.structureName}>{`${index + 1}. ${section.title}`}</ThemedText>
+                        <ThemedText themeColor="textSecondary" style={styles.structureCount}>
+                          {`${section.questions.length} câu`}
+                        </ThemedText>
+                      </View>
+                      <ThemedText themeColor="inkTertiary" style={styles.sectionMeta}>
+                        {section.required ? `${section.filledByLabel} · bắt buộc` : section.filledByLabel}
+                      </ThemedText>
+                    </View>
+                  ))
+                )}
+              </View>
+            </>
+          )}
+        </AdminResourceView>
+      </ScrollView>
+
+      {detail ? (
+        <View style={[styles.footer, { paddingBottom: 8 + insets.bottom }]}>
+          <Button
+            label="Xem như bệnh nhân / bác sĩ"
+            shape="pill"
+            disabled={detail.sections.length === 0}
+            onPress={() => router.push(Routes.admin.templatePreview(detail.id, detail.versionLabel))}
+          />
+          <Button
+            label={detail.active ? 'Ngừng dùng template' : 'Dùng lại template'}
+            variant="secondary"
+            shape="pill"
+            loading={switching}
+            onPress={() => confirmSwitch(detail)}
+          />
+        </View>
+      ) : null}
+
+      <EntityEditorSheets
+        editor={editor}
+        fields={TEMPLATE_FORM_FIELDS.edit}
+        createTitle="Tạo template"
+        editTitle="Sửa template"
+        deleteTitle="Xoá template này?"
+        deleteMessage="Template đã dùng để tạo hồ sơ bệnh án thì máy chủ không cho xoá; khi đó hãy chuyển sang Ngừng dùng."
+      />
+    </AuthBackground>
+  );
+}
+
 const styles = StyleSheet.create({
   // Design: padding 6 24 16, gap 14.
   content: {
@@ -198,6 +396,13 @@ const styles = StyleSheet.create({
   structureCount: {
     fontSize: 14,
     lineHeight: 20,
+  },
+  liveSection: {
+    gap: 2,
+  },
+  sectionMeta: {
+    fontSize: 12,
+    lineHeight: 18,
   },
   // Design: 12/600, letter spacing 0.8.
   sectionLabel: {

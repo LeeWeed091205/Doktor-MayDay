@@ -24,6 +24,7 @@ import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { StatusBadge } from '@/shared/components/ui/status-badge';
 import { Colors } from '@/shared/constants/theme';
+import { mockOnlyScreen } from '@/admin/logic/mock-only';
 
 type Texts = { igeType1Min: string; igeType2bMax: string; basophilMax: string };
 type Sheet = 'save' | 'rollback' | null;
@@ -55,7 +56,7 @@ function FixedCondition({ label, value }: { label: string; value: string }) {
  * AD-43 "Ngưỡng endotype CSU": the thresholds of the model in use. Saving never changes that model: it makes the next version
  * as a draft. "Hoàn tác" drops the draft and keeps the version in use. The note about the expert council is always shown.
  */
-export default function AdminEndotypeScreen() {
+function AdminEndotypeScreen() {
   const router = useRouter();
   const resource = useAdminResource(getEndotypeState);
   const { reload } = resource;
@@ -366,3 +367,5 @@ const styles = StyleSheet.create({
     fontWeight: 500,
   },
 });
+
+export default mockOnlyScreen(AdminEndotypeScreen, 'Ngưỡng endotype');

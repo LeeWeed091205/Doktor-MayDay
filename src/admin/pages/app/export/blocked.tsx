@@ -14,13 +14,14 @@ import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { Colors } from '@/shared/constants/theme';
 import { Routes } from '@/routes';
+import { mockOnlyScreen } from '@/admin/logic/mock-only';
 
 /**
  * AD-64 "Chặn do phát hiện PII": the export was blocked. Lists where PII was found; "Loại n hồ sơ và kiểm tra lại" drops the
  * flagged records and goes back to AD-63; "Huỷ yêu cầu xuất" logs the cancel and leaves.
  * ASSUMPTION: its own route (REQUIREMENTS call it a state of AD-63, but the body is a different screen). Needs designer sign-off.
  */
-export default function AdminDataExportBlockedScreen() {
+function AdminDataExportBlockedScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const resource = useAdminResource(getExportBlock);
@@ -172,3 +173,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
 });
+
+export default mockOnlyScreen(AdminDataExportBlockedScreen, 'Xuất dataset nghiên cứu');
