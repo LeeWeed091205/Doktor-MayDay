@@ -269,12 +269,12 @@ Sửa ở `backend/`. Sau mỗi thay đổi API, **chỉ làn B** chạy `npm ru
   Xong 2026-12-15: ép kiểu `keyword` ở 7 repository, 7 endpoint danh sách trả 200 khi không có keyword.
 - [ ] **BE-1** CORS cho bản web. · Người làm: ______
   Chưa làm.
-- [ ] **BE-7** Seed đủ danh mục quyền và quyền mặc định cho từng vai trò. · Người làm: ______
-  Chưa làm.
+- [ ] **BE-7** Seed đủ danh mục quyền và quyền mặc định cho từng vai trò. · Người làm: dinhngoctuyen4125 (đợt 2)
+  Chưa làm (làm trong đợt 2, xem bên dưới).
 - [x] **BE-3** API tìm và xem bệnh nhân cho bác sĩ (`GET /patients`, `GET /patients/{id}`). Mở khoá 3.2 và 3.3. · Người làm: dinhngoctuyen4125
   Xong phần tìm và xem: `GET /doctor/patients/search?q=` và `GET /doctor/patients/{patient_id}` (backend chỉ trả năm sinh, không trả mã HIS). Chưa có tạo bệnh nhân và tra HIS cho bác sĩ: xem BE-21 trong `BE-requests.md`.
-- [ ] **BE-4** API "hồ sơ của tôi" cho bệnh nhân. · Người làm: ______
-  Chưa làm.
+- [ ] **BE-4** API "hồ sơ của tôi" cho bệnh nhân. · Người làm: dinhngoctuyen4125 (đợt 2)
+  Chưa làm. Cần cho 6.6 (làm trong đợt 2, xem bên dưới).
 - [ ] **BE-6** Thêm khoa/phòng, chức danh, mã nhân viên, email vào hồ sơ nhân viên (nếu nhóm chốt cần). · Người làm: ______
   Chưa làm.
 - [ ] **BE-5** Merge thông báo, làm controller AAS7, PROMs, mức độ hoạt động. Báo ngày dự kiến cho nhóm. · Người làm: dinhngoctuyen4125
@@ -302,6 +302,79 @@ Xong việc BE thì làn B làm tiếp các task FE dùng chính API mình vừa
   ```
 
 Prompt cho 3.2 và 3.3: dùng prompt của 3.1 (làn D), thay số mục. Nhớ cập nhật mục 3.2 và 3.3 trong `3-bac-si-ho-so.md` theo API vừa làm ở BE-3.
+
+---
+
+## Đợt 2: hoàn thiện Bệnh nhân và Admin (từ 2026-12-19)
+
+- **Bác sĩ:** LeeWeed091205 đã nối hết API, trừ các chỗ BE đang lỗi. Đã merge vào `master` ngày 2026-12-19.
+- **Điều dưỡng:** tạm dừng.
+- Đợt này làm nốt **bệnh nhân** và **admin**. Mô tả kỹ thuật từng task: `6-dot-2-benh-nhan-admin.md`.
+
+Mỗi người 8 điểm (cách tính điểm như đầu file). Quy trình như cũ: nhánh riêng, PR vào `master`, đánh `[x]` trong cùng PR.
+
+| Người | Việc | Điểm |
+|---|---|---|
+| NguyenDucManh (Mạnh) | Admin: 6.9, 6.10 (template), 6.12 (tài khoản), 6.14 (màn chưa có API); review và merge | 3 + 2 + 2 + 1 = 8 |
+| dinhngoctuyen4125 (Tuyển) | BE-4, BE-7; admin: 6.11 (soạn mục, câu hỏi), 6.13 (tổng quan) | 2 + 1 + 3 + 2 = 8 |
+| lycalm (Ly) | Bệnh nhân: 6.6, 6.7, 6.8 (hồ sơ, phiên khám, đơn thuốc, tệp) | 3 + 3 + 2 = 8 |
+| thuyhang511-lt (Hằng) | Bệnh nhân: 6.1 (hộp thư), 6.2 (tài khoản), 6.3 (sửa vị trí), 6.4 (màn chưa có API), 6.5 (thử lại) | 2 + 2 + 1 + 2 + 1 = 8 |
+
+**Thứ tự:** 6.9, 6.12, 6.14 của Mạnh làm trước, vì 6.11 (Tuyển), 6.2 và 6.4 (Hằng) cần. BE-4 của Tuyển làm sớm, vì 6.6 của Ly cần. Ai chờ thì làm task không phụ thuộc trước.
+
+**Tránh conflict trong đợt 2:**
+- `src/patient/api/home.ts`: chỉ Hằng sửa. Code mới của Ly (6.6–6.8) đặt trong `src/patient/api/my-records.ts`; trong `home.ts`, Ly chỉ đổi `getMyRecords` thành một dòng rẽ nhánh.
+- `src/admin/api/templates.ts` là của Mạnh. Code của Tuyển (6.11) nằm trong `src/admin/api/backend/template-editor.ts`.
+- `src/admin/api/overview.ts` và màn tổng quan: chỉ Tuyển sửa (6.13). Task 6.14 không đụng màn tổng quan.
+- `src/doctor/api/*`: chỉ import để dùng lại. Cần chuyển hàm sang `src/shared/` thì ghi rõ trong PR, sửa import của bác sĩ trong cùng PR.
+- `src/routes.ts`: conflict chỉ là dòng thêm vào, giữ cả hai bên.
+
+### Mạnh (NguyenDucManh): admin
+
+- [ ] **6.9 Template: danh sách, chi tiết, xem trước** (AD-30, AD-31, AD-32). 3 điểm · Người làm: NguyenDucManh
+- [ ] **6.10 Template: tạo, sửa, bật/tắt, xoá**. 2 điểm · Người làm: NguyenDucManh
+- [ ] **6.12 Đổi mật khẩu dùng chung, vô hiệu tài khoản, chi tiết quyền**. 2 điểm · Người làm: NguyenDucManh
+- [ ] **6.14 Màn admin chưa có API** (ẩn khi có URL, component `NotOnServer`). 1 điểm · Người làm: NguyenDucManh
+
+### Tuyển (dinhngoctuyen4125): backend và admin
+
+- [ ] **BE-4** API "hồ sơ của tôi" cho bệnh nhân (mục BE-4 trong `BE-requests.md`). 2 điểm · Người làm: dinhngoctuyen4125
+  Liệt kê **mọi** hồ sơ của bệnh nhân đang đăng nhập, kể cả hồ sơ chưa có phiên khám. Sau đó chạy `npm run api:fetch && npm run api:types`, commit file sinh ra trong PR riêng, rồi báo Ly.
+- [ ] **BE-7** Seed danh mục quyền và quyền mặc định cho từng vai trò (mục BE-7). 1 điểm · Người làm: dinhngoctuyen4125
+- [ ] **6.11 Template: soạn mục và câu hỏi**. 3 điểm · Người làm: dinhngoctuyen4125
+- [ ] **6.13 Tổng quan admin bằng số liệu thật** (AD-10). 2 điểm · Người làm: dinhngoctuyen4125
+
+### Ly (lycalm): bệnh nhân, hồ sơ
+
+- [ ] **6.6 Hồ sơ của tôi: danh sách và chi tiết** (P11, P12). 3 điểm · Người làm: lycalm
+- [ ] **6.7 Phiên khám và đơn thuốc, chỉ xem** (P13, P14). 3 điểm · Người làm: lycalm
+- [ ] **6.8 Tệp đính kèm của hồ sơ cho bệnh nhân**. 2 điểm · Người làm: lycalm
+
+### Hằng (thuyhang511-lt): bệnh nhân, tài khoản và dọn màn
+
+- [ ] **6.1 Hộp thư bệnh nhân và số chưa đọc** (BN-65). 2 điểm · Người làm: thuyhang511-lt
+- [ ] **6.2 Đổi mật khẩu, ảnh đại diện, quên mật khẩu**. 2 điểm · Người làm: thuyhang511-lt
+- [ ] **6.3 Sửa vị trí tổn thương**. 1 điểm · Người làm: thuyhang511-lt
+- [ ] **6.4 Màn bệnh nhân chưa có API** (ẩn hoặc báo khi có URL). 2 điểm · Người làm: thuyhang511-lt
+- [ ] **6.5 Thử lại luồng bệnh nhân trên master mới**. 1 điểm · Người làm: thuyhang511-lt
+
+### Prompt cho task đợt 2
+
+Task bệnh nhân (thay số mục):
+```
+Làm mục 6.1 trong docs/tasks/6-dot-2-benh-nhan-admin.md (đọc phần "Quy ước chung của đợt 2" và mục 6.1). Đọc docs/tasks/RULES.md trước.
+Chỉ đọc những file mục đó nêu; xem API bằng `npm run -s api:show -- <mã hoặc tên hàm>`. Dùng lại map trong src/doctor/api, không chép.
+Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, báo cáo theo mục 6 của RULES.
+```
+
+Task admin (thay số mục):
+```
+Làm mục 6.11 trong docs/tasks/6-dot-2-benh-nhan-admin.md (đọc phần "Quy ước chung của đợt 2" và mục 6.11). Đọc docs/tasks/RULES.md và docs/tasks/2.0-quy-uoc-admin.md trước.
+Code gọi BE đặt trong src/admin/api/backend/; file mock chỉ thêm dòng rẽ nhánh.
+Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, báo cáo theo mục 6 của RULES.
+```
+
+Task 3 điểm (6.6, 6.7, 6.9, 6.11): bật plan mode trước, duyệt kế hoạch rồi mới cho code.
 
 ---
 

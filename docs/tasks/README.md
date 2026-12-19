@@ -89,6 +89,10 @@ Lớp gọi API sinh từ backend (`src/shared/api/services/`), refresh token, k
 | 5.3 Thêm/sửa/xoá vai trò (A6), quyền hạn (A10) | 2.1 | dễ |
 | 5.4 Danh mục y khoa (A11) | — | TB |
 
+### Đợt 2: Bệnh nhân và Admin (`6-dot-2-benh-nhan-admin.md`, từ 2026-12-19)
+
+Bệnh nhân 6.1–6.8, admin 6.9–6.14. Người làm và thứ tự: mục "Đợt 2" trong `CHECKLIST.md`.
+
 ## Thứ tự và chia người
 
 Xem `CHECKLIST.md`: 5 làn (Admin, Bệnh nhân, Hồ sơ bệnh án kèm điều phối, Phiên khám, Backend), thứ tự trong từng làn, thứ tự merge để tránh conflict, và checklist review PR.
@@ -97,12 +101,12 @@ Xem `CHECKLIST.md`: 5 làn (Admin, Bệnh nhân, Hồ sơ bệnh án kèm điề
 
 | Phần FE | Lý do |
 |---|---|
-| Thông báo bác sĩ, hộp thư bệnh nhân, cài đặt thông báo, FCM | BE-5 |
+| Cài đặt thông báo, FCM (`POST /notifications/token` cần `expo-notifications`) | BE không có cài đặt; app chưa có FCM. Thông báo bác sĩ đã nối, hộp thư bệnh nhân làm ở 6.1 |
 | AAS7 (`/diary/aas7`), PROMs, mức độ hoạt động (D6d) | BE-5 |
 | Khai báo bệnh án của bệnh nhân (`/record/step`, phần lâm sàng của intake) | BE-8 |
-| Worklist, đồng bộ HIS, xung đột đồng bộ, template hồ sơ, `lookupHis` | không có trong spec. 3.0 đã chốt: chỉ còn ở chế độ mock, màn mới không có |
-| Admin: tổng quan, chất lượng, an toàn, CDSS, bất thường | BE không có API thống kê |
-| Admin: rules, endotype, template, HIS, export, compliance, audit log, PII log, tài khoản chờ duyệt, nhà nghiên cứu, thiết bị, bảo mật, 2FA, đặt lại mật khẩu hộ | không có trong spec |
+| Worklist, đồng bộ HIS, xung đột đồng bộ, `lookupHis` | không có trong spec. 3.0 đã chốt: chỉ còn ở chế độ mock, màn mới không có |
+| Admin: chất lượng, an toàn, CDSS, bất thường; các thẻ thống kê của tổng quan | BE không có API thống kê. Tổng quan (6.13) chỉ dùng số tổng của các danh sách |
+| Admin: rules, endotype, so sánh và nháp template, HIS, export, compliance, audit log, PII log, tài khoản chờ duyệt, nhà nghiên cứu, thiết bị, bảo mật, 2FA, đặt lại mật khẩu hộ | không có trong spec |
 | Lịch hẹn bệnh nhân, `syncPending` | không có trong spec |
 
 ## Khi backend thay đổi
