@@ -249,7 +249,7 @@ Làn này làm phần trong một lần khám: tạo phiên, rồi các tab nh�
   Cần 3.4a (màn chi tiết hồ sơ có sẵn tab "Phiên khám" để gắn vào) và có phòng khám (5.1).
 - [x] **3.6 Tab khám lâm sàng, sinh tồn, chi tiết tổn thương** (D6a–c). 3 điểm · Người làm: lycalm
 - [x] **3.7 Tab cận lâm sàng, test kích thích, đơn thuốc** (D6e–g). 3 điểm · Người làm: lycalm
-  Ghi chú (2026-12-15): phần FE xong và đã thử với BE. Còn bị chặn bởi BE-18 (tạo phiên khám), BE-19 (lưu D6a của hồ sơ MAN), BE-20 (kê đơn); D6d chờ BE-5.
+  Ghi chú (2026-12-15): phần FE xong và đã thử với BE. Còn bị chặn bởi BE-18 (tạo phiên khám), BE-19 (lưu D6a của hồ sơ MAN), BE-20 (kê đơn); D6d đã nối (2026-12-19, `/proms` và `/activity-assessments`).
   Phụ thuộc 3.5 và 5.4 (danh mục thuốc của làn A).
 - [x] **3.9 Tệp đính kèm hồ sơ** (D8). 2 điểm · Người làm: lycalm
   Phụ thuộc 3.4a.
@@ -266,21 +266,21 @@ Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, 
 Sửa ở `backend/`. Sau mỗi thay đổi API, **chỉ làn B** chạy `npm run api:fetch && npm run api:types` và commit các file sinh ra trong **PR riêng**. Như vậy các file `generated/` và `services/` không bị conflict. Các làn FE không tự sinh lại.
 
 - [x] **BE-2** `keyword` rỗng làm danh sách lỗi 1005 (7 repository). Gấp, đang chặn làn A khi thử. · Người làm: dinhngoctuyen4125
-  Xong 2026-12-15: ép kiểu `keyword` ở 7 repository, 7 endpoint danh sách trả 200 khi không có keyword.
-- [ ] **BE-1** CORS cho bản web. · Người làm: ______
-  Chưa làm.
+  Xong 2026-12-15: ép kiểu `keyword` ở 7 repository, 7 endpoint danh sách trả 200 khi không có keyword. Backend bản mới (2026-12-19) sửa bằng `LikePatternUtils`; đã thử lại 7 danh sách, đều 200.
+- [x] **BE-1** CORS cho bản web. · Người làm: dinhngoctuyen4125
+  Xong 2026-12-19: `SecurityConfig` + `app.cors.allowed-origin-patterns`; preflight từ `http://localhost:8081` trả 200 kèm `Access-Control-Allow-Origin`.
 - [ ] **BE-7** Seed đủ danh mục quyền và quyền mặc định cho từng vai trò. · Người làm: dinhngoctuyen4125 (đợt 2)
   Chưa làm (làm trong đợt 2, xem bên dưới).
 - [x] **BE-3** API tìm và xem bệnh nhân cho bác sĩ (`GET /patients`, `GET /patients/{id}`). Mở khoá 3.2 và 3.3. · Người làm: dinhngoctuyen4125
-  Xong phần tìm và xem: `GET /doctor/patients/search?q=` và `GET /doctor/patients/{patient_id}` (backend chỉ trả năm sinh, không trả mã HIS). Chưa có tạo bệnh nhân và tra HIS cho bác sĩ: xem BE-21 trong `BE-requests.md`.
+  Xong phần tìm và xem: `GET /doctor/patients/search?q=` và `GET /doctor/patients/{patient_id}` (bản backend 2026-12-19 trả thêm `his_code`, `date_of_birth`, `current_record`; FE hiển thị mã HIS và ngày sinh). Chưa có tạo bệnh nhân và tra HIS cho bác sĩ: xem BE-21 trong `BE-requests.md`.
 - [ ] **BE-4** API "hồ sơ của tôi" cho bệnh nhân. · Người làm: dinhngoctuyen4125 (đợt 2)
   Chưa làm. Cần cho 6.6 (làm trong đợt 2, xem bên dưới).
 - [ ] **BE-6** Thêm khoa/phòng, chức danh, mã nhân viên, email vào hồ sơ nhân viên (nếu nhóm chốt cần). · Người làm: ______
   Chưa làm.
 - [ ] **BE-5** Merge thông báo, làm controller AAS7, PROMs, mức độ hoạt động. Báo ngày dự kiến cho nhóm. · Người làm: dinhngoctuyen4125
-  Một phần: thông báo đã có (`/notifications`, FE đã nối). AAS7, PROMs, mức độ hoạt động vẫn chưa có controller. Thông báo khẩn có mức độ và đếm ngược: BE-22.
+  Một phần: thông báo đã có (`/notifications`, FE đã nối). PROMs (`/proms`) và mức độ hoạt động (`/activity-assessments`) đã có từ 2026-12-19, FE D6d đã nối (chỉ phiên khám MAN). AAS7 phía bác sĩ vẫn chờ. Thông báo khẩn có mức độ và đếm ngược: BE-22.
 - [x] **BE-11, BE-13, BE-15, BE-20** (trong `BE-requests.md`, không nằm trong danh sách trên). · Người làm: dinhngoctuyen4125
-  Xong 2026-12-15, đã thử bằng curl: lọc điểm UAS7 theo ngày (BE-11), múi giờ `Asia/Ho_Chi_Minh` trong docker-compose (BE-13), lưu quyền của vai trò (BE-15), kê đơn gắn vào phiên khám (BE-20, thêm `exam_id` tuỳ chọn). BE-18 và BE-19 backend mới đã tự hết lỗi. Còn lại chưa làm: BE-8, BE-9, BE-10, BE-12, BE-14, BE-16, BE-17.
+  Xong 2026-12-15, đã gắn lại và thử lại bằng curl sau khi thay backend mới (2026-12-19): lọc điểm UAS7 theo ngày (BE-11), múi giờ `Asia/Ho_Chi_Minh` trong docker-compose (BE-13), lưu quyền của vai trò (BE-15), kê đơn gắn vào phiên khám (BE-20, thêm `exam_id` tuỳ chọn). BE-18 và BE-19 backend mới đã tự hết lỗi. Còn lại chưa làm: BE-8, BE-9, BE-10, BE-12, BE-14, BE-16, BE-17.
 
 Prompt cho việc BE (Claude ở thư mục gốc repo):
 ```

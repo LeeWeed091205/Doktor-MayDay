@@ -4,11 +4,11 @@ Gửi file này cho người làm BE. FE ghi thêm vào đây khi gặp việc m
 
 | Mã | Việc | Chặn task | Trạng thái |
 |---|---|---|---|
-| BE-1 | CORS cho bản web | thử trên web | chưa |
-| BE-2 | Danh sách có `keyword` rỗng trả 1005 | 2.x, 5.x: danh sách vai trò, tài khoản, nhân viên, người, quyền, chi nhánh trống khi chưa gõ từ khoá | đã sửa (2026-12-15) |
+| BE-1 | CORS cho bản web | thử trên web | đã sửa (2026-12-19): `SecurityConfig`, `app.cors.allowed-origin-patterns` |
+| BE-2 | Danh sách có `keyword` rỗng trả 1005 | 2.x, 5.x: danh sách vai trò, tài khoản, nhân viên, người, quyền, chi nhánh trống khi chưa gõ từ khoá | đã sửa (2026-12-15; bản mới sửa bằng `LikePatternUtils`) |
 | BE-3 | API tìm bệnh nhân cho bác sĩ (gap #1) | 3.1, cả giai đoạn 3 | một phần: có `GET /doctor/patients/search` và `/{id}`; chưa có tạo bệnh nhân, HIS |
 | BE-4 | API "hồ sơ của tôi" cho bệnh nhân (gap #4) | 4.2 | chưa |
-| BE-5 | Thông báo (gap #9); AAS7, PROMs, mức độ hoạt động (gap #8) | thông báo, `/diary/aas7`, D6d | một phần: thông báo đã có; AAS7, PROMs, mức độ hoạt động chưa |
+| BE-5 | Thông báo (gap #9); AAS7, PROMs, mức độ hoạt động (gap #8) | thông báo, `/diary/aas7`, D6d | gần xong: thông báo, PROMs (`/proms`) và mức độ hoạt động (`/activity-assessments`) đã có; FE đã nối D6d |
 | BE-6 | Hồ sơ nhân viên thiếu khoa, chức danh, mã nhân viên, email | 1.1 (một phần) | chưa |
 | BE-7 | Seed quyền và gán quyền cho vai trò | 2.1 (thử ma trận quyền) | chưa |
 | BE-8 | Bệnh nhân có được ghi khai báo bệnh án không | 4.3, 1.6 (phần khai báo) | chưa |
@@ -63,7 +63,7 @@ Bệnh nhân gọi `GET /medical-records` thì nhận 1009. `GET /patients/{id}/
 ### BE-5. Thông báo, AAS7, PROMs, mức độ hoạt động
 
 - `NotificationController` nằm ở nhánh `feat/api-100-103-notifications`, chưa có trong repo này.
-- AAS7, PROMs và activity mới có entity, chưa có controller, dù sheet ghi Done.
+- Đã có (2026-12-19): `GET/PUT /proms` và `GET/PUT /activity-assessments`, cùng nhận `exam_id`, chỉ áp dụng phiên khám MAN (CAP trả 400). FE D6d đã nối.
 - Cho FE biết ngày dự kiến để xếp task.
 
 ### BE-6. Hồ sơ nhân viên

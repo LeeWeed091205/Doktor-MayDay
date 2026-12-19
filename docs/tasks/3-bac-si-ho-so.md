@@ -157,7 +157,7 @@ Route đã có: `/medical-record/new` (D2, đang là màn chờ của task 3.3) 
   - `createPrescription`, `updatePrescription`;
   - thuốc lấy từ `getMedicines()`. DB seed chưa có thuốc: làm 5.4 hoặc tạo bằng API;
   - chỉ dẫn ngừng thuốc: `getStopMedication`, `upsertStopMedication`.
-- D6d (mức độ hoạt động, PROMs): **bị chặn bởi BE-5**.
+- D6d (mức độ hoạt động, PROMs): đã nối `getActivityAssessment`/`upsertActivityAssessment` và `getProms`/`upsertProms` (cùng nhận `exam_id`; chỉ phiên khám MAN, hồ sơ CAP bị từ chối). Chưa có dữ liệu thì BE trả 404, FE coi là "chưa lưu".
 
 ## 3.8 D7 Diễn biến tại nhà của bệnh nhân
 

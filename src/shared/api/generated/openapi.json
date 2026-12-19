@@ -857,6 +857,64 @@
         }
       }
     },
+    "/api/v1/proms": {
+      "get": {
+        "tags": [
+          "proms-controller"
+        ],
+        "operationId": "getProms",
+        "parameters": [
+          {
+            "name": "exam_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponsePromsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "proms-controller"
+        ],
+        "operationId": "upsertProms",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertPromsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponsePromsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/profile/person": {
       "get": {
         "tags": [
@@ -2926,6 +2984,64 @@
         }
       }
     },
+    "/api/v1/activity-assessments": {
+      "get": {
+        "tags": [
+          "activity-assessment-controller"
+        ],
+        "operationId": "getActivityAssessment",
+        "parameters": [
+          {
+            "name": "exam_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseActivityAssessmentResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "activity-assessment-controller"
+        ],
+        "operationId": "upsertActivityAssessment",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertActivityAssessmentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponseActivityAssessmentResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/wheal-characteristics": {
       "get": {
         "tags": [
@@ -3644,9 +3760,17 @@
           {
             "name": "treatment_group",
             "in": "query",
+            "description": "Optional treatment group filter",
             "required": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "Khang histamine H1 TH2",
+                "Sinh hoc/dich",
+                "Uc che mien dich",
+                "Corticosteroid toan than",
+                "Khac"
+              ]
             }
           }
         ],
@@ -5955,6 +6079,15 @@
           "integralNumber": {
             "type": "boolean"
           },
+          "valueNode": {
+            "type": "boolean"
+          },
+          "container": {
+            "type": "boolean"
+          },
+          "missingNode": {
+            "type": "boolean"
+          },
           "nodeType": {
             "type": "string",
             "enum": [
@@ -6001,15 +6134,6 @@
             "type": "boolean"
           },
           "binary": {
-            "type": "boolean"
-          },
-          "valueNode": {
-            "type": "boolean"
-          },
-          "container": {
-            "type": "boolean"
-          },
-          "missingNode": {
             "type": "boolean"
           },
           "floatingPointNumber": {
@@ -6484,6 +6608,91 @@
           },
           "data": {
             "$ref": "#/components/schemas/AssignedRolePermissionsResponse"
+          }
+        }
+      },
+      "UpsertPromsRequest": {
+        "type": "object",
+        "properties": {
+          "exam_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "uct_score": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "aect_score": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "act_legacy_score": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "dlqi_score": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cu_q2ol_score": {
+            "type": "number"
+          }
+        }
+      },
+      "BaseResponsePromsResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PromsResponse"
+          }
+        }
+      },
+      "PromsResponse": {
+        "type": "object",
+        "properties": {
+          "proms_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "exam_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "record_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "record_type": {
+            "type": "string"
+          },
+          "uct_score": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "aect_score": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "act_legacy_score": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "dlqi_score": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cu_q2ol_score": {
+            "type": "number"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -7076,7 +7285,15 @@
             "type": "string"
           },
           "treatment_group": {
-            "type": "string"
+            "type": "string",
+            "description": "Treatment group of the medicine",
+            "enum": [
+              "Khang histamine H1 TH2",
+              "Sinh hoc/dich",
+              "Uc che mien dich",
+              "Corticosteroid toan than",
+              "Khac"
+            ]
           }
         }
       },
@@ -7107,7 +7324,15 @@
             "type": "string"
           },
           "treatment_group": {
-            "type": "string"
+            "type": "string",
+            "description": "Treatment group of the medicine",
+            "enum": [
+              "Khang histamine H1 TH2",
+              "Sinh hoc/dich",
+              "Uc che mien dich",
+              "Corticosteroid toan than",
+              "Khac"
+            ]
           },
           "created_at": {
             "type": "string",
@@ -9620,6 +9845,148 @@
           }
         }
       },
+      "UpsertActivityAssessmentRequest": {
+        "type": "object",
+        "properties": {
+          "exam_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "has_seven_days_data": {
+            "type": "boolean"
+          },
+          "assessed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "hss7_wheal_without_medication": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hss7_wheal_with_regular_medication": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hss7_wheal_with_irregular_medication": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "iss7_itch_without_medication": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "iss7_itch_with_regular_medication": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "iss7_itch_with_irregular_medication": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "uas7_total_without_medication": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "uas7_total_with_regular_medication": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "uas7_total_with_irregular_medication": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      },
+      "ActivityAssessmentResponse": {
+        "type": "object",
+        "properties": {
+          "assessment_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "exam_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "record_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "record_type": {
+            "type": "string"
+          },
+          "has_seven_days_data": {
+            "type": "boolean"
+          },
+          "assessor_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "assessor_name": {
+            "type": "string"
+          },
+          "assessed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "hss7_wheal_without_medication": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hss7_wheal_with_regular_medication": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hss7_wheal_with_irregular_medication": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "iss7_itch_without_medication": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "iss7_itch_with_regular_medication": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "iss7_itch_with_irregular_medication": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "uas7_total_without_medication": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "uas7_total_with_regular_medication": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "uas7_total_with_irregular_medication": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      },
+      "BaseResponseActivityAssessmentResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ActivityAssessmentResponse"
+          }
+        }
+      },
       "CreateWhealCharacteristicRequest": {
         "type": "object",
         "properties": {
@@ -10270,7 +10637,15 @@
             "type": "string"
           },
           "treatment_group": {
-            "type": "string"
+            "type": "string",
+            "description": "Treatment group of the medicine",
+            "enum": [
+              "Khang histamine H1 TH2",
+              "Sinh hoc/dich",
+              "Uc che mien dich",
+              "Corticosteroid toan than",
+              "Khac"
+            ]
           }
         }
       },
@@ -12379,6 +12754,51 @@
           }
         }
       },
+      "DoctorPatientCurrentRecordResponse": {
+        "type": "object",
+        "properties": {
+          "record_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "record_type": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "first_examination_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "outpatient_treatment_start_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "outpatient_treatment_end_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "initial_clinic_diagnosis": {
+            "type": "string"
+          },
+          "primary_diagnosis": {
+            "type": "string"
+          },
+          "csu_subtype": {
+            "type": "string"
+          },
+          "latest_exam": {
+            "$ref": "#/components/schemas/LatestExamSummary"
+          },
+          "latest_uas7": {
+            "$ref": "#/components/schemas/LatestUas7Summary"
+          },
+          "latest_uct": {
+            "$ref": "#/components/schemas/LatestUctSummary"
+          }
+        }
+      },
       "DoctorPatientDetailResponse": {
         "type": "object",
         "properties": {
@@ -12389,6 +12809,10 @@
           "full_name": {
             "type": "string"
           },
+          "date_of_birth": {
+            "type": "string",
+            "format": "date"
+          },
           "year_of_birth": {
             "type": "integer",
             "format": "int32"
@@ -12397,6 +12821,12 @@
             "type": "string"
           },
           "phone": {
+            "type": "string"
+          },
+          "his_code": {
+            "type": "string"
+          },
+          "avatar_url": {
             "type": "string"
           },
           "province_city": {
@@ -12427,17 +12857,86 @@
           "emergency_contact_phone_number": {
             "type": "string"
           },
-          "first_examination_at": {
+          "current_record": {
+            "$ref": "#/components/schemas/DoctorPatientCurrentRecordResponse"
+          }
+        }
+      },
+      "LatestExamSummary": {
+        "type": "object",
+        "properties": {
+          "exam_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "visit_number": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "exam_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "follow_up_diagnosis": {
+            "type": "string"
+          },
+          "aas7_score": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "LatestUas7Summary": {
+        "type": "object",
+        "properties": {
+          "exam_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "assessed_at": {
             "type": "string",
             "format": "date-time"
           },
-          "outpatient_treatment_start_date": {
-            "type": "string",
-            "format": "date"
+          "uas7_total_without_medication": {
+            "type": "integer",
+            "format": "int32"
           },
-          "outpatient_treatment_end_date": {
+          "uas7_total_with_regular_medication": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "uas7_total_with_irregular_medication": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "latest_score": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "LatestUctSummary": {
+        "type": "object",
+        "properties": {
+          "exam_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "updated_at": {
             "type": "string",
-            "format": "date"
+            "format": "date-time"
+          },
+          "uct_score": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "aect_score": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "dlqi_score": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },

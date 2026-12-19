@@ -447,7 +447,7 @@ export async function searchPatients(query: string, mode: PatientSearchMode): Pr
   return { source: 'http', items: (page.items ?? []).map(summaryFromDto) };
 }
 
-/** "BN-000123" from the patient id: the backend has no hospital code that a doctor can read as such. */
+/** "BN-000123" from the patient id: the search list has no hospital code, so it stands in until the detail (`his_code`) loads. */
 function patientCode(id: string | number): string {
   return `BN-${String(id).padStart(6, '0')}`;
 }
@@ -620,13 +620,14 @@ async function loadLesions(recordIds: string[]): Promise<Pick<Patient, 'lesionEp
   };
 }
 
-/** Profile part of BS-23 from `GET /doctor/patients/{id}`. The backend sends the year of birth, not the date. */
+/** Profile part of BS-23 from `GET /doctor/patients/{id}`: the hospital code (`his_code`) and the date of birth when the backend has them. */
 function profileFromDto(id: string, dto: DoctorPatientDetailResponse): Patient {
   return {
     id,
-    code: patientCode(id),
+    code: dto.his_code || patientCode(id),
     name: dto.full_name ?? '',
     gender: genderFromDto(dto.gender),
+    birthDate: dto.date_of_birth ?? undefined,
     birthYear: dto.year_of_birth ?? undefined,
     phone: dto.phone ?? undefined,
     phoneMasked: dto.phone ? maskPhone(dto.phone) : undefined,

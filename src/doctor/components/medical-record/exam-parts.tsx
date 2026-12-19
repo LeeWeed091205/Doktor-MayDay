@@ -29,12 +29,12 @@ const VIOLET = { bg: Colors.tagPurpleBg, fg: Colors.iconPurple };
 const GOLD = { bg: Colors.tagGoldBg, fg: Colors.tagGoldText };
 const GREEN = { bg: Colors.successSoft, fg: Colors.success };
 
-// D6a–D6g in the order of the design. Tasks 3.6 (a–c) and 3.7 (e–g) give each part its `href`; D6d waits for BE-5.
+// D6a–D6g in the order of the design. Tasks 3.6 (a–c) and 3.7 (d–g) give each part its `href`.
 const PARTS: ExamPart[] = [
   { key: 'clinical', label: 'Khám lâm sàng', icon: 'MedicineBoxOutlined', tone: PRIMARY, href: Routes.doctor.examClinical },
   { key: 'vitals', label: 'Sinh tồn', icon: 'DashboardOutlined', tone: CYAN, href: Routes.doctor.examVitals },
   { key: 'lesions', label: 'Chi tiết tổn thương', icon: 'PictureOutlined', tone: ORANGE, href: Routes.doctor.examLesions },
-  { key: 'activity', label: 'Mức độ hoạt động (PROMs)', icon: 'LineChartOutlined', tone: VIOLET, pending: 'Chờ BE-5' },
+  { key: 'activity', label: 'Mức độ hoạt động (PROMs)', icon: 'LineChartOutlined', tone: VIOLET, href: Routes.doctor.examActivity },
   { key: 'labs', label: 'Cận lâm sàng', icon: 'ExperimentOutlined', tone: VIOLET, href: Routes.doctor.examLabs },
   { key: 'stimulation', label: 'Test kích thích', icon: 'BulbFilled', tone: GOLD, href: Routes.doctor.examStimulation },
   { key: 'prescriptions', label: 'Đơn thuốc', icon: 'FileTextOutlined', tone: GREEN, href: Routes.doctor.examPrescriptions },

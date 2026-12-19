@@ -1,5 +1,6 @@
 import { AdminFieldError, translateErrors } from '@/admin/api/backend/errors';
 import type {
+  CreateMedicineRequest,
   MedicineResponse,
   TestTypeResponse,
   WhealCharacteristicResponse,
@@ -24,7 +25,9 @@ export type MedicalCatalogRow = {
 export const NO_TREATMENT_GROUP = 'Chưa phân nhóm';
 
 // The backend accepts exactly these values (without marks); the form shows the label.
-const TREATMENT_GROUPS: { value: string; label: string }[] = [
+type TreatmentGroup = NonNullable<CreateMedicineRequest['treatment_group']>;
+
+const TREATMENT_GROUPS: { value: TreatmentGroup; label: string }[] = [
   { value: 'Khang histamine H1 TH2', label: 'Kháng histamine H1 thế hệ 2' },
   { value: 'Sinh hoc/dich', label: 'Sinh học / thuốc đích' },
   { value: 'Uc che mien dich', label: 'Ức chế miễn dịch' },
@@ -41,7 +44,7 @@ function groupLabel(value: string | null | undefined): string {
   return TREATMENT_GROUPS.find((group) => group.value === value)?.label ?? value;
 }
 
-function groupValue(label: string): string | undefined {
+function groupValue(label: string): TreatmentGroup | undefined {
   return TREATMENT_GROUPS.find((group) => group.label === label)?.value;
 }
 

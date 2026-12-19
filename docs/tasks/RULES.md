@@ -95,7 +95,7 @@ Bắt lỗi theo `errorKey` hoặc `code`, **không** so khớp chuỗi `message
 ## 5. Chạy thử
 
 - BE: `cd backend && docker compose up -d --build`, rồi ở thư mục gốc chạy `npm run backend:seed` (chỉ cần một lần).
-- **Bản web không chạy được với BE** vì BE chưa cấu hình CORS. Dùng máy ảo Android hoặc điện thoại có Expo Go. Đặt trong `.env`:
+- Bản web chạy được với BE (BE đã bật CORS cho `http://localhost:8081`, BE-1); máy ảo Android hoặc điện thoại có Expo Go cũng được. Đặt trong `.env`:
   - máy ảo Android: `EXPO_PUBLIC_API_URL=http://10.0.2.2:8080/api/v1`
   - máy ảo iOS: `EXPO_PUBLIC_API_URL=http://localhost:8080/api/v1`
   - điện thoại thật: `EXPO_PUBLIC_API_URL=http://<IP LAN của máy chạy BE>:8080/api/v1`

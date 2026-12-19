@@ -2,7 +2,9 @@ import type { RecordSection, RecordType } from '@/doctor/api/medical-records';
 import type { ChoiceOption, SectionField, SectionGroup } from '@/doctor/api/record-sections';
 import { ApiError } from '@/shared/api/client';
 import type {
+  ActivityAssessmentResponse,
   LabResultResponse,
+  PromsResponse,
   PrescriptionItemRequest,
   PrescriptionResponse,
   StimulationTestResultInput,
@@ -10,14 +12,18 @@ import type {
   StimulationTestSessionDetailResponse,
   StopInstructionRequest,
   UpdateStimulationTestResultRequest,
+  UpsertActivityAssessmentRequest,
   UpsertLabResultsRequest,
+  UpsertPromsRequest,
   UpsertStimulationTestSessionRequest,
 } from '@/shared/api/generated/schema';
+import * as activityService from '@/shared/api/services/activity-assessment';
 import * as examsService from '@/shared/api/services/exams';
 import * as prescriptionsService from '@/shared/api/services/prescriptions';
+import * as promsService from '@/shared/api/services/proms';
 
-// The parts D6e–D6g of an exam (task 3.7): lab results, stimulation tests and prescriptions. Backend only, like exams.ts.
-// D6d (activity scores, PROMs) waits for BE-5.
+// The parts D6d–D6g of an exam (task 3.7): activity scores and PROMs, lab results, stimulation tests and prescriptions.
+// Backend only, like exams.ts. D6d (GET/PUT /activity-assessments and /proms) only exists for a chronic (MAN) exam.
 
 type Field<Req, Res> = Omit<SectionField, 'key' | 'read' | 'when'> & {
   key: Extract<keyof Req, string>;
@@ -38,6 +44,90 @@ function isNotFound(error: unknown, keys: string[]): boolean {
 /** Copies the body without its empty values: the backend's create calls want a field left out, not null. */
 function withoutEmpty(body: Record<string, unknown>): Record<string, unknown> {
   return Object.fromEntries(Object.entries(body).filter(([, value]) => value !== null && value !== undefined));
+}
+
+// --- D6d Mức độ hoạt động (PROMs) -------------------------------------------------------------------------------------------
+
+type ActivityReq = UpsertActivityAssessmentRequest;
+type ActivityRes = ActivityAssessmentResponse;
+type PromsReq = UpsertPromsRequest;
+type PromsRes = PromsResponse;
+
+// HSS7 / ISS7 are 0–21 and the UAS7 total 0–42; the backend refuses a number outside that and fills a blank total in from HSS7 + ISS7.
+export const ACTIVITY_GROUPS = groups<ActivityReq, ActivityRes>([
+  {
+    title: 'HSS7 – số sẩn phù 7 ngày (0–21)',
+    fields: [
+      { key: 'hss7_wheal_without_medication', read: 'hss7_wheal_without_medication', label: 'Không dùng thuốc', kind: 'int' },
+      { key: 'hss7_wheal_with_regular_medication', read: 'hss7_wheal_with_regular_medication', label: 'Dùng thuốc đều', kind: 'int' },
+      { key: 'hss7_wheal_with_irregular_medication', read: 'hss7_wheal_with_irregular_medication', label: 'Dùng thuốc không đều', kind: 'int' },
+    ],
+  },
+  {
+    title: 'ISS7 – mức ngứa 7 ngày (0–21)',
+    fields: [
+      { key: 'iss7_itch_without_medication', read: 'iss7_itch_without_medication', label: 'Không dùng thuốc', kind: 'int' },
+      { key: 'iss7_itch_with_regular_medication', read: 'iss7_itch_with_regular_medication', label: 'Dùng thuốc đều', kind: 'int' },
+      { key: 'iss7_itch_with_irregular_medication', read: 'iss7_itch_with_irregular_medication', label: 'Dùng thuốc không đều', kind: 'int' },
+    ],
+  },
+  {
+    title: 'UAS7 – tổng điểm (0–42, để trống để tự cộng HSS7 + ISS7)',
+    fields: [
+      { key: 'uas7_total_without_medication', read: 'uas7_total_without_medication', label: 'Không dùng thuốc', kind: 'int' },
+      { key: 'uas7_total_with_regular_medication', read: 'uas7_total_with_regular_medication', label: 'Dùng thuốc đều', kind: 'int' },
+      { key: 'uas7_total_with_irregular_medication', read: 'uas7_total_with_irregular_medication', label: 'Dùng thuốc không đều', kind: 'int' },
+    ],
+  },
+  {
+    fields: [
+      { key: 'has_seven_days_data', read: 'has_seven_days_data', label: 'Có đủ dữ liệu 7 ngày', kind: 'bool' },
+      { key: 'notes', read: 'notes', label: 'Ghi chú', kind: 'text', multiline: true },
+    ],
+  },
+]);
+
+export const PROMS_GROUPS = groups<PromsReq, PromsRes>([
+  {
+    title: 'Điểm PROMs',
+    fields: [
+      { key: 'uct_score', read: 'uct_score', label: 'UCT (0–16)', kind: 'int' },
+      { key: 'aect_score', read: 'aect_score', label: 'AECT (0–16)', kind: 'int' },
+      { key: 'act_legacy_score', read: 'act_legacy_score', label: 'ACT cũ (0–16)', kind: 'int' },
+      { key: 'dlqi_score', read: 'dlqi_score', label: 'DLQI (0–30)', kind: 'int' },
+      { key: 'cu_q2ol_score', read: 'cu_q2ol_score', label: 'CU-Q2oL (0–999,99)', kind: 'decimal' },
+    ],
+  },
+]);
+
+/** The activity scores of the exam, or null when none were saved yet (404). */
+export async function getActivity(examId: string): Promise<RecordSection | null> {
+  try {
+    return await activityService.getActivityAssessment({ query: { exam_id: Number(examId) } });
+  } catch (error) {
+    if (isNotFound(error, ['RESOURCE_NOT_FOUND'])) return null;
+    throw error;
+  }
+}
+
+/** Saves the activity scores of the exam; a blank field is sent as null. */
+export async function saveActivity(examId: string, body: Record<string, unknown>): Promise<RecordSection> {
+  return activityService.upsertActivityAssessment({ body: { ...(body as ActivityReq), exam_id: Number(examId) } });
+}
+
+/** The PROMs of the exam, or null when none were saved yet (404). */
+export async function getProms(examId: string): Promise<RecordSection | null> {
+  try {
+    return await promsService.getProms({ query: { exam_id: Number(examId) } });
+  } catch (error) {
+    if (isNotFound(error, ['RESOURCE_NOT_FOUND'])) return null;
+    throw error;
+  }
+}
+
+/** Saves the PROMs of the exam; a blank field is sent as null. */
+export async function saveProms(examId: string, body: Record<string, unknown>): Promise<RecordSection> {
+  return promsService.upsertProms({ body: { ...(body as PromsReq), exam_id: Number(examId) } });
 }
 
 // --- D6e Cận lâm sàng -------------------------------------------------------------------------------------------------------
