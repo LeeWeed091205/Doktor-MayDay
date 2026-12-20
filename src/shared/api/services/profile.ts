@@ -4,7 +4,7 @@
 import { call, type ApiArgs, type ApiData, type CallOptions } from '@/shared/api/typed';
 
 /**
- * (no API ID: add it to scripts/api/api-ids.json) · DELETE /profile/avatar
+ * PROFILE_AVATAR_DELETE · DELETE /profile/avatar
  */
 export function deleteAvatar(
   args?: ApiArgs<'/profile/avatar', 'delete'>,
@@ -74,7 +74,7 @@ export function updatePersonProfile(
 }
 
 /**
- * (no API ID: add it to scripts/api/api-ids.json) · PUT /profile/avatar
+ * PROFILE_AVATAR_PUT · PUT /profile/avatar
  */
 export function uploadAvatar(
   args: ApiArgs<'/profile/avatar', 'put'>,

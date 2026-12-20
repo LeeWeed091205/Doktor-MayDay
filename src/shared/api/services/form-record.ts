@@ -4,7 +4,7 @@
 import { call, type ApiArgs, type ApiData, type CallOptions } from '@/shared/api/typed';
 
 /**
- * (no API ID: add it to scripts/api/api-ids.json) · POST /medical_records
+ * FORM_CREATE_RECORD · POST /medical_records
  */
 export function createFormRecord(
   args: ApiArgs<'/medical_records', 'post'>,
@@ -14,7 +14,7 @@ export function createFormRecord(
 }
 
 /**
- * (no API ID: add it to scripts/api/api-ids.json) · GET /medical_records/{id}/answers
+ * FORM_GET_ANSWERS · GET /medical_records/{id}/answers
  */
 export function getAnswers(
   args: ApiArgs<'/medical_records/{id}/answers', 'get'>,
@@ -24,7 +24,7 @@ export function getAnswers(
 }
 
 /**
- * (no API ID: add it to scripts/api/api-ids.json) · PUT /medical_records/{id}/answers
+ * FORM_UPDATE_ANSWERS · PUT /medical_records/{id}/answers
  */
 export function upsertAnswers(
   args: ApiArgs<'/medical_records/{id}/answers', 'put'>,

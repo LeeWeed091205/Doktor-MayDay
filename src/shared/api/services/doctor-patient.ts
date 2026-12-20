@@ -4,7 +4,7 @@
 import { call, type ApiArgs, type ApiData, type CallOptions } from '@/shared/api/typed';
 
 /**
- * (no API ID: add it to scripts/api/api-ids.json) · GET /doctor/patients/{patient_id}
+ * DOCPAT_GET_PATIENT · GET /doctor/patients/{patient_id}
  */
 export function getPatientDetail(
   args: ApiArgs<'/doctor/patients/{patient_id}', 'get'>,
@@ -14,7 +14,7 @@ export function getPatientDetail(
 }
 
 /**
- * (no API ID: add it to scripts/api/api-ids.json) · GET /doctor/patients/search
+ * DOCPAT_SEARCH_PATIENTS · GET /doctor/patients/search
  */
 export function searchPatients(
   args?: ApiArgs<'/doctor/patients/search', 'get'>,

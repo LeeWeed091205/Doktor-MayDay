@@ -4,7 +4,7 @@
 import { call, type ApiArgs, type ApiData, type CallOptions } from '@/shared/api/typed';
 
 /**
- * (no API ID: add it to scripts/api/api-ids.json) · DELETE /notifications/{id}
+ * NOTIFICATION_DELETE_NOTIFICATION · DELETE /notifications/{id}
  */
 export function deleteNotification(
   args: ApiArgs<'/notifications/{id}', 'delete'>,
@@ -14,7 +14,7 @@ export function deleteNotification(
 }
 
 /**
- * (no API ID: add it to scripts/api/api-ids.json) · GET /notifications
+ * NOTIFICATIONS_GET_NOTIFICATION · GET /notifications
  */
 export function getNotifications(
   args?: ApiArgs<'/notifications', 'get'>,
@@ -24,7 +24,7 @@ export function getNotifications(
 }
 
 /**
- * (no API ID: add it to scripts/api/api-ids.json) · POST /notifications/token
+ * NOTIFICATIONS_SET_DEVTOKEN · POST /notifications/token
  */
 export function setDevToken(
   args: ApiArgs<'/notifications/token', 'post'>,
@@ -34,7 +34,7 @@ export function setDevToken(
 }
 
 /**
- * (no API ID: add it to scripts/api/api-ids.json) · PUT /notifications/{id}/read
+ * NOTIFICATION_SET_READ_NOTIFICATION · PUT /notifications/{id}/read
  */
 export function setRead(
   args: ApiArgs<'/notifications/{id}/read', 'put'>,

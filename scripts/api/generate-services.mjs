@@ -1,4 +1,4 @@
-// Writes src/shared/api/services/*.ts from src/shared/api/generated/openapi.json: one function per endpoint of the
+// Writes src/shared/api/services/*.ts from the contract (load-spec.mjs: the backend's openapi.json plus design-overlay.json): one function per endpoint of the
 // backend, named after its operationId (the Java method), grouped by domain. Each function is a typed `call()`, so its
 // path, method, parameters, body and result come from the contract and `tsc` checks them.
 // The doc comment names the API ID of the spec sheet, read from scripts/api/api-ids.json ("METHOD /path" -> ID); add
@@ -10,8 +10,9 @@ import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { loadSpec } from './load-spec.mjs';
+
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const input = resolve(root, 'src/shared/api/generated/openapi.json');
 const outDir = resolve(root, 'src/shared/api/services');
 const apiIds = JSON.parse(await readFile(resolve(root, 'scripts/api/api-ids.json'), 'utf8'));
 
@@ -45,6 +46,7 @@ const FILES = {
   'stimulation-test-controller': 'exams',
   'prescription-controller': 'prescriptions',
   'uas-7-controller': 'uas7',
+  'aas-7-controller': 'aas7',
   'lesion-episode-controller': 'lesions',
   'lesion-location-controller': 'lesions',
   'lesion-photo-controller': 'lesions',
@@ -55,7 +57,7 @@ const FILES = {
   'red-flag-screening-controller': 'triage',
 };
 
-const doc = JSON.parse(await readFile(input, 'utf8'));
+const doc = await loadSpec();
 const files = new Map();
 const seenIds = new Set();
 

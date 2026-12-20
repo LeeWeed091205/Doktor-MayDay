@@ -1,4 +1,4 @@
-// Turns src/shared/api/generated/openapi.json (saved by fetch-openapi.mjs) into src/shared/api/generated/schema.ts:
+// Turns the contract (load-spec.mjs: the backend's openapi.json plus design-overlay.json) into src/shared/api/generated/schema.ts:
 //   - one TypeScript type per DTO of the backend (components.schemas), field names as the backend sends them;
 //   - `ApiPaths`: every endpoint by path (without the /api/v1 prefix the client adds) and method, with its path
 //     parameters, query, body and the `data` of its BaseResponse envelope.
@@ -7,19 +7,20 @@
 //
 // Usage: npm run api:types
 
-import { readFile, writeFile } from 'node:fs/promises';
+import { writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { loadSpec } from './load-spec.mjs';
+
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const input = resolve(root, 'src/shared/api/generated/openapi.json');
 const output = resolve(root, 'src/shared/api/generated/schema.ts');
 
 /** The client's base URL already ends with this prefix. */
 const PATH_PREFIX = '/api/v1';
 const METHODS = ['get', 'post', 'put', 'patch', 'delete'];
 
-const doc = JSON.parse(await readFile(input, 'utf8'));
+const doc = await loadSpec();
 const schemas = doc.components?.schemas ?? {};
 
 const IDENTIFIER = /^[A-Za-z_$][A-Za-z0-9_$]*$/;

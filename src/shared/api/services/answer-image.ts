@@ -4,7 +4,7 @@
 import { call, type ApiArgs, type ApiData, type CallOptions } from '@/shared/api/typed';
 
 /**
- * (no API ID: add it to scripts/api/api-ids.json) · POST /answer-images
+ * MEDIA_CREATE_ANSWER_IMAGE · POST /answer-images
  */
 export function createAnswerImage(
   args: ApiArgs<'/answer-images', 'post'>,
@@ -14,7 +14,7 @@ export function createAnswerImage(
 }
 
 /**
- * (no API ID: add it to scripts/api/api-ids.json) · DELETE /answer-images/{id}
+ * MEDIA_DELETE_ANSWER_IMAGE · DELETE /answer-images/{id}
  */
 export function deleteAnswerImage(
   args: ApiArgs<'/answer-images/{id}', 'delete'>,
@@ -24,7 +24,7 @@ export function deleteAnswerImage(
 }
 
 /**
- * (no API ID: add it to scripts/api/api-ids.json) · GET /answer-images/{answer_id}
+ * MEDIA_GET_ANSWER_IMAGES · GET /answer-images/{answer_id}
  */
 export function getAnswerImages(
   args: ApiArgs<'/answer-images/{answer_id}', 'get'>,

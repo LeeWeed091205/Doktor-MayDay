@@ -4,7 +4,7 @@
 import { call, type ApiArgs, type ApiData, type CallOptions } from '@/shared/api/typed';
 
 /**
- * (no API ID: add it to scripts/api/api-ids.json) · POST /templates/sections/{section_id}/questions
+ * FORM_CREATE_QUESTION · POST /templates/sections/{section_id}/questions
  */
 export function createQuestion(
   args: ApiArgs<'/templates/sections/{section_id}/questions', 'post'>,
@@ -14,7 +14,7 @@ export function createQuestion(
 }
 
 /**
- * (no API ID: add it to scripts/api/api-ids.json) · POST /templates/{template_id}/sections
+ * FORM_CREATE_SECTION · POST /templates/{template_id}/sections
  */
 export function createSection(
   args: ApiArgs<'/templates/{template_id}/sections', 'post'>,
@@ -24,7 +24,7 @@ export function createSection(
 }
 
 /**
- * (no API ID: add it to scripts/api/api-ids.json) · POST /templates
+ * FORM_CREATE_TEMPLATE · POST /templates
  */
 export function createTemplate(
   args: ApiArgs<'/templates', 'post'>,
@@ -34,7 +34,7 @@ export function createTemplate(
 }
 
 /**
- * (no API ID: add it to scripts/api/api-ids.json) · DELETE /templates/questions/{question_id}
+ * FORM_DELETE_QUESTION · DELETE /templates/questions/{question_id}
  */
 export function deleteQuestion(
   args: ApiArgs<'/templates/questions/{question_id}', 'delete'>,
@@ -44,7 +44,7 @@ export function deleteQuestion(
 }
 
 /**
- * (no API ID: add it to scripts/api/api-ids.json) · DELETE /templates/sections/{section_id}
+ * FORM_DELETE_SECTION · DELETE /templates/sections/{section_id}
  */
 export function deleteSection(
   args: ApiArgs<'/templates/sections/{section_id}', 'delete'>,
@@ -54,7 +54,7 @@ export function deleteSection(
 }
 
 /**
- * (no API ID: add it to scripts/api/api-ids.json) · DELETE /templates/{id}
+ * FORM_DELETE_TEMPLATE · DELETE /templates/{id}
  */
 export function deleteTemplate(
   args: ApiArgs<'/templates/{id}', 'delete'>,
@@ -64,7 +64,7 @@ export function deleteTemplate(
 }
 
 /**
- * (no API ID: add it to scripts/api/api-ids.json) · GET /templates/{id}
+ * FORM_GET_TEMPLATE · GET /templates/{id}
  */
 export function getTemplateTree(
   args: ApiArgs<'/templates/{id}', 'get'>,
@@ -74,7 +74,7 @@ export function getTemplateTree(
 }
 
 /**
- * (no API ID: add it to scripts/api/api-ids.json) · GET /templates/all
+ * FORM_LIST_TEMPLATES · GET /templates/all
  */
 export function listTemplates(
   args?: ApiArgs<'/templates/all', 'get'>,
@@ -84,7 +84,7 @@ export function listTemplates(
 }
 
 /**
- * (no API ID: add it to scripts/api/api-ids.json) · PUT /templates/questions/{question_id}
+ * FORM_UPDATE_QUESTION · PUT /templates/questions/{question_id}
  */
 export function updateQuestion(
   args: ApiArgs<'/templates/questions/{question_id}', 'put'>,
@@ -94,7 +94,7 @@ export function updateQuestion(
 }
 
 /**
- * (no API ID: add it to scripts/api/api-ids.json) · PUT /templates/sections/{section_id}
+ * FORM_UPDATE_SECTION · PUT /templates/sections/{section_id}
  */
 export function updateSection(
   args: ApiArgs<'/templates/sections/{section_id}', 'put'>,
@@ -104,7 +104,7 @@ export function updateSection(
 }
 
 /**
- * (no API ID: add it to scripts/api/api-ids.json) · PUT /templates/{id}
+ * FORM_UPDATE_TEMPLATE · PUT /templates/{id}
  */
 export function updateTemplate(
   args: ApiArgs<'/templates/{id}', 'put'>,
