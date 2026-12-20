@@ -370,7 +370,7 @@ Mỗi người 8 điểm (cách tính điểm như đầu file). Quy trình như
   - Code mới: `src/patient/api/my-records.ts`; các màn `src/patient/pages/my-records/` (`[id]` là P12, `exam` là P13, `prescriptions` là P14); component trong `src/patient/components/records/`. Trong `home.ts` chỉ thêm nhánh của `getMyRecords`.
   - URL: `/my-records/<id>`, `/my-records/<id>/exams/<examId>`, `/my-records/<id>/prescriptions` (`Routes.patient.myRecord`, `myExam`, `myPrescriptions`).
   - Đã thử với BE local (Docker), tài khoản `0912345678`, bằng curl. Các API trả 1000 và đúng dạng map đang đọc: lịch sử phiên khám, hồ sơ, phiên khám, sinh hiệu, tổn thương, xét nghiệm, test kích thích, đơn thuốc kèm ngừng thuốc, tên thuốc, tệp, gửi và xoá ảnh. Bác sĩ kê một đơn mẫu cho hồ sơ HS-3 để P14 có dữ liệu.
-  - `tsc`, lint và `expo export --platform android` sạch. Chưa mở các màn trên máy: cần thử bằng mắt trước khi merge, cả có URL và mock.
+  - `tsc`, lint và `expo export` (android, web) sạch. Đã chạy bản web với BE local trong Chrome cỡ điện thoại (script tự động, có chụp ảnh): đăng nhập bệnh nhân, tab Hồ sơ, P12, P13, P14 hiện đúng dữ liệu. Có URL mà BE tắt thì tab Hồ sơ báo lỗi kèm "Thử lại". Không có URL thì tab Hồ sơ vẫn là mock cũ. Chưa thử trên Android, iOS, và chưa thử chụp hay chọn ảnh bằng giao diện (gửi và xoá ảnh mới chỉ thử bằng curl).
   - Cho Tuyển (6.15): P13 (`src/patient/pages/my-records/exam.tsx`) để sẵn chỗ có comment, sau thẻ "Kết luận và dặn dò". Thay comment bằng dòng `<ExamScoresCard ... />`.
   - BE-24 (mới): API tệp không trả người tải lên, và bệnh nhân xoá được cả ảnh của bác sĩ. FE tạm chỉ cho xoá ảnh có mục đích "Ảnh bệnh nhân gửi".
 
