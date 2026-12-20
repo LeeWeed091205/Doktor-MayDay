@@ -6,6 +6,10 @@ import * as examsService from '@/shared/api/services/exams';
 // D6. Like medical-records.ts, these screens only open with EXPO_PUBLIC_API_URL, so this module has no mock: see
 // docs/tasks/3-bac-si-ho-so.md, tasks 3.5 to 3.7.
 
+/** `draft` while the doctor is still writing the exam, `completed` once it is finished. */
+export type ExamStatus = 'draft' | 'completed';
+export const EXAM_STATUS_LABEL: Record<ExamStatus, string> = { draft: 'Đang khám', completed: 'Đã hoàn tất' };
+
 export type ExamSummary = {
   id: string;
   recordId: string;
@@ -13,6 +17,8 @@ export type ExamSummary = {
   recordType: RecordType | null;
   /** "Lần khám thứ", counted by the backend from 1. */
   visitNumber: number | null;
+  /** Null when the backend sends none: it is in the API design, the backend may not have it yet. */
+  status: ExamStatus | null;
   /** 'YYYY-MM-DD', or null. */
   date: string | null;
   /** Free text of the backend ("loai_phien_kham"), '' when not set. */
@@ -41,7 +47,7 @@ export type ExamDetail = ExamSummary & {
 // ExamSummaryResponse that the list uses, the same names as in ExamResponse.
 type ExamSummaryDto = Pick<
   ExamResponse,
-  'exam_id' | 'record_id' | 'record_type' | 'visit_number' | 'exam_date' | 'exam_session_type' | 'doctor' | 'clinic' | 'clinic_id'
+  'exam_id' | 'record_id' | 'record_type' | 'status' | 'visit_number' | 'exam_date' | 'exam_session_type' | 'doctor' | 'clinic' | 'clinic_id'
 >;
 
 function toSummary(dto: ExamSummaryDto): ExamSummary {
@@ -51,6 +57,7 @@ function toSummary(dto: ExamSummaryDto): ExamSummary {
     recordId: String(dto.record_id ?? ''),
     recordType: toRecordType(dto.record_type),
     visitNumber: dto.visit_number ?? null,
+    status: dto.status === 'draft' || dto.status === 'completed' ? dto.status : null,
     date: dto.exam_date ?? null,
     sessionType: dto.exam_session_type ?? '',
     doctorName: dto.doctor?.doctor_name ?? '',
@@ -122,6 +129,7 @@ export type ExamChange = {
   summary?: string;
   nextPlan?: string;
   instructions?: string;
+  status?: ExamStatus;
 };
 
 export async function updateExam(id: string, change: ExamChange): Promise<ExamDetail> {
@@ -136,6 +144,7 @@ export async function updateExam(id: string, change: ExamChange): Promise<ExamDe
     visit_summary: change.summary,
     next_visit_plan: change.nextPlan,
     instructions: change.instructions,
+    status: change.status,
   };
   await examsService.updateExam({ params: { exam_id: Number(id) }, body });
   // The update answers an ExamResponse without the clinical findings: read the whole exam again.

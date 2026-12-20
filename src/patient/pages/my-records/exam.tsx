@@ -11,6 +11,7 @@ import { LoadError } from '@/doctor/components/medical-record/load-error';
 import { PartCard, PartRow, type PartTone } from '@/doctor/components/medical-record/part-card';
 import { examTitle } from '@/doctor/components/medical-record/tabs/exams-tab';
 import { ScreenHeader } from '@/patient/components/lesions/screen-header';
+import { ExamScoresCard } from '@/patient/components/records/exam-scores-card';
 import { InfoRows, yesNo } from '@/patient/components/records/info-rows';
 import { SectionView } from '@/patient/components/records/section-view';
 import { useLoad } from '@/patient/logic/use-load';
@@ -185,8 +186,7 @@ export default function MyExamScreen() {
               )}
             </PartCard>
 
-            {/* Task 6.15 (activity scores and PROMs, by Tuyển) adds one line here:
-                <ExamScoresCard examId={exam.id} recordType={exam.recordType} /> */}
+            <ExamScoresCard examId={exam.id} recordType={exam.recordType} />
 
             <ExamParts recordId={id} exam={exam} />
 

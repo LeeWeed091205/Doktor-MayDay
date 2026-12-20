@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 
 import { listMyClinics, type ClinicOption } from '@/doctor/api/catalogs';
-import { getExam, updateExam, type ExamChange, type ExamDetail } from '@/doctor/api/exams';
+import { EXAM_STATUS_LABEL, getExam, updateExam, type ExamChange, type ExamDetail } from '@/doctor/api/exams';
 import { recordCode, RECORD_TYPE_LABEL } from '@/doctor/api/medical-records';
 import { formatDay, parseDayInput } from '@/doctor/components/medical-record/dates';
 import { ExamParts } from '@/doctor/components/medical-record/exam-parts';
@@ -18,6 +18,7 @@ import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
+import { showAlert } from '@/shared/components/ui/dialog';
 import { TextField } from '@/shared/components/ui/text-field';
 import { Colors } from '@/shared/constants/theme';
 
@@ -100,11 +101,14 @@ type ExamFormProps = {
   onSaved: (exam: ExamDetail) => void;
 };
 
-/** The general fields of the exam (D6): clinic, day, kind, sốt, huyết thanh, tái khám, tóm tắt, kế hoạch, dặn dò. */
+/**
+ * The general fields of the exam (D6): clinic, day, kind, sốt, huyết thanh, tái khám, tóm tắt, kế hoạch, dặn dò. While the
+ * exam is not completed, "Hoàn tất phiên khám" saves them and closes the exam (`status` of MEDICAL_RECORDS_UPDATE_EXAM).
+ */
 function ExamForm({ exam, clinics, onSaved }: ExamFormProps) {
   const [draft, setDraft] = useState<Draft>(() => toDraft(exam));
   const [errors, setErrors] = useState<Errors>({});
-  const [saving, setSaving] = useState(false);
+  const [saving, setSaving] = useState<'save' | 'complete'>();
   const [message, setMessage] = useState<{ tone: 'error' | 'success'; text: string }>();
 
   function set<K extends keyof Draft>(key: K, value: Draft[K]) {
@@ -113,23 +117,45 @@ function ExamForm({ exam, clinics, onSaved }: ExamFormProps) {
     setMessage(undefined);
   }
 
-  async function save() {
+  async function save(action: 'save' | 'complete') {
     const result = toChange(draft);
     setErrors(result.errors);
     if (Object.values(result.errors).some(Boolean) || saving) return;
 
-    setSaving(true);
+    setSaving(action);
     setMessage(undefined);
     try {
-      const saved = await updateExam(exam.id, result.change);
+      const saved = await updateExam(exam.id, action === 'complete' ? { ...result.change, status: 'completed' } : result.change);
       setDraft(toDraft(saved));
       onSaved(saved);
-      setMessage({ tone: 'success', text: 'Đã lưu phiên khám.' });
+      if (action === 'save') {
+        setMessage({ tone: 'success', text: 'Đã lưu phiên khám.' });
+      } else if (saved.status === 'completed') {
+        setMessage({ tone: 'success', text: 'Đã hoàn tất phiên khám.' });
+      } else {
+        // A backend without `status` ignores it: the fields are saved, the exam is not completed.
+        setMessage({ tone: 'error', text: 'Đã lưu các ô, nhưng máy chủ chưa ghi nhận trạng thái hoàn tất.' });
+      }
     } catch (error) {
       setMessage({ tone: 'error', text: error instanceof ApiError ? error.message : 'Không lưu được. Thử lại.' });
     } finally {
-      setSaving(false);
+      setSaving(undefined);
     }
+  }
+
+  function confirmComplete() {
+    // Only a chronic (MAN) exam that is completed and has a follow-up date takes the patient's pre-visit report.
+    const noFollowUp = exam.recordType === 'MAN' && draft.followUp.trim() === '';
+    showAlert(
+      'Hoàn tất phiên khám?',
+      `Các ô đang nhập được lưu và phiên khám chuyển sang "${EXAM_STATUS_LABEL.completed}".${
+        noFollowUp ? ' Chưa có ngày tái khám nên bệnh nhân sẽ không gửi được báo cáo trước tái khám.' : ''
+      }`,
+      [
+        { text: 'Huỷ', style: 'cancel' },
+        { text: 'Hoàn tất', onPress: () => save('complete') },
+      ],
+    );
   }
 
   // The exam's own clinic stays choosable even when it is not in the doctor's branch.
@@ -197,7 +223,17 @@ function ExamForm({ exam, clinics, onSaved }: ExamFormProps) {
           {message.text}
         </ThemedText>
       ) : null}
-      <Button label="Lưu phiên khám" shape="pill" loading={saving} disabled={saving} onPress={save} />
+      <Button label="Lưu phiên khám" shape="pill" loading={saving === 'save'} disabled={saving !== undefined} onPress={() => save('save')} />
+      {exam.status !== 'completed' ? (
+        <Button
+          label="Hoàn tất phiên khám"
+          variant="secondary"
+          shape="pill"
+          loading={saving === 'complete'}
+          disabled={saving !== undefined}
+          onPress={confirmComplete}
+        />
+      ) : null}
     </View>
   );
 }
@@ -294,6 +330,19 @@ export default function ExamScreen() {
                       <ThemedText style={styles.cardValue}>{state.exam.clinicName || '—'}</ThemedText>
                     </View>
                   </View>
+                  {state.exam.status ? (
+                    <View style={styles.cardRow}>
+                      <View style={[styles.cardTile, styles.cardTileDoctor]}>
+                        <AntIcon name="CheckCircleOutlined" size={16} color={Colors.primary} />
+                      </View>
+                      <View style={styles.cardText}>
+                        <ThemedText themeColor="inkTertiary" style={styles.cardLabel}>
+                          Trạng thái
+                        </ThemedText>
+                        <ThemedText style={styles.cardValue}>{EXAM_STATUS_LABEL[state.exam.status]}</ThemedText>
+                      </View>
+                    </View>
+                  ) : null}
                 </View>
                 <ExamParts recordId={id} examId={examId} />
                 <ExamForm

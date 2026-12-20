@@ -1,12 +1,13 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import type { ExamSummary } from '@/doctor/api/exams';
+import { EXAM_STATUS_LABEL, type ExamSummary } from '@/doctor/api/exams';
 import { DateTile3D, TILE_WIDTH } from '@/shared/components/flat-records/date-tile-3d';
 import { formatDay } from '@/doctor/components/medical-record/dates';
 import { RP } from '@/shared/components/flat-records/record-palette';
 import { TagIcon } from '@/shared/components/flat-records/status-tag';
 import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { ThemedText } from '@/shared/components/themed-text';
+import { Colors } from '@/shared/constants/theme';
 
 const WEEKDAY = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
 const CARD_PADDING = 16;
@@ -36,7 +37,8 @@ export function VisitCard({ exam, latest, index, onPress }: VisitCardProps) {
   const day = formatDay(exam.date);
   const when = [weekdayOf(exam.date), day].filter(Boolean).join(' · ');
   const doctor = exam.doctorName ? `BS. ${exam.doctorName}` : '';
-  const label = [title, day, exam.clinicName, doctor].filter(Boolean).join(', ');
+  const status = exam.status ? EXAM_STATUS_LABEL[exam.status] : '';
+  const label = [title, day, status, exam.clinicName, doctor].filter(Boolean).join(', ');
 
   return (
     <Pressable
@@ -51,6 +53,11 @@ export function VisitCard({ exam, latest, index, onPress }: VisitCardProps) {
           {latest ? (
             <View style={styles.newest}>
               <ThemedText style={styles.newestText}>Mới nhất</ThemedText>
+            </View>
+          ) : null}
+          {status ? (
+            <View style={[styles.status, exam.status === 'completed' ? styles.statusDone : styles.statusDraft]}>
+              <ThemedText style={[styles.statusText, { color: exam.status === 'completed' ? Colors.success : RP.purple }]}>{status}</ThemedText>
             </View>
           ) : null}
         </View>
@@ -135,6 +142,7 @@ const styles = StyleSheet.create({
   },
   head: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 8,
   },
@@ -155,6 +163,22 @@ const styles = StyleSheet.create({
     lineHeight: 18,
     fontWeight: 700,
     color: RP.ink,
+  },
+  status: {
+    paddingVertical: 1,
+    paddingHorizontal: 8,
+    borderRadius: 6,
+  },
+  statusDone: {
+    backgroundColor: Colors.successSoft,
+  },
+  statusDraft: {
+    backgroundColor: Colors.primarySoft,
+  },
+  statusText: {
+    fontSize: 12,
+    lineHeight: 18,
+    fontWeight: 700,
   },
   when: {
     fontSize: 13,
