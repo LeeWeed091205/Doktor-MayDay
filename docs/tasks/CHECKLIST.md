@@ -453,7 +453,11 @@ Mỗi người 8 điểm (cách tính điểm như đầu file). Quy trình như
   - Ảnh đại diện: có URL thì bấm ảnh ở BN-66 để chọn, chụp hoặc xoá ảnh (dùng lại `uploadAvatar`, `removeAvatar` của bác sĩ); ảnh lấy từ `avatar_url`, qua `reachableMedia`. Mock vẫn là hình minh hoạ.
   - Quên mật khẩu: dùng màn chung `/forgot-password`, không sửa code.
 - [x] **6.3 Sửa vị trí tổn thương**. 1 điểm · Người làm: thuyhang511-lt
-- [ ] **6.4 Màn bệnh nhân chưa có API** (ẩn hoặc báo khi có URL). 2 điểm · Người làm: thuyhang511-lt
+- [x] **6.4 Màn bệnh nhân chưa có API** (ẩn hoặc báo khi có URL). 2 điểm · Người làm: thuyhang511-lt
+  - Hàm `mockOnlyScreen`/`PatientNotOnServer` trong `src/patient/logic/mock-only.tsx` (header bệnh nhân + `NotOnServer`).
+  - Ẩn hẳn khi có URL: thẻ "Bệnh án mạn tính" và "Trả lời B.9 trước tái khám" trên `/today` (không gọi `getTodayOverview`; còn thẻ "Tổn thương da"); dòng "câu trả lời chưa đồng bộ" của tờ đăng xuất (không gọi `getPendingCount`). Tạo tài khoản ở `/intake/account` xong thì về `/today`, không đi tiếp các bước lâm sàng.
+  - Hiện `NotOnServer` khi có URL (chủ yếu cho link thẳng): `/appointment`, `/notification-settings`, `/otp`, các bước lâm sàng của `/intake/*` (lesion-type, photos, duration, compare, triggers, history, risk), cả nhóm `/record/*` (ở `record/_layout.tsx`).
+  - Không đổi: `/phone-login` (là màn đăng nhập mật khẩu thật), `/intake/identity`, `/intake/admin`, `/intake/account` (tự đăng ký 1.6), `/diary/aas7` (7.7). Tab Hồ sơ đã theo API từ 6.6.
 - [ ] **6.5 Thử lại luồng bệnh nhân trên master mới**. 1 điểm · Người làm: thuyhang511-lt
 
 ### Prompt cho task đợt 2

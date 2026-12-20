@@ -10,6 +10,7 @@ import { LesionTypeCard } from '@/patient/components/lesion-type-card';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { useAutosave, useIntakeDraft } from '@/patient/logic/intake-draft';
+import { mockOnlyScreen } from '@/patient/logic/mock-only';
 
 const TYPES: readonly { value: LesionType; title: string; description: string; photoLabel: string }[] = [
   { value: 'urticaria', title: 'Mày đay', description: 'Sẩn đỏ, gồ lên, rất ngứa', photoLabel: 'ảnh sẩn phù' },
@@ -18,7 +19,7 @@ const TYPES: readonly { value: LesionType; title: string; description: string; p
 ];
 
 /** BN-13: step 2/4, which kind of lesion. The pictures are placeholders until the hospital supplies real photos (as the design says). */
-export default function LesionTypeScreen() {
+function LesionTypeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { draft, update } = useIntakeDraft();
@@ -76,3 +77,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
 });
+
+export default mockOnlyScreen(LesionTypeScreen, 'Khai báo bệnh án');

@@ -16,6 +16,7 @@ import { Button } from '@/shared/components/ui/button';
 import { Colors } from '@/shared/constants/theme';
 import { branchFor } from '@/patient/logic/branching';
 import { useAutosave, useIntakeDraft } from '@/patient/logic/intake-draft';
+import { mockOnlyScreen } from '@/patient/logic/mock-only';
 
 const DURATIONS: readonly { value: PapuleDuration; label: string }[] = [
   { value: 'under1h', label: 'Dưới 1 giờ' },
@@ -27,7 +28,7 @@ const DURATIONS: readonly { value: PapuleDuration; label: string }[] = [
  * BN-15: step 2/4, the branching question. Answering "6 weeks or more?" shows the branch the system recorded at once; the next
  * step is BN-16 when the patient has a photo from before, otherwise BN-17. The design's purple "APP" tag is kept as drawn.
  */
-export default function DurationScreen() {
+function DurationScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { draft, update } = useIntakeDraft();
@@ -165,3 +166,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
 });
+
+export default mockOnlyScreen(DurationScreen, 'Khai báo bệnh án');

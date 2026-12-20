@@ -16,6 +16,7 @@ import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { Colors } from '@/shared/constants/theme';
+import { mockOnlyScreen } from '@/patient/logic/mock-only';
 
 const RESEND_SECONDS = 45;
 const CODE_LENGTH = 6;
@@ -30,7 +31,7 @@ function maskPhone(digits: string): string {
  * doctor's code screen (`(auth)/verify-code.tsx`) under the header "Nhập mã OTP" and the texts are drafted by the agent.
  * Needs designer sign-off.
  */
-export default function OtpScreen() {
+function OtpScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { phone } = useLocalSearchParams<{ phone?: string }>();
@@ -222,3 +223,5 @@ const styles = StyleSheet.create({
     paddingTop: 24,
   },
 });
+
+export default mockOnlyScreen(OtpScreen, 'Nhập mã OTP');

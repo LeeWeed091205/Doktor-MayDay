@@ -18,13 +18,14 @@ import { SettingSwitch } from '@/shared/components/profile/setting-switch';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Colors } from '@/shared/constants/theme';
 import { usePatientGate } from '@/patient/logic/session-gate';
+import { mockOnlyScreen } from '@/patient/logic/mock-only';
 
 /**
  * BN-67: reminders for the diary and the visit, news from the doctor, and the safety alerts that cannot be turned off.
  * Each change is stored at once (mock). The design only draws the reminder time as a chip; tapping it opens a short list of
  * times (ASSUMPTION: the choices are the agent's), and the time row is hidden while the diary reminder is off (also assumed).
  */
-export default function NotificationSettingsScreen() {
+function NotificationSettingsScreen() {
   const gate = usePatientGate();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -296,3 +297,5 @@ const styles = StyleSheet.create({
     gap: 8,
   },
 });
+
+export default mockOnlyScreen(NotificationSettingsScreen, 'Cài đặt thông báo');

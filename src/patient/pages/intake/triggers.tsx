@@ -15,6 +15,7 @@ import { Button } from '@/shared/components/ui/button';
 import type { ThemeColor } from '@/shared/constants/theme';
 import { branchFor } from '@/patient/logic/branching';
 import { useAutosave, useIntakeDraft } from '@/patient/logic/intake-draft';
+import { mockOnlyScreen } from '@/patient/logic/mock-only';
 
 type GroupSpec = {
   id: TriggerGroup;
@@ -67,7 +68,7 @@ const SIMILAR: readonly { value: SimilarReaction; label: string }[] = [
  * BN-17 (P1): step 3/4, which factor the patient suspects. Each group ticked opens a field to say which one and when. The step is
  * shared by both branches; the tag names the record section ("BA CẤP 3.1"; ASSUMPTION [Unverified]: "BA MẠN 3.1" for branch B).
  */
-export default function TriggersScreen() {
+function TriggersScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { draft, update } = useIntakeDraft();
@@ -171,3 +172,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
 });
+
+export default mockOnlyScreen(TriggersScreen, 'Khai báo bệnh án');

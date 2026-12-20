@@ -11,13 +11,14 @@ import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { Colors } from '@/shared/constants/theme';
 import { usePatientGate } from '@/patient/logic/session-gate';
+import { mockOnlyScreen } from '@/patient/logic/mock-only';
 
 /**
  * BN-68: the follow-up appointment, what to do before the visit and the earlier visits. The design calls it a proposed
  * screen ("chờ chốt": the documents have no appointment entity), so the data is a sample and "Thêm vào lịch điện thoại"
  * only marks itself as done; no event is written to the phone's calendar (ASSUMPTION).
  */
-export default function AppointmentScreen() {
+function AppointmentScreen() {
   const gate = usePatientGate();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -222,3 +223,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
 });
+
+export default mockOnlyScreen(AppointmentScreen, 'Lịch hẹn tái khám');

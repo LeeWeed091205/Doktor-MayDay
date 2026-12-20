@@ -16,6 +16,7 @@ import { Colors } from '@/shared/constants/theme';
 import { branchFor } from '@/patient/logic/branching';
 import { useAutosave, useIntakeDraft } from '@/patient/logic/intake-draft';
 import { assessRisk, CONDITIONS } from '@/patient/logic/risk';
+import { mockOnlyScreen } from '@/patient/logic/mock-only';
 
 const HISTORY: readonly { value: AllergyHistory; label: string }[] = [
   { value: 'none', label: 'Không' },
@@ -27,7 +28,7 @@ const HISTORY: readonly { value: AllergyHistory; label: string }[] = [
  * BN-18 (P1): step 3/4, history of anaphylaxis or allergy and the conditions the patient has. "Ghi rõ tác nhân" shows only for
  * Phản vệ or Dị ứng. "Không có" excludes the other conditions. When the answers add up to a high risk the next screen is BN-19.
  */
-export default function HistoryScreen() {
+function HistoryScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { draft, update } = useIntakeDraft();
@@ -146,3 +147,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
 });
+
+export default mockOnlyScreen(HistoryScreen, 'Khai báo bệnh án');

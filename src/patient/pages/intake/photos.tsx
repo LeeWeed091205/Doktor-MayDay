@@ -17,6 +17,7 @@ import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { Colors } from '@/shared/constants/theme';
 import { useAutosave, useIntakeDraft } from '@/patient/logic/intake-draft';
+import { mockOnlyScreen } from '@/patient/logic/mock-only';
 
 const COLUMNS = 3;
 
@@ -32,7 +33,7 @@ function chunk<T>(items: T[], size: number): T[][] {
  * BN-14: step 2/4, take or choose photos of the lesion. Pictures upload one by one (mock) with a progress bar. The design's
  * purple "photo_upload" tag looks like a field key left on the screen, so it is not drawn (ask the designer).
  */
-export default function PhotosScreen() {
+function PhotosScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { draft, update } = useIntakeDraft();
@@ -381,3 +382,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
 });
+
+export default mockOnlyScreen(PhotosScreen, 'Khai báo bệnh án');

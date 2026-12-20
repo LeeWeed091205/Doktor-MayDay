@@ -2,8 +2,10 @@ import { Redirect, Stack, useGlobalSearchParams } from 'expo-router';
 
 import { getRecordBranch } from '@/patient/api/record';
 import type { IntakeBranch } from '@/patient/logic/branching';
+import { PatientNotOnServer } from '@/patient/logic/mock-only';
 import { RecordDraftProvider } from '@/patient/logic/record/record-draft';
 import { usePatientGate } from '@/patient/logic/session-gate';
+import { getApiBaseUrl } from '@/shared/api/client';
 
 /** The branch a record screen was opened for ("A" or "B"), or undefined when the parameter is missing or wrong. */
 function parseBranch(value: string | string[] | undefined): IntakeBranch | undefined {
@@ -25,6 +27,10 @@ export default function RecordLayout() {
   }
   if (gate === 'denied') {
     return <Redirect href="/welcome" />;
+  }
+  // Task 6.4: the backend does not let the patient write a declaration (BE-8), so with it every record screen says so instead.
+  if (getApiBaseUrl()) {
+    return <PatientNotOnServer title="Bệnh án mạn tính" />;
   }
   return (
     <RecordDraftProvider key={branch} branch={branch}>
