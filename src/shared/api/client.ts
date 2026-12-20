@@ -1,5 +1,6 @@
 import { API_PREFIX, getRealApiBaseUrl } from '@/shared/api/config';
 import type { LoginResponse } from '@/shared/api/generated/schema';
+import { ResponseCode, responseMessage, type ResponseCodeValue } from '@/shared/api/response-codes';
 import { getCurrentSession, replaceTokens } from '@/shared/auth/session';
 
 /**
@@ -40,16 +41,13 @@ export type SpringPage<T> = {
   totalPages: number;
 };
 
-// Response codes follow the backend (backend/.../common/exception/StandardResponseCode.java), not the older sheet
-// "MÃ LỖI TỔNG HỢP": only 1000 is success, and 1001 means the backend cannot reach its database.
-const SUCCESS_CODES = new Set(['1000']);
-
 /**
  * `status` is the HTTP status when the server answered; it is undefined for network failures and bad config.
- * `code` is the backend's own response code (StandardResponseCode), for example '9995' for a wrong password.
- * `errorKey` names the exact error (ErrorCode), for example 'PASSWORD_INCORRECT' or 'USER_PHONE_ALREADY_EXISTS': several
- * errors share one code (9996 is every "already exists"), so check the key when the screen must tell them apart.
- * The message is the backend's Vietnamese `detail` when it sends one.
+ * `code` is one of `ResponseCode` (response-codes.ts), for example '1007' for a wrong password.
+ * `errorKey` names the exact error (ErrorCode of the API design), for example 'ROLE_IN_USE'. The backend does not send it: it is
+ * filled in for a conflict when the endpoint can answer only one (conflicts.ts), and is undefined otherwise. So check `code`
+ * first, and never rely on the key being there.
+ * The message is a Vietnamese sentence that can be shown as it is.
  */
 export class ApiError extends Error {
   readonly status?: number;
@@ -65,15 +63,17 @@ export class ApiError extends Error {
   }
 }
 
-/** `data` of an error envelope: `{ "error_key": "PASSWORD_INCORRECT", "detail": "Mật khẩu không chính xác" }`. */
-type ErrorData = { error_key?: string; detail?: string };
+/** True for an answer of the backend with this code. */
+export function isApiError(error: unknown, code: ResponseCodeValue): error is ApiError {
+  return error instanceof ApiError && error.code === code;
+}
+
+/** `data` of an error envelope. Only an unexpected server error has a `trace_id`, which finds it in the backend's log. */
+type ErrorData = { trace_id?: string | null };
 
 function errorData(data: unknown): ErrorData {
   return data !== null && typeof data === 'object' ? (data as ErrorData) : {};
 }
-
-/** Code of an expired, invalid or missing token (TOKEN_INVALID). */
-const SESSION_EXPIRED_CODES = new Set(['9998']);
 
 type SessionExpiredHandler = () => void;
 
@@ -87,14 +87,11 @@ export function setSessionExpiredHandler(handler: SessionExpiredHandler | null):
 }
 
 /**
- * True when the server rejected the token itself. A 401 that carries another code is not one: for example a wrong
- * current password on AUTH_CHANGE_PASSWORD answers 401 with code 9995, and the user must stay signed in.
+ * True when the server rejected the token itself (1002). A 401 that carries another code is not one: for example a wrong
+ * current password on AUTH_CHANGE_PASSWORD answers 401 with code 1007, and the user must stay signed in.
  */
 function isSessionExpired(status: number, code: string | undefined): boolean {
-  if (code !== undefined) {
-    return SESSION_EXPIRED_CODES.has(code);
-  }
-  return status === 401;
+  return status === 401 && (code === undefined || code === ResponseCode.AUTHENTICATION_REQUIRED);
 }
 
 export type RequestOptions = Omit<RequestInit, 'body'> & {
@@ -207,7 +204,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
   }
 
   const code = envelope?.code !== undefined && envelope?.code !== null ? String(envelope.code) : undefined;
-  if (!response.ok || (code !== undefined && !SUCCESS_CODES.has(code))) {
+  if (!response.ok || (code !== undefined && code !== ResponseCode.OK)) {
     if (token && isSessionExpired(response.status, code)) {
       if (retryOnExpiry !== false && (await refreshTokens(token))) {
         return request<T>(path, { ...options, retryOnExpiry: false });
@@ -217,14 +214,9 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
         onSessionExpired?.();
       }
     }
-    // `message` is the generic English text of the code ("User is not validated"); `detail` says what went wrong.
-    const { error_key: errorKey, detail } = errorData(envelope?.data);
-    throw new ApiError(
-      detail || envelope?.message || `Máy chủ trả lỗi ${response.status}.`,
-      response.status,
-      code,
-      errorKey,
-    );
+    const traceId = errorData(envelope?.data).trace_id;
+    const message = responseMessage(code, envelope?.message) ?? `Máy chủ trả lỗi ${response.status}.`;
+    throw new ApiError(traceId ? `${message} Mã tra cứu: ${traceId}.` : message, response.status, code);
   }
   if (!envelope) {
     throw new ApiError('Phản hồi của máy chủ không đọc được.', response.status);

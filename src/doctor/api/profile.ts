@@ -282,7 +282,7 @@ export async function listRecordTemplates(): Promise<RecordTemplateSummary[]> {
 /**
  * BS-61. A wrong current password is an `ApiError` with status 401. Resolves to true when the user must sign in again.
  *
- * Backend (AUTH_CHANGE_PASSWORD): a wrong current password answers 401 with code 9995, which does not open the
+ * Backend (AUTH_CHANGE_PASSWORD): a wrong current password answers 401 with code 1007, which does not open the
  * "session expired" screen. A success revokes every token of the account, this one included, and gives no new one, so
  * the session is cleared here and the screen sends the user to sign in.
  *

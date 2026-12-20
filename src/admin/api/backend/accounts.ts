@@ -2,8 +2,9 @@ import { AdminFieldError, translateErrors } from '@/admin/api/backend/errors';
 import { maskPhone } from '@/admin/api/backend/patients';
 import { forgetRoles, loadRoles, roleIdByName } from '@/admin/api/backend/roles';
 import type { DoctorAccount, DoctorDetail, DoctorDraft, DoctorFilter } from '@/admin/api/users';
-import { ApiError } from '@/shared/api/client';
+import { ApiError, isApiError } from '@/shared/api/client';
 import type { AdminUserDetailsResponse, AdminUserResponse, BranchResponse } from '@/shared/api/generated/schema';
+import { ResponseCode } from '@/shared/api/response-codes';
 import * as adminService from '@/shared/api/services/admin';
 import * as topologyService from '@/shared/api/services/topology';
 
@@ -150,8 +151,8 @@ async function loadAccount(id: string): Promise<AccountSnapshot> {
   try {
     branchName = (await adminService.getStaff({ params: { person_id: personId } })).branch_name ?? '';
   } catch (error) {
-    // 9992: this person is not a staff member (e.g. an admin made without one). Any other error is real.
-    if (!(error instanceof ApiError && error.code === '9992')) {
+    // Not found: this person is not a staff member (e.g. an admin made without one). Any other error is real.
+    if (!isApiError(error, ResponseCode.RESOURCE_NOT_FOUND)) {
       throw error;
     }
   }
@@ -223,8 +224,8 @@ export async function updateDoctor(id: string, draft: DoctorDraft): Promise<void
       label: 'tên đăng nhập',
       run: () =>
         translateErrors(adminService.updateUser({ params: { user_id: Number(id) }, body: { username } }), {
-          USERNAME_ALREADY_EXISTS: USERNAME_TAKEN,
-          INVALID_PARAMETER_VALUE: USERNAME_TAKEN,
+          // A username in use is an invalid value (1001) here, not a conflict; the body holds nothing else.
+          [ResponseCode.INVALID_REQUEST]: USERNAME_TAKEN,
         }),
     });
   }
@@ -349,10 +350,9 @@ export async function createStaffAccount(
     const user = await translateErrors(
       adminService.createUser({ body: { person_id: current.personId, role_id: roleId, username, password, is_active: true } }),
       {
-        USERNAME_ALREADY_EXISTS: USERNAME_TAKEN,
-        INVALID_PARAMETER_VALUE: USERNAME_TAKEN,
+        // A username in use is an invalid value (1001) here, not a conflict; the form has checked the other fields.
+        [ResponseCode.INVALID_REQUEST]: USERNAME_TAKEN,
         PERSON_ALREADY_HAS_USER_ACCOUNT: 'Người này đã có tài khoản.',
-        USER_PHONE_ALREADY_EXISTS: PHONE_TAKEN,
       },
     );
 

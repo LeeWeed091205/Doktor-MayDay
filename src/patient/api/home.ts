@@ -1,12 +1,13 @@
 import { getSavedDraft } from '@/patient/api/intake';
 import { getMyRecordList, type MyRecordList } from '@/patient/api/my-records';
 import { DAY_KEYS, dayPoints, scoreLevel, type DayKey, type DiaryEntry, type Rating } from '@/patient/logic/uas7';
-import { ApiError, getApiBaseUrl } from '@/shared/api/client';
+import { ApiError, getApiBaseUrl, isApiError } from '@/shared/api/client';
 import type {
   RedAlertScreeningResponse,
   Uas7EligibilityResponse,
   Uas7ScoreResponse,
 } from '@/shared/api/generated/schema';
+import { ResponseCode } from '@/shared/api/response-codes';
 import * as profileService from '@/shared/api/services/profile';
 import * as triageService from '@/shared/api/services/triage';
 import * as uas7Service from '@/shared/api/services/uas7';
@@ -112,7 +113,7 @@ export async function saveDiaryDay(day: DayKey, entry: DiaryEntry): Promise<Diar
 /** What the diary screens show while the patient has no chronic record to score against. */
 export const NO_CHRONIC_RECORD_MESSAGE = 'Bạn chưa có hồ sơ theo dõi mày đay mạn. Bác sĩ sẽ tạo hồ sơ sau lần khám.';
 
-/** The patient has no active chronic (MAN) record yet, so the backend refuses UAS7 (9994 UAS7_NO_ACTIVE_RECORD). */
+/** The patient has no active chronic (MAN) record yet, so the backend refuses UAS7 (409 UAS7_NO_ACTIVE_RECORD). */
 export class NoChronicRecordError extends ApiError {
   constructor(source: ApiError) {
     super(source.message, source.status, source.code, source.errorKey);
@@ -125,7 +126,6 @@ export function isNoChronicRecordError(error: unknown): error is NoChronicRecord
 }
 
 const NO_ACTIVE_RECORD_KEY = 'UAS7_NO_ACTIVE_RECORD';
-const ALREADY_SCORED_KEY = 'UAS7_RECORD_ALREADY_EXISTS_TODAY';
 /**
  * A missed day before the start of the active 7-day cycle: the backend would open a new cycle for it, which overlaps the
  * active one (BE-12). Its own message speaks of cycles, so the diary says it in the patient's words.
@@ -133,8 +133,9 @@ const ALREADY_SCORED_KEY = 'UAS7_RECORD_ALREADY_EXISTS_TODAY';
 const OVERLAPPING_CYCLE_KEY = 'UAS7_OVERLAPPING_CYCLE';
 const OVERLAPPING_CYCLE_MESSAGE = 'Ngày này nằm trước chu kỳ theo dõi hiện tại nên chưa điền bù được.';
 
+/** Only known from UAS7_SCORE_GET_ELIGIBILITY: creating a score can fail with three conflicts that all look the same. */
 export function isNoActiveRecord(error: unknown): error is ApiError {
-  return error instanceof ApiError && (error.errorKey === NO_ACTIVE_RECORD_KEY || error.code === '9994');
+  return error instanceof ApiError && error.errorKey === NO_ACTIVE_RECORD_KEY;
 }
 
 /** 'YYYY-MM-DD' of the phone's own calendar day. Not `toISOString()`, which is UTC and can move to another day. */
@@ -188,15 +189,7 @@ async function loadDiaryWeek(now: Date = new Date()): Promise<DiaryWeek> {
   try {
     eligibility = await uas7Service.checkUas7Eligibility();
   } catch (error) {
-    if (isNoActiveRecord(error)) {
-      throw new NoChronicRecordError(error);
-    }
-    // BE-17: the deployed backend answers 409 / 1005 here for the test patient. Go on without the eligibility (the
-    // cycle day falls back to the day of the week, the record is left to the backend) so the scores still show.
-    if (!(error instanceof ApiError) || (error.code !== '1005' && error.status !== 409)) {
-      throw error;
-    }
-    eligibility = {};
+    throw isNoActiveRecord(error) ? new NoChronicRecordError(error) : error;
   }
   activeRecordId = eligibility.active_record_id == null ? null : Number(eligibility.active_record_id);
 
@@ -206,15 +199,6 @@ async function loadDiaryWeek(now: Date = new Date()): Promise<DiaryWeek> {
     params: { patient_id: patientId() },
     query: { from_date: ymd(addDays(monday, -28)), to_date: ymd(addDays(monday, 6)) },
   });
-  if (activeRecordId == null) {
-    // BE-17: without the eligibility, a new score goes to the record of the patient's newest score.
-    let newest: Uas7ScoreResponse | null = null;
-    for (const score of scores) {
-      if (score.record_id == null || score.score_date == null) continue;
-      if (newest?.score_date == null || score.score_date > newest.score_date) newest = score;
-    }
-    activeRecordId = newest?.record_id == null ? null : Number(newest.record_id);
-  }
   return toDiaryWeek(scores, eligibility, monday, now);
 }
 
@@ -303,20 +287,16 @@ async function saveDiaryDayToBackend(day: DayKey, entry: DiaryEntry): Promise<Di
   try {
     await uas7Service.createUas7Score({ body: { record_id: activeRecordId ?? undefined, date, ...body } });
   } catch (error) {
-    if (isNoActiveRecord(error)) {
-      throw new NoChronicRecordError(error);
-    }
-    if (error instanceof ApiError && error.errorKey === OVERLAPPING_CYCLE_KEY) {
-      throw new ApiError(OVERLAPPING_CYCLE_MESSAGE, error.status, error.code, error.errorKey);
-    }
-    if (!(error instanceof ApiError) || error.errorKey !== ALREADY_SCORED_KEY) {
+    if (!isApiError(error, ResponseCode.CONFLICT)) {
       throw error;
     }
-    // The day was scored elsewhere (another phone, or the list was stale): read again and update it instead.
+    // Three conflicts look the same here, so read the week again to tell them apart. No open record: the read throws
+    // NoChronicRecordError. Scored elsewhere (another phone, or the list was stale): the day has a score now, update it.
+    // Neither: the day is before the running cycle.
     await loadDiaryWeek();
     const id = scoreIds.get(date);
     if (id == null) {
-      throw error;
+      throw new ApiError(OVERLAPPING_CYCLE_MESSAGE, error.status, error.code, OVERLAPPING_CYCLE_KEY);
     }
     await uas7Service.updateDailyScore({ params: { uas7_score_id: Number(id) }, body });
   }

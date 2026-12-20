@@ -302,7 +302,7 @@ function readForm(values: EntityFormValues, creating: boolean) {
 }
 
 /**
- * The backend sends a conflict as HTTP 409 with only the generic code 1005 and no `error_key` (BE-23), so a 409 is read by
+ * The backend sends a conflict as HTTP 409 with only the generic code 1005, so a 409 is read by
  * what the call can conflict on: a code already taken when creating, records made from the template when deleting.
  */
 function isConflict(error: unknown, key: string): boolean {

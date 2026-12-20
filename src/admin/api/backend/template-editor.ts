@@ -15,7 +15,7 @@ import * as formTemplateService from '@/shared/api/services/form-template';
 // Task 6.11: add, edit and delete the sections and questions of a template, for the structure card of AD-31. Backend only.
 // `show_if_answer` and `condition_rules` are not edited (the doctor's form does not apply them either), so an edit sends neither
 // and the backend keeps what is stored. A question or section that already has answers is refused by the backend (HTTP 409,
-// without an `error_key`: BE-23), so a 409 is read by the call that failed.
+// without the name of the error), so a 409 is read by the call that failed.
 
 // --- Sections -------------------------------------------------------------------------------------------------------------------
 

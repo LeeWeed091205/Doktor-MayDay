@@ -1,6 +1,7 @@
 import { apiRequest, isRealApiEnabled } from '@/shared/api/http';
-import { ApiError } from '@/shared/api/client';
+import { ApiError, isApiError } from '@/shared/api/client';
 import { getBranch, getEmployeeProfileRecord, getPersonProfile } from '@/shared/api/profile';
+import { ResponseCode } from '@/shared/api/response-codes';
 
 /**
  * Data of the nurse app, all from the backend (`/api/v1`, Swagger `/swagger-ui.html`). There is no mock: the backend is the
@@ -120,13 +121,20 @@ export async function listVitalSigns(examId: string): Promise<VitalSigns[]> {
   return list ?? [];
 }
 
-/** `GET /medical-records/{record_id}/exams/{exam_id}/stimulation-test-session` (explicitly open to the nurse role). */
+/** `GET /medical-records/{record_id}/exams/{exam_id}/stimulation-test-session` (explicitly open to the nurse role); null when the exam has none. */
 export async function getStimulationSession(recordId: string, examId: string): Promise<StimulationSession | null> {
   requireRealApi();
-  const session = await apiRequest<StimulationSession | null>(
-    `/medical-records/${encodeURIComponent(recordId)}/exams/${encodeURIComponent(examId)}/stimulation-test-session`
-  );
-  return session ?? null;
+  try {
+    const session = await apiRequest<StimulationSession | null>(
+      `/medical-records/${encodeURIComponent(recordId)}/exams/${encodeURIComponent(examId)}/stimulation-test-session`
+    );
+    return session ?? null;
+  } catch (error) {
+    if (isApiError(error, ResponseCode.RESOURCE_NOT_FOUND)) {
+      return null;
+    }
+    throw error;
+  }
 }
 
 /** Name and phone of the account, and the name of the branch when the account has an employee record. */

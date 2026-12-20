@@ -253,7 +253,8 @@ function isFilled(question: FormQuestion, answer: FormAnswer): boolean {
  */
 export async function createFormRecord(input: { patientId: string; type: 'CAP' | 'MAN'; templateId: string }): Promise<string> {
   const dto = await formRecordService.createFormRecord({
-    body: { template_id: input.templateId, loai_benh_an: input.type, patient_id: Number(input.patientId) },
+    // `answers` is required by the API design; the record starts empty and the answers are saved from its form.
+    body: { template_id: input.templateId, loai_benh_an: input.type, patient_id: Number(input.patientId), answers: [] },
   });
   return String(dto.medical_record_id);
 }

@@ -1,5 +1,7 @@
-import { request, type RequestOptions } from '@/shared/api/client';
+import { ApiError, request, type RequestOptions } from '@/shared/api/client';
+import { onlyConflictOf } from '@/shared/api/conflicts';
 import type { ApiPaths } from '@/shared/api/generated/schema';
+import { ResponseCode, responseMessage } from '@/shared/api/response-codes';
 
 /**
  * Typed access to the backend, checked against its own contract: `ApiPaths` is generated from the OpenAPI document of
@@ -54,6 +56,19 @@ function fillPath(path: string, params: Record<string, unknown> | undefined): st
   });
 }
 
+/** Names a conflict when the endpoint can answer only one, and replaces the generic sentence by that error's own. */
+function named(error: unknown, method: string, path: string): unknown {
+  if (!(error instanceof ApiError) || error.code !== ResponseCode.CONFLICT || error.errorKey !== undefined) {
+    return error;
+  }
+  const conflict = onlyConflictOf(method, path);
+  if (!conflict) {
+    return error;
+  }
+  const generic = error.message === responseMessage(ResponseCode.CONFLICT, undefined);
+  return new ApiError(generic ? conflict.message : error.message, error.status, error.code, conflict.key);
+}
+
 /** Calls `method path` of the backend and returns `data` of its envelope. Errors are `ApiError`, as with `request`. */
 export function call<M extends ApiMethod, P extends PathFor<M>>(
   method: M,
@@ -70,5 +85,7 @@ export function call<M extends ApiMethod, P extends PathFor<M>>(
     method: method.toUpperCase(),
     query,
     body,
+  }).catch((error: unknown) => {
+    throw named(error, method, path);
   });
 }

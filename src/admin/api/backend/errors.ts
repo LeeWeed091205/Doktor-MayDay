@@ -1,7 +1,7 @@
 import { ApiError } from '@/shared/api/client';
 
-// Many backend errors carry an English `detail` ("Medicine ID already exists", "Resource conflict"). The admin modules catch
-// them by `errorKey` and throw a Vietnamese sentence instead; a key that belongs to one form field becomes an
+// Some backend errors say too little for the form they come from ("Dữ liệu bị trùng hoặc đang được dùng"). The admin modules
+// catch them by `errorKey` or `code` and throw a clearer Vietnamese sentence instead; a key that belongs to one form field becomes an
 // `AdminFieldError`, which the form shows under that field.
 
 /** An error that belongs to form fields: `fields` maps a field key to its message. */

@@ -44,7 +44,7 @@ export default function TabLayout() {
     }
   }, [fontsLoaded]);
 
-  // When the backend rejects the token (code 9998 or a bare 401), open the expired screen of the signed-in role.
+  // When the backend rejects the token (code 1002 or a bare 401), open the expired screen of the signed-in role.
   // Each screen clears the session and leads back to its own sign-in.
   useEffect(() => {
     setSessionExpiredHandler(() => {

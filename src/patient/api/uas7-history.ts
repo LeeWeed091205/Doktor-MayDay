@@ -1,7 +1,8 @@
 import { addDays, isNoActiveRecord, NoChronicRecordError, patientId, toRating, weekRange, ymd } from '@/patient/api/home';
 import { dayPoints, scoreLevel, type DiaryEntry } from '@/patient/logic/uas7';
-import { ApiError, getApiBaseUrl } from '@/shared/api/client';
+import { ApiError, getApiBaseUrl, isApiError } from '@/shared/api/client';
 import type { Uas7CycleResponse, Uas7ScoreResponse } from '@/shared/api/generated/schema';
+import { ResponseCode } from '@/shared/api/response-codes';
 import * as uas7Service from '@/shared/api/services/uas7';
 
 // Patient UAS7 history (P3) and 7-day cycles (P4). With EXPO_PUBLIC_API_URL it reads the backend; without it the module keeps
@@ -69,7 +70,6 @@ const WEEKDAY_SHORT = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 
 const OVERLAPPING_KEY = 'UAS7_OVERLAPPING_CYCLE';
 const INVALID_TRANSITION_KEY = 'UAS7_INVALID_CYCLE_STATUS_TRANSITION';
-const ALREADY_SCORED_KEY = 'UAS7_RECORD_ALREADY_EXISTS_TODAY';
 const OVERLAPPING_MESSAGE = 'Đang có chu kỳ theo dõi trùng thời gian. Hãy hoàn thành hoặc huỷ chu kỳ đó trước.';
 const INVALID_TRANSITION_MESSAGE = 'Chu kỳ này đã kết thúc nên không đổi trạng thái được nữa.';
 
@@ -198,7 +198,7 @@ export async function setUas7CycleStatus(id: string, status: 'done' | 'cancelled
 
 async function loadHistory(): Promise<Uas7History> {
   const patient = patientId();
-  // No from_date / to_date: any date filter answers 1005 (BE-11), so the whole list is read and cut here.
+  // No from_date / to_date: older backends fail on any date filter (BE-11), so the whole list is read and cut here.
   const [scores, cycles] = await Promise.all([
     uas7Service.getUas7ScoresByPatient({ params: { patient_id: patient } }),
     uas7Service.getUas7CyclesByPatient({ params: { patient_id: patient } }),
@@ -233,7 +233,7 @@ async function createCycleOnBackend(startDate: string): Promise<Uas7Cycle> {
     });
     return fromBackendCycle(created);
   } catch (error) {
-    if (error instanceof ApiError && (error.errorKey === OVERLAPPING_KEY || error.code === '9996')) {
+    if (isApiError(error, ResponseCode.CONFLICT)) {
       throw new ApiError(OVERLAPPING_MESSAGE, error.status, error.code, error.errorKey);
     }
     throw error;
@@ -300,16 +300,14 @@ async function saveDayOnBackend(cycleId: string, date: string, entry: DiaryEntry
   try {
     await uas7Service.createUas7Score({ body: { record_id: recordId, date, ...body } });
   } catch (error) {
-    if (isNoActiveRecord(error)) {
-      throw new NoChronicRecordError(error);
-    }
-    if (!(error instanceof ApiError) || error.errorKey !== ALREADY_SCORED_KEY) {
+    if (!isApiError(error, ResponseCode.CONFLICT)) {
       throw error;
     }
-    // The day was scored elsewhere meanwhile: read again and update it instead.
+    // The record was open a moment ago, so either the day was scored elsewhere meanwhile (then it has a score now: update it),
+    // or the day falls into another running cycle.
     const id = await findLogId(date);
     if (id == null) {
-      throw error;
+      throw new ApiError(OVERLAPPING_MESSAGE, error.status, error.code, OVERLAPPING_KEY);
     }
     await uas7Service.updateDailyScore({ params: { uas7_score_id: Number(id) }, body });
   }
@@ -324,8 +322,8 @@ async function setStatusOnBackend(id: string, status: 'done' | 'cancelled'): Pro
     });
     return fromBackendCycle({ ...updated, cycle_id: updated.cycle_id ?? id });
   } catch (error) {
-    if (error instanceof ApiError && error.errorKey === INVALID_TRANSITION_KEY) {
-      throw new ApiError(INVALID_TRANSITION_MESSAGE, error.status, error.code, error.errorKey);
+    if (isApiError(error, ResponseCode.INVALID_REQUEST)) {
+      throw new ApiError(INVALID_TRANSITION_MESSAGE, error.status, error.code, INVALID_TRANSITION_KEY);
     }
     throw error;
   }
@@ -376,7 +374,7 @@ function mockCycleOf(state: MockState, cycle: MockCycle): Uas7Cycle {
 function mockFind(state: MockState, id: string): MockCycle {
   const found = state.cycles.find((cycle) => cycle.id === id);
   if (!found) {
-    throw new ApiError('Không tìm thấy chu kỳ.', 404, '9992');
+    throw new ApiError('Không tìm thấy chu kỳ.', 404, ResponseCode.RESOURCE_NOT_FOUND);
   }
   return found;
 }
@@ -405,7 +403,7 @@ async function mockCreateCycle(startDate: string): Promise<Uas7Cycle> {
       cycle.status === 'active' && cycle.startDate <= endDate && ymd(addDays(parseYmd(cycle.startDate), 6)) >= startDate,
   );
   if (overlaps) {
-    throw new ApiError(OVERLAPPING_MESSAGE, 409, '9996', OVERLAPPING_KEY);
+    throw new ApiError(OVERLAPPING_MESSAGE, 409, ResponseCode.CONFLICT, OVERLAPPING_KEY);
   }
   const created: MockCycle = { id: `mock-${state.nextId++}`, startDate, status: 'active' };
   state.cycles.push(created);
@@ -437,7 +435,7 @@ async function mockSetStatus(id: string, status: 'done' | 'cancelled'): Promise<
   const state = mockState();
   const cycle = mockFind(state, id);
   if (cycle.status !== 'active') {
-    throw new ApiError(INVALID_TRANSITION_MESSAGE, 400, '1004', INVALID_TRANSITION_KEY);
+    throw new ApiError(INVALID_TRANSITION_MESSAGE, 400, ResponseCode.INVALID_REQUEST, INVALID_TRANSITION_KEY);
   }
   cycle.status = status;
   return mockCycleOf(state, cycle);

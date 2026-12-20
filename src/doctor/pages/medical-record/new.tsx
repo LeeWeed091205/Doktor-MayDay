@@ -18,7 +18,8 @@ import { PatientHeader } from '@/doctor/components/patients/patient-header';
 import { ChoiceGroup } from '@/doctor/components/records/choice-group';
 import { FieldRow } from '@/doctor/components/records/field-row';
 import { Routes } from '@/routes';
-import { ApiError, getApiBaseUrl } from '@/shared/api/client';
+import { ApiError, getApiBaseUrl, isApiError } from '@/shared/api/client';
+import { ResponseCode } from '@/shared/api/response-codes';
 import type { ResetNotice } from '@/shared/auth/reset-error';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { AuthNoticeCard } from '@/shared/components/auth/auth-notice-card';
@@ -147,12 +148,17 @@ export default function NewMedicalRecordScreen() {
           });
       router.replace(Routes.doctor.medicalRecord(id, params.name));
     } catch (error) {
-      // The backend answers 409 for this refusal but, until BE-23, without `error_key` or its Vietnamese reason, so the status
-      // counts too: opening a record has no other conflict.
-      if (error instanceof ApiError && (error.errorKey === PATIENT_HAS_ACTIVE_RECORD || error.status === 409)) {
+      if (error instanceof ApiError && error.errorKey === PATIENT_HAS_ACTIVE_RECORD) {
         setNotice({
           title: 'Bệnh nhân đã có hồ sơ đang mở',
-          message: error.errorKey ? error.message : 'Bệnh nhân này đang có hồ sơ chưa hoàn tất. Hoàn tất hoặc huỷ hồ sơ đó trước khi tạo hồ sơ mới.',
+          message: 'Bệnh nhân này đang có hồ sơ chưa hoàn tất. Hoàn tất hoặc huỷ hồ sơ đó trước khi tạo hồ sơ mới.',
+        });
+      } else if (isApiError(error, ResponseCode.CONFLICT)) {
+        // With a template (FORM_CREATE_RECORD) a conflict is either an open record or a template that was switched off or is
+        // being edited, and the backend does not say which.
+        setNotice({
+          title: 'Không tạo được hồ sơ',
+          message: 'Bệnh nhân đang có hồ sơ chưa hoàn tất, hoặc biểu mẫu vừa bị khoá. Kiểm tra hồ sơ của bệnh nhân, hoặc chọn biểu mẫu khác rồi thử lại.',
         });
       } else {
         setNotice(noticeOf(error, patientId.trim()));

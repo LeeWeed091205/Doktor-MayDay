@@ -7,6 +7,7 @@ import type {
   LesionLocationResponse,
   LesionPhotoResponse,
 } from '@/shared/api/generated/schema';
+import { ResponseCode } from '@/shared/api/response-codes';
 import * as lesionsService from '@/shared/api/services/lesions';
 import * as mediaService from '@/shared/api/services/media';
 import * as uas7Service from '@/shared/api/services/uas7';
@@ -160,32 +161,31 @@ export function parseDateInput(dateText: string, timeText: string): Date | null 
 
 // ---- Errors ----
 
-const HAS_CHILD_CODE = '9996';
 const EPISODE_HAS_CHILD_MESSAGE = 'Hãy xoá hết vị trí/ảnh trước khi xoá đợt.';
 const LOCATION_HAS_CHILD_MESSAGE = 'Hãy xoá hết ảnh của vị trí này trước khi xoá vị trí.';
 const NOT_FOUND_MESSAGE = 'Không tìm thấy dữ liệu. Có thể đã bị xoá.';
 const FORBIDDEN_MESSAGE = 'Bạn không có quyền thực hiện thao tác này.';
 const FILE_TOO_BIG_MESSAGE = 'Ảnh quá lớn (tối đa 5MB). Hãy chọn ảnh nhỏ hơn.';
-const NAME_EMPTY_MESSAGE = 'Hãy nhập tên đợt tổn thương.';
 
 /** Message for the patient from the backend error code (never the backend's own wording). */
 export function lesionErrorMessage(error: unknown, fallback: string, hasChildMessage = EPISODE_HAS_CHILD_MESSAGE): string {
   if (!(error instanceof ApiError)) return fallback;
   if (isNoChronicRecord(error)) return NO_CHRONIC_RECORD_MESSAGE;
   switch (error.code) {
-    case '9992':
+    case ResponseCode.RESOURCE_NOT_FOUND:
       return NOT_FOUND_MESSAGE;
-    case '1009':
+    case ResponseCode.ACCESS_DENIED:
       return FORBIDDEN_MESSAGE;
-    case '1006':
+    case ResponseCode.FILE_TOO_LARGE:
       return FILE_TOO_BIG_MESSAGE;
-    case HAS_CHILD_CODE:
+    case ResponseCode.UNSUPPORTED_MEDIA_TYPE:
+      return error.message;
+    // Only deleting an episode or a location can conflict.
+    case ResponseCode.CONFLICT:
       return hasChildMessage;
     default:
-      break;
+      return fallback;
   }
-  if (error.errorKey === 'LESION_NAME_CANNOT_BE_EMPTY') return NAME_EMPTY_MESSAGE;
-  return fallback;
 }
 
 export function locationErrorMessage(error: unknown, fallback: string): string {
@@ -331,12 +331,12 @@ function mockId(): string {
 }
 
 function mockNotFound(): ApiError {
-  return new ApiError(NOT_FOUND_MESSAGE, 404, '9992');
+  return new ApiError(NOT_FOUND_MESSAGE, 404, ResponseCode.RESOURCE_NOT_FOUND);
 }
 
 // ---- Active record ----
 
-/** Id of the patient's active chronic (MAN) record. Throws NoChronicRecordError (9994) when there is none. */
+/** Id of the patient's active chronic (MAN) record. Throws NoChronicRecordError when there is none. */
 export async function getActiveChronicRecordId(): Promise<string> {
   if (!getApiBaseUrl()) {
     await wait(MOCK_LATENCY_MS);
@@ -345,7 +345,7 @@ export async function getActiveChronicRecordId(): Promise<string> {
   try {
     const eligibility = await uas7Service.checkUas7Eligibility();
     if (eligibility.active_record_id == null) {
-      throw new NoChronicRecordError(new ApiError(NO_CHRONIC_RECORD_MESSAGE, 200, '9994'));
+      throw new NoChronicRecordError(new ApiError(NO_CHRONIC_RECORD_MESSAGE, 409, ResponseCode.CONFLICT));
     }
     return String(eligibility.active_record_id);
   } catch (error) {
@@ -425,7 +425,7 @@ export async function deleteEpisode(id: string): Promise<void> {
   if (!getApiBaseUrl()) {
     await wait(MOCK_LATENCY_MS);
     if (store.locations.some((item) => item.episodeId === id) || store.photos.some((item) => item.episodeId === id)) {
-      throw new ApiError(EPISODE_HAS_CHILD_MESSAGE, 409, HAS_CHILD_CODE, 'EPISODE_HAS_CHILD_DATA');
+      throw new ApiError(EPISODE_HAS_CHILD_MESSAGE, 409, ResponseCode.CONFLICT, 'EPISODE_HAS_CHILD_DATA');
     }
     store.episodes = store.episodes.filter((item) => item.id !== id);
     return;
@@ -465,7 +465,7 @@ export async function deleteLocation(id: string): Promise<void> {
   if (!getApiBaseUrl()) {
     await wait(MOCK_LATENCY_MS);
     if (store.photos.some((item) => item.locationId === id)) {
-      throw new ApiError(LOCATION_HAS_CHILD_MESSAGE, 409, HAS_CHILD_CODE, 'LOCATION_HAS_CHILD_DATA');
+      throw new ApiError(LOCATION_HAS_CHILD_MESSAGE, 409, ResponseCode.CONFLICT, 'LOCATION_HAS_CHILD_DATA');
     }
     store.locations = store.locations.filter((item) => item.id !== id);
     return;

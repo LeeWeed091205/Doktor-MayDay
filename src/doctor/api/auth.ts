@@ -1,5 +1,6 @@
-import { ApiError, getApiBaseUrl } from '@/shared/api/client';
+import { ApiError, getApiBaseUrl, isApiError } from '@/shared/api/client';
 import type { LoginResponse } from '@/shared/api/generated/schema';
+import { ResponseCode } from '@/shared/api/response-codes';
 import * as authService from '@/shared/api/services/auth';
 import type { Session } from '@/shared/auth/session';
 import { normalizePhone } from '@/shared/components/patients/validate';
@@ -34,9 +35,6 @@ const MOCK_LATENCY_MS = 400;
 function wait(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
-
-/** Code of a wrong identifier, wrong password or inactive account: the backend answers all three alike (401, 9995). */
-const BAD_CREDENTIAL_CODES = new Set(['9995']);
 
 /**
  * Maps `role_name` of the backend to the role of the app. The backend seeds `admin`, `bac_si`, `dieu_duong` and
@@ -83,7 +81,8 @@ export async function loginWithApi(
   try {
     data = await authService.login({ body: { login_identifier: identifier.trim(), password } });
   } catch (error) {
-    if (error instanceof ApiError && (error.status === 401 || (error.code && BAD_CREDENTIAL_CODES.has(error.code)))) {
+    // A wrong identifier, a wrong password and an inactive account are all answered alike (401, 1007).
+    if (isApiError(error, ResponseCode.INVALID_CREDENTIALS) || (error instanceof ApiError && error.status === 401)) {
       throw new AuthError('invalid_credentials');
     }
     throw error;
@@ -163,7 +162,7 @@ export async function sendResetCode(phone: string): Promise<void> {
 
 /**
  * Keeps the code for the last step. The spec has no separate check, so with the backend a wrong code is only found by
- * `resetPassword` (code 9993). The mock checks it here, as the design shows the error on the code screen.
+ * `resetPassword` (code 1008). The mock checks it here, as the design shows the error on the code screen.
  */
 export async function verifyResetCode(code: string): Promise<void> {
   if (getApiBaseUrl()) {
@@ -190,7 +189,7 @@ export async function resetPassword(newPassword: string): Promise<void> {
         },
       });
     } catch (error) {
-      if (error instanceof ApiError && (error.code === '9993' || error.status === 401)) {
+      if (isApiError(error, ResponseCode.VERIFICATION_FAILED) || (error instanceof ApiError && error.status === 401)) {
         throw new AuthError('invalid_code');
       }
       throw error;

@@ -1,5 +1,6 @@
-import { ApiError } from '@/shared/api/client';
+import { isApiError } from '@/shared/api/client';
 import type { MedicalRecordResponse } from '@/shared/api/generated/schema';
+import { ResponseCode } from '@/shared/api/response-codes';
 import * as medicalRecordsService from '@/shared/api/services/medical-records';
 
 // Medical records of the backend (MEDICAL_RECORDS_*), for the screens under src/doctor/pages/medical-record/ (D1–D4).
@@ -71,9 +72,6 @@ export type MedicalRecordPage = {
 
 export const RECORDS_PAGE_SIZE = 20;
 
-/** "No data or end of list": the answer to a page past the last one. */
-const NO_DATA_CODE = '9994';
-
 function toSummary(dto: MedicalRecordResponse): MedicalRecordSummary {
   return {
     id: String(dto.record_id ?? ''),
@@ -101,9 +99,9 @@ export async function listMedicalRecords(filter: MedicalRecordFilter, page: numb
       total: data.totalElements ?? undefined,
     };
   } catch (error) {
-    // A page past the last one answers 9994, for example when records were deleted between two loads. An empty first
-    // page answers 1000 with an empty list, so 9994 on page 1 is a real error.
-    if (error instanceof ApiError && error.code === NO_DATA_CODE && page > 1) {
+    // A page past the last one may answer "not found", for example when records were deleted between two loads. An empty
+    // first page answers an empty list, so "not found" on page 1 is a real error.
+    if (page > 1 && isApiError(error, ResponseCode.RESOURCE_NOT_FOUND)) {
       return { items: [], page, hasMore: false };
     }
     throw error;
@@ -190,22 +188,26 @@ function asSection(value: unknown): RecordSection | null {
   return value !== null && typeof value === 'object' ? (value as RecordSection) : null;
 }
 
-/** MEDICAL_RECORDS_GET_MEDICAL_RECORD. A record that does not exist throws an ApiError with code 9992. */
+/**
+ * MEDICAL_RECORDS_GET_MEDICAL_RECORD. The API design puts the general fields in `record`; the current backend sends them next
+ * to the parts (`diagnosis`...), so both are read. A record that does not exist throws an ApiError with code 1004.
+ */
 export async function getMedicalRecord(id: string): Promise<MedicalRecordDetail> {
   const dto = await medicalRecordsService.getMedicalRecord({ params: { id } });
+  const head = dto.record ?? dto;
   return {
-    ...toSummary(dto),
-    referralDiagnosis: dto.referral_diagnosis ?? '',
-    initialClinicDiagnosis: dto.initial_clinic_diagnosis ?? '',
-    onsetWeeks: dto.onset_duration_weeks ?? null,
-    firstExaminationAt: dto.first_examination_at ?? null,
-    outpatientStart: dto.outpatient_treatment_start_date ?? null,
-    outpatientEnd: dto.outpatient_treatment_end_date ?? null,
-    insuranceOutcome: TREATMENT_OUTCOMES.find((outcome) => outcome === dto.insurance_treatment_outcome) ?? null,
-    familyHistory: FAMILY_HISTORIES.find((value) => value === dto.family_history) ?? null,
-    familyHistoryDetails: dto.family_history_details ?? '',
-    treatedBeforeFirstVisit: dto.treated_before_first_visit ?? null,
-    templateId: dto.template_id ?? '',
+    ...toSummary(head),
+    referralDiagnosis: head.referral_diagnosis ?? '',
+    initialClinicDiagnosis: head.initial_clinic_diagnosis ?? '',
+    onsetWeeks: head.onset_duration_weeks ?? null,
+    firstExaminationAt: head.first_examination_at ?? null,
+    outpatientStart: head.outpatient_treatment_start_date ?? null,
+    outpatientEnd: head.outpatient_treatment_end_date ?? null,
+    insuranceOutcome: TREATMENT_OUTCOMES.find((outcome) => outcome === head.insurance_treatment_outcome) ?? null,
+    familyHistory: FAMILY_HISTORIES.find((value) => value === head.family_history) ?? null,
+    familyHistoryDetails: head.family_history_details ?? '',
+    treatedBeforeFirstVisit: head.treated_before_first_visit ?? null,
+    templateId: head.template_id ?? '',
     sections: {
       diagnosis: asSection(dto.diagnosis),
       infectionStatus: asSection(dto.infection_status),
@@ -238,7 +240,7 @@ export type GeneralInfoChange = {
 };
 
 /**
- * MEDICAL_RECORDS_UPDATE_MEDICAL_RECORD with the general fields. A wrong value throws an ApiError with code 1004 and
+ * MEDICAL_RECORDS_UPDATE_MEDICAL_RECORD with the general fields. A wrong value throws an ApiError with code 1001 and
  * the backend's Vietnamese reason.
  */
 export async function updateGeneralInfo(id: string, change: GeneralInfoChange): Promise<void> {
@@ -274,7 +276,7 @@ export function suggestRecordType(weeks: number): RecordType {
   return weeks < ACUTE_ONSET_LIMIT_WEEKS ? 'CAP' : 'MAN';
 }
 
-/** The patient already has an open record: the backend refuses a second one (code 9996). */
+/** The patient already has an open record: the backend refuses a second one (409, code 1005). */
 export const PATIENT_HAS_ACTIVE_RECORD = 'PATIENT_ALREADY_HAS_ACTIVE_RECORD';
 
 export type NewMedicalRecord = {
@@ -287,7 +289,7 @@ export type NewMedicalRecord = {
 
 /**
  * MEDICAL_RECORDS_CREATE_MEDICAL_RECORD. Returns the id of the new record. A patient with an open record throws an ApiError
- * whose `errorKey` is `PATIENT_HAS_ACTIVE_RECORD`; a wrong value throws code 1004 with the backend's Vietnamese reason.
+ * whose `errorKey` is `PATIENT_HAS_ACTIVE_RECORD`; a wrong value throws code 1001 with the backend's Vietnamese reason.
  */
 export async function createMedicalRecord(input: NewMedicalRecord): Promise<string> {
   const dto = await medicalRecordsService.createMedicalRecord({

@@ -84,7 +84,7 @@ export async function updateBranch(id: string, input: BranchInput): Promise<Bran
   return toBranch(dto);
 }
 
-/** A branch that still has clinics or staff is refused with 9996 `BRANCH_HAS_DEPENDENCIES`. */
+/** A branch that still has clinics or staff is refused with 1005 `BRANCH_HAS_DEPENDENCIES`. */
 export async function deleteBranch(id: string): Promise<void> {
   await topologyService.deleteBranch({ params: { branch_id: Number(id) } });
 }
@@ -98,7 +98,7 @@ export async function getClinic(id: string): Promise<Clinic> {
   return toClinic(await topologyService.getClinic({ params: { clinic_id: Number(id) } }));
 }
 
-/** A name already used in the branch is refused with 9996 `CLINIC_NAME_ALREADY_EXISTS`. */
+/** A name already used in the branch is refused with 1005 `CLINIC_NAME_ALREADY_EXISTS`. */
 export async function createClinic(branchId: string, name: string): Promise<Clinic> {
   const dto = await topologyService.createClinic({
     params: { branch_id: Number(branchId) },
@@ -112,7 +112,7 @@ export async function updateClinic(id: string, name: string): Promise<Clinic> {
   return toClinic(dto);
 }
 
-/** A clinic with exam sessions is refused with 9996 `CLINIC_HAS_EXAM_SESSIONS`. */
+/** A clinic with exam sessions is refused with 1005 `CLINIC_HAS_EXAM_SESSIONS`. */
 export async function deleteClinic(id: string): Promise<void> {
   await topologyService.deleteClinic({ params: { clinic_id: Number(id) } });
 }

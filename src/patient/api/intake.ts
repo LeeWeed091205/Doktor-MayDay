@@ -1,6 +1,7 @@
 import type { PatientGender } from '@/doctor/api/patients';
 import { loginPatient } from '@/patient/api/auth';
-import { ApiError, getApiBaseUrl } from '@/shared/api/client';
+import { getApiBaseUrl, isApiError } from '@/shared/api/client';
+import { ResponseCode } from '@/shared/api/response-codes';
 import * as authService from '@/shared/api/services/auth';
 import type { Session } from '@/shared/auth/session';
 import { normalizePhone } from '@/shared/components/patients/validate';
@@ -113,9 +114,12 @@ export async function checkPhoneInUse(phone: string): Promise<boolean> {
 export const MIN_PASSWORD = 8;
 export const MAX_PASSWORD = 72;
 
-/** Whether a failed registration was refused because the phone number (also the username) already has an account. */
+/**
+ * Whether a failed registration was refused because the phone number already has an account. AUTH_REGISTER_PATIENT has two
+ * conflicts, a username or a phone number in use, and here the phone number is the username: both mean the same.
+ */
 export function isPhoneTakenError(error: unknown): boolean {
-  return error instanceof ApiError && (error.errorKey === 'USER_PHONE_ALREADY_EXISTS' || error.errorKey === 'USERNAME_ALREADY_EXISTS');
+  return isApiError(error, ResponseCode.CONFLICT);
 }
 
 /**

@@ -4,6 +4,7 @@ import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, View } from 'r
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ApiError } from '@/shared/api/client';
+import { ResponseCode } from '@/shared/api/response-codes';
 import { resetNotice, type ResetNotice } from '@/shared/auth/reset-error';
 import { checkChangePassword, isChangePasswordValid } from '@/shared/components/account/change-password-rules';
 import { PasswordField } from '@/shared/components/account/password-field';
@@ -56,7 +57,8 @@ export function ChangePasswordScreen({ submit, signedOutHref }: ChangePasswordSc
         router.back();
       }
     } catch (error) {
-      if (error instanceof ApiError && error.status === 401) {
+      // A 401 with code 1002 is an expired session, not a wrong password.
+      if (error instanceof ApiError && error.status === 401 && error.code !== ResponseCode.AUTHENTICATION_REQUIRED) {
         setCurrentWrong(true);
         setNotice({ title: 'Mật khẩu hiện tại không đúng', message: 'Kiểm tra lại mật khẩu hiện tại rồi thử lại.' });
       } else {
