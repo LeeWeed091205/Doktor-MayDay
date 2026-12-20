@@ -14,7 +14,7 @@ Ghép người dưới đây là **gợi ý**: 4 người đầu dựa theo lị
 | **P: Bệnh nhân** | thuyhang511-lt (đã làm auth bệnh nhân) | `src/patient/**`: 1.5, 4.4, 4.3, 1.4, 1.6, 4.1 | ~13 điểm |
 | **D: Hồ sơ bệnh án, điều phối** | NguyenDucManh | 0.5, 1.1, 3.1, 3.4a/b/c, review và merge | ~10 điểm + điều phối |
 | **K: Phiên khám** | lycalm | 5.1, 3.8, 3.5, 3.6, 3.7, 3.9 | ~14 điểm |
-| **B: Backend** | dinhngoctuyen4125 (đã đưa `backend/` vào) | từ 2026-12-19 chỉ chép BE mới vào `backend/` và sinh lại API (việc BE khác gửi nhóm BE); 3.2, 3.3, 4.2 | ~6 điểm |
+| **B: Backend** | dinhngoctuyen4125 (đã đưa `backend/` vào) | `backend/**`, sinh lại API; sau đó 3.2, 3.3, 4.2 | việc BE + ~6 điểm |
 
 Điểm: dễ = 1, trung bình = 2, khó = 3, rất khó = 5. Một điểm khoảng một phiên Claude (1–2 giờ, tính cả thử trên máy).
 
@@ -29,7 +29,7 @@ Ghép người dưới đây là **gợi ý**: 4 người đầu dựa theo lị
    git switch -c task/1.5-uas7
    ```
 3. **Bật BE:** `cd backend && docker compose up -d`. Lần đầu thì thêm `--build`, rồi chạy `npm run backend:seed` ở thư mục gốc.
-4. **`.env` của riêng mình** (không commit): `EXPO_PUBLIC_API_URL=http://10.0.2.2:8080/api/v1` cho máy ảo Android, hoặc `http://<IP LAN>:8080/api/v1` cho điện thoại thật. Bản web chạy được (BE đã bật CORS, BE-1).
+4. **`.env` của riêng mình** (không commit): `EXPO_PUBLIC_API_URL=http://10.0.2.2:8080/api/v1` cho máy ảo Android, hoặc `http://<IP LAN>:8080/api/v1` cho điện thoại thật. Bản web chưa dùng được (BE-1).
 5. **Mở phiên Claude mới** (`/clear`), dán prompt của task (ở dưới).
    - Task 3 điểm trở lên: bật **plan mode** trước (Shift+Tab), đọc kế hoạch Claude đưa ra, sửa nếu lệch, rồi mới cho làm.
 6. **Tự thử trên máy ảo hoặc điện thoại**, cả hai chế độ: có `EXPO_PUBLIC_API_URL` và không có (mock).
@@ -64,7 +64,7 @@ Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, 
 ## Việc của người điều phối (làm trước khi chia task)
 
 - [x] Push lớp API, giai đoạn 0 và bộ task lên `master` (2026-12-13).
-- [ ] Gửi `BE-requests.md` cho nhóm BE (nhóm chỉ làm FE từ 2026-12-19). BE-1 (CORS) và BE-2 (danh sách lỗi 1005) đã xong; còn **BE-7** (seed quyền), BE-4, BE-5 phần AAS7, BE-6.
+- [ ] Gửi `BE-requests.md` cho làn B. Ưu tiên **BE-2** (danh sách lỗi 1005), **BE-1** (CORS), **BE-7** (seed quyền).
 - [x] Chốt **3.0** (mục 3.0 trong `3-bac-si-ho-so.md`): bỏ worklist, dựng màn hồ sơ theo D1–D8.
 - [ ] Chốt 3 điểm còn treo:
   - 2.4: FE tạo mật khẩu tạm cho tài khoản mới;
@@ -249,7 +249,7 @@ Làn này làm phần trong một lần khám: tạo phiên, rồi các tab nh�
   Cần 3.4a (màn chi tiết hồ sơ có sẵn tab "Phiên khám" để gắn vào) và có phòng khám (5.1).
 - [x] **3.6 Tab khám lâm sàng, sinh tồn, chi tiết tổn thương** (D6a–c). 3 điểm · Người làm: lycalm
 - [x] **3.7 Tab cận lâm sàng, test kích thích, đơn thuốc** (D6e–g). 3 điểm · Người làm: lycalm
-  Ghi chú (2026-12-15): phần FE xong và đã thử với BE. BE-18 (tạo phiên khám), BE-19 (lưu D6a của hồ sơ MAN) và BE-20 (kê đơn) đã hết lỗi (xem làn B); D6d đã nối (2026-12-19, `/proms` và `/activity-assessments`).
+  Ghi chú (2026-12-15): phần FE xong và đã thử với BE. Còn bị chặn bởi BE-18 (tạo phiên khám), BE-19 (lưu D6a của hồ sơ MAN), BE-20 (kê đơn); D6d đã nối (2026-12-19, `/proms` và `/activity-assessments`).
   Phụ thuộc 3.5 và 5.4 (danh mục thuốc của làn A).
 - [x] **3.9 Tệp đính kèm hồ sơ** (D8). 2 điểm · Người làm: lycalm
   Phụ thuộc 3.4a.
