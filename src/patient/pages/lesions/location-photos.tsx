@@ -6,12 +6,13 @@ import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View } fro
 import {
   deletePhoto,
   formatDateTime,
+  getLocation,
   lesionErrorMessage,
   listPhotos,
   STAGE_LABELS,
   type LesionPhoto,
 } from '@/patient/api/lesions';
-import { ScreenHeader } from '@/patient/components/lesions/screen-header';
+import { headerStyles, ScreenHeader } from '@/patient/components/lesions/screen-header';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { ThemedText } from '@/shared/components/themed-text';
@@ -39,7 +40,7 @@ export default function LesionLocationScreen() {
   const params = useLocalSearchParams<{ locationId?: string; episodeId?: string; name?: string }>();
   const locationId = typeof params.locationId === 'string' ? params.locationId : '';
   const episodeId = typeof params.episodeId === 'string' ? params.episodeId : '';
-  const name = typeof params.name === 'string' ? params.name : 'Vị trí tổn thương';
+  const [name, setName] = useState(typeof params.name === 'string' ? params.name : 'Vị trí tổn thương');
   const [photos, setPhotos] = useState<LesionPhoto[]>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState<string | null>(null);
@@ -53,12 +54,22 @@ export default function LesionLocationScreen() {
       .then(setPhotos)
       .catch((error: unknown) => setFailed(lesionErrorMessage(error, 'Không tải được ảnh. Kiểm tra kết nối mạng rồi thử lại.')))
       .finally(() => setLoading(false));
-  }, [locationId]);
+    // The title follows an edit made on "Sửa vị trí"; the photo list above is what the screen needs, so this one may fail.
+    getLocation(episodeId, locationId)
+      .then((location) => {
+        if (location.bodyLocation !== '') setName(location.bodyLocation);
+      })
+      .catch(() => undefined);
+  }, [episodeId, locationId]);
 
   useFocusEffect(load);
 
   function addPhoto() {
     router.push({ pathname: '/lesions/photo', params: { episodeId, locationId } });
+  }
+
+  function editLocation() {
+    router.push({ pathname: '/lesions/location-edit', params: { episodeId, locationId } });
   }
 
   function editPhoto(photo: LesionPhoto) {
@@ -92,7 +103,18 @@ export default function LesionLocationScreen() {
 
   return (
     <AuthBackground>
-      <ScreenHeader title={name} />
+      <ScreenHeader
+        title={name}
+        right={
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Sửa vị trí"
+            onPress={editLocation}
+            style={headerStyles.iconButton}>
+            <AntIcon name="EditOutlined" size={20} color={Colors.primary} />
+          </Pressable>
+        }
+      />
       <ScrollView contentContainerStyle={styles.content}>
         {loading && photos.length === 0 ? <ActivityIndicator color={Colors.primary} style={styles.spinner} /> : null}
         {failed ? (
