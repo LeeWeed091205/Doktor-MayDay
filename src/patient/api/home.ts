@@ -1,4 +1,5 @@
 import { getSavedDraft } from '@/patient/api/intake';
+import { getMyRecordList, type MyRecordList } from '@/patient/api/my-records';
 import { DAY_KEYS, dayPoints, scoreLevel, type DayKey, type DiaryEntry, type Rating } from '@/patient/logic/uas7';
 import { ApiError, getApiBaseUrl } from '@/shared/api/client';
 import type {
@@ -424,8 +425,12 @@ export function setRecordsScenario(next: RecordsScenario): void {
   recordsScenario = next;
 }
 
-/** The patient's records, or null when there are none yet (BN-70). Rejects when the read fails (BN-71). */
-export async function getMyRecords(): Promise<MyRecords | null> {
+/**
+ * The patient's records, or null when there are none yet (BN-70). Rejects when the read fails (BN-71). With the backend:
+ * the list of src/patient/api/my-records.ts (task 6.6).
+ */
+export async function getMyRecords(): Promise<MyRecords | MyRecordList | null> {
+  if (getApiBaseUrl()) return getMyRecordList();
   await wait(MOCK_LATENCY_MS);
   if (recordsScenario === 'error') {
     throw new Error('records unavailable');

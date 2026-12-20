@@ -362,9 +362,17 @@ Mỗi người 8 điểm (cách tính điểm như đầu file). Quy trình như
 
 ### Ly (lycalm): bệnh nhân, hồ sơ
 
-- [ ] **6.6 Hồ sơ của tôi: danh sách và chi tiết** (P11, P12). 3 điểm · Người làm: lycalm
-- [ ] **6.7 Phiên khám và đơn thuốc, chỉ xem** (P13, P14). 3 điểm · Người làm: lycalm
-- [ ] **6.8 Tệp đính kèm của hồ sơ cho bệnh nhân**. 2 điểm · Người làm: lycalm
+- [x] **6.6 Hồ sơ của tôi: danh sách và chi tiết** (P11, P12). 3 điểm · Người làm: lycalm
+- [x] **6.7 Phiên khám và đơn thuốc, chỉ xem** (P13, P14). 3 điểm · Người làm: lycalm
+- [x] **6.8 Tệp đính kèm của hồ sơ cho bệnh nhân**. 2 điểm · Người làm: lycalm
+
+  Xong 2026-12-20, nhánh `task/6.6-6.8-patient-records`:
+  - Code mới: `src/patient/api/my-records.ts`; các màn `src/patient/pages/my-records/` (`[id]` là P12, `exam` là P13, `prescriptions` là P14); component trong `src/patient/components/records/`. Trong `home.ts` chỉ thêm nhánh của `getMyRecords`.
+  - URL: `/my-records/<id>`, `/my-records/<id>/exams/<examId>`, `/my-records/<id>/prescriptions` (`Routes.patient.myRecord`, `myExam`, `myPrescriptions`).
+  - Đã thử với BE local (Docker), tài khoản `0912345678`, bằng curl. Các API trả 1000 và đúng dạng map đang đọc: lịch sử phiên khám, hồ sơ, phiên khám, sinh hiệu, tổn thương, xét nghiệm, test kích thích, đơn thuốc kèm ngừng thuốc, tên thuốc, tệp, gửi và xoá ảnh. Bác sĩ kê một đơn mẫu cho hồ sơ HS-3 để P14 có dữ liệu.
+  - `tsc`, lint và `expo export --platform android` sạch. Chưa mở các màn trên máy: cần thử bằng mắt trước khi merge, cả có URL và mock.
+  - Cho Tuyển (6.15): P13 (`src/patient/pages/my-records/exam.tsx`) để sẵn chỗ có comment, sau thẻ "Kết luận và dặn dò". Thay comment bằng dòng `<ExamScoresCard ... />`.
+  - BE-24 (mới): API tệp không trả người tải lên, và bệnh nhân xoá được cả ảnh của bác sĩ. FE tạm chỉ cho xoá ảnh có mục đích "Ảnh bệnh nhân gửi".
 
 ### Hằng (thuyhang511-lt): bệnh nhân, tài khoản và dọn màn
 

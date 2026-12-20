@@ -4,11 +4,13 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getMyRecords, type MyRecords } from '@/patient/api/home';
+import { isMyRecordList, type MyRecordList } from '@/patient/api/my-records';
 import { getRecordBranch } from '@/patient/api/record';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { PatientLoadFailedIllustration } from '@/patient/components/illustrations/patient-load-failed';
 import { RecordCard } from '@/patient/components/record-card';
+import { MyRecordCards } from '@/patient/components/records/my-record-cards';
 import { RecordRow } from '@/patient/components/record-row';
 import { SkeletonRows } from '@/patient/components/skeleton-block';
 import { ThemedText } from '@/shared/components/themed-text';
@@ -16,13 +18,22 @@ import { Button } from '@/shared/components/ui/button';
 import { MedicalRecordIllustration } from '@/shared/components/worklist/illustrations/medical-record';
 import { Colors, FontFamily } from '@/shared/constants/theme';
 
-type State = { kind: 'loading' } | { kind: 'error' } | { kind: 'empty' } | { kind: 'data'; records: MyRecords };
+type State =
+  | { kind: 'loading' }
+  | { kind: 'error' }
+  | { kind: 'empty' }
+  | { kind: 'data'; records: MyRecords }
+  /** With the backend (task 6.6): the records grouped from the exam history, possibly none. */
+  | { kind: 'list'; list: MyRecordList };
 
 /**
  * BN-64 "Hồ sơ của tôi" and its states: BN-71 while loading (grey rows) and when the read fails ("Thử lại"; nothing the patient
  * already typed is touched), BN-70 when there are no records yet. The record row opens the section map of the branch the patient is
  * declaring (the intake first when there is no draft); the photos and the sent records have no screen yet, so they are drawn and
  * do nothing when pressed.
+ *
+ * With EXPO_PUBLIC_API_URL the tab shows the patient's records from the backend instead (task 6.6), each opening P12; there is
+ * no "Bắt đầu khai báo" there, since the backend does not let the patient write a declaration (BE-8).
  */
 export default function RecordsScreen() {
   const router = useRouter();
@@ -32,7 +43,10 @@ export default function RecordsScreen() {
   const load = useCallback(() => {
     setState({ kind: 'loading' });
     getMyRecords()
-      .then((records) => setState(records ? { kind: 'data', records } : { kind: 'empty' }))
+      .then((records) => {
+        if (isMyRecordList(records)) setState({ kind: 'list', list: records });
+        else setState(records ? { kind: 'data', records } : { kind: 'empty' });
+      })
       .catch(() => setState({ kind: 'error' }));
   }, []);
 
@@ -94,6 +108,8 @@ export default function RecordsScreen() {
             </View>
           </>
         ) : null}
+
+        {state.kind === 'list' ? <MyRecordCards items={state.list.items} /> : null}
 
         {state.kind === 'data' ? (
           <>
