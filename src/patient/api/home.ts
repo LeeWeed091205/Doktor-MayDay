@@ -534,6 +534,8 @@ export type PatientProfile = {
   gender: string;
   /** The address comes from the HIS and cannot be edited here. '' when unknown: the screen hides the row. */
   addressLine: string;
+  /** Link of the uploaded avatar (`avatar_url`); absent when there is none, and always in the mock. */
+  avatarUrl?: string;
 };
 
 /** "0912345678" -> "0912 ••• 678". A number too short to mask is shown as it is. */
@@ -564,6 +566,7 @@ export async function getMyProfile(): Promise<PatientProfile> {
       birthYear: person.date_of_birth ? String(person.date_of_birth) : '',
       gender: genderLabel(person.gender),
       addressLine: address.filter((part) => part?.trim()).join(', '),
+      avatarUrl: person.avatar_url || undefined,
     };
   }
 

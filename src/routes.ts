@@ -84,6 +84,8 @@ export const Routes = {
     // Shared profile screens (window navigation C1). Cast until a Metro run regenerates the typed routes.
     myPerson: () => '/my-profile/person' as Href,
     myMedical: () => '/my-profile/medical' as Href,
+    // Task 6.2. Not /account/password: the doctor already owns that URL. Cast until a Metro run regenerates the typed routes.
+    myPassword: () => '/my-profile/password' as Href,
     appointment: '/appointment',
     notificationSettings: '/notification-settings',
     diary: '/diary',
