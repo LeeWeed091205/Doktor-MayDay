@@ -458,7 +458,8 @@ Mỗi người 8 điểm (cách tính điểm như đầu file). Quy trình như
   - Ẩn hẳn khi có URL: thẻ "Bệnh án mạn tính" và "Trả lời B.9 trước tái khám" trên `/today` (không gọi `getTodayOverview`; còn thẻ "Tổn thương da"); dòng "câu trả lời chưa đồng bộ" của tờ đăng xuất (không gọi `getPendingCount`). Tạo tài khoản ở `/intake/account` xong thì về `/today`, không đi tiếp các bước lâm sàng.
   - Hiện `NotOnServer` khi có URL (chủ yếu cho link thẳng): `/appointment`, `/notification-settings`, `/otp`, các bước lâm sàng của `/intake/*` (lesion-type, photos, duration, compare, triggers, history, risk), cả nhóm `/record/*` (ở `record/_layout.tsx`).
   - Không đổi: `/phone-login` (là màn đăng nhập mật khẩu thật), `/intake/identity`, `/intake/admin`, `/intake/account` (tự đăng ký 1.6), `/diary/aas7` (7.7). Tab Hồ sơ đã theo API từ 6.6.
-- [ ] **6.5 Thử lại luồng bệnh nhân trên master mới**. 1 điểm · Người làm: thuyhang511-lt
+- [x] **6.5 Thử lại luồng bệnh nhân trên master mới**. 1 điểm · Người làm: thuyhang511-lt
+  - Thử trên máy ảo Android Medium_Phone, BE deploy và mock: đăng ký, đăng nhập, đăng xuất, `/today`, nhật ký UAS7 tuần, lịch sử và chu kỳ, sàng lọc phản vệ, đợt tổn thương, vị trí, ảnh. Sửa: nhật ký UAS7 đọc điểm không lọc ngày (BE deploy trả 500/1012, BE-11); 409 của kiểm tra điều kiện UAS7 coi là chưa có hồ sơ MAN; chỉ mời điền bù từ ngày đầu chu kỳ (BE-12).
 
 ### Prompt cho task đợt 2
 
