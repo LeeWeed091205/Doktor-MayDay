@@ -316,11 +316,11 @@ Prompt cho 3.2 và 3.3: dùng prompt của 3.1 (làn D), thay số mục. Nhớ 
 
 | Người | Việc | Điểm |
 |---|---|---|
-| NguyenDucManh (Mạnh) | 7.1 (mã phản hồi), 7.2 (ghép design vào lớp API), 7.3 (trạng thái phiên khám bên bác sĩ); merge và review | 3 + 2 + 1 = 6 |
+| NguyenDucManh (Mạnh) | 7.1 (mã phản hồi), 7.2 (ghép design vào lớp API), 7.3 (trạng thái phiên khám bên bác sĩ), 7.9 (mã HIS và các trường bắt buộc, làm thay Hằng); merge và review | 3 + 2 + 1 + 1 = 7 |
 | lycalm (Ly) | 7.4 (báo cáo trước tái khám), 7.5 (trạng thái phiên khám bên bệnh nhân) | 3 + 1 = 4 |
 | LeeWeed091205 (Huy) | 7.6 (bác sĩ xem báo cáo), 7.8 (bác sĩ xem AAS7) | 2 + 2 = 4 |
 | dinhngoctuyen4125 (Tuyển) | 7.7 (nhật ký AAS7 của bệnh nhân), 7.10 (thử trên máy các màn đợt 2) | 3 + 1 = 4 |
-| thuyhang511-lt (Hằng) | 6.1–6.5 còn lại của đợt 2, 7.9 (mã HIS khi đăng ký) | 8 + 1 = 9 |
+| thuyhang511-lt (Hằng) | 6.1–6.5 còn lại của đợt 2 | 8 |
 
 Hằng đang nhiều việc nhất. Ai xong sớm thì nhận đỡ 6.3 hoặc 6.5 (nhắn Hằng trước).
 
@@ -352,7 +352,14 @@ Hằng đang nhiều việc nhất. Ai xong sớm thì nhận đỡ 6.3 hoặc 6
 - [x] **7.8 Bác sĩ xem nhật ký AAS7**. 2 điểm · Người làm: LeeWeed091205
 
   Code xong (2026-12-20), `tsc` và lint sạch. Code: `src/doctor/api/aas7.ts` (`getAas7Week`, 7 ngày gần nhất, nhánh mock có 5/7 ngày), thẻ "Nhật ký AAS7" trong `home-tab.tsx` (không có bản ghi thì không hiện thẻ). Chưa thử giao diện ở trạng thái nào (có dữ liệu, rỗng, lỗi), cả mock lẫn có URL. BE: không có file Java nào trong `BE/` nhắc `aas7-scores`, và `GET /aas7-scores/patient/{id}` trên container đang chạy trả 500 (mã 1012); chưa xác nhận container có phải bản mới nhất. Bản có URL sẽ hiện thẻ lỗi có nút thử lại cho tới khi BE làm xong.
-- [ ] **7.9 Mã HIS khi đăng ký**. 1 điểm · Người làm: thuyhang511-lt
+- [x] **7.9 Mã HIS khi đăng ký, gửi đủ trường bắt buộc của design**. 1 điểm · Người làm: NguyenDucManh (làm thay thuyhang511-lt)
+
+  Xong 2026-12-20:
+  - `tsc`, lint và `expo export --platform web` sạch.
+  - Luồng đăng ký (BN-10, BN-11, tạo tài khoản) thử trên bản web với máy chủ giả trả lời theo design.
+  - Body của các lời gọi đã sửa được đối chiếu bằng script với trường bắt buộc của design: đăng ký, UAS7, sàng lọc, test kích thích, đơn thuốc, chỉ dẫn ngừng thuốc, tạo câu hỏi.
+  - Chưa thử: BE local, VPS, Android, iOS; chưa bấm trên màn UAS7, sàng lọc, test kích thích, đơn thuốc và biểu mẫu sau khi sửa.
+
 - [ ] **7.10 Thử trên máy các màn của đợt 2** (3.2, 3.3, 6.11, 6.13, 6.15, 6.16). 1 điểm · Người làm: dinhngoctuyen4125
 
 Prompt cho task đợt 3 (thay số mục):

@@ -12,13 +12,15 @@ Ai làm và tiến độ: `CHECKLIST.md`, mục "Đợt 3". Đọc kèm `RULES.m
 | Phiên khám | thêm `status` (`draft`, `completed`) ở tạo, sửa, chi tiết, danh sách, lịch sử; lọc danh sách theo `status` | 7.3 (xong, bác sĩ), 7.5 (bệnh nhân) |
 | Báo cáo trước tái khám (B.9) | API mới: `GET`, `PUT /exams/{exam_id}/pre-visit-report` | 7.4 (bệnh nhân), 7.6 (bác sĩ) |
 | Nhật ký AAS7 | API mới: `POST`, `PUT`, `GET /aas7-scores` | 7.7 (bệnh nhân), 7.8 (bác sĩ) |
-| Đăng ký bệnh nhân | thêm `his_code`, ghi là bắt buộc | 7.9 |
+| Đăng ký bệnh nhân | thêm `his_code`, bắt buộc | 7.9 (xong) |
+| Trường bắt buộc `[O]` | nhiều trường BE để tuỳ chọn nhưng design bắt buộc | 7.9 (xong) |
 | Chi tiết hồ sơ | các trường chung nằm trong `record` | 7.3 (xong) |
 
 ## Gọi API mà backend chưa có
 
 - Type và hàm của các API mới đã có sẵn trong `src/shared/api/services/`: `preVisitReportService`, `aas7Service`. Xem bằng `npm run -s api:show -- <mã>` như mọi API khác.
 - Phần design có mà backend chưa có được khai báo trong `scripts/api/design-overlay.json`. `npm run api:types` ghép file này với `openapi.json` của backend. Khi backend làm xong, bản của backend được dùng, và lệnh in ra mục nào xoá được khỏi overlay.
+- Trường design ghi `[O]` trong body được khai báo `required` trong overlay, nên thiếu thì `tsc` báo lỗi. Trường được phép để trống thì có `nullable`: gửi `null`, không bỏ trường.
 - Backend chưa có API thì màn báo lỗi bình thường khi gọi. Không viết code lách, không giữ dữ liệu giả ở bản có URL. Nhánh mock (không có URL) phải chạy được đủ các trạng thái, để thử giao diện ngay.
 - Trong PR, ghi rõ phần nào mới thử bằng mock và phần nào đã thử với BE.
 
@@ -43,6 +45,16 @@ Ai làm và tiến độ: `CHECKLIST.md`, mục "Đợt 3". Đọc kèm `RULES.m
 - Thẻ phiên khám trong D3 có nhãn "Đang khám" hoặc "Đã hoàn tất". D6 có nút "Hoàn tất phiên khám": hỏi lại, lưu các ô đang nhập và gửi `status: 'completed'`. BE chưa ghi nhận thì màn nói rõ.
 - `getMedicalRecord` đọc được cả `record` lồng (design) lẫn dạng phẳng (BE hiện tại).
 - `ExamScoresCard` (6.15) đã gắn vào P13.
+
+### 7.9 Mã HIS khi đăng ký và các trường bắt buộc khác (xong 2026-12-20)
+
+Ban đầu giao cho Hằng, Mạnh làm thay. Nhóm chốt làm đúng theo sheet, không chờ BE xác nhận.
+
+- Đăng ký (có URL): bước "Tạo tài khoản" có ô "Mã bệnh nhân HIS" bắt buộc, điền sẵn mã đã nhập ở BN-10. Chọn "Lần đầu" ở BN-10 thì có dòng báo trước là vẫn cần mã.
+- BN-10 (có URL): design không có API tra mã HIS, nên nhập mã xong đi tiếp và tự điền thông tin. Trước đó app tra trong dữ liệu mẫu, nên mã thật luôn bị báo "không tìm thấy".
+- Sửa điểm UAS7 gửi đủ bốn trường (`updateDailyScore` trong `src/doctor/api/uas7.ts`, dùng chung cho bác sĩ và bệnh nhân).
+- Sàng lọc báo động đỏ, kết quả test kích thích, đơn thuốc, tạo câu hỏi: gửi đủ trường bắt buộc. Form đơn thuốc bắt nhập liều dùng và thời gian dùng.
+- Chi tiết từng chỗ sheet chưa khớp: BE-28 trong `BE-requests.md`.
 
 ---
 
@@ -137,14 +149,6 @@ Ai làm và tiến độ: `CHECKLIST.md`, mục "Đợt 3". Đọc kèm `RULES.m
 
 ## Hằng
 
-### 7.9 Mã HIS khi đăng ký
-
-**Phụ thuộc:** không. **Độ khó:** dễ.
-
-- `AUTH_REGISTER_PATIENT` có thêm `his_code`, design ghi bắt buộc. Nhưng phần ghi chú và kịch bản thử của chính API đó không nhắc tới: **chờ nhóm BE xác nhận** người chưa có mã HIS thì đăng ký thế nào, rồi mới chặn form.
-- Trước mắt: `registerPatientAccount` (`src/patient/api/intake.ts`) gửi `his_code` khi `draft.hisCode` có giá trị.
-- BE xác nhận bắt buộc thì bỏ dấu `?` bằng cách thêm `"required": ["his_code"]` vào `RegisterPatientRequest` trong `design-overlay.json`, chạy `npm run api:types`; `tsc` sẽ chỉ ra chỗ thiếu.
-
 ### Việc còn lại của đợt 2: 6.1–6.5
 
 Chưa có nhánh hay PR nào trên GitHub tính đến 2026-12-20. Nếu đã làm ở máy thì push lên. Mô tả trong `6-dot-2-benh-nhan-admin.md`, có hai thay đổi:
@@ -157,4 +161,4 @@ Chưa có nhánh hay PR nào trên GitHub tính đến 2026-12-20. Nếu đã l�
 ## Cần nhóm chốt
 
 1. Bệnh nhân tự điền biểu mẫu: theo design, `FORM_CREATE_RECORD`, `FORM_GET_ANSWERS`, `FORM_UPDATE_ANSWERS` cho phép bệnh nhân điền các mục dành cho mình (BE-8). Có thể nối luồng `/intake/*` vào đây. Chưa giao cho ai: cần chốt luồng và template trước.
-2. Các điểm chưa khớp trong sheet: BE-28 trong `BE-requests.md`.
+2. Người chưa từng khám nên chưa có mã HIS: theo design thì không tự đăng ký được. Nếu bệnh viện muốn cho phép thì phải sửa design trước.

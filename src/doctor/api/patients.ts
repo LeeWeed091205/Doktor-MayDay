@@ -6,6 +6,7 @@ import {
   toRecordType,
   type RecordType,
 } from '@/doctor/api/medical-records';
+import { toStoredDailyScore, type StoredDailyScore } from '@/doctor/api/uas7';
 import { ApiError, getApiBaseUrl } from '@/shared/api/client';
 import type { DoctorPatientDetailResponse, DoctorPatientSummaryResponse } from '@/shared/api/generated/schema';
 import * as doctorPatientService from '@/shared/api/services/doctor-patient';
@@ -50,9 +51,7 @@ export type PatientHistoryItem = {
 export type UasWeek = { week: string; score: number };
 
 /** One day of a UAS7 week, as the patient noted it (ISS = itch, HSS = wheals, 0-3 each). */
-export type UasDay = {
-  /** Id of the score (`PUT /uas7-scores/{id}`). */
-  id: string;
+export type UasDay = StoredDailyScore & {
   /** 'YYYY-MM-DD'. */
   date: string;
   iss: number;
@@ -543,7 +542,7 @@ function buildUas(scores: DailyScore[], cycleInfo: CycleInfo[]): { weeks: UasWee
         dayList: sorted
           .filter((day) => day.uas7_id != null)
           .map((day): UasDay => ({
-            id: String(day.uas7_id),
+            ...toStoredDailyScore(day),
             date: String(day.score_date ?? ''),
             iss: day.iss_score ?? 0,
             hss: day.hss_score ?? 0,

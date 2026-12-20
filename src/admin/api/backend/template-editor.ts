@@ -206,7 +206,8 @@ export async function saveQuestion(template: LiveTemplateDetail, values: EntityF
           is_required: form.required,
           ...(form.placeholder === '' ? {} : { placeholder: form.placeholder }),
           ...(form.helpText === '' ? {} : { help_text: form.helpText }),
-          ...(options.length === 0 ? {} : { options }),
+          // Required by the design, also for a text question, which has none.
+          options,
         },
       });
     } catch (error) {

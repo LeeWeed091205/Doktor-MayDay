@@ -91,7 +91,7 @@ function wait(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-/** The HIS record of a patient code, or null when there is none. */
+/** The HIS record of a patient code, or null when there is none. Mock only: the API design has no such lookup. */
 export async function lookupHis(code: string): Promise<HisRecord | null> {
   await wait(MOCK_LATENCY_MS);
   return code.trim().toUpperCase() === MOCK_HIS_CODE ? MOCK_HIS_RECORD : null;
@@ -139,6 +139,7 @@ export async function registerPatientAccount(draft: IntakeDraft, password: strin
       username: phone,
       password,
       confirm_password: confirm,
+      his_code: draft.hisCode.trim(),
       // The draft only has the birth year; the backend gives back the year only as well.
       ...(/^\d{4}$/.test(draft.birthYear) ? { date_of_birth: `${draft.birthYear}-01-01` } : {}),
       ...(draft.gender ? { gender: draft.gender === 'male' ? 'Nam' : 'Nu' } : {}),
