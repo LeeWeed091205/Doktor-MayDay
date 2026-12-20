@@ -345,9 +345,13 @@ Hằng đang nhiều việc nhất. Ai xong sớm thì nhận đỡ 6.3 hoặc 6
 
 - [ ] **7.4 Báo cáo trước tái khám của bệnh nhân** (B.9). 3 điểm · Người làm: lycalm
 - [ ] **7.5 Trạng thái phiên khám bên bệnh nhân**. 1 điểm · Người làm: lycalm
-- [ ] **7.6 Bác sĩ xem báo cáo trước tái khám**. 2 điểm · Người làm: LeeWeed091205
+- [x] **7.6 Bác sĩ xem báo cáo trước tái khám**. 2 điểm · Người làm: LeeWeed091205
+
+  Code xong (2026-12-20), `tsc` và lint sạch. Code: `src/shared/constants/pre-visit-report.ts` (nhãn dùng chung với 7.4), `src/doctor/api/pre-visit-report.ts` (`getPreviousVisitReport`: lấy phiên liền trước theo `visit_number`, 404 thành "chưa gửi"), thẻ `pre-visit-report-card.tsx` gắn vào `exam.tsx` (chỉ hồ sơ MAN, phiên đầu không hiện). Nhãn tiếng Việt chưa có nguồn xác nhận (design và overlay chỉ ghi giá trị `slug`): `tu_dung_thuoc` đang để "Tự ngưng thuốc", suy từ việc lý do chỉ bắt buộc khi chọn nó; nhờ nhóm đối chiếu với sheet B.9 trước khi 7.4 dùng. Chưa thử giao diện ở trạng thái nào (có báo cáo, 404, phiên đầu, CAP). BE: không có file Java nào trong `BE/` nhắc `pre-visit-report` (đã có BE-25), `GET /exams/{id}/pre-visit-report` trên container đang chạy trả 500 (mã 1012) với phiên 11; hồ sơ seed mới có phiên 1 nên chưa có phiên "lần N" để thử.
 - [ ] **7.7 Nhật ký AAS7 của bệnh nhân bằng API thật**. 3 điểm · Người làm: dinhngoctuyen4125
-- [ ] **7.8 Bác sĩ xem nhật ký AAS7**. 2 điểm · Người làm: LeeWeed091205
+- [x] **7.8 Bác sĩ xem nhật ký AAS7**. 2 điểm · Người làm: LeeWeed091205
+
+  Code xong (2026-12-20), `tsc` và lint sạch. Code: `src/doctor/api/aas7.ts` (`getAas7Week`, 7 ngày gần nhất, nhánh mock có 5/7 ngày), thẻ "Nhật ký AAS7" trong `home-tab.tsx` (không có bản ghi thì không hiện thẻ). Chưa thử giao diện ở trạng thái nào (có dữ liệu, rỗng, lỗi), cả mock lẫn có URL. BE: không có file Java nào trong `BE/` nhắc `aas7-scores`, và `GET /aas7-scores/patient/{id}` trên container đang chạy trả 500 (mã 1012); chưa xác nhận container có phải bản mới nhất. Bản có URL sẽ hiện thẻ lỗi có nút thử lại cho tới khi BE làm xong.
 - [ ] **7.9 Mã HIS khi đăng ký**. 1 điểm · Người làm: thuyhang511-lt
 - [ ] **7.10 Thử trên máy các màn của đợt 2** (3.2, 3.3, 6.11, 6.13, 6.15, 6.16). 1 điểm · Người làm: dinhngoctuyen4125
 
