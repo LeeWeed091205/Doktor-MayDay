@@ -25,6 +25,11 @@ function valueText(field: SectionField, value: string, unit: string): string {
   }
 }
 
+/** The doctor's label without the typing hint of the form: "Thời điểm thực hiện (25/12/2026 08:30)" -> "Thời điểm thực hiện". */
+function viewLabel(label: string): string {
+  return label.replace(/\s*\(\d{1,2}\/\d{1,2}\/\d{4}[^)]*\)$/, '');
+}
+
 type SectionViewProps = {
   /** The doctor's field list of the part (src/doctor/api/record-sections.ts, exam-findings.ts, exam-orders.ts). */
   groups: SectionGroup[];
@@ -61,7 +66,7 @@ export function SectionView({ groups, data, emptyText = 'Bác sĩ chưa ghi ph�
           {rows.map(({ field, text }) => (
             <View key={field.key} style={styles.row}>
               <ThemedText themeColor="inkTertiary" style={styles.label}>
-                {field.label}
+                {viewLabel(field.label)}
               </ThemedText>
               <ThemedText style={styles.value}>{text}</ThemedText>
             </View>

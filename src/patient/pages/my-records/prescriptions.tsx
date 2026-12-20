@@ -36,6 +36,9 @@ function stopLine(stop: StopInstruction): string {
 
 function PrescriptionCard({ prescription }: { prescription: MyPrescription }) {
   const day = formatDay(prescription.date);
+  // Saving the stop rows makes the backend write their medicine names into the summary: then it only repeats the rows.
+  const summary = prescription.stopSummary.trim();
+  const showSummary = summary !== '' && summary !== prescription.stops.map((stop) => stop.medication).join(', ');
   return (
     <PartCard
       title={day ? `Đơn ngày ${day}` : 'Đơn thuốc'}
@@ -61,7 +64,7 @@ function PrescriptionCard({ prescription }: { prescription: MyPrescription }) {
       {prescription.stopNextTime || prescription.stops.length > 0 ? (
         <View style={styles.stop}>
           <ThemedText style={styles.stopTitle}>Ngừng thuốc trước lần khám sau</ThemedText>
-          {prescription.stopSummary ? <ThemedText style={styles.note}>{prescription.stopSummary}</ThemedText> : null}
+          {showSummary ? <ThemedText style={styles.note}>{summary}</ThemedText> : null}
           {prescription.stops.map((stop, index) => (
             <PartRow key={`${stop.medication}-${index}`} title={stop.medication || 'Thuốc'} meta={stopLine(stop)} />
           ))}
