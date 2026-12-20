@@ -1,6 +1,6 @@
 import { File } from 'expo-file-system';
 
-import { isNoActiveRecord, NO_CHRONIC_RECORD_MESSAGE, NoChronicRecordError } from '@/patient/api/home';
+import { isEligibilityNoRecord, isNoActiveRecord, NO_CHRONIC_RECORD_MESSAGE, NoChronicRecordError } from '@/patient/api/home';
 import { ApiError, getApiBaseUrl } from '@/shared/api/client';
 import type {
   LesionEpisodeResponse,
@@ -350,7 +350,7 @@ export async function getActiveChronicRecordId(): Promise<string> {
     return String(eligibility.active_record_id);
   } catch (error) {
     if (error instanceof NoChronicRecordError) throw error;
-    throw isNoActiveRecord(error) ? new NoChronicRecordError(error) : error;
+    throw isEligibilityNoRecord(error) ? new NoChronicRecordError(error) : error;
   }
 }
 

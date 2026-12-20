@@ -41,7 +41,12 @@ export default function DiaryScreen() {
   // Read again when the screen comes back into view, so a day saved on BN-61 shows here at once.
   useFocusEffect(load);
 
-  const missedKey = week ? DAY_KEYS.find((key, index) => dayState(week.entries[key], index, week.todayIndex) === 'missed') : undefined;
+  // Only a day the backend still takes: not before the start of the active cycle (BE-12).
+  const missedKey = week
+    ? DAY_KEYS.find(
+        (key, index) => index >= (week.backfillFrom ?? 0) && dayState(week.entries[key], index, week.todayIndex) === 'missed',
+      )
+    : undefined;
 
   return (
     <AuthBackground>
