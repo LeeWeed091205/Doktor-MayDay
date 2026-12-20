@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
+import { AAS_DAY_MAX, AAS_WEEK_MAX, getAas7Week, type Aas7Week } from '@/doctor/api/aas7';
 import { getRedAlertScreenings, type RedAlertScreening } from '@/doctor/api/home-progress';
 import { isRecordClosed, type MedicalRecordDetail } from '@/doctor/api/medical-records';
 import { UasDays } from '@/doctor/components/medical-record/uas7-days';
@@ -25,7 +26,57 @@ type LoadState =
   | { kind: 'ready'; patient: Patient }
   | { kind: 'error'; error: unknown };
 
-type Part = 'uas7' | 'lesions' | 'redAlert';
+type Part = 'uas7' | 'aas7' | 'lesions' | 'redAlert';
+
+type Aas7State = { kind: 'loading' } | { kind: 'ready'; week?: Aas7Week } | { kind: 'error'; error: unknown };
+
+/** "18/12" for a 'YYYY-MM-DD' day. */
+function shortDay(date: string): string {
+  const [, month, day] = date.split('-');
+  return `${day}/${month}`;
+}
+
+/** The last 7 days of the activity diary (AAS7), read only: a score of 0 to 12 a day and the week total of 0 to 84. */
+function Aas7Panel({ week }: { week: Aas7Week }) {
+  return (
+    <View style={styles.panel}>
+      <View style={styles.rowHead}>
+        <ThemedText accessibilityRole="header" style={styles.panelTitle}>
+          7 ngày gần nhất
+        </ThemedText>
+        <ThemedText themeColor="primary" style={styles.rowScore}>
+          AAS7 {week.total}/{AAS_WEEK_MAX}
+        </ThemedText>
+      </View>
+      <ThemedText themeColor="inkSecondary" style={styles.rowMeta}>
+        Bệnh nhân đã ghi {week.logged}/7 ngày; ngày chưa ghi tính 0 điểm.
+      </ThemedText>
+      {week.days.map((day) => (
+        <View key={day.date} style={styles.row}>
+          <View style={styles.rowHead}>
+            <ThemedText style={styles.rowTitle}>{shortDay(day.date)}</ThemedText>
+            <ThemedText themeColor={day.score === undefined ? 'inkTertiary' : 'primary'} style={styles.rowScore}>
+              {day.score === undefined ? 'Chưa ghi' : `${day.score}/${AAS_DAY_MAX}`}
+            </ThemedText>
+          </View>
+          {day.score !== undefined ? (
+            <ThemedText themeColor="inkSecondary" style={styles.rowMeta}>
+              {[
+                day.discomfort !== undefined ? `Khó chịu ${day.discomfort}` : undefined,
+                day.activityLimitation !== undefined ? `Hạn chế hoạt động ${day.activityLimitation}` : undefined,
+                day.appearanceImpact !== undefined ? `Ảnh hưởng ngoại hình ${day.appearanceImpact}` : undefined,
+                day.overallSeverity !== undefined ? `Mức độ chung ${day.overallSeverity}` : undefined,
+                day.swelling ? 'Có đợt phù' : undefined,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </ThemedText>
+          ) : null}
+        </View>
+      ))}
+    </View>
+  );
+}
 
 /** Scores and lesions of the patient, read only; shown when a card is opened (BS-24 and BS-25 used to be screens of their own). */
 function UasPanel({ patient, readOnly }: { patient: Patient; readOnly: boolean }) {
@@ -260,6 +311,20 @@ function Body({ state, onRetry, children }: { state: LoadState; onRetry: () => v
 export function HomeTab({ record }: HomeTabProps) {
   const [open, setOpen] = useState<Part>();
   const [state, setState] = useState<LoadState>({ kind: 'idle' });
+  // Loaded when the tab opens, not when its card does: a patient with no AAS7 entry gets no card at all.
+  const [aas7, setAas7] = useState<Aas7State>({ kind: 'loading' });
+
+  const loadAas7 = useCallback(() => {
+    let active = true;
+    getAas7Week(record.patientId)
+      .then((week) => active && setAas7({ kind: 'ready', week }))
+      .catch((error: unknown) => active && setAas7({ kind: 'error', error }));
+    return () => {
+      active = false;
+    };
+  }, [record.patientId]);
+
+  useEffect(() => loadAas7(), [loadAas7]);
 
   function load() {
     setState({ kind: 'loading' });
@@ -271,7 +336,8 @@ export function HomeTab({ record }: HomeTabProps) {
   function toggle(part: Part) {
     setOpen((prev) => (prev === part ? undefined : part));
     // The screenings load by themselves when their card opens; the UAS7 and lesion data of the patient load here, once.
-    if (part !== 'redAlert' && state.kind === 'idle') load();
+    // The AAS7 week loads on its own when the tab opens.
+    if (part !== 'redAlert' && part !== 'aas7' && state.kind === 'idle') load();
   }
 
   const patient = state.kind === 'ready' ? state.patient : undefined;
@@ -295,6 +361,27 @@ export function HomeTab({ record }: HomeTabProps) {
             {(loaded) => <UasPanel patient={loaded} readOnly={isRecordClosed(record.status)} />}
           </Body>
         </AccordionCard>
+        {aas7.kind === 'ready' && aas7.week ? (
+          <AccordionCard
+            title="Nhật ký AAS7"
+            meta={`${aas7.week.total}/${AAS_WEEK_MAX}`}
+            icon="LineChartOutlined"
+            tone="purple"
+            expanded={open === 'aas7'}
+            onToggle={() => toggle('aas7')}>
+            <Aas7Panel week={aas7.week} />
+          </AccordionCard>
+        ) : null}
+        {aas7.kind === 'error' ? (
+          <LoadError
+            title="Không tải được nhật ký AAS7"
+            error={aas7.error}
+            onRetry={() => {
+              setAas7({ kind: 'loading' });
+              loadAas7();
+            }}
+          />
+        ) : null}
         <AccordionCard
           title="Tổn thương da"
           meta={photoCount === undefined ? undefined : `${photoCount} ảnh`}

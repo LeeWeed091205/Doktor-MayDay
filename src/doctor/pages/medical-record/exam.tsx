@@ -9,6 +9,7 @@ import { formatDay, parseDayInput } from '@/doctor/components/medical-record/dat
 import { ExamParts } from '@/doctor/components/medical-record/exam-parts';
 import { ExamSheet } from '@/doctor/components/medical-record/exam-sheet';
 import { LoadError } from '@/doctor/components/medical-record/load-error';
+import { PreVisitReportCard } from '@/doctor/components/medical-record/pre-visit-report-card';
 import { examTitle } from '@/doctor/components/medical-record/tabs/exams-tab';
 import { PatientHeader } from '@/doctor/components/patients/patient-header';
 import { ChoiceGroup } from '@/doctor/components/records/choice-group';
@@ -344,6 +345,7 @@ export default function ExamScreen() {
                     </View>
                   ) : null}
                 </View>
+                <PreVisitReportCard exam={state.exam} />
                 <ExamParts recordId={id} examId={examId} />
                 <ExamForm
                   // A reload (back from a part) starts the form again; a save keeps it and its message.
