@@ -1,6 +1,6 @@
 import { useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ApiError } from '@/shared/api/client';
@@ -90,8 +90,8 @@ export function ChangePasswordScreen({ submit, signedOutHref }: ChangePasswordSc
           </ThemedText>
         </View>
       </View>
-      {/* Expo docs (keyboard-handling): on Android the app is edge-to-edge, so the window does not resize for the keyboard; set `behavior` on both platforms. */}
-      <KeyboardAvoidingView behavior="padding" style={styles.flex}>
+      {/* Android already resizes the window for the keyboard: padding there too pushed the content up twice and squeezed the form (task 6.2). */}
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
           <PasswordField
             label="Mật khẩu hiện tại"
