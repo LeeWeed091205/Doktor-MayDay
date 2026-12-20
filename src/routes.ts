@@ -95,6 +95,10 @@ export const Routes = {
     recordResult: '/record/result',
     recordDone: '/record/done',
     recordPhotos: '/record/photos',
+    // P12 to P14, the patient's own records with the backend (tasks 6.6 to 6.8). Cast until a Metro run regenerates the typed routes.
+    myRecord: (id: string) => `/my-records/${id}` as Href,
+    myExam: (recordId: string, examId: string) => `/my-records/${recordId}/exams/${examId}` as Href,
+    myPrescriptions: (recordId: string) => `/my-records/${recordId}/prescriptions` as Href,
   },
   admin: {
     login: '/admin/login',

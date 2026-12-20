@@ -25,6 +25,7 @@ Gửi file này cho người làm BE. FE ghi thêm vào đây khi gặp việc m
 | BE-19 | Lưu khám lâm sàng MAN (`PUT /chronic-exam-findings`) luôn trả 1005: cột enum bị gửi kiểu varchar | 3.6 (D6a của hồ sơ MAN) | đã sửa (kiểm tra 2026-12-15: `PUT /chronic-exam-findings` trả 1000) |
 | BE-20 | Kê đơn (`POST /prescriptions`) luôn lỗi: `donthuoc.ma_phien_kham` bắt buộc nhưng API không có `exam_id` | 3.7 (D6g) | đã sửa (2026-12-15): đơn gắn vào phiên khám mới nhất, hoặc `exam_id` nếu gửi |
 | BE-23 | Lỗi 409 (mã template trùng, template đã có hồ sơ) chỉ trả `1005` chung, mất `error_key` và câu tiếng Việt | 6.10 (FE đang tự đoán theo HTTP 409) | chưa |
+| BE-24 | Tệp đính kèm không cho biết ai tải lên; bệnh nhân xoá được cả ảnh của bác sĩ | 6.8 (FE đánh dấu ảnh bệnh nhân bằng mục đích "Ảnh bệnh nhân gửi") | chưa |
 
 ---
 
@@ -217,3 +218,14 @@ Thử trên BE local (2026-12-19), token admin:
 - `ErrorCode` đã có `TEMPLATE_CODE_ALREADY_EXISTS` ("Mã mẫu phiếu đã tồn tại") và `TEMPLATE_IN_USE` ("Mẫu phiếu đã được dùng để tạo hồ sơ bệnh án"). Nhưng `GlobalExceptionHandler.handleAppException` gọi `BaseResponse.error(errorCode)` khi không có custom message, nên chỉ còn mã chung `1005` của `StandardResponseCode.CONFLICT`: không có `error_key`, không có `detail`.
 - Cần BE: trả `error_key` (tên `ErrorCode`) và câu tiếng Việt của `ErrorCode` trong `detail` (hoặc `message`). Lỗi 409 nào dùng `AppException` không kèm câu riêng đều bị như vậy, không chỉ template.
 - FE (6.10) tạm thời: tạo bị 409 thì báo "Mã này đã có template khác dùng." dưới ô mã; xoá bị 409 thì báo template đã có hồ sơ (`src/admin/api/backend/templates.ts`). Khi BE trả `error_key`, FE vẫn chạy vì đã kiểm tra cả `error_key`.
+
+### BE-24. Tệp đính kèm không cho biết ai tải lên
+
+Đọc code BE (2026-12-20, `AttachmentServiceImpl`):
+
+- `POST /attachments` có lưu `accountId` của người gọi, nhưng `AttachmentResponse` không trả trường này.
+- `DELETE /attachments/{id}` chỉ kiểm tra người gọi có quyền với hồ sơ (`checkRecordAccess`). Vì vậy bệnh nhân xoá được cả ảnh, kết quả xét nghiệm do bác sĩ tải lên hồ sơ của mình.
+- Cần BE:
+  - trả người tải lên trong `AttachmentResponse` (ví dụ `uploaded_by_account_id`, kèm vai trò hoặc tên);
+  - bệnh nhân chỉ được xoá tệp do chính mình tải lên.
+- FE (6.8) tạm thời: ảnh bệnh nhân gửi lưu với `purpose_category` = `Ảnh bệnh nhân gửi`, và chỉ ảnh có mục đích này mới hiện nút xoá (`src/patient/api/my-records.ts`). Đây chỉ là chặn ở giao diện: gọi thẳng API vẫn xoá được. Khi BE trả người tải lên, đổi `own` sang so với tài khoản đang đăng nhập.
