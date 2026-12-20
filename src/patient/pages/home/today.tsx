@@ -15,7 +15,7 @@ import {
   type TodayOverview,
 } from '@/patient/api/home';
 import { getRecordBranch } from '@/patient/api/record';
-import { ApiError } from '@/shared/api/client';
+import { ApiError, getApiBaseUrl } from '@/shared/api/client';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { PatientDiaryIllustration } from '@/patient/components/illustrations/patient-diary';
@@ -84,7 +84,9 @@ export default function TodayScreen() {
       console.warn('[today] getLatestScreening failed', error);
       return null;
     });
-    Promise.all([diary, getTodayOverview(), latestScreening])
+    // Task 6.4: the backend has no declaration progress or appointment, so with it the overview stays empty and its cards hide.
+    const todayOverview = getApiBaseUrl() ? Promise.resolve(null) : getTodayOverview();
+    Promise.all([diary, todayOverview, latestScreening])
       .then(([nextDiary, nextOverview, nextScreening]) => {
         setWeek(nextDiary.week);
         setDiaryError(nextDiary.error);
@@ -214,41 +216,45 @@ export default function TodayScreen() {
           </View>
         ) : null}
 
-        {overview ? (
+        {overview || (getApiBaseUrl() && !failed) ? (
           <View style={styles.todos}>
             <ThemedText accessibilityRole="header" style={styles.todosTitle}>
               Việc cần làm
             </ThemedText>
-            <Pressable accessibilityRole="button" accessibilityLabel="Bệnh án mạn tính" onPress={openRecord} style={styles.record}>
-              <View style={styles.recordPicture}>
-                <MedicalRecordIllustration size={66} />
-              </View>
-              <View style={styles.recordBody}>
-                <View style={styles.recordRow}>
-                  <ThemedText style={styles.recordTitle}>Bệnh án mạn tính</ThemedText>
-                  <ThemedText themeColor="primary" style={styles.recordCount}>
-                    {overview.recordDone}/{overview.recordTotal}
-                  </ThemedText>
-                </View>
-                <View
-                  accessibilityRole="progressbar"
-                  accessibilityValue={{ min: 0, max: overview.recordTotal, now: overview.recordDone }}
-                  style={styles.track}>
-                  <LinearGradient
-                    colors={[Colors.primary, Colors.accent]}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 0 }}
-                    style={[styles.fill, { width: `${Math.round((overview.recordDone / overview.recordTotal) * 100)}%` }]}
-                  />
-                </View>
-              </View>
-            </Pressable>
-            <TodoCard
-              icon="CalendarOutlined"
-              title="Trả lời B.9 trước tái khám"
-              subtitle={overview.appointmentLine}
-              onPress={() => router.push('/appointment')}
-            />
+            {overview ? (
+              <>
+                <Pressable accessibilityRole="button" accessibilityLabel="Bệnh án mạn tính" onPress={openRecord} style={styles.record}>
+                  <View style={styles.recordPicture}>
+                    <MedicalRecordIllustration size={66} />
+                  </View>
+                  <View style={styles.recordBody}>
+                    <View style={styles.recordRow}>
+                      <ThemedText style={styles.recordTitle}>Bệnh án mạn tính</ThemedText>
+                      <ThemedText themeColor="primary" style={styles.recordCount}>
+                        {overview.recordDone}/{overview.recordTotal}
+                      </ThemedText>
+                    </View>
+                    <View
+                      accessibilityRole="progressbar"
+                      accessibilityValue={{ min: 0, max: overview.recordTotal, now: overview.recordDone }}
+                      style={styles.track}>
+                      <LinearGradient
+                        colors={[Colors.primary, Colors.accent]}
+                        start={{ x: 0, y: 0 }}
+                        end={{ x: 1, y: 0 }}
+                        style={[styles.fill, { width: `${Math.round((overview.recordDone / overview.recordTotal) * 100)}%` }]}
+                      />
+                    </View>
+                  </View>
+                </Pressable>
+                <TodoCard
+                  icon="CalendarOutlined"
+                  title="Trả lời B.9 trước tái khám"
+                  subtitle={overview.appointmentLine}
+                  onPress={() => router.push('/appointment')}
+                />
+              </>
+            ) : null}
             <TodoCard
               icon="PictureOutlined"
               title="Tổn thương da"

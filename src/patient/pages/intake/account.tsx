@@ -25,8 +25,8 @@ import { Button } from '@/shared/components/ui/button';
 /**
  * G5: step 1/4, create the account. Shown after BN-11 only when an API URL is set and nobody is signed in. The phone number of
  * BN-11 is the login name, so the patient only chooses a password and confirms the HIS code, which AUTH_REGISTER_PATIENT
- * requires (filled in when it was given on BN-10). On success the patient is signed in and goes on to the clinical steps; a
- * number that already has an account opens the BN-12 popup.
+ * requires (filled in when it was given on BN-10). On success the patient is signed in and goes to the home tab: the clinical
+ * steps have no API (task 6.4, BE-8). A number that already has an account opens the BN-12 popup.
  */
 export default function AccountScreen() {
   const router = useRouter();
@@ -61,7 +61,11 @@ export default function AccountScreen() {
       const session = await registerPatientAccount(draft, password, confirm);
       // Saved before leaving, or the next screens would run as if nobody were signed in.
       await saveSession(session, true);
-      router.replace('/intake/lesion-type');
+      // Clear the intake and sign-in screens from the stack: Back on the first tab must not return to them.
+      if (router.canDismiss()) {
+        router.dismissAll();
+      }
+      router.replace('/today');
     } catch (error) {
       if (isPhoneTakenError(error)) {
         setInUse(true);

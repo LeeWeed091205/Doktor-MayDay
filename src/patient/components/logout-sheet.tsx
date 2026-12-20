@@ -4,6 +4,7 @@ import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getPendingCount, syncPending } from '@/patient/api/home';
+import { getApiBaseUrl } from '@/shared/api/client';
 import { logout } from '@/shared/auth/logout';
 import { PillButton } from '@/patient/components/pill-button';
 import { ThemedText } from '@/shared/components/themed-text';
@@ -28,6 +29,10 @@ export function LogoutSheet({ visible, onClose }: LogoutSheetProps) {
 
   useEffect(() => {
     if (!visible) {
+      return;
+    }
+    // Task 6.4: the waiting answers are mock data, so with the backend `pending` stays null and the sheet has no "chưa đồng bộ" line.
+    if (getApiBaseUrl()) {
       return;
     }
     let active = true;
