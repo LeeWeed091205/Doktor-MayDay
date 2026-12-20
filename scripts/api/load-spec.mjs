@@ -5,7 +5,9 @@
 // does not yet is written by hand in design-overlay.json, as a fragment of an OpenAPI document:
 //   - a path + method the backend lacks is added;
 //   - on one it has, only the listed query parameters are added, unless the backend has them by now;
-//   - a schema the backend lacks is added; on one it has, only the missing properties are.
+//   - a schema the backend lacks is added; on one it has, the missing properties are, plus what the design says about the
+//     others: `required` (marked [O]) and `nullable`. The backend checks most of its required fields in code, so its document
+//     shows them as optional; here `tsc` reports a call that leaves one out.
 // So the backend's version wins as soon as it exists, and the overlay entry can then be deleted: the generators print which.
 
 import { readFile } from 'node:fs/promises';
@@ -44,9 +46,25 @@ export async function loadSpec() {
       doc.components.schemas[name] = schema;
       continue;
     }
-    const missing = Object.entries(schema.properties).filter(([property]) => !(property in (own.properties ?? {})));
-    if (missing.length === 0) done.push(name);
-    own.properties = { ...own.properties, ...Object.fromEntries(missing) };
+    own.properties ??= {};
+    let changed = false;
+    for (const [property, definition] of Object.entries(schema.properties ?? {})) {
+      if (!(property in own.properties)) {
+        own.properties[property] = definition;
+        changed = true;
+      } else if (definition.nullable && !own.properties[property].nullable) {
+        own.properties[property] = { ...own.properties[property], nullable: true, description: definition.description };
+        changed = true;
+      }
+    }
+    const required = (schema.required ?? []).filter((property) => !(own.required ?? []).includes(property));
+    const unknown = required.filter((property) => !(property in own.properties));
+    if (unknown.length > 0) throw new Error(`design-overlay.json: ${name} has no ${unknown.join(', ')}`);
+    if (required.length > 0) {
+      own.required = [...(own.required ?? []), ...required];
+      changed = true;
+    }
+    if (!changed) done.push(name);
   }
 
   if (done.length > 0) {

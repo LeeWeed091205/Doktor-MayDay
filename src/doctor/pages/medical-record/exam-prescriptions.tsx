@@ -57,6 +57,8 @@ function check(input: PrescriptionInput): string | undefined {
   if (input.items.length === 0) return 'Đơn cần ít nhất một thuốc.';
   const missing = input.items.findIndex((item) => !item.medicineId && item.customName.trim() === '');
   if (missing >= 0) return `Thuốc thứ ${missing + 1}: chọn thuốc hoặc nhập tên.`;
+  const noUsage = input.items.findIndex((item) => item.dosage.trim() === '' || item.duration.trim() === '');
+  if (noUsage >= 0) return `Thuốc thứ ${noUsage + 1}: nhập liều dùng và thời gian dùng.`;
   if (input.stopNextTime && input.stopSummary.trim() === '') return 'Ghi các thuốc cần ngừng trước lần tái khám.';
   return undefined;
 }

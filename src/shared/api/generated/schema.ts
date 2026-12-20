@@ -471,12 +471,12 @@ export type CreateExamRequest = {
 export type CreateFormRecordRequest = {
   template_id: string;
   loai_benh_an: string;
-  patient_id?: number;
-  answers?: AnswerItemRequest[];
+  patient_id: number;
+  answers: AnswerItemRequest[];
 };
 
 export type CreateLesionEpisodeRequest = {
-  chronic_record_id?: string;
+  chronic_record_id: string;
   lesion_episode_name?: string;
   onset_at?: string;
   occurrence_context?: string;
@@ -488,7 +488,7 @@ export type CreateLesionEpisodeRequest = {
 };
 
 export type CreateLesionLocationRequest = {
-  episode_id?: string;
+  episode_id: string;
   body_location?: string;
   onset_at?: string;
   related_medicine_name?: string;
@@ -529,8 +529,8 @@ export type CreateMedicalRecordRequest = {
 };
 
 export type CreateMedicineRequest = {
-  medicine_id?: string;
-  medicine_name?: string;
+  medicine_id: string;
+  medicine_name: string;
   active_ingredient?: string;
   /** Treatment group of the medicine */
   treatment_group?: "Khang histamine H1 TH2" | "Sinh hoc/dich" | "Uc che mien dich" | "Corticosteroid toan than" | "Khac";
@@ -567,7 +567,7 @@ export type CreatePersonRequest = {
 };
 
 export type CreatePrescriptionRequest = {
-  record_id?: number;
+  record_id: number;
   exam_id?: number;
   prescribed_date?: string;
   prescription_status?: string;
@@ -589,7 +589,7 @@ export type CreateQuestionRequest = {
   condition_rules?: JsonNode;
   help_text?: string;
   allow_image?: boolean;
-  options?: CreateOptionRequest[];
+  options: CreateOptionRequest[];
 };
 
 export type CreateRoleRequest = {
@@ -611,7 +611,7 @@ export type CreateStaffRequest = {
 };
 
 export type CreateStimulationTestResultsRequest = {
-  items?: StimulationTestResultInput[];
+  items: StimulationTestResultInput[];
 };
 
 export type CreateTemplateRequest = {
@@ -623,7 +623,7 @@ export type CreateTemplateRequest = {
 };
 
 export type CreateTestTypeRequest = {
-  test_type_name?: string;
+  test_type_name: string;
   procedure_method?: string;
   standard_duration?: number;
 };
@@ -633,9 +633,9 @@ export type CreateUas7CycleRequest = {
 };
 
 export type CreateUas7ScoreRequest = {
-  record_id?: number;
-  hss_score?: number;
-  iss_score?: number;
+  record_id: number;
+  hss_score: number;
+  iss_score: number;
   date?: string;
   medication_adherence_status?: string;
 };
@@ -649,7 +649,7 @@ export type CreateUserRequest = {
 };
 
 export type CreateWhealCharacteristicRequest = {
-  characteristic_name?: string;
+  characteristic_name: string;
   description?: string;
 };
 
@@ -1200,8 +1200,8 @@ export type PreVisitReportResponse = {
 export type PrescriptionItemRequest = {
   medicine_id?: string;
   custom_medicine_name?: string;
-  dosage?: string;
-  duration?: string;
+  dosage: string;
+  duration: string;
   treatment_plan_id?: string;
 };
 
@@ -1338,8 +1338,8 @@ export type RegisterPatientRequest = {
   province_city?: string;
   ward_commune?: string;
   street_address?: string;
-  /** [O] in the API design. Optional here until task 7.9 adds the field to the sign-up form. */
-  his_code?: string;
+  /** HIS code of the patient. */
+  his_code: string;
 };
 
 export type RegisterPatientResponse = {
@@ -1461,13 +1461,13 @@ export type SetDevTokenRequest = {
 };
 
 export type SetRolePermissionsRequest = {
-  permission_ids?: number[];
+  permission_ids: number[];
 };
 
 export type StimulationTestResultInput = {
-  test_type_id?: number;
-  result?: string;
-  other_trigger_name?: string;
+  test_type_id: number;
+  result: string;
+  other_trigger_name: string;
   numeric_threshold?: number;
   text_threshold?: string;
   unit?: string;
@@ -1511,7 +1511,7 @@ export type StimulationTestSessionResponse = {
 };
 
 export type StopInstructionRequest = {
-  medication_to_stop?: string;
+  medication_to_stop: string;
   stop_from_date?: string;
   duration_off_days?: number;
   purpose?: string;
@@ -1536,13 +1536,15 @@ export type StopMedicationResponse = {
 export type SubmitRedAlertRequest = {
   application_session_id?: string;
   questionnaire_version?: string;
-  has_breathing_difficulty?: boolean;
-  has_dizziness_or_chest_tightness?: boolean;
-  has_lip_tongue_or_throat_swelling?: boolean;
-  has_abdominal_pain_or_persistent_vomiting?: boolean;
-  confirmed_emergency_call?: boolean;
+  has_breathing_difficulty: boolean;
+  has_dizziness_or_chest_tightness: boolean;
+  has_lip_tongue_or_throat_swelling: boolean;
+  has_abdominal_pain_or_persistent_vomiting: boolean;
+  /** null when no sign is ticked (the design: "Không nguy cơ: confirmed_emergency_call phải null"). */
+  confirmed_emergency_call: boolean | null;
   emergency_call_button_pressed?: boolean;
-  emergency_phone_number?: string;
+  /** null until the call button is pressed. */
+  emergency_phone_number: string | null;
   emergency_call_pressed_at?: string;
   started_at?: string;
   completed_at?: string;
@@ -1676,10 +1678,10 @@ export type UpdateAdminUserRequest = {
 
 export type UpdateBranchRequest = {
   phoneNumberProvided?: boolean;
-  branch_name?: string;
-  address?: string;
+  branch_name: string;
+  address: string;
   phone_number?: string;
-  is_active?: boolean;
+  is_active: boolean;
 };
 
 export type UpdateClinicRequest = {
@@ -1687,9 +1689,9 @@ export type UpdateClinicRequest = {
 };
 
 export type UpdateEmergencyCallRequest = {
-  confirmed_emergency_call?: boolean;
-  emergency_call_button_pressed?: boolean;
-  emergency_phone_number?: string;
+  confirmed_emergency_call: boolean;
+  emergency_call_button_pressed: boolean;
+  emergency_phone_number: string;
   emergency_call_pressed_at?: string;
 };
 
@@ -1826,11 +1828,11 @@ export type UpdatePersonProfileRequest = {
 };
 
 export type UpdatePrescriptionRequest = {
-  prescription_status?: string;
+  prescription_status: string;
   treatment_notes?: string;
-  stop_medication_next_time?: boolean;
+  stop_medication_next_time: boolean;
   medications_to_stop_before_follow_up?: string;
-  items?: PrescriptionItemRequest[];
+  items: PrescriptionItemRequest[];
 };
 
 export type UpdateQuestionRequest = {
@@ -1844,7 +1846,7 @@ export type UpdateQuestionRequest = {
   condition_rules?: JsonNode;
   help_text?: string;
   allow_image?: boolean;
-  options?: UpdateOptionRequest[];
+  options: UpdateOptionRequest[];
 };
 
 export type UpdateRoleRequest = {
@@ -1861,9 +1863,9 @@ export type UpdateSectionRequest = {
 };
 
 export type UpdateStimulationTestResultRequest = {
-  test_type_id?: number;
-  result?: string;
-  other_trigger_name?: string;
+  test_type_id: number;
+  result: string;
+  other_trigger_name: string;
   numeric_threshold?: number;
   text_threshold?: string;
   unit?: string;
@@ -1880,7 +1882,7 @@ export type UpdateTemplateRequest = {
 };
 
 export type UpdateTestTypeRequest = {
-  test_type_name?: string;
+  test_type_name: string;
   procedure_method?: string;
   standard_duration?: number;
 };
@@ -1890,14 +1892,15 @@ export type UpdateUas7CycleStatusRequest = {
 };
 
 export type UpdateUas7DailyScoreRequest = {
-  hss_score?: number;
-  iss_score?: number;
-  medication_adherence_status?: string;
-  daily_status?: string;
+  hss_score: number;
+  iss_score: number;
+  /** The status stored on the score; null when the patient gave none. */
+  medication_adherence_status: string | null;
+  daily_status: string;
 };
 
 export type UpdateWhealCharacteristicRequest = {
-  characteristic_name?: string;
+  characteristic_name: string;
   description?: string;
 };
 
@@ -1908,7 +1911,7 @@ export type UpdatedAdminStaffResponse = {
 };
 
 export type UpsertActivityAssessmentRequest = {
-  exam_id?: number;
+  exam_id: number;
   has_seven_days_data?: boolean;
   assessed_at?: string;
   hss7_wheal_without_medication?: number;
@@ -2079,8 +2082,8 @@ export type UpsertInfectionStatusRequest = {
 };
 
 export type UpsertLabResultsRequest = {
-  record_id?: number;
-  exam_id?: number;
+  record_id: number;
+  exam_id: number;
   wbc?: number;
   crp?: number;
   total_ige?: number;
@@ -2139,7 +2142,7 @@ export type UpsertPreviousEpisodesRequest = {
 };
 
 export type UpsertPromsRequest = {
-  exam_id?: number;
+  exam_id: number;
   uct_score?: number;
   aect_score?: number;
   act_legacy_score?: number;
@@ -2175,15 +2178,15 @@ export type UpsertSelfHistoryRequest = {
 };
 
 export type UpsertStimulationTestSessionRequest = {
-  antihistamine_discontinued?: boolean;
+  antihistamine_discontinued: boolean;
   antihistamine_discontinuation_days?: number;
-  corticosteroid_discontinued?: boolean;
+  corticosteroid_discontinued: boolean;
   corticosteroid_discontinuation_days?: number;
 };
 
 export type UpsertStopMedicationRequest = {
-  prescription_id?: number;
-  instructions?: StopInstructionRequest[];
+  prescription_id: number;
+  instructions: StopInstructionRequest[];
 };
 
 export type UserInfo = {

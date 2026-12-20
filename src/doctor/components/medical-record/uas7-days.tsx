@@ -43,7 +43,7 @@ export function UasDays({ days, readOnly, onSaved }: UasDaysProps) {
     setError(undefined);
     try {
       const scores = { iss: Number(iss), hss: Number(hss) };
-      await updateDailyScore(day.id, scores);
+      await updateDailyScore(day, scores);
       onSaved(day.id, scores);
       setEditing(undefined);
     } catch (failure) {

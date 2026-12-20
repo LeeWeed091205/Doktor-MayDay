@@ -47,8 +47,10 @@ export function submitScreening(selectedIds: readonly string[]): Promise<void> {
           body: {
             ...(questionnaireVersion ? { questionnaire_version: questionnaireVersion } : {}),
             ...flags,
-            // The backend refuses this field when no sign is ticked, and requires it when one is.
-            ...(Object.values(flags).some(Boolean) ? { confirmed_emergency_call: false } : {}),
+            // The design requires both fields, and null where they must stay empty: without any sign there is no call to
+            // confirm, and the number is only recorded once the call button is pressed (`recordEmergencyCall`).
+            confirmed_emergency_call: Object.values(flags).some(Boolean) ? false : null,
+            emergency_phone_number: null,
             started_at: started,
             completed_at: new Date().toISOString(),
           },

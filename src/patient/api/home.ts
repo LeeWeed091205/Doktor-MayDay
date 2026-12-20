@@ -1,3 +1,4 @@
+import { toStoredDailyScore, updateDailyScore, type StoredDailyScore } from '@/doctor/api/uas7';
 import { getSavedDraft } from '@/patient/api/intake';
 import { getMyRecordList, type MyRecordList } from '@/patient/api/my-records';
 import { DAY_KEYS, dayPoints, scoreLevel, type DayKey, type DiaryEntry, type Rating } from '@/patient/logic/uas7';
@@ -125,6 +126,11 @@ export function isNoChronicRecordError(error: unknown): error is NoChronicRecord
   return error instanceof NoChronicRecordError;
 }
 
+/** The eligibility check passed but named no open record: there is nothing to score against, the same as its 409. */
+export function noOpenRecord(): NoChronicRecordError {
+  return new NoChronicRecordError(new ApiError(NO_CHRONIC_RECORD_MESSAGE, 409, ResponseCode.CONFLICT));
+}
+
 const NO_ACTIVE_RECORD_KEY = 'UAS7_NO_ACTIVE_RECORD';
 /**
  * A missed day before the start of the active 7-day cycle: the backend would open a new cycle for it, which overlaps the
@@ -171,8 +177,8 @@ export function weekRange(monday: Date): string {
 /** How many earlier weeks "Các tuần trước" reads. */
 const PREVIOUS_WEEK_COUNT = 4;
 
-/** `score_date` -> `uas7_id` of the scores read last, so saving a day knows whether to create or update it. */
-let scoreIds = new Map<string, string>();
+/** The scores read last by `score_date`, so saving a day knows whether to create or update it. */
+let storedScores = new Map<string, StoredDailyScore>();
 /** `active_record_id` of the last eligibility check: the record a new score belongs to. */
 let activeRecordId: number | null = null;
 
@@ -208,14 +214,14 @@ function toDiaryWeek(
   monday: Date,
   now: Date,
 ): DiaryWeek {
-  const ids = new Map<string, string>();
+  const stored = new Map<string, StoredDailyScore>();
   const byDate = new Map<string, Uas7ScoreResponse>();
   for (const score of scores) {
     if (score.score_date == null) continue;
     byDate.set(score.score_date, score);
-    if (score.uas7_id != null) ids.set(score.score_date, String(score.uas7_id));
+    if (score.uas7_id != null) stored.set(score.score_date, toStoredDailyScore(score));
   }
-  scoreIds = ids;
+  storedScores = stored;
 
   const entries: Partial<Record<DayKey, DiaryEntry>> = {};
   let total = 0;
@@ -276,16 +282,19 @@ async function saveDiaryDayToBackend(day: DayKey, entry: DiaryEntry): Promise<Di
     await loadDiaryWeek();
   }
   const date = ymd(addDays(mondayOf(new Date()), DAY_KEYS.indexOf(day)));
-  const body = { hss_score: entry.papules, iss_score: entry.itch };
+  const scores = { hss: entry.papules, iss: entry.itch };
 
-  const existingId = scoreIds.get(date);
-  if (existingId != null) {
-    await uas7Service.updateDailyScore({ params: { uas7_score_id: Number(existingId) }, body });
+  const existing = storedScores.get(date);
+  if (existing) {
+    await updateDailyScore(existing, scores);
     return loadDiaryWeek();
+  }
+  if (activeRecordId == null) {
+    throw noOpenRecord();
   }
 
   try {
-    await uas7Service.createUas7Score({ body: { record_id: activeRecordId ?? undefined, date, ...body } });
+    await uas7Service.createUas7Score({ body: { record_id: activeRecordId, date, hss_score: scores.hss, iss_score: scores.iss } });
   } catch (error) {
     if (!isApiError(error, ResponseCode.CONFLICT)) {
       throw error;
@@ -294,11 +303,11 @@ async function saveDiaryDayToBackend(day: DayKey, entry: DiaryEntry): Promise<Di
     // NoChronicRecordError. Scored elsewhere (another phone, or the list was stale): the day has a score now, update it.
     // Neither: the day is before the running cycle.
     await loadDiaryWeek();
-    const id = scoreIds.get(date);
-    if (id == null) {
+    const saved = storedScores.get(date);
+    if (!saved) {
       throw new ApiError(OVERLAPPING_CYCLE_MESSAGE, error.status, error.code, OVERLAPPING_CYCLE_KEY);
     }
-    await uas7Service.updateDailyScore({ params: { uas7_score_id: Number(id) }, body });
+    await updateDailyScore(saved, scores);
   }
   return loadDiaryWeek();
 }

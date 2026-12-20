@@ -1,4 +1,5 @@
-import { addDays, isNoActiveRecord, NoChronicRecordError, patientId, toRating, weekRange, ymd } from '@/patient/api/home';
+import { toStoredDailyScore, updateDailyScore, type StoredDailyScore } from '@/doctor/api/uas7';
+import { addDays, isNoActiveRecord, NoChronicRecordError, noOpenRecord, patientId, toRating, weekRange, ymd } from '@/patient/api/home';
 import { dayPoints, scoreLevel, type DiaryEntry } from '@/patient/logic/uas7';
 import { ApiError, getApiBaseUrl, isApiError } from '@/shared/api/client';
 import type { Uas7CycleResponse, Uas7ScoreResponse } from '@/shared/api/generated/schema';
@@ -275,41 +276,44 @@ async function scoresOfPatient(): Promise<Uas7ScoreResponse[]> {
   return uas7Service.getUas7ScoresByPatient({ params: { patient_id: patientId() } });
 }
 
-/** The id of the patient's score for `date`, whichever cycle it belongs to (a day has one score only). */
-async function findLogId(date: string): Promise<string | null> {
+/** The patient's saved score for `date`, whichever cycle it belongs to (a day has one score only). */
+async function findStored(date: string): Promise<StoredDailyScore | null> {
   const log = (await scoresOfPatient()).find((item) => item.score_date === date);
-  return log?.uas7_id == null ? null : String(log.uas7_id);
+  return log?.uas7_id == null ? null : toStoredDailyScore(log);
 }
 
 async function saveDayOnBackend(cycleId: string, date: string, entry: DiaryEntry): Promise<Uas7CycleDetail> {
-  const body = { hss_score: entry.papules, iss_score: entry.itch };
-  const existingId = await findLogId(date);
-  if (existingId != null) {
-    await uas7Service.updateDailyScore({ params: { uas7_score_id: Number(existingId) }, body });
+  const scores = { hss: entry.papules, iss: entry.itch };
+  const existing = await findStored(date);
+  if (existing) {
+    await updateDailyScore(existing, scores);
     return loadCycleDetail(cycleId);
   }
 
-  let recordId: number | undefined;
+  let recordId: number | null;
   try {
     const eligibility = await uas7Service.checkUas7Eligibility();
-    recordId = eligibility.active_record_id == null ? undefined : Number(eligibility.active_record_id);
+    recordId = eligibility.active_record_id == null ? null : Number(eligibility.active_record_id);
   } catch (error) {
     throw isNoActiveRecord(error) ? new NoChronicRecordError(error) : error;
   }
+  if (recordId == null) {
+    throw noOpenRecord();
+  }
 
   try {
-    await uas7Service.createUas7Score({ body: { record_id: recordId, date, ...body } });
+    await uas7Service.createUas7Score({ body: { record_id: recordId, date, hss_score: scores.hss, iss_score: scores.iss } });
   } catch (error) {
     if (!isApiError(error, ResponseCode.CONFLICT)) {
       throw error;
     }
     // The record was open a moment ago, so either the day was scored elsewhere meanwhile (then it has a score now: update it),
     // or the day falls into another running cycle.
-    const id = await findLogId(date);
-    if (id == null) {
+    const saved = await findStored(date);
+    if (!saved) {
       throw new ApiError(OVERLAPPING_MESSAGE, error.status, error.code, OVERLAPPING_KEY);
     }
-    await uas7Service.updateDailyScore({ params: { uas7_score_id: Number(id) }, body });
+    await updateDailyScore(saved, scores);
   }
   return loadCycleDetail(cycleId);
 }

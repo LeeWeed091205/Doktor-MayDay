@@ -384,7 +384,8 @@ function toResultInput(body: Record<string, unknown>): StimulationTestResultInpu
     const score = input[key];
     if (typeof score === 'number' && score > 10) throw new ApiError('Điểm NRS từ 0 đến 10.');
   }
-  return { ...input, test_type_id: Number(input.test_type_id) } as StimulationTestResultInput;
+  // `other_trigger_name` is required by the design for every test; empty text means there is none, and clears a saved one.
+  return { ...input, test_type_id: Number(input.test_type_id), other_trigger_name: input.other_trigger_name ?? '' } as StimulationTestResultInput;
 }
 
 export async function addStimulationResult(recordId: string, examId: string, body: Record<string, unknown>): Promise<void> {
@@ -470,14 +471,11 @@ export type PrescriptionInput = {
 };
 
 function toItems(input: PrescriptionInput): PrescriptionItemRequest[] {
-  return input.items.map((item) =>
-    withoutEmpty({
-      medicine_id: item.medicineId || undefined,
-      custom_medicine_name: item.medicineId ? undefined : item.customName.trim() || undefined,
-      dosage: item.dosage.trim() || undefined,
-      duration: item.duration.trim() || undefined,
-    }),
-  );
+  return input.items.map((item) => ({
+    ...(item.medicineId ? { medicine_id: item.medicineId } : { custom_medicine_name: item.customName.trim() }),
+    dosage: item.dosage.trim(),
+    duration: item.duration.trim(),
+  }));
 }
 
 export async function createPrescription(recordId: string, input: PrescriptionInput): Promise<string> {
@@ -546,14 +544,12 @@ export async function getStopInstructions(prescriptionId: string): Promise<StopI
 
 /** Replaces the instructions of the prescription with these rows (none clears them). */
 export async function saveStopInstructions(prescriptionId: string, rows: StopInstruction[]): Promise<void> {
-  const instructions: StopInstructionRequest[] = rows.map((row) =>
-    withoutEmpty({
-      medication_to_stop: row.medication.trim(),
-      stop_from_date: row.fromDate || undefined,
-      duration_off_days: row.days.trim() === '' ? undefined : Number(row.days),
-      purpose: row.purpose || undefined,
-      other_purpose_details: row.purpose === 'Khac' ? row.otherPurpose.trim() : undefined,
-    }),
-  );
+  const instructions: StopInstructionRequest[] = rows.map((row) => ({
+    medication_to_stop: row.medication.trim(),
+    stop_from_date: row.fromDate || undefined,
+    duration_off_days: row.days.trim() === '' ? undefined : Number(row.days),
+    purpose: row.purpose || undefined,
+    other_purpose_details: row.purpose === 'Khac' ? row.otherPurpose.trim() : undefined,
+  }));
   await prescriptionsService.upsertStopMedication({ body: { prescription_id: Number(prescriptionId), instructions } });
 }

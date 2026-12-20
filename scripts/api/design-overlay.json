@@ -353,10 +353,13 @@
         }
       },
       "RegisterPatientRequest": {
+        "required": [
+          "his_code"
+        ],
         "properties": {
           "his_code": {
             "type": "string",
-            "description": "[O] in the API design. Optional here until task 7.9 adds the field to the sign-up form."
+            "description": "HIS code of the patient."
           }
         }
       },
@@ -678,6 +681,191 @@
             "format": "date-time"
           }
         }
+      },
+      "SetRolePermissionsRequest": {
+        "required": [
+          "permission_ids"
+        ]
+      },
+      "UpdateBranchRequest": {
+        "required": [
+          "branch_name",
+          "address",
+          "is_active"
+        ]
+      },
+      "CreateUas7ScoreRequest": {
+        "required": [
+          "record_id",
+          "hss_score",
+          "iss_score"
+        ]
+      },
+      "UpdateUas7DailyScoreRequest": {
+        "required": [
+          "hss_score",
+          "iss_score",
+          "medication_adherence_status",
+          "daily_status"
+        ],
+        "properties": {
+          "medication_adherence_status": {
+            "type": "string",
+            "nullable": true,
+            "description": "The status stored on the score; null when the patient gave none."
+          }
+        }
+      },
+      "UpsertActivityAssessmentRequest": {
+        "required": [
+          "exam_id"
+        ]
+      },
+      "UpsertPromsRequest": {
+        "required": [
+          "exam_id"
+        ]
+      },
+      "CreatePrescriptionRequest": {
+        "required": [
+          "record_id"
+        ]
+      },
+      "PrescriptionItemRequest": {
+        "required": [
+          "dosage",
+          "duration"
+        ]
+      },
+      "UpdatePrescriptionRequest": {
+        "required": [
+          "prescription_status",
+          "stop_medication_next_time",
+          "items"
+        ]
+      },
+      "UpsertStopMedicationRequest": {
+        "required": [
+          "prescription_id",
+          "instructions"
+        ]
+      },
+      "StopInstructionRequest": {
+        "required": [
+          "medication_to_stop"
+        ]
+      },
+      "UpsertLabResultsRequest": {
+        "required": [
+          "record_id",
+          "exam_id"
+        ]
+      },
+      "CreateLesionEpisodeRequest": {
+        "required": [
+          "chronic_record_id"
+        ]
+      },
+      "CreateLesionLocationRequest": {
+        "required": [
+          "episode_id"
+        ]
+      },
+      "CreateTestTypeRequest": {
+        "required": [
+          "test_type_name"
+        ]
+      },
+      "UpdateTestTypeRequest": {
+        "required": [
+          "test_type_name"
+        ]
+      },
+      "UpsertStimulationTestSessionRequest": {
+        "required": [
+          "antihistamine_discontinued",
+          "corticosteroid_discontinued"
+        ]
+      },
+      "CreateStimulationTestResultsRequest": {
+        "required": [
+          "items"
+        ]
+      },
+      "StimulationTestResultInput": {
+        "required": [
+          "test_type_id",
+          "result",
+          "other_trigger_name"
+        ]
+      },
+      "UpdateStimulationTestResultRequest": {
+        "required": [
+          "test_type_id",
+          "result",
+          "other_trigger_name"
+        ]
+      },
+      "CreateMedicineRequest": {
+        "required": [
+          "medicine_id",
+          "medicine_name"
+        ]
+      },
+      "CreateWhealCharacteristicRequest": {
+        "required": [
+          "characteristic_name"
+        ]
+      },
+      "UpdateWhealCharacteristicRequest": {
+        "required": [
+          "characteristic_name"
+        ]
+      },
+      "SubmitRedAlertRequest": {
+        "required": [
+          "has_breathing_difficulty",
+          "has_dizziness_or_chest_tightness",
+          "has_lip_tongue_or_throat_swelling",
+          "has_abdominal_pain_or_persistent_vomiting",
+          "confirmed_emergency_call",
+          "emergency_phone_number"
+        ],
+        "properties": {
+          "confirmed_emergency_call": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "null when no sign is ticked (the design: \"Không nguy cơ: confirmed_emergency_call phải null\")."
+          },
+          "emergency_phone_number": {
+            "type": "string",
+            "nullable": true,
+            "description": "null until the call button is pressed."
+          }
+        }
+      },
+      "UpdateEmergencyCallRequest": {
+        "required": [
+          "confirmed_emergency_call",
+          "emergency_call_button_pressed",
+          "emergency_phone_number"
+        ]
+      },
+      "CreateFormRecordRequest": {
+        "required": [
+          "patient_id",
+          "answers"
+        ]
+      },
+      "UpdateQuestionRequest": {
+        "required": [
+          "options"
+        ]
+      },
+      "CreateQuestionRequest": {
+        "required": [
+          "options"
+        ]
       }
     }
   }
