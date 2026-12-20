@@ -14,7 +14,7 @@ Gửi file này cho người làm BE. FE ghi thêm vào đây khi gặp việc m
 | BE-8 | Bệnh nhân có được ghi khai báo bệnh án không | 4.3, 1.6 (phần khai báo) | design đã trả lời (2026-12-20): được, qua `FORM_*`, chỉ các mục dành cho bệnh nhân |
 | BE-9 | 2FA cho admin (nếu design bắt buộc) | 0.4 | chưa |
 | BE-10 | Chi tiết hồ sơ thiếu tên bệnh nhân; không đổi được tiền sử gia đình từ "Có" về giá trị khác | 3.4a | chưa |
-| BE-11 | Danh sách điểm UAS7 có `from_date`/`to_date` trả 1005 | 1.5, 4.3 | đã sửa (2026-12-15) |
+| BE-11 | Danh sách điểm UAS7 có `from_date`/`to_date` trả 1005 | 1.5, 4.3 | đã sửa trong `backend/` (2026-12-15); BE deploy lại trả 500/1012 (2026-12-20) |
 | BE-12 | Không điền bù được ngày UAS7 trước ngày bắt đầu chu kỳ đang chạy | 1.5 | chưa |
 | BE-13 | "Hôm nay" của UAS7 tính theo giờ UTC | 4.4 (lệch 1 ngày từ 0h đến 7h) | đã sửa (2026-12-15): `TZ` trong docker-compose |
 | BE-14 | Điểm UAS7 đã gắn vào chu kỳ cũ không chuyển sang chu kỳ mới tạo trùng ngày | 4.3 | chưa |
@@ -105,6 +105,7 @@ ERROR: could not determine data type of parameter $2
 - Nguyên nhân: cùng loại với BE-2. `DailyUasLogRepository.findByPatientIdFiltered` dùng `(:fromDate IS NULL OR ...)`, `(:cycleId IS NULL OR ...)`, nên tham số `null` không có kiểu.
 - Sửa: ép kiểu (`CAST(:fromDate AS date)`, `CAST(:cycleId AS long)`) hoặc tách query theo tham số có mặt.
 - FE (task 1.5) đang gọi không kèm query rồi tự lọc 5 tuần cần dùng; có `TODO(BE-11)` trong `src/patient/api/home.ts` để gửi lại ngày khi BE sửa xong.
+- 2026-12-20 (6.5): BE deploy, token bệnh nhân 0912345678: `GET /uas7-scores/patient/{id}` kèm `from_date`/`to_date` (một hay cả hai) trả HTTP 500 `{"code":"1012"}`; không kèm thì 1000. Bản deploy chưa có bản sửa. Màn nhật ký UAS7 báo "không tải được" vì lỗi này, nên FE (`home.ts`) lại đọc cả danh sách rồi tự lọc.
 
 ### BE-12. Điền bù ngày trước chu kỳ đang chạy
 
