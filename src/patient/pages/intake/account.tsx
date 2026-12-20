@@ -24,8 +24,9 @@ import { Button } from '@/shared/components/ui/button';
 
 /**
  * G5: step 1/4, create the account. Shown after BN-11 only when an API URL is set and nobody is signed in. The phone number of
- * BN-11 is the login name, so the patient only chooses a password. On success the patient is signed in and goes on to the
- * clinical steps; a number that already has an account opens the BN-12 popup.
+ * BN-11 is the login name, so the patient only chooses a password and confirms the HIS code, which AUTH_REGISTER_PATIENT
+ * requires (filled in when it was given on BN-10). On success the patient is signed in and goes on to the clinical steps; a
+ * number that already has an account opens the BN-12 popup.
  */
 export default function AccountScreen() {
   const router = useRouter();
@@ -85,6 +86,18 @@ export default function AccountScreen() {
           </ThemedText>
 
           <BnInput
+            label="Mã bệnh nhân HIS"
+            prefixIcon="IdcardOutlined"
+            value={draft.hisCode}
+            onChangeText={(text) => update({ hisCode: text })}
+            autoCapitalize="characters"
+            autoCorrect={false}
+            maxLength={50}
+          />
+          <ThemedText themeColor="inkTertiary" style={styles.hint}>
+            Bắt buộc. Mã in trên sổ khám hoặc phiếu thu của bạn.
+          </ThemedText>
+          <BnInput
             label="Mật khẩu"
             prefixIcon="LockOutlined"
             value={password}
@@ -112,7 +125,7 @@ export default function AccountScreen() {
             shape="pill"
             label="Tạo tài khoản"
             loading={busy}
-            disabled={password.length === 0 || confirm.length === 0}
+            disabled={draft.hisCode.trim().length === 0 || password.length === 0 || confirm.length === 0}
             onPress={handleCreate}
           />
         </View>
@@ -147,6 +160,12 @@ const styles = StyleSheet.create({
   lead: {
     fontSize: 14,
     lineHeight: 22,
+    fontWeight: 400,
+  },
+  hint: {
+    marginTop: -6,
+    fontSize: 13,
+    lineHeight: 19,
     fontWeight: 400,
   },
   footer: {

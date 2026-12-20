@@ -4,7 +4,9 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 're
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { lookupHis } from '@/patient/api/intake';
+import { getApiBaseUrl } from '@/shared/api/client';
 import { resetNotice, type ResetNotice } from '@/shared/auth/reset-error';
+import { getCurrentSession } from '@/shared/auth/session';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { AuthNoticeCard } from '@/shared/components/auth/auth-notice-card';
 import { BnInput } from '@/patient/components/bn-input';
@@ -26,11 +28,14 @@ export default function IdentityScreen() {
   const [notice, setNotice] = useState<ResetNotice | null>(null);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
 
+  // AUTH_REGISTER_PATIENT requires a HIS code, so a new patient is told before filling in the next screen.
+  const needsCodeLater = !draft.seenAtHospital && Boolean(getApiBaseUrl()) && !getCurrentSession();
   const canContinue = !draft.seenAtHospital || draft.hisCode.trim().length > 0;
 
   async function handleContinue() {
     setNotice(null);
-    if (!draft.seenAtHospital) {
+    // With a backend there is no lookup: the code goes with the registration and the patient fills in the next screen.
+    if (!draft.seenAtHospital || getApiBaseUrl()) {
       // A record looked up earlier filled the next screen: a new record starts empty.
       update(
         draft.fromHis
@@ -108,6 +113,12 @@ export default function IdentityScreen() {
               </ThemedText>
               <PhotoPlaceholder height={96} radius={12} label="ảnh minh hoạ vị trí mã trên phiếu thu" />
             </View>
+          ) : null}
+
+          {needsCodeLater ? (
+            <ThemedText themeColor="inkTertiary" style={styles.hint}>
+              Để tạo tài khoản, bạn vẫn cần mã bệnh nhân HIS in trên sổ khám hoặc phiếu thu.
+            </ThemedText>
           ) : null}
 
           {notice ? <AuthNoticeCard tone="error" icon="CloseCircleFilled" title={notice.title} message={notice.message} /> : null}
