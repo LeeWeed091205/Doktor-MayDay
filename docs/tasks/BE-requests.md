@@ -29,7 +29,7 @@ Gửi file này cho người làm BE. FE ghi thêm vào đây khi gặp việc m
 | BE-25 | Báo cáo trước tái khám (`GET`, `PUT /exams/{exam_id}/pre-visit-report`) | 7.4, 7.6 | chưa, design đã có |
 | BE-26 | Nhật ký AAS7 (`POST`, `PUT`, `GET /aas7-scores`) | 7.7, 7.8 | chưa, design đã có |
 | BE-27 | Trạng thái phiên khám (`status`) và `his_code` khi đăng ký | 7.3, 7.5, 7.9 | chưa, design đã có |
-| BE-28 | Các điểm chưa khớp trong sheet API Design | 7.7, 7.9 | cần BE xác nhận |
+| BE-28 | Các điểm chưa khớp trong sheet API Design | 7.7, 7.9 | FE đã làm theo sheet (2026-12-20), gửi BE để biết |
 
 ---
 
@@ -247,15 +247,18 @@ So sánh API Design (170 API) với `openapi.json` của `backend/` (163 API), n
 
 ### BE-28. Các điểm chưa khớp trong sheet API Design
 
-Nhờ người giữ sheet xác nhận. Cột cuối là cách FE đang làm.
+FE làm đúng theo sheet, không chờ xác nhận (chốt 2026-12-20). Chỗ cột Input và phần ghi chú nói khác nhau thì FE gửi đủ trường bắt buộc, với giá trị mà ghi chú cho phép. Nhờ BE code theo cùng cách đó.
 
 | API | Chưa khớp | FE đang làm |
 |---|---|---|
-| `AUTH_REGISTER_PATIENT` | `his_code` ghi bắt buộc, nhưng ghi chú và kịch bản thử không nhắc tới. Người chưa có mã HIS đăng ký thế nào? | chưa chặn form (7.9) |
+| `AUTH_REGISTER_PATIENT` | `his_code` ghi bắt buộc, nhưng ghi chú và kịch bản thử không nhắc tới | bắt buộc nhập khi đăng ký, luôn gửi (7.9). Người chưa có mã HIS không tự đăng ký được |
 | `AAS7_*` | tạo và sửa trả `aas_id`, `record_id`, `onset_at`; danh sách trả `aas7_score_id`, `chronic_record_id`, `onset_time` | map cả hai (7.7) |
-| `UAS7_SCORE_UPDATE_DAILY_SCORE` | `medication_adherence_status`, `daily_status` ghi bắt buộc, nhưng ghi chú ghi "nếu có" | không gửi |
-| `TRIAGE_SUBMIT_RED_ALERT` | `confirmed_emergency_call`, `emergency_phone_number` ghi bắt buộc, nhưng ghi chú cấm gửi khi không có nguy cơ hoặc chưa bấm gọi | theo ghi chú |
-| `STIM_TEST_RESULT_UPDATE` | `other_trigger_name` ghi bắt buộc, kể cả khi không phải loại "Khác" | chỉ gửi khi có |
-| `RBAC_UPDATE_ROLE`, `RBAC_UPDATE_PERMISSION`, `FORM_UPDATE_QUESTION`, `FORM_UPDATE_SECTION` | vài trường viết camelCase, trái quy ước snake_case của sheet | gửi snake_case, đúng như BE |
+| `UAS7_SCORE_UPDATE_DAILY_SCORE` | `medication_adherence_status`, `daily_status` ghi bắt buộc, nhưng ghi chú ghi "nếu có"; sheet không liệt kê giá trị | luôn gửi cả bốn trường: hai trường này gửi lại giá trị đã lưu. Ngày chưa có trạng thái dùng thuốc thì gửi `null`: **BE cần nhận `null`** |
+| `TRIAGE_SUBMIT_RED_ALERT` | `confirmed_emergency_call`, `emergency_phone_number` ghi bắt buộc, nhưng ghi chú yêu cầu để trống khi không có nguy cơ hoặc chưa bấm gọi | luôn gửi cả hai; để `null` ở các trường hợp ghi chú yêu cầu để trống |
+| `TRIAGE_UPDATE_EMERGENCY_CALL` | phiên không có nguy cơ: cột lỗi ghi 409, ghi chú và kịch bản thử ghi 400 | không phân biệt: app bỏ qua lỗi của lời gọi này |
+| `STIM_TEST_RESULTS_BULK_CREATE`, `STIM_TEST_RESULT_UPDATE` | `other_trigger_name` ghi bắt buộc, kể cả khi không phải loại "Khác" | luôn gửi, chuỗi rỗng khi không có |
+| `PRESCRIPTIONS_GET_PRESCRIPTIONS` | cả bốn bộ lọc ghi bắt buộc, nhưng kịch bản thử 2 chỉ gửi `record_id` | chỉ gửi `record_id` |
+| `MEDICAL_RECORDS_DELETE_LESION_DETAIL`, `MEDICAL_RECORDS_UPDATE_LESION_DETAIL` | mỗi mã có hai đường dẫn | dùng `/lesion-details/{record_type}/{lesion_detail_id}` |
+| `RBAC_UPDATE_ROLE`, `RBAC_UPDATE_PERMISSION`, `FORM_UPDATE_QUESTION`, `FORM_UPDATE_SECTION` | vài trường viết camelCase, trái quy ước "Đặt tên trường JSON: snake_case" ở sheet tổng quan và kịch bản thử của chính các API đó | gửi snake_case theo quy ước |
 | Lỗi 400 | sheet ghi `data.errors[]`, BE trả `data.field_errors[]` | chưa dùng |
 | Báo cáo trước tái khám | nhắc tới sheet "B.9 BÁO CÁO TRƯỚC TÁI KHÁM" không có trong workbook | theo cột Input |
