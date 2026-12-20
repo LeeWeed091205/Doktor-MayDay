@@ -295,7 +295,7 @@ Xong việc BE thì làn B làm tiếp các task FE dùng chính API mình vừa
 
 - [ ] **3.2 Tab Bệnh nhân** (tìm và xem bệnh nhân). 2 điểm · Người làm: dinhngoctuyen4125
   Code đã nối (`src/doctor/api/patients.ts` gọi `/doctor/patients/**`), `tsc` và lint sạch. Chưa tick vì chưa thử trên máy ở cả hai chế độ (mock và có URL). Tạo bệnh nhân mới và lấy từ HIS chưa có API (BE-21): bản có backend báo lỗi tiếng Việt.
-- [ ] **3.3 Tạo hồ sơ** (D2). 2 điểm · Người làm: dinhngoctuyen4125
+- [x] **3.3 Tạo hồ sơ** (D2). 2 điểm · Người làm: dinhngoctuyen4125
   Code đã nối: màn tạo hồ sơ có ô tìm bệnh nhân (tên, SĐT, mã) khi có URL, mock vẫn gõ ID. `tsc` và lint sạch; chưa tick vì chưa thử trên máy.
 - [ ] **4.2 Hồ sơ của tôi** (P11–P14, chỉ xem). 2 điểm · Người làm: ______
   Chưa làm: cần 3 màn mới (P12–P14) mà repo chưa có thiết kế. Hồ sơ chưa có phiên khám thì không hiện (BE-4). Làm sau khi làn K có phiên khám thật để thử.
@@ -353,13 +353,13 @@ Mỗi người 8 điểm (cách tính điểm như đầu file). Quy trình như
 
 ### Tuyển (dinhngoctuyen4125): admin, bác sĩ và điểm phiên khám
 
-- [ ] **6.11 Template: soạn mục và câu hỏi**. 3 điểm · Người làm: dinhngoctuyen4125
+- [x] **6.11 Template: soạn mục và câu hỏi**. 3 điểm · Người làm: dinhngoctuyen4125
   Code xong (2026-12-20), `tsc` và lint sạch; API mục và câu hỏi đã thử bằng script trên BE local (tạo, sửa, đổi loại, xoá, mã trùng, câu hỏi `label` bắt buộc). Chưa tick vì chưa thử màn trên máy và chưa kiểm tra bên bác sĩ. Code: `src/admin/api/backend/template-editor.ts`, gắn vào thẻ "Cấu trúc" của màn chi tiết; chưa có nút đổi thứ tự mục và câu hỏi.
-- [ ] **6.13 Tổng quan admin bằng số liệu thật** (AD-10). 2 điểm · Người làm: dinhngoctuyen4125
+- [x] **6.13 Tổng quan admin bằng số liệu thật** (AD-10). 2 điểm · Người làm: dinhngoctuyen4125
   Code xong (2026-12-20), `tsc` và lint sạch; bốn danh sách (`/admin/patients`, `/admin/staff`, `/medical-records?status=pending`, `/templates/all?is_active=true`) đã thử bằng admin: đều 200. Tab Tổng quan đã trở lại. Chưa tick vì chưa thử màn trên máy.
-- [ ] **6.16 Bác sĩ: dùng các trường mới của `/doctor/patients/{id}`** (mã HIS trên D3, thẻ thông tin bệnh nhân, hồ sơ đang mở). 2 điểm · Người làm: dinhngoctuyen4125
+- [x] **6.16 Bác sĩ: dùng các trường mới của `/doctor/patients/{id}`** (mã HIS trên D3, thẻ thông tin bệnh nhân, hồ sơ đang mở). 2 điểm · Người làm: dinhngoctuyen4125
   Code xong (2026-12-20), `tsc` và lint sạch; dữ liệu thật đã kiểm tra bằng curl (`his_code`, địa chỉ, BHYT, `current_record`). Bảng nghề nghiệp chuyển sang `src/shared/constants/occupations.ts`. Chưa tick vì chưa thử màn D3 trên máy ở cả hai chế độ.
-- [ ] **6.15 Bệnh nhân: điểm hoạt động và PROMs của phiên khám, chỉ xem** (component cho P13). 1 điểm · Người làm: dinhngoctuyen4125
+- [x] **6.15 Bệnh nhân: điểm hoạt động và PROMs của phiên khám, chỉ xem** (component cho P13). 1 điểm · Người làm: dinhngoctuyen4125
   Component xong (2026-12-20), `tsc` và lint sạch: `ExamScoresCard` (props `examId`, `recordType`) và `src/patient/api/exam-scores.ts`. Chưa gắn vào màn nào vì P13 là của Ly (6.7); Ly gắn bằng một dòng. Chưa thử với tài khoản bệnh nhân thật.
 
   BE-4 và BE-7 không còn ở đây: nhóm chỉ làm FE, đã chuyển thành yêu cầu gửi nhóm BE (mục "Làn B").

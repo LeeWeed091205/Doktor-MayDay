@@ -18,21 +18,26 @@ type LoadState = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; scor
 
 type Row = { label: string; value: string };
 
+/** The doctor's labels end with the range or a hint for typing ("UCT (0–16)"); a patient only reads the score. */
+function plain(label: string): string {
+  return label.replace(/\s*\([^)]*\)\s*$/, '');
+}
+
 /** The rows of a part that have a value: an empty one is hidden. The labels and ranges are the doctor's (D6d). */
 function rowsOf(groups: SectionGroup[], data: RecordSection): { title?: string; rows: Row[] }[] {
   return groups
     .map((group) => ({
-      title: group.title,
+      title: group.title ? plain(group.title) : undefined,
       rows: group.fields.flatMap((field): Row[] => {
         const value = data[field.read];
         if (value === null || value === undefined || value === '') return [];
-        return [{ label: field.label, value: field.kind === 'bool' ? (value ? 'Có' : 'Không') : String(value) }];
+        return [{ label: plain(field.label), value: field.kind === 'bool' ? (value ? 'Có' : 'Không') : String(value).replace('.', ',') }];
       }),
     }))
     .filter((group) => group.rows.length > 0);
 }
 
-function Part({ title, groups, data }: { title: string; groups: SectionGroup[]; data: RecordSection | null }) {
+function Part({ title, groups, data, groupTitles = true }: { title: string; groups: SectionGroup[]; data: RecordSection | null; groupTitles?: boolean }) {
   const parts = data ? rowsOf(groups, data) : [];
   if (parts.length === 0) return null;
   const by = typeof data?.assessor_name === 'string' ? data.assessor_name : '';
@@ -51,7 +56,7 @@ function Part({ title, groups, data }: { title: string; groups: SectionGroup[]; 
       ) : null}
       {parts.map((group, index) => (
         <View key={group.title ?? index} style={styles.group}>
-          {group.title ? (
+          {groupTitles && group.title ? (
             <ThemedText themeColor="textSecondary" style={styles.groupTitle}>
               {group.title}
             </ThemedText>
@@ -114,7 +119,7 @@ export function ExamScoresCard({ examId, recordType }: ExamScoresCardProps) {
   return (
     <View style={styles.card}>
       <Part title="Mức độ hoạt động bệnh (UAS7)" groups={ACTIVITY_GROUPS} data={activity} />
-      <Part title="PROMs" groups={PROMS_GROUPS} data={proms} />
+      <Part title="PROMs" groups={PROMS_GROUPS} data={proms} groupTitles={false} />
     </View>
   );
 }
