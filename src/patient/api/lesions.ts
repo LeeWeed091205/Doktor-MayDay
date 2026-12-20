@@ -461,6 +461,30 @@ export async function createLocation(episodeId: string, bodyLocation: string): P
   );
 }
 
+/** One location of an episode. The backend has no "get one location" API, so it reads the episode's list. */
+export async function getLocation(episodeId: string, id: string): Promise<LesionLocation> {
+  const found = (await listLocations(episodeId)).find((item) => item.id === id);
+  if (!found) throw mockNotFound();
+  return found;
+}
+
+/**
+ * PUT /lesion-locations/{id} (LESION_EDIT_LESION_LOCATION): moves a location to another body part, e.g. after a wrong tap.
+ * `bodyLocation` is "<vùng> (trước|sau)" as 4.1 stores it. The backend leaves the fields it does not receive unchanged.
+ */
+export async function updateLocation(id: string, bodyLocation: string): Promise<LesionLocation> {
+  if (!getApiBaseUrl()) {
+    await wait(MOCK_LATENCY_MS);
+    const index = store.locations.findIndex((item) => item.id === id);
+    if (index < 0) throw mockNotFound();
+    store.locations[index] = { ...store.locations[index], bodyLocation };
+    return store.locations[index];
+  }
+  return toLocation(
+    await lesionsService.editLesionLocation({ params: { lesion_location_id: id }, body: { body_location: bodyLocation } }),
+  );
+}
+
 export async function deleteLocation(id: string): Promise<void> {
   if (!getApiBaseUrl()) {
     await wait(MOCK_LATENCY_MS);

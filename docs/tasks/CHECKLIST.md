@@ -447,7 +447,7 @@ Mỗi người 8 điểm (cách tính điểm như đầu file). Quy trình như
 
 - [ ] **6.1 Hộp thư bệnh nhân và số chưa đọc** (BN-65). 2 điểm · Người làm: thuyhang511-lt
 - [ ] **6.2 Đổi mật khẩu, ảnh đại diện, quên mật khẩu**. 2 điểm · Người làm: thuyhang511-lt
-- [ ] **6.3 Sửa vị trí tổn thương**. 1 điểm · Người làm: thuyhang511-lt
+- [x] **6.3 Sửa vị trí tổn thương**. 1 điểm · Người làm: thuyhang511-lt
 - [ ] **6.4 Màn bệnh nhân chưa có API** (ẩn hoặc báo khi có URL). 2 điểm · Người làm: thuyhang511-lt
 - [ ] **6.5 Thử lại luồng bệnh nhân trên master mới**. 1 điểm · Người làm: thuyhang511-lt
 
