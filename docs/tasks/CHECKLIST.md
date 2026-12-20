@@ -445,7 +445,9 @@ Mỗi người 8 điểm (cách tính điểm như đầu file). Quy trình như
 
 ### Hằng (thuyhang511-lt): bệnh nhân, tài khoản và dọn màn
 
-- [ ] **6.1 Hộp thư bệnh nhân và số chưa đọc** (BN-65). 2 điểm · Người làm: thuyhang511-lt
+- [x] **6.1 Hộp thư bệnh nhân và số chưa đọc** (BN-65). 2 điểm · Người làm: thuyhang511-lt
+  - Có URL thì `/inbox` đọc `GET /notifications` qua `listNotifications` của bác sĩ (map lại sang dòng của bệnh nhân trong `home.ts`): chạm dòng gọi `setRead`, nút thùng rác xoá (`DELETE /notifications/{id}`), "Đánh dấu đã đọc" gọi `setRead` từng thông báo chưa đọc. Loại `appointment` vào chip "Nhắc nhập", `lab_result` vào "Từ bác sĩ".
+  - Tab "Thông báo" có lại trên thanh tab bệnh nhân, kèm số chưa đọc (`usePatientUnread`): đọc lại mỗi lần đổi tab (BE không có push) và sau mỗi lần đọc, xoá trong app. Dữ liệu thử: `npm run backend:seed:notifications` nay seed thêm 4 thông báo cho `0912345678`.
 - [x] **6.2 Đổi mật khẩu, ảnh đại diện, quên mật khẩu**. 2 điểm · Người làm: thuyhang511-lt
   - Đổi mật khẩu: dòng "Đổi mật khẩu" ở BN-66 mở `/my-profile/password` (`Routes.patient.myPassword`, không dùng `/account/password` vì bác sĩ đã có URL này), bọc `ChangePasswordScreen`; hàm `changePatientPassword` trong `src/patient/api/account.ts`. Mock: mật khẩu hiện tại `Benhnhan@2026`.
   - Ảnh đại diện: có URL thì bấm ảnh ở BN-66 để chọn, chụp hoặc xoá ảnh (dùng lại `uploadAvatar`, `removeAvatar` của bác sĩ); ảnh lấy từ `avatar_url`, qua `reachableMedia`. Mock vẫn là hình minh hoạ.
