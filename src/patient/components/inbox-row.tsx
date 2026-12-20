@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { PatientNotification, PatientNotificationTone } from '@/patient/api/home';
 import { AntIcon } from '@/shared/components/icons/ant-icon';
@@ -12,29 +12,40 @@ const TONES: Record<PatientNotificationTone, { background: string; ink: string }
   neutral: { background: Colors.fillTertiary, ink: Colors.textSecondary },
 };
 
-/** One notification of BN-65: tinted icon tile, title and time, a grey line, and an orange dot while unread. */
-export function InboxRow({ item }: { item: PatientNotification }) {
+/**
+ * One notification of BN-65: tinted icon tile, title and time, a grey line, and an orange dot while unread. Tapping it marks
+ * it read; the bin at the right deletes it.
+ */
+export function InboxRow({ item, onPress, onDelete }: { item: PatientNotification; onPress?: () => void; onDelete?: () => void }) {
   const tone = TONES[item.tone];
   return (
-    <View
-      accessible
-      accessibilityLabel={`${item.unread ? 'Chưa đọc. ' : ''}${item.title}. ${item.body}. ${item.time}`}
-      style={styles.row}>
-      <View style={[styles.tile, { backgroundColor: tone.background }]}>
-        <AntIcon name={item.icon} size={20} color={tone.ink} />
-      </View>
-      <View style={styles.text}>
-        <View style={styles.top}>
-          <ThemedText style={[styles.title, item.unread && styles.titleUnread]}>{item.title}</ThemedText>
-          <ThemedText themeColor="inkTertiary" style={styles.time}>
-            {item.time}
+    <View style={styles.row}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${item.unread ? 'Chưa đọc. ' : ''}${item.title}. ${item.body}. ${item.time}`}
+        onPress={onPress}
+        style={styles.main}>
+        <View style={[styles.tile, { backgroundColor: tone.background }]}>
+          <AntIcon name={item.icon} size={20} color={tone.ink} />
+        </View>
+        <View style={styles.text}>
+          <View style={styles.top}>
+            <ThemedText style={[styles.title, item.unread && styles.titleUnread]}>{item.title}</ThemedText>
+            <ThemedText themeColor="inkTertiary" style={styles.time}>
+              {item.time}
+            </ThemedText>
+          </View>
+          <ThemedText themeColor="textSecondary" style={styles.body}>
+            {item.body}
           </ThemedText>
         </View>
-        <ThemedText themeColor="textSecondary" style={styles.body}>
-          {item.body}
-        </ThemedText>
-      </View>
-      {item.unread ? <View style={styles.dot} /> : null}
+        {item.unread ? <View style={styles.dot} /> : null}
+      </Pressable>
+      {onDelete ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={`Xoá thông báo ${item.title}`} onPress={onDelete} hitSlop={8} style={styles.delete}>
+          <AntIcon name="DeleteOutlined" size={18} color={Colors.textSecondary} />
+        </Pressable>
+      ) : null}
     </View>
   );
 }
@@ -42,10 +53,22 @@ export function InboxRow({ item }: { item: PatientNotification }) {
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
-    gap: 12,
+    alignItems: 'flex-start',
+    gap: 8,
     paddingVertical: 12,
     borderBottomWidth: 1,
     borderBottomColor: Colors.borderSecondary,
+  },
+  main: {
+    flex: 1,
+    flexDirection: 'row',
+    gap: 12,
+  },
+  delete: {
+    width: 32,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   tile: {
     width: 44,

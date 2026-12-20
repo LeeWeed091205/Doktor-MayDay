@@ -4,16 +4,20 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
+  deletePatientNotification,
   listPatientNotifications,
   markAllRead,
+  markNotificationRead,
   type PatientNotification,
   type PatientNotificationKind,
 } from '@/patient/api/home';
+import { ApiError } from '@/shared/api/client';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { NotificationEmptyIllustration } from '@/shared/components/illustrations/notification-empty';
 import { InboxRow } from '@/patient/components/inbox-row';
 import { ThemedText } from '@/shared/components/themed-text';
+import { showAlert } from '@/shared/components/ui/dialog';
 import { Colors, FontFamily } from '@/shared/constants/theme';
 
 type Filter = 'all' | Extract<PatientNotificationKind, 'reminder' | 'doctor'>;
@@ -24,7 +28,10 @@ const FILTERS: readonly { value: Filter; label: string }[] = [
   { value: 'doctor', label: 'Từ bác sĩ' },
 ];
 
-/** BN-65 "Thông báo": filter chips, the list, and "Đánh dấu đã đọc", which also clears the badge on the tab bar. */
+/**
+ * BN-65 "Thông báo": filter chips, the list, and "Đánh dấu đã đọc", which also clears the badge on the tab bar. Tapping a row
+ * marks it read; the bin deletes it after a confirm.
+ */
 export default function InboxScreen() {
   const insets = useSafeAreaInsets();
   const [items, setItems] = useState<PatientNotification[]>([]);
@@ -47,6 +54,33 @@ export default function InboxScreen() {
     } catch {
       setFailed(true);
     }
+  }
+
+  /** Tapping a row marks it read at once on the screen, then on the server; a failure reads the list again. */
+  function handleOpen(item: PatientNotification) {
+    if (!item.unread) {
+      return;
+    }
+    setItems((current) => current.map((other) => (other.id === item.id ? { ...other, unread: false } : other)));
+    markNotificationRead(item.id).catch(load);
+  }
+
+  function handleDelete(item: PatientNotification) {
+    showAlert('Xoá thông báo?', item.title, [
+      { text: 'Huỷ', style: 'cancel' },
+      {
+        text: 'Xoá',
+        style: 'destructive',
+        onPress: () => {
+          deletePatientNotification(item.id)
+            .then(() => setItems((current) => current.filter((other) => other.id !== item.id)))
+            .catch((error: unknown) => {
+              showAlert('Không xoá được thông báo', error instanceof ApiError ? error.message : 'Kiểm tra kết nối mạng rồi thử lại.');
+              load();
+            });
+        },
+      },
+    ]);
   }
 
   const shown = filter === 'all' ? items : items.filter((item) => item.kind === filter);
@@ -100,7 +134,7 @@ export default function InboxScreen() {
         ) : (
           <View>
             {shown.map((item) => (
-              <InboxRow key={item.id} item={item} />
+              <InboxRow key={item.id} item={item} onPress={() => handleOpen(item)} onDelete={() => handleDelete(item)} />
             ))}
           </View>
         )}
