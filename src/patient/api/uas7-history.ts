@@ -1,5 +1,5 @@
 import { toStoredDailyScore, updateDailyScore, type StoredDailyScore } from '@/doctor/api/uas7';
-import { addDays, isNoActiveRecord, NoChronicRecordError, noOpenRecord, patientId, toRating, weekRange, ymd } from '@/patient/api/home';
+import { addDays, isEligibilityNoRecord, NoChronicRecordError, noOpenRecord, patientId, toRating, weekRange, ymd } from '@/patient/api/home';
 import { dayPoints, scoreLevel, type DiaryEntry } from '@/patient/logic/uas7';
 import { ApiError, getApiBaseUrl, isApiError } from '@/shared/api/client';
 import type { Uas7CycleResponse, Uas7ScoreResponse } from '@/shared/api/generated/schema';
@@ -295,7 +295,7 @@ async function saveDayOnBackend(cycleId: string, date: string, entry: DiaryEntry
     const eligibility = await uas7Service.checkUas7Eligibility();
     recordId = eligibility.active_record_id == null ? null : Number(eligibility.active_record_id);
   } catch (error) {
-    throw isNoActiveRecord(error) ? new NoChronicRecordError(error) : error;
+    throw isEligibilityNoRecord(error) ? new NoChronicRecordError(error) : error;
   }
   if (recordId == null) {
     throw noOpenRecord();

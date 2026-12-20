@@ -48,6 +48,11 @@ export type DiaryWeek = {
   previousWeeks: PreviousWeek[];
   /** AAS7 (BN-63) is offered only to a patient whose lesion type has angioedema (decision of the user, 2026-12-11). */
   aas7Enabled: boolean;
+  /**
+   * First day of this week (0 = Monday) that can still be filled in late: the start of the active cycle. The backend refuses
+   * the days before it (BE-12), so no late entry is offered for them. Unset: every past day can be.
+   */
+  backfillFrom?: number;
 };
 
 export type AasEntry = {
@@ -150,6 +155,14 @@ export function isNoActiveRecord(error: unknown): error is ApiError {
   return error instanceof ApiError && error.errorKey === NO_ACTIVE_RECORD_KEY;
 }
 
+/**
+ * A failed UAS7_SCORE_GET_ELIGIBILITY that means "no active MAN record". The backend sends no error_key, and this call has no
+ * other conflict, so its 409 / 1005 is enough (deployed backend, 2026-12-19).
+ */
+export function isEligibilityNoRecord(error: unknown): error is ApiError {
+  return isNoActiveRecord(error) || isApiError(error, ResponseCode.CONFLICT);
+}
+
 /** 'YYYY-MM-DD' of the phone's own calendar day. Not `toISOString()`, which is UTC and can move to another day. */
 export function ymd(date: Date): string {
   const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -201,16 +214,17 @@ async function loadDiaryWeek(now: Date = new Date()): Promise<DiaryWeek> {
   try {
     eligibility = await uas7Service.checkUas7Eligibility();
   } catch (error) {
-    throw isNoActiveRecord(error) ? new NoChronicRecordError(error) : error;
+    throw isEligibilityNoRecord(error) ? new NoChronicRecordError(error) : error;
   }
   activeRecordId = eligibility.active_record_id == null ? null : Number(eligibility.active_record_id);
 
-  // Only the 5 weeks toDiaryWeek looks at: from Monday 4 weeks back to this Sunday (the backend filters dates since BE-11).
+  // Only the 5 weeks toDiaryWeek looks at: from Monday 4 weeks back to this Sunday.
+  // TODO(BE-11): the deployed backend fails (500 / 1012) when from_date / to_date are sent, so the whole list is read and cut here.
   const monday = mondayOf(now);
-  const scores = await uas7Service.getUas7ScoresByPatient({
-    params: { patient_id: patientId() },
-    query: { from_date: ymd(addDays(monday, -28)), to_date: ymd(addDays(monday, 6)) },
-  });
+  const from = ymd(addDays(monday, -28));
+  const to = ymd(addDays(monday, 6));
+  const allScores = await uas7Service.getUas7ScoresByPatient({ params: { patient_id: patientId() } });
+  const scores = allScores.filter((score) => score.score_date != null && score.score_date >= from && score.score_date <= to);
   return toDiaryWeek(scores, eligibility, monday, now);
 }
 
@@ -261,6 +275,8 @@ function toDiaryWeek(
   // `current_day_in_cycle`: fall back to the day of the week.
   const cycleDay = eligibility.current_day_in_cycle;
   const dayNumber = cycleDay == null ? todayIndex + 1 : Math.min(7, Math.max(1, cycleDay));
+  // The active cycle began `cycleDay - 1` days before today: only days from then on can be filled in late (BE-12).
+  const backfillFrom = cycleDay == null ? undefined : Math.max(0, todayIndex - (Math.max(1, cycleDay) - 1));
   return {
     weekLabel: weekRange(monday),
     dayNumber,
@@ -274,6 +290,7 @@ function toDiaryWeek(
     sentToDoctor: true,
     previousWeeks,
     aas7Enabled: lesionType === 'angioedema' || lesionType === 'both',
+    backfillFrom,
   };
 }
 
