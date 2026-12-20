@@ -1,3 +1,9 @@
+import {
+  acknowledgeNotification,
+  deleteNotification,
+  listNotifications,
+  type NotificationItem,
+} from '@/doctor/api/notifications';
 import { toStoredDailyScore, updateDailyScore, type StoredDailyScore } from '@/doctor/api/uas7';
 import { getSavedDraft } from '@/patient/api/intake';
 import { getMyRecordList, type MyRecordList } from '@/patient/api/my-records';
@@ -14,7 +20,7 @@ import * as triageService from '@/shared/api/services/triage';
 import * as uas7Service from '@/shared/api/services/uas7';
 import { getCurrentSession } from '@/shared/auth/session';
 
-// With EXPO_PUBLIC_API_URL the UAS7 diary (getDiaryWeek, saveDiaryDay), the latest screening and the profile read the backend; everything else
+// With EXPO_PUBLIC_API_URL the UAS7 diary (getDiaryWeek, saveDiaryDay), the latest screening, the profile and the inbox read the backend; everything else
 // here is still mock. Without the URL the module is mock-only: fictional data, and the mock keeps a weekly score that the
 // "server" owns and moves it by the points of the day that is saved.
 
@@ -506,7 +512,11 @@ let notifications: PatientNotification[] = [
 
 const notificationListeners = new Set<() => void>();
 
-/** Calls `listener` whenever the list changes (the tab bar badge follows "Đánh dấu đã đọc"). Returns the way to stop. */
+/**
+ * Calls `listener` whenever the app changes the list (read, delete, "Đánh dấu đã đọc"), so the tab bar badge follows.
+ * The backend has no push here: changes made elsewhere show when the tab bar reads the list again on a tab change.
+ * Returns the way to stop.
+ */
 export function subscribeNotifications(listener: () => void): () => void {
   notificationListeners.add(listener);
   return () => {
@@ -514,9 +524,59 @@ export function subscribeNotifications(listener: () => void): () => void {
   };
 }
 
+function notifyNotificationListeners() {
+  notificationListeners.forEach((listener) => listener());
+}
+
+/** Kind, tone and icon of a row by the backend type (`appointment | lab_result | general`). */
+const KIND_BY_TYPE: Record<string, Pick<PatientNotification, 'kind' | 'tone' | 'icon'>> = {
+  appointment: { kind: 'reminder', tone: 'success', icon: 'CalendarFilled' },
+  lab_result: { kind: 'doctor', tone: 'primary', icon: 'MessageFilled' },
+  general: { kind: 'info', tone: 'neutral', icon: 'BellFilled' },
+};
+
+/** The doctor's map of `/notifications` (time label, read flag), shaped for the patient rows of BN-65. */
+function toPatientNotification(item: NotificationItem): PatientNotification {
+  return {
+    id: item.id,
+    ...(KIND_BY_TYPE[item.type] ?? KIND_BY_TYPE.general),
+    title: item.title,
+    body: item.body ?? '',
+    time: item.sourceTime,
+    unread: item.unread,
+  };
+}
+
+/** NOTIFICATIONS_GET_NOTIFICATION with the backend (newest page); the mock list without it. */
 export async function listPatientNotifications(): Promise<PatientNotification[]> {
+  if (getApiBaseUrl()) {
+    const { items } = await listNotifications();
+    return items.map(toPatientNotification);
+  }
   await wait(MOCK_LATENCY_MS / 2);
   return notifications.map((item) => ({ ...item }));
+}
+
+/** Tapping a row: NOTIFICATION_SET_READ_NOTIFICATION with the backend. Safe to call on a read one. */
+export async function markNotificationRead(id: string): Promise<void> {
+  if (getApiBaseUrl()) {
+    await acknowledgeNotification(id);
+  } else {
+    await wait(MOCK_LATENCY_MS / 2);
+    notifications = notifications.map((item) => (item.id === id ? { ...item, unread: false } : item));
+  }
+  notifyNotificationListeners();
+}
+
+/** "Xoá" on a row: NOTIFICATION_DELETE_NOTIFICATION with the backend. */
+export async function deletePatientNotification(id: string): Promise<void> {
+  if (getApiBaseUrl()) {
+    await deleteNotification(id);
+  } else {
+    await wait(MOCK_LATENCY_MS / 2);
+    notifications = notifications.filter((item) => item.id !== id);
+  }
+  notifyNotificationListeners();
 }
 
 // ---- Cá nhân (BN-66), cài đặt thông báo (BN-67), đăng xuất (BN-69) ----
@@ -629,8 +689,18 @@ export async function syncPending(): Promise<{ synced: number }> {
   return { synced };
 }
 
+/** "Đánh dấu đã đọc": the backend has no "read all", so each unread notification is set read, as the doctor inbox does. */
 export async function markAllRead(): Promise<void> {
+  if (getApiBaseUrl()) {
+    const unread = (await listPatientNotifications()).filter((item) => item.unread);
+    try {
+      await Promise.all(unread.map((item) => acknowledgeNotification(item.id)));
+    } finally {
+      notifyNotificationListeners();
+    }
+    return;
+  }
   await wait(MOCK_LATENCY_MS / 2);
   notifications = notifications.map((item) => ({ ...item, unread: false }));
-  notificationListeners.forEach((listener) => listener());
+  notifyNotificationListeners();
 }
