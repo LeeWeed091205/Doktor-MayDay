@@ -37,21 +37,34 @@ export type LiveTemplate = {
 
 export type FilledBy = 'patient' | 'doctor' | 'both';
 
+export type LiveOption = {
+  /** The backend's id of the choice; '' for one not saved yet. */
+  id: string;
+  text: string;
+  /** `option_value`, which answers are stored under: it must not change once the question has answers. */
+  value: string;
+  hasTextInput: boolean;
+  triggerImageUpload: boolean;
+  imageUploadLabel: string;
+};
+
 export type LiveQuestion = {
   id: string;
   text: string;
+  order: number;
   /** `type_question` as sent: text, number, date, radio, checkbox, image_upload, label, group_questions, mix_text_image. */
   type: string;
   typeLabel: string;
   required: boolean;
   placeholder: string;
   helpText: string;
-  options: { id: string; text: string; hasTextInput: boolean }[];
+  options: LiveOption[];
 };
 
 export type LiveSection = {
   id: string;
   title: string;
+  order: number;
   required: boolean;
   filledBy: FilledBy;
   filledByLabel: string;
@@ -71,13 +84,13 @@ export const TEMPLATE_INACTIVE_LABEL = 'Ngừng dùng';
 
 const KIND_LABEL: Record<LiveTemplateKind, string> = { chronic: 'Mạn', acute: 'Cấp', other: 'Khác' };
 
-const FILLED_BY_LABEL: Record<FilledBy, string> = {
+export const FILLED_BY_LABEL: Record<FilledBy, string> = {
   patient: 'Bệnh nhân điền',
   doctor: 'Bác sĩ điền',
   both: 'Bệnh nhân và bác sĩ',
 };
 
-const QUESTION_TYPE_LABEL: Record<string, string> = {
+export const QUESTION_TYPE_LABEL: Record<string, string> = {
   text: 'Chữ',
   number: 'Số',
   date: 'Ngày',
@@ -154,7 +167,10 @@ function toOption(dto: OptionResponse) {
   return {
     id: dto.id == null ? '' : String(dto.id),
     text: dto.option_text ?? dto.option_value ?? '',
+    value: dto.option_value ?? dto.option_text ?? '',
     hasTextInput: dto.has_text_input ?? false,
+    triggerImageUpload: dto.trigger_image_upload ?? false,
+    imageUploadLabel: dto.image_upload_label ?? '',
   };
 }
 
@@ -163,6 +179,7 @@ function toQuestion(dto: QuestionResponse): LiveQuestion {
   return {
     id: dto.question_id ?? '',
     text: dto.question_text ?? '',
+    order: dto.order ?? 0,
     type,
     typeLabel: QUESTION_TYPE_LABEL[type] ?? type,
     required: dto.is_required ?? false,
@@ -177,6 +194,7 @@ function toSection(dto: SectionTreeResponse): LiveSection {
   return {
     id: dto.section_id == null ? '' : String(dto.section_id),
     title: dto.title ?? '',
+    order: dto.order ?? 0,
     required: dto.is_required ?? false,
     filledBy,
     filledByLabel: FILLED_BY_LABEL[filledBy],

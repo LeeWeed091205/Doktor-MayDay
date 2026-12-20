@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Image } from 'expo-image';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -12,9 +13,13 @@ import {
   type MedicalRecordDetail,
   type RecordStatus,
 } from '@/doctor/api/medical-records';
+import type { Patient } from '@/doctor/api/patients';
 import { formatDay, formatMoment } from '@/doctor/components/medical-record/dates';
 import { GeneralForm } from '@/doctor/components/medical-record/general-form';
+import { genderLabel } from '@/doctor/components/patients/format';
+import { ageFrom } from '@/doctor/components/worklist/format';
 import { ApiError } from '@/shared/api/client';
+import { reachableMedia } from '@/shared/api/media-url';
 import { AntIcon } from '@/shared/components/icons/ant-icon';
 import type { AntIconName } from '@/shared/components/icons/ant-icon-paths';
 import { ThemedText } from '@/shared/components/themed-text';
@@ -36,6 +41,8 @@ const TONES: Record<Tone, { bg: string; fg: string }> = {
 
 type OverviewTabProps = {
   record: MedicalRecordDetail;
+  /** The patient's profile from `/doctor/patients/{id}`; absent while it loads or when it failed (the cards then stay out). */
+  patient?: Patient;
   /** Saves the general fields; rejects with the backend's error. */
   onSaveGeneral: (change: GeneralInfoChange) => Promise<void>;
   onChangeStatus: (status: RecordStatus) => Promise<void>;
@@ -100,11 +107,83 @@ function Field({ label, value, icon, tone }: { label: string; value: string; ico
   );
 }
 
+type Row = { label: string; value: string | undefined; icon: AntIconName };
+
+/** The rows that have a value: a field the backend leaves null is hidden, not shown as "Chưa nhập". */
+function filled(rows: Row[]): (Row & { value: string })[] {
+  return rows.filter((row): row is Row & { value: string } => Boolean(row.value));
+}
+
+/** "Thông tin bệnh nhân" of D3: the contact, insurance and emergency details of the patient, from `/doctor/patients/{id}`. */
+function PatientInfoCard({ patient }: { patient: Patient }) {
+  const age = patient.birthDate ? ageFrom(patient.birthDate, new Date()) : undefined;
+  const birth = patient.birthDate
+    ? `${formatDay(patient.birthDate)}${age === undefined ? '' : ` (${age} tuổi)`}`
+    : patient.birthYear
+      ? `Năm ${patient.birthYear}`
+      : undefined;
+  const insurance = [patient.insuranceNumber, patient.insuranceUntil ? `đến ${formatDay(patient.insuranceUntil)}` : undefined]
+    .filter(Boolean)
+    .join(' · ');
+  const emergency = [patient.emergencyContactName, patient.emergencyContactPhone].filter(Boolean).join(' · ');
+  const rows = filled([
+    { label: 'Ngày sinh', value: birth, icon: 'CalendarOutlined' },
+    { label: 'Giới tính', value: genderLabel(patient.gender) || undefined, icon: 'UserOutlined' },
+    { label: 'Số điện thoại', value: patient.phone, icon: 'PhoneOutlined' },
+    { label: 'Địa chỉ', value: patient.address, icon: 'HomeOutlined' },
+    { label: 'Nghề nghiệp', value: patient.occupation, icon: 'IdcardOutlined' },
+    { label: 'Dân tộc', value: patient.ethnicity, icon: 'TeamOutlined' },
+    { label: 'Bảo hiểm y tế', value: insurance || undefined, icon: 'SafetyCertificateOutlined' },
+    { label: 'Liên hệ khẩn cấp', value: emergency || undefined, icon: 'WarningOutlined' },
+  ]);
+
+  return (
+    <InfoCard title="Thông tin bệnh nhân" icon="UserOutlined" tone="primary">
+      {patient.avatarUrl ? (
+        <Image
+          accessibilityLabel={`Ảnh của ${patient.name}`}
+          source={reachableMedia(patient.avatarUrl)}
+          style={styles.avatar}
+          contentFit="cover"
+        />
+      ) : null}
+      {rows.map((row) => (
+        <Field key={row.label} label={row.label} value={row.value} icon={row.icon} tone="primary" />
+      ))}
+    </InfoCard>
+  );
+}
+
+/** "Hồ sơ đang mở" of D3: where the patient's open record stands (latest visit, UAS7, UCT, DLQI). Hidden when it has none. */
+function OpenRecordCard({ patient }: { patient: Patient }) {
+  const open = patient.currentRecord;
+  if (!open) return null;
+  const visit = [open.visitNumber === undefined ? undefined : `Lần ${open.visitNumber}`, open.visitDate ? formatDay(open.visitDate) : undefined]
+    .filter(Boolean)
+    .join(' · ');
+  const rows = filled([
+    { label: 'Loại hồ sơ', value: open.type ? RECORD_TYPE_LABEL[open.type] : undefined, icon: 'FileTextOutlined' },
+    { label: 'Lần khám gần nhất', value: visit || undefined, icon: 'CalendarOutlined' },
+    { label: 'UAS7 gần nhất', value: open.latestUas7 === undefined ? undefined : String(open.latestUas7), icon: 'LineChartOutlined' },
+    { label: 'UCT gần nhất', value: open.latestUct === undefined ? undefined : String(open.latestUct), icon: 'DashboardOutlined' },
+    { label: 'DLQI gần nhất', value: open.latestDlqi === undefined ? undefined : String(open.latestDlqi), icon: 'DashboardOutlined' },
+  ]);
+  if (rows.length === 0) return null;
+
+  return (
+    <InfoCard title="Hồ sơ đang mở của bệnh nhân" icon="FileTextOutlined" tone="orange">
+      {rows.map((row) => (
+        <Field key={row.label} label={row.label} value={row.value} icon={row.icon} tone="orange" />
+      ))}
+    </InfoCard>
+  );
+}
+
 /**
  * D3 "Tổng quan": three colour chips with the short facts, then the general fields in cards (diagnosis, visits and
  * treatment, history), the record's status and deleting it. A closed record is read only.
  */
-export function OverviewTab({ record, onSaveGeneral, onChangeStatus, onDelete }: OverviewTabProps) {
+export function OverviewTab({ record, patient, onSaveGeneral, onChangeStatus, onDelete }: OverviewTabProps) {
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string>();
@@ -196,6 +275,8 @@ export function OverviewTab({ record, onSaveGeneral, onChangeStatus, onDelete }:
         />
       ) : (
         <>
+          {patient ? <PatientInfoCard patient={patient} /> : null}
+          {patient ? <OpenRecordCard patient={patient} /> : null}
           <View style={styles.stats}>
             <Stat label="Loại" value={typeLabel || '—'} tone={record.type === 'MAN' ? 'violet' : 'orange'} />
             <Stat label="Khởi phát" value={onset || '—'} tone="cyan" />
@@ -306,6 +387,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
+  },
+  avatar: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: Colors.primarySoft,
   },
   tile: {
     width: 32,

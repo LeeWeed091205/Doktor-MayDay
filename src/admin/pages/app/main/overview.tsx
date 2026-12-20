@@ -89,14 +89,21 @@ export default function AdminOverviewScreen() {
                   <View style={styles.heroCircleCoral} />
                   <View style={styles.heroCircleFaint} />
                 </View>
-                {/* ASSUMPTION: the picture opens AD-13 (same picture as its header); the design draws no target. */}
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="CDSS & nghiên cứu"
-                  onPress={() => open('/admin/cdss')}
-                  style={styles.heroPicture}>
-                  <AiAssistantIllustration size={150} />
-                </Pressable>
+                {/* ASSUMPTION: the picture opens AD-13 (same picture as its header); the design draws no target. With the
+                    backend AD-13 is not on the server (6.14), so the picture only decorates. */}
+                {overview.live ? (
+                  <View pointerEvents="none" style={styles.heroPicture}>
+                    <AiAssistantIllustration size={150} />
+                  </View>
+                ) : (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="CDSS & nghiên cứu"
+                    onPress={() => open('/admin/cdss')}
+                    style={styles.heroPicture}>
+                    <AiAssistantIllustration size={150} />
+                  </Pressable>
+                )}
                 <View style={styles.heroText}>
                   <ThemedText themeColor="onPrimary" style={styles.heroDate}>
                     {overview.dateLabel}
@@ -105,41 +112,46 @@ export default function AdminOverviewScreen() {
                     {overview.statusLine}
                   </ThemedText>
                 </View>
-                <View style={styles.heroStats}>
-                  <StatTile tone="onPrimary" label="BN active" value={formatInt(overview.stats.activePatients)} />
-                  <StatTile tone="onPrimary" label="BA mới" value={formatInt(overview.stats.newRecords)} />
-                  <StatTile tone="onPrimary" label="BS online" value={formatInt(overview.stats.doctorsOnline)} />
-                </View>
+                {/* Four tiles do not fit in one row on a phone: two rows of two. */}
+                {(overview.stats.length > 3 ? [overview.stats.slice(0, 2), overview.stats.slice(2)] : [overview.stats]).map((row) => (
+                  <View key={row.map((stat) => stat.label).join('|')} style={styles.heroStats}>
+                    {row.map((stat) => (
+                      <StatTile key={stat.label} tone="onPrimary" label={stat.label} value={formatInt(stat.value)} />
+                    ))}
+                  </View>
+                ))}
               </View>
 
-              <View style={styles.section}>
-                <View style={styles.sectionHead}>
-                  <ThemedText accessibilityRole="header" style={styles.sectionTitle}>
-                    Cần xử lý
-                  </ThemedText>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Xem tất cả"
-                    hitSlop={{ top: 12, bottom: 12, left: 12, right: 0 }}
-                    onPress={() => open('/admin/anomalies')}>
-                    <ThemedText themeColor="primary" style={styles.sectionLink}>
-                      Xem tất cả
+              {overview.live ? null : (
+                <View style={styles.section}>
+                  <View style={styles.sectionHead}>
+                    <ThemedText accessibilityRole="header" style={styles.sectionTitle}>
+                      Cần xử lý
                     </ThemedText>
-                  </Pressable>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Xem tất cả"
+                      hitSlop={{ top: 12, bottom: 12, left: 12, right: 0 }}
+                      onPress={() => open('/admin/anomalies')}>
+                      <ThemedText themeColor="primary" style={styles.sectionLink}>
+                        Xem tất cả
+                      </ThemedText>
+                    </Pressable>
+                  </View>
+                  {overview.attention.length === 0 ? (
+                    // `title` is the agent's wording (Needs designer sign-off): AD-10 draws no empty list.
+                    <AdminEmptyState title="Không có mục cần xử lý" />
+                  ) : (
+                    overview.attention.map((item) => (
+                      <AttentionRow
+                        key={item.id}
+                        item={item}
+                        onPress={item.target ? () => open(item.target as AdminHref) : undefined}
+                      />
+                    ))
+                  )}
                 </View>
-                {overview.attention.length === 0 ? (
-                  // `title` is the agent's wording (Needs designer sign-off): AD-10 draws no empty list.
-                  <AdminEmptyState title="Không có mục cần xử lý" />
-                ) : (
-                  overview.attention.map((item) => (
-                    <AttentionRow
-                      key={item.id}
-                      item={item}
-                      onPress={item.target ? () => open(item.target as AdminHref) : undefined}
-                    />
-                  ))
-                )}
-              </View>
+              )}
             </>
           )}
         </AdminResourceView>

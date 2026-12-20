@@ -12,6 +12,7 @@ import * as doctorPatientService from '@/shared/api/services/doctor-patient';
 import * as lesionsService from '@/shared/api/services/lesions';
 import * as medicalRecordsService from '@/shared/api/services/medical-records';
 import * as uas7Service from '@/shared/api/services/uas7';
+import { occupationLabel } from '@/shared/constants/occupations';
 
 // Search and patient detail use `/doctor/patients/**` (BS-20, BS-23). The backend has no endpoint to create a patient
 // as a doctor and no HIS lookup yet (BE-3, docs/tasks/BE-requests.md), so `createPatient` and `lookupHis` stay mock-only.
@@ -85,10 +86,32 @@ export type LesionMilestone = {
 export type LesionSite = { name: string; milestones: LesionMilestone[] };
 
 /** Full profile for BS-23..BS-25. Everything beyond the summary is optional: a new patient has no history yet. */
+/** The record the patient has open, from `current_record` of `GET /doctor/patients/{id}`; every field may be missing. */
+export type PatientCurrentRecord = {
+  type?: RecordType;
+  /** Number of the latest visit, 1 for the first. */
+  visitNumber?: number;
+  /** ISO 8601 date of the latest visit. */
+  visitDate?: string;
+  latestUas7?: number;
+  latestUct?: number;
+  latestDlqi?: number;
+};
+
 export type Patient = PatientSummary & {
   phone?: string;
   /** ISO 8601 date. */
   insuranceUntil?: string;
+  insuranceNumber?: string;
+  /** Street, ward and province in one line. */
+  address?: string;
+  /** The label of the occupation, never the backend's code. */
+  occupation?: string;
+  ethnicity?: string;
+  emergencyContactName?: string;
+  emergencyContactPhone?: string;
+  avatarUrl?: string;
+  currentRecord?: PatientCurrentRecord;
   diseases?: string[];
   recordCount?: number;
   latestUas7?: number;
@@ -198,6 +221,13 @@ function createMockPatients(): MockPatient[] {
       phoneMasked: '0912 ••• 456',
       createdAt: '2025-11-20T08:30:00.000Z',
       insuranceUntil: '2026-12-31',
+      insuranceNumber: 'DN4010123456789',
+      address: '12 Nguyễn Trãi, Phường Thượng Đình, Hà Nội',
+      occupation: 'Cán bộ công chức',
+      ethnicity: 'Kinh',
+      emergencyContactName: 'Trần Văn An (chồng)',
+      emergencyContactPhone: '0912345999',
+      currentRecord: { type: 'MAN', visitNumber: 3, visitDate: '2026-11-20', latestUas7: 14, latestUct: 9, latestDlqi: 6 },
       diseases: ['CSU', 'Da vẽ nổi'],
       recordCount: 3,
       latestUas7: 24,
@@ -632,7 +662,41 @@ function profileFromDto(id: string, dto: DoctorPatientDetailResponse): Patient {
     phone: dto.phone ?? undefined,
     phoneMasked: dto.phone ? maskPhone(dto.phone) : undefined,
     insuranceUntil: dto.health_insurance_valid_until ?? undefined,
+    insuranceNumber: dto.health_insurance_number || undefined,
+    address: [dto.street_address, dto.ward_commune, dto.province_city].filter(Boolean).join(', ') || undefined,
+    occupation: occupationLabel(dto.occupation) || undefined,
+    ethnicity: dto.ethnicity || undefined,
+    emergencyContactName: dto.emergency_contact_name_and_address || undefined,
+    emergencyContactPhone: dto.emergency_contact_phone_number || undefined,
+    avatarUrl: dto.avatar_url || undefined,
+    currentRecord: currentRecordFromDto(dto.current_record),
   };
+}
+
+function currentRecordFromDto(dto: DoctorPatientDetailResponse['current_record']): PatientCurrentRecord | undefined {
+  if (!dto) {
+    return undefined;
+  }
+  return {
+    type: toRecordType(dto.record_type) ?? undefined,
+    visitNumber: dto.latest_exam?.visit_number ?? undefined,
+    visitDate: dto.latest_exam?.exam_date ?? undefined,
+    latestUas7: dto.latest_uas7?.latest_score ?? undefined,
+    latestUct: dto.latest_uct?.uct_score ?? undefined,
+    latestDlqi: dto.latest_uct?.dlqi_score ?? undefined,
+  };
+}
+
+/**
+ * The profile of a patient for the card on D3: `GET /doctor/patients/{id}` alone, without the records, UAS7 scores and
+ * photos that `getPatient` also loads. Null when the mock has no such patient.
+ */
+export async function getPatientProfile(id: string): Promise<Patient | null> {
+  if (!getApiBaseUrl()) {
+    const patient = mockPatients.find((candidate) => candidate.id === id);
+    return patient ? { ...patient } : null;
+  }
+  return profileFromDto(id, await doctorPatientService.getPatientDetail({ params: { patient_id: Number(id) } }));
 }
 
 /**

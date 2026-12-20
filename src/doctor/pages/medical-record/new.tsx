@@ -147,8 +147,13 @@ export default function NewMedicalRecordScreen() {
           });
       router.replace(Routes.doctor.medicalRecord(id, params.name));
     } catch (error) {
-      if (error instanceof ApiError && error.errorKey === PATIENT_HAS_ACTIVE_RECORD) {
-        setNotice({ title: 'Bệnh nhân đã có hồ sơ đang mở', message: error.message });
+      // The backend answers 409 for this refusal but, until BE-23, without `error_key` or its Vietnamese reason, so the status
+      // counts too: opening a record has no other conflict.
+      if (error instanceof ApiError && (error.errorKey === PATIENT_HAS_ACTIVE_RECORD || error.status === 409)) {
+        setNotice({
+          title: 'Bệnh nhân đã có hồ sơ đang mở',
+          message: error.errorKey ? error.message : 'Bệnh nhân này đang có hồ sơ chưa hoàn tất. Hoàn tất hoặc huỷ hồ sơ đó trước khi tạo hồ sơ mới.',
+        });
       } else {
         setNotice(noticeOf(error, patientId.trim()));
       }
