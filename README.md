@@ -108,7 +108,7 @@ Xem một API nhận gì và trả gì mà không phải đọc cả `schema.ts`
 
 Việc còn lại của quá trình nối backend, chia theo task cho từng người: [docs/tasks/README.md](docs/tasks/README.md).
 
-Khi backend đổi API: chạy backend rồi `npm run api:fetch && npm run api:types`, sau đó `npx tsc --noEmit` để xem chỗ nào phải sửa. Đối chiếu sheet đặc tả với backend: `python scripts/api/check-spec.py "API Design - IT4788.xlsx"` (cần `pip install openpyxl`; ghi báo cáo vào `.planning/api-contract-check.md`).
+Khi backend đổi API: chạy backend rồi `npm run api:fetch && npm run api:types`, sau đó `npx tsc --noEmit` để xem chỗ nào phải sửa. API Design là chuẩn: phần design có mà backend chưa có nằm trong `scripts/api/design-overlay.json`, được ghép vào khi chạy `npm run api:types`. Đối chiếu sheet đặc tả với backend: `python scripts/api/check-spec.py "API Design - IT4788.xlsx"` (cần `pip install openpyxl`; ghi báo cáo vào `.planning/api-contract-check.md`).
 
 ## Tài khoản và mã giả lập
 

@@ -93,6 +93,10 @@ Lớp gọi API sinh từ backend (`src/shared/api/services/`), refresh token, k
 
 Bệnh nhân 6.1–6.8, admin 6.9–6.14. Người làm và thứ tự: mục "Đợt 2" trong `CHECKLIST.md`.
 
+### Đợt 3: theo API Design (`7-dot-3-theo-api-design.md`, từ 2026-12-20)
+
+Mã phản hồi, trạng thái phiên khám, báo cáo trước tái khám, nhật ký AAS7: 7.1–7.10. Người làm: mục "Đợt 3" trong `CHECKLIST.md`.
+
 ## Thứ tự và chia người
 
 Xem `CHECKLIST.md`: 5 làn (Admin, Bệnh nhân, Hồ sơ bệnh án kèm điều phối, Phiên khám, Backend), thứ tự trong từng làn, thứ tự merge để tránh conflict, và checklist review PR.
@@ -102,8 +106,7 @@ Xem `CHECKLIST.md`: 5 làn (Admin, Bệnh nhân, Hồ sơ bệnh án kèm điề
 | Phần FE | Lý do |
 |---|---|
 | Cài đặt thông báo, FCM (`POST /notifications/token` cần `expo-notifications`) | BE không có cài đặt; app chưa có FCM. Thông báo bác sĩ đã nối, hộp thư bệnh nhân làm ở 6.1 |
-| AAS7 (`/diary/aas7`) | BE-5. PROMs và mức độ hoạt động (D6d) đã có API và đã nối từ 2026-12-19; bệnh nhân xem ở 6.15 |
-| Khai báo bệnh án của bệnh nhân (`/record/step`, phần lâm sàng của intake) | BE-8 |
+| Khai báo bệnh án của bệnh nhân (`/record/step`, phần lâm sàng của intake) | design cho phép ghi qua `FORM_*` (BE-8), chờ nhóm chốt luồng |
 | Worklist, đồng bộ HIS, xung đột đồng bộ, `lookupHis` | không có trong spec. 3.0 đã chốt: chỉ còn ở chế độ mock, màn mới không có |
 | Admin: chất lượng, an toàn, CDSS, bất thường; các thẻ thống kê của tổng quan | BE không có API thống kê. Tổng quan (6.13) chỉ dùng số tổng của các danh sách |
 | Admin: rules, endotype, so sánh và nháp template, HIS, export, compliance, audit log, PII log, tài khoản chờ duyệt, nhà nghiên cứu, thiết bị, bảo mật, 2FA, đặt lại mật khẩu hộ | không có trong spec |
@@ -117,4 +120,6 @@ npm run api:fetch && npm run api:types       # cập nhật type và services
 npx tsc --noEmit                             # chỗ nào lệch contract sẽ báo lỗi ở đây
 ```
 
-Có API mới thì thêm mã API của nó vào `scripts/api/api-ids.json` rồi chạy lại `npm run api:types`.
+`npm run api:types` ghép `openapi.json` của backend với `scripts/api/design-overlay.json` (phần API Design có mà backend chưa có), và in ra mục nào của overlay xoá được vì backend đã làm xong.
+
+Có API mới thì thêm mã API của nó vào `scripts/api/api-ids.json` rồi chạy lại `npm run api:types`. API mới chỉ có trong design thì khai báo vào overlay trước.

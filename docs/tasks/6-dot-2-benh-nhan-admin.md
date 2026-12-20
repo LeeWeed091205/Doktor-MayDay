@@ -68,11 +68,11 @@ Các chỗ dưới đây **không có API**. Có URL thì ẩn lối vào hoặc
 | `/appointment` | `getAppointment` | BE không có lịch hẹn |
 | Thẻ tiến độ khai báo trên `/today` | `getTodayOverview` | BE không có |
 | `/notification-settings` | `getNotificationSettings`, `saveNotificationSettings` | BE không có |
-| `/diary/aas7` | `getAasToday`, `saveAasDay` | BE-5 (chưa có controller AAS7; `/activity-assessments` là điểm bác sĩ nhập, không dùng ở đây) |
 | `/phone-login`, `/otp` | `requestOtp`, `verifyOtp` | BE đăng nhập bằng mật khẩu, không có OTP |
 | `/record/*`, phần lâm sàng của `/intake/*`, `/record/photos` | `src/patient/api/record.ts`, `uploadPhoto`, `lookupHis` | BE-8 (bệnh nhân không được ghi khai báo) |
 | Dòng "dữ liệu chưa đồng bộ" của tờ đăng xuất | `getPendingCount`, `syncPending` | dữ liệu giả; bác sĩ đã bỏ dòng này |
 
+- `/diary/aas7` **không** còn trong bảng này: API Design đã có AAS7, Tuyển nối ở 7.7.
 - Trạng thái chung dùng `NotOnServer` (`src/shared/components/ui/not-on-server.tsx`, 6.14 đã làm). Đừng viết cái mới.
   - Admin bọc cả màn bằng `mockOnlyScreen(Screen, 'Tiêu đề')` (`src/admin/logic/mock-only.tsx`): có URL thì hiện header kèm nút quay lại và `NotOnServer`, không có URL thì hiện màn cũ. Bệnh nhân làm một hàm giống vậy trong `src/patient/logic/`, dùng header của bệnh nhân.
 - Ghi vào báo cáo: chỗ nào ẩn hẳn, chỗ nào hiện trạng thái.

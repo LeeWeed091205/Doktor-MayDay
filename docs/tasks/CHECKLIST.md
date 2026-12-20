@@ -296,9 +296,9 @@ Xong việc BE thì làn B làm tiếp các task FE dùng chính API mình vừa
 - [ ] **3.2 Tab Bệnh nhân** (tìm và xem bệnh nhân). 2 điểm · Người làm: dinhngoctuyen4125
   Code đã nối (`src/doctor/api/patients.ts` gọi `/doctor/patients/**`), `tsc` và lint sạch. Chưa tick vì chưa thử trên máy ở cả hai chế độ (mock và có URL). Tạo bệnh nhân mới và lấy từ HIS chưa có API (BE-21): bản có backend báo lỗi tiếng Việt.
 - [x] **3.3 Tạo hồ sơ** (D2). 2 điểm · Người làm: dinhngoctuyen4125
-  Code đã nối: màn tạo hồ sơ có ô tìm bệnh nhân (tên, SĐT, mã) khi có URL, mock vẫn gõ ID. `tsc` và lint sạch; chưa tick vì chưa thử trên máy.
-- [ ] **4.2 Hồ sơ của tôi** (P11–P14, chỉ xem). 2 điểm · Người làm: ______
-  Chưa làm: cần 3 màn mới (P12–P14) mà repo chưa có thiết kế. Hồ sơ chưa có phiên khám thì không hiện (BE-4). Làm sau khi làn K có phiên khám thật để thử.
+  Code đã nối: màn tạo hồ sơ có ô tìm bệnh nhân (tên, SĐT, mã) khi có URL, mock vẫn gõ ID. `tsc` và lint sạch; chưa thử trên máy (7.10).
+- [x] **4.2 Hồ sơ của tôi** (P11–P14, chỉ xem). 2 điểm · Người làm: lycalm
+  Đã làm ở đợt 2, trong 6.6 và 6.7. Prompt cũ:
   ```
   Làm mục 4.2 trong docs/tasks/4-benh-nhan.md (đọc phần đầu file và mục 4.2). Đọc docs/tasks/RULES.md trước.
   Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, báo cáo theo mục 6 của RULES.
@@ -308,7 +308,61 @@ Prompt cho 3.2 và 3.3: dùng prompt của 3.1 (làn D), thay số mục. Nhớ 
 
 ---
 
+## Đợt 3: làm theo API Design (từ 2026-12-20)
+
+- **API Design là chuẩn.** Code theo design kể cả chỗ `backend/` chưa có; BE sẽ làm theo sau.
+- Mô tả kỹ thuật từng task: `7-dot-3-theo-api-design.md`. Quy trình như cũ: nhánh riêng, PR vào `master`, đánh `[x]` trong cùng PR.
+- Chia người dưới đây là **gợi ý** của Mạnh, cả nhóm đổi lại nếu không hợp.
+
+| Người | Việc | Điểm |
+|---|---|---|
+| NguyenDucManh (Mạnh) | 7.1 (mã phản hồi), 7.2 (ghép design vào lớp API), 7.3 (trạng thái phiên khám bên bác sĩ); merge và review | 3 + 2 + 1 = 6 |
+| lycalm (Ly) | 7.4 (báo cáo trước tái khám), 7.5 (trạng thái phiên khám bên bệnh nhân) | 3 + 1 = 4 |
+| LeeWeed091205 (Huy) | 7.6 (bác sĩ xem báo cáo), 7.8 (bác sĩ xem AAS7) | 2 + 2 = 4 |
+| dinhngoctuyen4125 (Tuyển) | 7.7 (nhật ký AAS7 của bệnh nhân), 7.10 (thử trên máy các màn đợt 2) | 3 + 1 = 4 |
+| thuyhang511-lt (Hằng) | 6.1–6.5 còn lại của đợt 2, 7.9 (mã HIS khi đăng ký) | 8 + 1 = 9 |
+
+Hằng đang nhiều việc nhất. Ai xong sớm thì nhận đỡ 6.3 hoặc 6.5 (nhắn Hằng trước).
+
+**Tránh conflict trong đợt 3:**
+- `src/patient/api/home.ts`: Hằng (6.1, 6.4). Tuyển chỉ chuyển phần AAS7 sang `src/patient/api/aas7.ts` trong 7.7.
+- `src/patient/pages/my-records/exam.tsx` (P13) và `[id].tsx` (P12): chỉ Ly sửa.
+- `src/doctor/pages/medical-record/exam.tsx` (D6) và `tabs/home-tab.tsx`: chỉ Huy sửa.
+- Nhãn của báo cáo trước tái khám: `src/shared/constants/pre-visit-report.ts`, Ly và Huy dùng chung. Ai làm trước thì tạo.
+- `scripts/api/design-overlay.json`: cần sửa thì nhắn Mạnh, sửa xong phải chạy `npm run api:types`.
+
+- [x] **7.1 Mã phản hồi theo design**. 3 điểm · Người làm: NguyenDucManh
+- [x] **7.2 Ghép API Design vào lớp API**. 2 điểm · Người làm: NguyenDucManh
+- [x] **7.3 Trạng thái phiên khám bên bác sĩ, gắn điểm vào P13**. 1 điểm · Người làm: NguyenDucManh
+
+  Xong 2026-12-20:
+  - `tsc`, lint và `expo export --platform web` sạch.
+  - Thử bằng script trên bản web (Chrome cỡ điện thoại). Docker không bật nên máy chủ là **bản giả trả lời theo design**, chưa phải BE thật:
+    - bác sĩ: token hết hạn (1002) tự làm mới, nhãn trạng thái ở danh sách phiên khám, hoàn tất phiên khám, lưu thường, máy chủ chưa có `status`, tạo hồ sơ khi bệnh nhân đã có hồ sơ mở;
+    - bệnh nhân: nhật ký khi chưa có hồ sơ mạn (409), điểm UAS7 và PROMs ở P13.
+  - Mock: đăng nhập bác sĩ (sai và đúng mật khẩu), đổi mật khẩu sai mật khẩu hiện tại.
+  - Chưa thử: BE local, VPS, Android, iOS; các màn admin, tổn thương và đăng ký sau khi đổi mã lỗi.
+
+- [ ] **7.4 Báo cáo trước tái khám của bệnh nhân** (B.9). 3 điểm · Người làm: lycalm
+- [ ] **7.5 Trạng thái phiên khám bên bệnh nhân**. 1 điểm · Người làm: lycalm
+- [ ] **7.6 Bác sĩ xem báo cáo trước tái khám**. 2 điểm · Người làm: LeeWeed091205
+- [ ] **7.7 Nhật ký AAS7 của bệnh nhân bằng API thật**. 3 điểm · Người làm: dinhngoctuyen4125
+- [ ] **7.8 Bác sĩ xem nhật ký AAS7**. 2 điểm · Người làm: LeeWeed091205
+- [ ] **7.9 Mã HIS khi đăng ký**. 1 điểm · Người làm: thuyhang511-lt
+- [ ] **7.10 Thử trên máy các màn của đợt 2** (3.2, 3.3, 6.11, 6.13, 6.15, 6.16). 1 điểm · Người làm: dinhngoctuyen4125
+
+Prompt cho task đợt 3 (thay số mục):
+```
+Làm mục 7.4 trong docs/tasks/7-dot-3-theo-api-design.md (đọc phần đầu file, mục "Gọi API mà backend chưa có" và mục 7.4). Đọc docs/tasks/RULES.md trước.
+API Design là chuẩn: xem API bằng `npm run -s api:show -- <mã>`, kể cả API mà backend chưa có. Nhánh mock phải chạy đủ các trạng thái.
+Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, báo cáo theo mục 6 của RULES.
+```
+
+---
+
 ## Đợt 2: hoàn thiện Bệnh nhân và Admin (từ 2026-12-19)
+
+**Tình trạng 2026-12-20:** đã merge vào `master` nhánh của Ly (6.6, 6.7, 6.8) và của Tuyển (6.11, 6.13, 6.15, 6.16, 3.3). 6.1–6.5 của Hằng chưa có nhánh hay PR.
 
 - **Bác sĩ:** LeeWeed091205 đã nối hết API, trừ các chỗ BE đang lỗi. Đã merge vào `master` ngày 2026-12-19.
 - **Điều dưỡng:** tạm dừng.
@@ -354,13 +408,13 @@ Mỗi người 8 điểm (cách tính điểm như đầu file). Quy trình như
 ### Tuyển (dinhngoctuyen4125): admin, bác sĩ và điểm phiên khám
 
 - [x] **6.11 Template: soạn mục và câu hỏi**. 3 điểm · Người làm: dinhngoctuyen4125
-  Code xong (2026-12-20), `tsc` và lint sạch; API mục và câu hỏi đã thử bằng script trên BE local (tạo, sửa, đổi loại, xoá, mã trùng, câu hỏi `label` bắt buộc). Chưa tick vì chưa thử màn trên máy và chưa kiểm tra bên bác sĩ. Code: `src/admin/api/backend/template-editor.ts`, gắn vào thẻ "Cấu trúc" của màn chi tiết; chưa có nút đổi thứ tự mục và câu hỏi.
+  Code xong (2026-12-20), `tsc` và lint sạch; API mục và câu hỏi đã thử bằng script trên BE local (tạo, sửa, đổi loại, xoá, mã trùng, câu hỏi `label` bắt buộc). Chưa thử màn trên máy và chưa kiểm tra bên bác sĩ (7.10). Code: `src/admin/api/backend/template-editor.ts`, gắn vào thẻ "Cấu trúc" của màn chi tiết; chưa có nút đổi thứ tự mục và câu hỏi.
 - [x] **6.13 Tổng quan admin bằng số liệu thật** (AD-10). 2 điểm · Người làm: dinhngoctuyen4125
-  Code xong (2026-12-20), `tsc` và lint sạch; bốn danh sách (`/admin/patients`, `/admin/staff`, `/medical-records?status=pending`, `/templates/all?is_active=true`) đã thử bằng admin: đều 200. Tab Tổng quan đã trở lại. Chưa tick vì chưa thử màn trên máy.
+  Code xong (2026-12-20), `tsc` và lint sạch; bốn danh sách (`/admin/patients`, `/admin/staff`, `/medical-records?status=pending`, `/templates/all?is_active=true`) đã thử bằng admin: đều 200. Tab Tổng quan đã trở lại. Chưa thử màn trên máy (7.10).
 - [x] **6.16 Bác sĩ: dùng các trường mới của `/doctor/patients/{id}`** (mã HIS trên D3, thẻ thông tin bệnh nhân, hồ sơ đang mở). 2 điểm · Người làm: dinhngoctuyen4125
-  Code xong (2026-12-20), `tsc` và lint sạch; dữ liệu thật đã kiểm tra bằng curl (`his_code`, địa chỉ, BHYT, `current_record`). Bảng nghề nghiệp chuyển sang `src/shared/constants/occupations.ts`. Chưa tick vì chưa thử màn D3 trên máy ở cả hai chế độ.
+  Code xong (2026-12-20), `tsc` và lint sạch; dữ liệu thật đã kiểm tra bằng curl (`his_code`, địa chỉ, BHYT, `current_record`). Bảng nghề nghiệp chuyển sang `src/shared/constants/occupations.ts`. Chưa thử màn D3 trên máy ở cả hai chế độ (7.10).
 - [x] **6.15 Bệnh nhân: điểm hoạt động và PROMs của phiên khám, chỉ xem** (component cho P13). 1 điểm · Người làm: dinhngoctuyen4125
-  Component xong (2026-12-20), `tsc` và lint sạch: `ExamScoresCard` (props `examId`, `recordType`) và `src/patient/api/exam-scores.ts`. Chưa gắn vào màn nào vì P13 là của Ly (6.7); Ly gắn bằng một dòng. Chưa thử với tài khoản bệnh nhân thật.
+  Component xong (2026-12-20), `tsc` và lint sạch: `ExamScoresCard` (props `examId`, `recordType`) và `src/patient/api/exam-scores.ts`. Đã gắn vào P13 (7.3). Chưa thử với tài khoản bệnh nhân thật (7.10).
 
   BE-4 và BE-7 không còn ở đây: nhóm chỉ làm FE, đã chuyển thành yêu cầu gửi nhóm BE (mục "Làn B").
 
@@ -421,7 +475,8 @@ Task 3 điểm (6.6, 6.7, 6.9, 6.11): bật plan mode trước, duyệt kế ho�
 ## Review PR (người điều phối)
 
 - [ ] Không có `request('/...')` hay `fetch` viết tay. Mọi lời gọi đi qua `src/shared/api/services/`.
-- [ ] Không sửa `src/shared/api/generated/` hay `services/`, trừ PR sinh lại của làn B.
+- [ ] Không sửa tay `src/shared/api/generated/` hay `services/`: chỉ sinh lại bằng `npm run api:types`.
+- [ ] Khớp API Design: tên trường, giá trị, mã lỗi (so bằng `ResponseCode`, không viết số).
 - [ ] Nhánh mock còn nguyên. Tự chạy thử không có `EXPO_PUBLIC_API_URL` ở một màn của PR.
 - [ ] Không có snake_case lọt ra màn hình. Map nằm trong file api.
 - [ ] Lỗi BE hiện câu tiếng Việt, không có màn trắng hay quay mãi.

@@ -8,10 +8,10 @@ Gửi file này cho người làm BE. FE ghi thêm vào đây khi gặp việc m
 | BE-2 | Danh sách có `keyword` rỗng trả 1005 | 2.x, 5.x: danh sách vai trò, tài khoản, nhân viên, người, quyền, chi nhánh trống khi chưa gõ từ khoá | đã sửa (2026-12-15; bản mới sửa bằng `LikePatternUtils`) |
 | BE-3 | API tìm bệnh nhân cho bác sĩ (gap #1) | 3.1, cả giai đoạn 3 | một phần: có `GET /doctor/patients/search` và `/{id}`; chưa có tạo bệnh nhân, HIS |
 | BE-4 | API "hồ sơ của tôi" cho bệnh nhân (gap #4) | 4.2, 6.6 (FE tạm gom hồ sơ từ lịch sử phiên khám, nên hồ sơ chưa khám không hiện) | chưa |
-| BE-5 | Thông báo (gap #9); AAS7, PROMs, mức độ hoạt động (gap #8) | thông báo, `/diary/aas7`, D6d | gần xong: thông báo, PROMs (`/proms`) và mức độ hoạt động (`/activity-assessments`) đã có; FE đã nối D6d |
+| BE-5 | Thông báo (gap #9); AAS7, PROMs, mức độ hoạt động (gap #8) | thông báo, `/diary/aas7`, D6d | gần xong: còn AAS7, design đã có (BE-26) |
 | BE-6 | Hồ sơ nhân viên thiếu khoa, chức danh, mã nhân viên, email | 1.1 (một phần) | chưa |
 | BE-7 | Seed quyền và gán quyền cho vai trò | 2.1 (thử ma trận quyền) | chưa |
-| BE-8 | Bệnh nhân có được ghi khai báo bệnh án không | 4.3, 1.6 (phần khai báo) | chưa |
+| BE-8 | Bệnh nhân có được ghi khai báo bệnh án không | 4.3, 1.6 (phần khai báo) | design đã trả lời (2026-12-20): được, qua `FORM_*`, chỉ các mục dành cho bệnh nhân |
 | BE-9 | 2FA cho admin (nếu design bắt buộc) | 0.4 | chưa |
 | BE-10 | Chi tiết hồ sơ thiếu tên bệnh nhân; không đổi được tiền sử gia đình từ "Có" về giá trị khác | 3.4a | chưa |
 | BE-11 | Danh sách điểm UAS7 có `from_date`/`to_date` trả 1005 | 1.5, 4.3 | đã sửa (2026-12-15) |
@@ -20,12 +20,16 @@ Gửi file này cho người làm BE. FE ghi thêm vào đây khi gặp việc m
 | BE-14 | Điểm UAS7 đã gắn vào chu kỳ cũ không chuyển sang chu kỳ mới tạo trùng ngày | 4.3 | chưa |
 | BE-15 | Lưu quyền của vai trò (`PUT /roles/{id}/permissions`) luôn trả 1005 | 2.1 (nút lưu quyền) | đã sửa (2026-12-15) |
 | BE-16 | Thiếu kiểm tra trùng SĐT người; trùng username trả sai mã; `detail` tiếng Anh | 2.4, 5.2, 5.4 (FE đang tự xử lý) | chưa |
-| BE-17 | `GET /uas7-scores/eligibility` trả 409 (1005) trên BE deploy | 1.5, 4.4 trên BE deploy (FE đang bỏ qua bước kiểm tra) | chưa |
+| BE-17 | `GET /uas7-scores/eligibility` trả 409 (1005) trên BE deploy | 1.5, 4.4 | đóng (2026-12-20): đúng như design, 409 nghĩa là chưa có hồ sơ mạn đang mở |
 | BE-18 | Tạo phiên khám (`POST /exams`) luôn lỗi: không tạo phần CAP/MAN đi kèm | 3.5, và cả 3.6, 3.7 (không có phiên khám để nhập) | đã sửa (kiểm tra 2026-12-15: `POST /exams` tạo được phiên MAN) |
 | BE-19 | Lưu khám lâm sàng MAN (`PUT /chronic-exam-findings`) luôn trả 1005: cột enum bị gửi kiểu varchar | 3.6 (D6a của hồ sơ MAN) | đã sửa (kiểm tra 2026-12-15: `PUT /chronic-exam-findings` trả 1000) |
 | BE-20 | Kê đơn (`POST /prescriptions`) luôn lỗi: `donthuoc.ma_phien_kham` bắt buộc nhưng API không có `exam_id` | 3.7 (D6g) | đã sửa (2026-12-15): đơn gắn vào phiên khám mới nhất, hoặc `exam_id` nếu gửi |
-| BE-23 | Lỗi 409 (mã template trùng, template đã có hồ sơ) chỉ trả `1005` chung, mất `error_key` và câu tiếng Việt | 6.10 (FE đang tự đoán theo HTTP 409) | chưa |
+| BE-23 | Lỗi 409 (mã template trùng, template đã có hồ sơ) chỉ trả `1005` chung, mất `error_key` và câu tiếng Việt | 6.10 | đóng phần `error_key`: design cũng chỉ có mã chung. FE suy ra từ API (7.1) |
 | BE-24 | Tệp đính kèm không cho biết ai tải lên; bệnh nhân xoá được cả ảnh của bác sĩ | 6.8 (FE đánh dấu ảnh bệnh nhân bằng mục đích "Ảnh bệnh nhân gửi") | chưa |
+| BE-25 | Báo cáo trước tái khám (`GET`, `PUT /exams/{exam_id}/pre-visit-report`) | 7.4, 7.6 | chưa, design đã có |
+| BE-26 | Nhật ký AAS7 (`POST`, `PUT`, `GET /aas7-scores`) | 7.7, 7.8 | chưa, design đã có |
+| BE-27 | Trạng thái phiên khám (`status`) và `his_code` khi đăng ký | 7.3, 7.5, 7.9 | chưa, design đã có |
+| BE-28 | Các điểm chưa khớp trong sheet API Design | 7.7, 7.9 | cần BE xác nhận |
 
 ---
 
@@ -229,3 +233,29 @@ Thử trên BE local (2026-12-19), token admin:
   - trả người tải lên trong `AttachmentResponse` (ví dụ `uploaded_by_account_id`, kèm vai trò hoặc tên);
   - bệnh nhân chỉ được xoá tệp do chính mình tải lên.
 - FE (6.8) tạm thời: ảnh bệnh nhân gửi lưu với `purpose_category` = `Ảnh bệnh nhân gửi`, và chỉ ảnh có mục đích này mới hiện nút xoá (`src/patient/api/my-records.ts`). Đây chỉ là chặn ở giao diện: gọi thẳng API vẫn xoá được. Khi BE trả người tải lên, đổi `own` sang so với tài khoản đang đăng nhập.
+
+### BE-25, BE-26, BE-27. Design có, `backend/` chưa có
+
+So sánh API Design (170 API) với `openapi.json` của `backend/` (163 API), ngày 2026-12-20. FE đã khai báo các phần này trong `scripts/api/design-overlay.json` và code theo design.
+
+- BE-25: `MEDICAL_RECORDS_GET_PRE_VISIT_REPORT`, `MEDICAL_RECORDS_UPSERT_PRE_VISIT_REPORT`. Cần bảng `baocaotruoctaikham` và trạng thái phiên khám (BE-27).
+- BE-26: `AAS7_SCORE_CREATE_DAILY_SCORE`, `AAS7_SCORE_UPDATE_DAILY_SCORE`, `AAS7_SCORE_LIST_PATIENT_SCORES`.
+- BE-27:
+  - `status` (`draft`, `completed`) trong body `POST`, `PUT /exams`, trong mọi response của phiên khám, và làm bộ lọc của `GET /exams`, `GET /patients/{id}/medical-records/history`;
+  - `his_code` trong `POST /auth/register`.
+- Ngoài ra design có `GET /files/attachments/{file_name}` và `GET /files/avatars/{file_name}` (link ký sẵn). FE chỉ mở `file_url` BE trả về nên không phải gọi.
+
+### BE-28. Các điểm chưa khớp trong sheet API Design
+
+Nhờ người giữ sheet xác nhận. Cột cuối là cách FE đang làm.
+
+| API | Chưa khớp | FE đang làm |
+|---|---|---|
+| `AUTH_REGISTER_PATIENT` | `his_code` ghi bắt buộc, nhưng ghi chú và kịch bản thử không nhắc tới. Người chưa có mã HIS đăng ký thế nào? | chưa chặn form (7.9) |
+| `AAS7_*` | tạo và sửa trả `aas_id`, `record_id`, `onset_at`; danh sách trả `aas7_score_id`, `chronic_record_id`, `onset_time` | map cả hai (7.7) |
+| `UAS7_SCORE_UPDATE_DAILY_SCORE` | `medication_adherence_status`, `daily_status` ghi bắt buộc, nhưng ghi chú ghi "nếu có" | không gửi |
+| `TRIAGE_SUBMIT_RED_ALERT` | `confirmed_emergency_call`, `emergency_phone_number` ghi bắt buộc, nhưng ghi chú cấm gửi khi không có nguy cơ hoặc chưa bấm gọi | theo ghi chú |
+| `STIM_TEST_RESULT_UPDATE` | `other_trigger_name` ghi bắt buộc, kể cả khi không phải loại "Khác" | chỉ gửi khi có |
+| `RBAC_UPDATE_ROLE`, `RBAC_UPDATE_PERMISSION`, `FORM_UPDATE_QUESTION`, `FORM_UPDATE_SECTION` | vài trường viết camelCase, trái quy ước snake_case của sheet | gửi snake_case, đúng như BE |
+| Lỗi 400 | sheet ghi `data.errors[]`, BE trả `data.field_errors[]` | chưa dùng |
+| Báo cáo trước tái khám | nhắc tới sheet "B.9 BÁO CÁO TRƯỚC TÁI KHÁM" không có trong workbook | theo cột Input |

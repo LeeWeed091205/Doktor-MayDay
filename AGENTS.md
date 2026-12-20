@@ -43,5 +43,6 @@ Docs: https://docs.expo.dev/eas/index.md
 ## Backend API
 
 - Call the backend only through the generated functions in `src/shared/api/services/` (never hand-written `request()`/`fetch`, never guessed endpoints). Never edit `src/shared/api/generated/` or `services/` by hand; regenerate with `npm run api:fetch && npm run api:types`.
+- The API design sheet is the source of truth, also where `backend/` is behind it. What the backend lacks is declared in `scripts/api/design-overlay.json` and merged into the generated types and functions. Compare error codes with `ResponseCode` (`src/shared/api/response-codes.ts`), never with a bare number.
 - Do not read `src/shared/api/generated/schema.ts`, `openapi.json`, `window_navigation_new.html` or the whole `backend/` folder: look an endpoint or DTO up with `npm run -s api:show -- <API_ID | function | /path | DtoType>`.
 - Integration tasks live in `docs/tasks/`; read `docs/tasks/RULES.md` before working on one.

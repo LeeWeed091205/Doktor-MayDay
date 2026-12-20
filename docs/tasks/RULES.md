@@ -2,13 +2,15 @@
 
 Mỗi task nằm trong một file `docs/tasks/<số>-<tên>.md`. Làm đúng phạm vi của task, không sửa thêm chỗ khác.
 
+**Từ 2026-12-20, API Design (sheet "API Design - IT4788") là chuẩn**, thay cho quy tắc cũ "code của BE đúng hơn sheet". Chỗ nào `backend/` khác design thì FE theo design. Type và hàm trong `src/shared/api/` đã ghép sẵn design, nên chỉ cần dùng `api:show`.
+
 ## 1. Tiết kiệm token: đọc gì, không đọc gì
 
 - **Không đọc toàn bộ** các file sau. Chúng rất dài, mà task đã ghi sẵn phần cần dùng:
   - `src/shared/api/generated/schema.ts`
   - `src/shared/api/generated/openapi.json`
   - `window_navigation_new.html`
-  - `API Design - IT4788.xlsx`
+  - file xlsx API Design
   - thư mục `backend/`
   - `package-lock.json`
 - Muốn biết một API nhận gì, trả gì thì chạy lệnh dưới đây. Lệnh in ra dòng import, params, query, body, data và mọi DTO liên quan:
@@ -39,8 +41,8 @@ function toX(dto: PersonProfileResponse): X {
 }
 ```
 
-- **Chỉ gọi hàm trong `src/shared/api/services/`.** Không gọi `request('/...')` hay `fetch` bằng tay, không đoán endpoint. `api:show` không tìm thấy thì có nghĩa là BE chưa có API đó: giữ mock và ghi vào `docs/tasks/BE-requests.md`.
-- **Không sửa tay** `src/shared/api/generated/` và `src/shared/api/services/`. BE đổi thì chạy `npm run api:fetch && npm run api:types` (BE phải đang chạy).
+- **Chỉ gọi hàm trong `src/shared/api/services/`.** Không gọi `request('/...')` hay `fetch` bằng tay, không đoán endpoint. `api:show` không tìm thấy thì có nghĩa là design cũng không có API đó: giữ mock và ghi vào `docs/tasks/BE-requests.md`.
+- **Không sửa tay** `src/shared/api/generated/` và `src/shared/api/services/`. BE đổi thì chạy `npm run api:fetch && npm run api:types` (BE phải đang chạy). Design có mà BE chưa có thì khai báo trong `scripts/api/design-overlay.json` rồi chạy `npm run api:types` (không cần BE).
 - **Nhánh mock giữ nguyên.** App chạy không có `EXPO_PUBLIC_API_URL` thì vẫn phải như cũ, kể cả màn `/dev/...` chọn tình huống (scenario).
   - Module admin bọc mock trong `adminRequest(data, empty)`. Viết: `if (!getApiBaseUrl()) return adminRequest(mockData, emptyData);`, rồi mới đến phần gọi BE.
 - **Không để snake_case lọt ra màn hình.** Viết hàm `toX()` trong file api, giữ type FE mà màn đang dùng. Chỉ đổi type khi BE thật sự không có dữ liệu. Khi đó cho field thành optional và để màn ẩn dòng đó, không bịa dữ liệu.
@@ -57,35 +59,33 @@ function toX(dto: PersonProfileResponse): X {
 ## 3. Lỗi và mã phản hồi
 
 `client.ts` đã xử lý envelope. Lỗi ném ra `ApiError` có:
-- `message`: câu tiếng Việt BE trả về, hiển thị thẳng được;
+- `message`: câu tiếng Việt, hiển thị thẳng được. BE chỉ trả câu tiếng Anh chung của mã thì `client.ts` đã đổi sang tiếng Việt;
 - `status`: HTTP status;
-- `code`: mã của BE;
-- `errorKey`: khoá lỗi, ví dụ `USER_PHONE_ALREADY_EXISTS`.
+- `code`: một trong 13 mã dưới đây;
+- `errorKey`: tên lỗi trong design, ví dụ `ROLE_IN_USE`. BE **không** trả tên này. App chỉ điền được khi API có đúng một lỗi 1005 (`src/shared/api/conflicts.ts`), còn lại là `undefined`.
 
-Bắt lỗi theo `errorKey` hoặc `code`, **không** so khớp chuỗi `message`. Mã theo `StandardResponseCode.java` của BE, **không** theo sheet:
+So mã bằng `isApiError(error, ResponseCode.CONFLICT)`, **không** viết số và **không** so khớp chuỗi `message`:
 
-| Mã | Nghĩa | Ghi chú |
-|---|---|---|
-| 1000 | OK | |
-| 1001 | Lỗi DB | không phải "lỗi tham số" như sheet |
-| 1002, 1003, 1004 | Thiếu, sai kiểu, sai giá trị tham số | |
-| 1005 | Lỗi không xác định | lỗi của BE. `message` có "Mã tra cứu: xxxx": gửi mã này cho BE, đừng vá ở FE |
-| 1006, 1007, 1008 | File quá lớn (BE cho tối đa 10MB), upload lỗi, quá số ảnh | |
-| 1009 | Không có quyền | ví dụ bác sĩ gọi `/admin/**` hay `/roles` |
-| 1010 | Việc này đã làm rồi | ví dụ chấm UAS7 hai lần trong một ngày |
-| 9992 | Không tồn tại | |
-| 9993 | Sai mã xác thực | |
-| 9994 | Không có dữ liệu | ví dụ UAS7 khi bệnh nhân chưa có hồ sơ MAN |
-| 9995 | Sai tài khoản hoặc mật khẩu | |
-| 9996 | Đã tồn tại (409) | nhiều trường hợp dùng chung mã này, phân biệt bằng `errorKey` |
-| 9998 | Token sai hoặc hết hạn | client đã tự refresh. Không tự xử lý lại |
+| Mã | `ResponseCode` | HTTP | Khi nào |
+|---|---|---|---|
+| 1000 | `OK` | 200, 201 | |
+| 1001 | `INVALID_REQUEST` | 400 | thiếu, sai kiểu, sai giá trị; sai loại bệnh án (CAP/MAN) |
+| 1002 | `AUTHENTICATION_REQUIRED` | 401 | token sai hoặc hết hạn. Client đã tự refresh, không tự xử lý lại |
+| 1003 | `ACCESS_DENIED` | 403 | sai vai trò, hoặc dữ liệu của người khác |
+| 1004 | `RESOURCE_NOT_FOUND` | 404 | không có; với phần chưa nhập thì hiểu là "chưa có" |
+| 1005 | `CONFLICT` | 409 | trùng, đang được dùng, chưa có hồ sơ đang mở |
+| 1006 | `RATE_LIMITED` | 429 | gọi quá nhanh |
+| 1007 | `INVALID_CREDENTIALS` | 401 | sai tài khoản hoặc mật khẩu. Phiên vẫn còn |
+| 1008 | `VERIFICATION_FAILED` | 400, 401 | sai hoặc hết hạn mã xác thực |
+| 1009 | `FILE_TOO_LARGE` | 413 | |
+| 1010 | `UNSUPPORTED_MEDIA_TYPE` | 415 | |
+| 1011 | `SERVICE_UNAVAILABLE` | 503 | |
+| 1012 | `INTERNAL_ERROR` | 500 | lỗi của BE. `message` có "Mã tra cứu: xxxx": gửi mã này cho BE, đừng vá ở FE |
+
+API trả được nhiều lỗi 1005 (chấm điểm UAS7, đăng ký, sửa template, báo cáo trước tái khám) thì phân biệt theo ngữ cảnh, thường là đọc lại dữ liệu. Mẫu: `saveDiaryDayToBackend` trong `src/patient/api/home.ts`.
 
 ## 4. Bẫy đã biết của BE (đừng mất thời gian dò lại)
 
-- **Danh sách có `keyword` rỗng trả 1005.** Bị ở `/admin/users|staff|persons|patients`, `/roles`, `/permissions`, `/branches`.
-  - Nguyên nhân: Postgres báo `lower(bytea)`. Chờ BE sửa (`BE-requests.md`, mục BE-2).
-  - Trong lúc chờ, thử bằng cách gõ một từ khoá. `/permissions` cần cả `keyword` và `permission_group`.
-  - **Không** viết code lách lỗi này ở FE.
 - Phân trang:
   - admin, rbac, topology: `{items, page, page_size, total_items, total_pages}`, `page` **bắt đầu từ 1**.
   - `/medical-records`: query `page` (**gửi từ 1**) và `size`. Kết quả `{content, number, size, totalElements, totalPages}`, trong đó `number` **đếm từ 0** (trang 1 trả `number: 0`).
@@ -118,10 +118,10 @@ Bắt lỗi theo `errorKey` hoặc `code`, **không** so khớp chuỗi `message
 1. `npx tsc --noEmit` và `npx expo lint` không lỗi, không cảnh báo.
 2. Chạy được cả hai chế độ:
    - **không** có `EXPO_PUBLIC_API_URL`: mock như cũ;
-   - **có** URL: dữ liệu thật hiện đúng, và lỗi (mất mạng, 1009, 9992...) hiện thông báo tiếng Việt chứ không treo màn.
+   - **có** URL: dữ liệu thật hiện đúng, và lỗi (mất mạng, 1003, 1004...) hiện thông báo tiếng Việt chứ không treo màn.
 3. Không thêm package. Nếu buộc phải thêm thì dùng `npx expo install`, và hỏi người giao task trước.
 4. Đánh dấu `[x]` cho task trong `docs/tasks/CHECKLIST.md`. Gặp việc của BE thì ghi vào `BE-requests.md`.
-5. Commit nhỏ, message tiếng Anh, mô tả việc đã làm. Không commit `.env`, `API Design - IT4788.xlsx`, `.planning/`.
+5. Commit nhỏ, message tiếng Anh, mô tả việc đã làm. Không commit `.env`, file xlsx API Design, `.planning/`.
 
 Báo cáo cuối task, ngắn gọn:
 - đã nối những hàm nào;
