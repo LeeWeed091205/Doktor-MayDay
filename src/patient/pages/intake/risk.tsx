@@ -11,12 +11,13 @@ import { Colors } from '@/shared/constants/theme';
 import { branchFor } from '@/patient/logic/branching';
 import { useAutosave, useIntakeDraft } from '@/patient/logic/intake-draft';
 import { assessRisk } from '@/patient/logic/risk';
+import { mockOnlyScreen } from '@/patient/logic/mock-only';
 
 /**
  * BN-19 (P1): step 3/4, the warning "Bạn có yếu tố nguy cơ cao" with the grounds it rests on (never a black box). It is only
  * reached when `assessRisk` says high; otherwise the declaration goes straight on.
  */
-export default function RiskScreen() {
+function RiskScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { draft } = useIntakeDraft();
@@ -72,3 +73,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
 });
+
+export default mockOnlyScreen(RiskScreen, 'Khai báo bệnh án');

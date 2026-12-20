@@ -14,6 +14,7 @@ import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { Colors } from '@/shared/constants/theme';
 import { useAutosave, useIntakeDraft } from '@/patient/logic/intake-draft';
+import { mockOnlyScreen } from '@/patient/logic/mock-only';
 
 const ANSWERS: readonly { value: Comparison; label: string; danger?: boolean }[] = [
   { value: 'better', label: 'Đỡ hơn' },
@@ -25,7 +26,7 @@ const ANSWERS: readonly { value: Comparison; label: string; danger?: boolean }[]
 const SAVED_ON = '28.08.2026';
 
 /** BN-16 (P2): step 3/4, today's photo beside the saved one, and how the lesion changed. Only reached when a previous photo exists. */
-export default function CompareScreen() {
+function CompareScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { draft, update } = useIntakeDraft();
@@ -171,3 +172,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
 });
+
+export default mockOnlyScreen(CompareScreen, 'Khai báo bệnh án');
