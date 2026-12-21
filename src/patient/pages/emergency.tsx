@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { getCurrentSession } from '@/shared/auth/session';
 import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { PatientEmergencyIllustration } from '@/patient/components/illustrations/patient-emergency';
 import { PillButton } from '@/patient/components/pill-button';
@@ -31,6 +32,20 @@ export default function EmergencyScreen() {
   const [seconds, setSeconds] = useState(0);
   // ASSUMPTION: sharing the location is only simulated (no location permission is asked, expo-location is not installed).
   const [locationSent, setLocationSent] = useState(false);
+
+  /**
+   * Signed in, the screen was opened from the app (the alert on "Hôm nay"), so hanging up goes back there. Signed out, it was
+   * opened from the screening or BN-00, which hanging up leaves for BN-00 as before.
+   */
+  function hangUp() {
+    if (!getCurrentSession()) {
+      router.replace('/welcome');
+    } else if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/today');
+    }
+  }
 
   useEffect(() => {
     void dialHotline();
@@ -102,7 +117,7 @@ export default function EmergencyScreen() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Kết thúc cuộc gọi"
-          onPress={() => router.replace('/welcome')}
+          onPress={hangUp}
           style={styles.hangUp}>
           <View style={styles.hangUpIcon}>
             <AntIcon name="PhoneFilled" size={26} color={Colors.error} />
