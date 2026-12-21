@@ -399,7 +399,9 @@ Còn lại:
 
   **Đã sửa một lỗi chung:** hộp thoại xác nhận (`showAlert`) mở lần thứ hai trở đi vẫn hiện nội dung và chạy hành động của lần đầu, ở mọi màn dùng nó. Lý do và cách tránh: RULES mục 2.
 - [x] **7.11 Bệnh nhân sửa thông tin cá nhân**. Đã có sẵn từ 2026-12-14 (LeeWeed091205), giao nhầm nên bỏ, không tính điểm. Đã thử lại trên bản web với BE local (2026-12-21).
-- [ ] **7.12 Bệnh nhân tự khai báo vào hồ sơ** (biểu mẫu động). 3 điểm · Người làm: LeeWeed091205
+- [x] **7.12 Bệnh nhân tự khai báo vào hồ sơ** (biểu mẫu động). 3 điểm · Người làm: dinhngoctuyen4125 (làm thay LeeWeed091205)
+
+  Xong 2026-12-21, `tsc` và lint sạch. Màn `my-records/[id]/form` (`src/patient/pages/my-records/declaration.tsx`) dùng lại `RecordForm` với `audience="patient"`; lối vào "Khai báo của bạn" ở P12; tạo xong hồ sơ cấp thì mở thẳng màn này. Đã thử trên bản web với BE local: tạo hồ sơ cấp, điền, tải ảnh, lưu, mở lại; bác sĩ xem được câu trả lời. Chưa thử trên điện thoại.
 - [x] **7.13 API điều dưỡng theo lớp API chung**. 1 điểm · Người làm: NguyenDucManh
 
   Xong 2026-12-21. Thử trên bản web với BE local và máy chủ giả trả lời theo design: danh sách, chi tiết hồ sơ, phiên khám, sinh hiệu, test kích thích, cá nhân. Để mở được các màn này phải tạm bỏ cổng điều dưỡng và dùng tài khoản bác sĩ, vì chưa tài khoản nào vào được app điều dưỡng. **Sau đó nhóm bỏ app điều dưỡng**, đã xoá `src/nurse/`; phần còn dùng là `src/shared/api/profile.ts` gọi qua hàm sinh.

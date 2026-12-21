@@ -14,6 +14,7 @@ import {
   TREATMENT_OUTCOME_LABEL,
   type MedicalRecordDetail,
 } from '@/doctor/api/medical-records';
+import { getRecordForm, patientForm } from '@/doctor/api/record-forms';
 import { sectionGroups } from '@/doctor/api/record-sections';
 import { formatDay, formatMoment } from '@/doctor/components/medical-record/dates';
 import { LoadError } from '@/doctor/components/medical-record/load-error';
@@ -88,6 +89,38 @@ function Exams({ recordId }: { recordId: string }) {
 }
 
 /**
+ * Task 7.12: the way to the patient's declaration. Shown for an open record whose template has a section for the patient; when
+ * the template cannot be read it still shows, and the screen behind it says why and offers a retry.
+ */
+function DeclarationLink({ recordId, templateId }: { recordId: string; templateId: string }) {
+  const router = useRouter();
+  const load = useCallback(() => getRecordForm(templateId), [templateId]);
+  const { state } = useLoad(load);
+
+  if (state.kind === 'loading' || (state.kind === 'ready' && patientForm(state.data).sections.length === 0)) {
+    return null;
+  }
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Khai báo của bạn"
+      onPress={() => router.push(Routes.patient.myRecordForm(recordId))}
+      style={({ pressed }) => [styles.link, pressed && styles.pressed]}>
+      <View style={styles.linkTile}>
+        <AntIcon name="FormOutlined" size={18} color={Colors.primary} />
+      </View>
+      <View style={styles.linkText}>
+        <ThemedText style={styles.linkTitle}>Khai báo của bạn</ThemedText>
+        <ThemedText themeColor="inkTertiary" style={styles.linkMeta}>
+          Trả lời câu hỏi để bác sĩ xem trước buổi khám
+        </ThemedText>
+      </View>
+      <AntIcon name="RightOutlined" size={14} color={Colors.textSecondary} />
+    </Pressable>
+  );
+}
+
+/**
  * P12, one of the patient's records (task 6.6), read only: type, status, diagnoses and history the doctor wrote, the
  * exams (each opens P13), the prescriptions (P14) and the photos and files (task 6.8).
  */
@@ -108,6 +141,9 @@ export default function MyRecordScreen() {
         {record ? (
           <>
             <GeneralCard record={record} />
+            {record.templateId && !isRecordClosed(record.status) ? (
+              <DeclarationLink recordId={id} templateId={record.templateId} />
+            ) : null}
             {sections.map((key) => (
               <PartCard key={key} title={RECORD_SECTION_LABEL[key]} icon="ProfileOutlined">
                 <SectionView groups={sectionGroups(key, record.type)} data={record.sections[key]} />
