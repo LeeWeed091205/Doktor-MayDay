@@ -153,6 +153,14 @@ Ban đầu giao cho Hằng, Mạnh làm thay. Nhóm chốt làm đúng theo shee
 
 Mục này ghi nhầm: màn đã có từ 2026-12-14, dùng chung cho cả 4 vai trò (`src/shared/pages/profile/`). Ở tab "Cá nhân" của bệnh nhân là hai dòng "Sửa thông tin cá nhân" (`PROFILE_PERSON_PUT`) và "Thông tin hành chính y tế" (`PROFILE_PATIENT_PUT`).
 
+### 7.14 Đổi thứ tự mục và câu hỏi của template
+
+**Phụ thuộc:** không. **Độ khó:** dễ.
+
+- Phần còn thiếu của 6.11. API: `FORM_UPDATE_SECTION`, `FORM_UPDATE_QUESTION`, trường `order`.
+- Thêm nút lên và xuống ở thẻ "Cấu trúc" của màn chi tiết template (`src/admin/api/backend/template-editor.ts`). Đổi chỗ hai mục cạnh nhau là hai lời gọi: lời gọi sau lỗi thì đọc lại template.
+- `FORM_UPDATE_QUESTION` bắt buộc có `options`: gửi lại các lựa chọn hiện có, kèm `id`.
+
 ### 7.15 Thử trên máy phần bệnh nhân
 
 **Phụ thuộc:** không. **Độ khó:** dễ.
@@ -175,14 +183,6 @@ Mục này ghi nhầm: màn đã có từ 2026-12-14, dùng chung cho cả 4 vai
 - Lối vào: dòng "Khai báo của bạn" ở P12, chỉ hiện khi hồ sơ đang mở, có `template_id` và có ít nhất một mục dành cho bệnh nhân.
 - Lưu bằng `FORM_UPDATE_ANSWERS`: chỉ gửi câu thuộc mục của bệnh nhân. Lỗi 1003 là mục không dành cho bệnh nhân, 1005 là hồ sơ đã đóng hoặc template đang sửa: báo câu tiếng Việt, không mất phần đã nhập.
 - Chưa làm: bệnh nhân tự **tạo** hồ sơ từ luồng `/intake/*` (xem "Cần nhóm chốt").
-
-### 7.14 Đổi thứ tự mục và câu hỏi của template
-
-**Phụ thuộc:** không. **Độ khó:** dễ.
-
-- Phần còn thiếu của 6.11. API: `FORM_UPDATE_SECTION`, `FORM_UPDATE_QUESTION`, trường `order`.
-- Thêm nút lên và xuống ở thẻ "Cấu trúc" của màn chi tiết template (`src/admin/api/backend/template-editor.ts`). Đổi chỗ hai mục cạnh nhau là hai lời gọi: lời gọi sau lỗi thì đọc lại template.
-- `FORM_UPDATE_QUESTION` bắt buộc có `options`: gửi lại các lựa chọn hiện có, kèm `id`.
 
 ---
 

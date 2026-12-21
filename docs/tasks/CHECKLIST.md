@@ -320,8 +320,8 @@ Cập nhật 2026-12-21: đợt 2 đã merge hết (6.1–6.16), 7.1–7.3, 7.6,
 |---|---|---|
 | lycalm (Ly) | 7.4 (bệnh nhân gửi báo cáo trước tái khám), 7.5 (trạng thái phiên khám bên bệnh nhân) | 3 + 1 = 4 |
 | dinhngoctuyen4125 (Tuyển) | 7.7 (nhật ký AAS7 của bệnh nhân), 7.10 (thử trên máy các màn đợt 2) | 3 + 1 = 4 |
-| LeeWeed091205 (Huy) | 7.12 (bệnh nhân tự khai báo vào hồ sơ), 7.14 (đổi thứ tự mục và câu hỏi của template) | 3 + 1 = 4 |
-| thuyhang511-lt (Hằng) | 7.15 (thử trên máy phần bệnh nhân) | 1 |
+| LeeWeed091205 (Huy) | 7.12 (bệnh nhân tự khai báo vào hồ sơ) | 3 |
+| thuyhang511-lt (Hằng) | 7.14 (đổi thứ tự mục và câu hỏi của template), 7.15 (thử trên máy phần bệnh nhân) | 1 + 1 = 2 |
 | NguyenDucManh (Mạnh) | 7.16 (phần còn lại: thử trên điện thoại, gửi BE, thử lại khi có BE mới); merge và review | 2 |
 
 **Tránh conflict trong đợt 3:**
@@ -368,7 +368,7 @@ Cập nhật 2026-12-21: đợt 2 đã merge hết (6.1–6.16), 7.1–7.3, 7.6,
 
   Xong 2026-12-21. Thử trên bản web với BE local và máy chủ giả trả lời theo design: danh sách, chi tiết hồ sơ, phiên khám, sinh hiệu, test kích thích, cá nhân. Để mở được các màn này phải tạm bỏ cổng điều dưỡng và dùng tài khoản bác sĩ, vì chưa tài khoản nào vào được app điều dưỡng ("Cần nhóm chốt" mục 4).
 
-- [ ] **7.14 Đổi thứ tự mục và câu hỏi của template**. 1 điểm · Người làm: LeeWeed091205
+- [ ] **7.14 Đổi thứ tự mục và câu hỏi của template**. 1 điểm · Người làm: thuyhang511-lt
 - [ ] **7.15 Thử trên máy phần bệnh nhân**. 1 điểm · Người làm: thuyhang511-lt
 - [ ] **7.16 Thử trên máy phần bác sĩ, gửi BE, thử lại khi có BE mới**. 2 điểm · Người làm: NguyenDucManh
 
