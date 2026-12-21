@@ -7,7 +7,7 @@ Gửi file này cho người làm BE. FE ghi thêm vào đây khi gặp việc m
 | BE-1 | CORS cho bản web | thử trên web | đã sửa (2026-12-19): `SecurityConfig`, `app.cors.allowed-origin-patterns` |
 | BE-2 | Danh sách có `keyword` rỗng trả 1005 | 2.x, 5.x: danh sách vai trò, tài khoản, nhân viên, người, quyền, chi nhánh trống khi chưa gõ từ khoá | đã sửa (2026-12-15; bản mới sửa bằng `LikePatternUtils`) |
 | BE-3 | API tìm bệnh nhân cho bác sĩ (gap #1) | 3.1, cả giai đoạn 3 | một phần: có `GET /doctor/patients/search` và `/{id}`; chưa có tạo bệnh nhân, HIS |
-| BE-4 | API "hồ sơ của tôi" cho bệnh nhân (gap #4) | 4.2, 6.6 (FE tạm gom hồ sơ từ lịch sử phiên khám, nên hồ sơ chưa khám không hiện), 7.17 | chưa. Cần hơn trước, vì bệnh nhân được tự tạo hồ sơ |
+| BE-4 | API "hồ sơ của tôi" cho bệnh nhân (gap #4) | 4.2, 6.6 (FE tạm gom hồ sơ từ lịch sử phiên khám, nên hồ sơ chưa khám không hiện), 7.17 | BE đã nhận làm (2026-12-21): mở `GET /medical-records` cho bệnh nhân. Chi tiết: BE-30 mục 4 |
 | BE-5 | Thông báo (gap #9); AAS7, PROMs, mức độ hoạt động (gap #8) | thông báo, `/diary/aas7`, D6d | xong (thử lại với BE thật 2026-12-21) |
 | BE-6 | Hồ sơ nhân viên thiếu khoa, chức danh, mã nhân viên, email | 1.1 (một phần) | chưa |
 | BE-7 | Seed quyền và gán quyền cho vai trò | 2.1 (thử ma trận quyền) | chưa |
@@ -31,7 +31,7 @@ Gửi file này cho người làm BE. FE ghi thêm vào đây khi gặp việc m
 | BE-27 | Trạng thái phiên khám (`status`) và `his_code` khi đăng ký | 7.3, 7.5, 7.9 | xong; `his_code` nhận nhưng không lưu (BE-30 mục 5) |
 | BE-28 | Các điểm chưa khớp trong sheet API Design | 7.7, 7.9 | FE đã làm theo sheet (2026-12-20), gửi BE để biết |
 | BE-29 | Câu hỏi sau khi BE trả lời ngày 2026-12-21 | 7.12, 7.16, 7.17, 7.18 | đóng (2026-12-21) |
-| **BE-30** | Việc cần BE làm tiếp | 7.17, 7.18 | gửi BE |
+| **BE-30** | Việc cần BE làm tiếp | 7.17, 7.18 | BE đã trả lời mục 1, 2, 4 (2026-12-21); chưa trả lời mục 3, 5, 6 |
 
 ---
 
@@ -83,7 +83,7 @@ DB sau khi seed chỉ có 2 quyền (`quyenhan`), và `vaitroquyenhan` không c�
 
 ### BE-8. Bệnh nhân khai báo bệnh án
 
-BE trả lời (2026-12-21): bệnh nhân được tự tạo hồ sơ và khai báo, dùng cho luồng cấp/mạn trong slide của thầy. FE làm ở 7.12 và 7.17; còn thiếu template MAN (BE-30).
+BE trả lời (2026-12-21): bệnh nhân được tự tạo hồ sơ và khai báo, dùng cho luồng cấp/mạn trong slide của thầy. FE làm ở 7.12 và 7.17.
 
 ### BE-9. 2FA admin
 
@@ -270,7 +270,7 @@ FE làm đúng theo sheet, không chờ xác nhận (chốt 2026-12-20). Chỗ c
 
 Trả lời lấy từ code BE mới (nhánh `main`, commit `7455608`) và thử trên máy:
 
-1. Template: có `CAP_TU_KHAI`; chưa có template cho MAN → BE-30 mục 1.
+1. Template: có `CAP_TU_KHAI`; MAN không cần template → BE-30 mục 1.
 2. Đường dẫn: đúng là `POST /medical_records` (gạch dưới).
 3. Thông báo đẩy: BE chỉ lưu token, chưa có phần gửi → BE-30 mục 2.
 4. Code BE mới: đã nhận và đã đưa vào `backend/`.
@@ -281,15 +281,21 @@ Trả lời lấy từ code BE mới (nhánh `main`, commit `7455608`) và thử
 
 Đã thử với commit `7455608` chạy trên máy. Xếp theo mức cần gấp:
 
-1. **Seed template cho hồ sơ MAN**, mã `MAN_TU_KHAI`, các mục để `nguoi_dien = patient`. Không có template thì bệnh nhân không tạo được hồ sơ MAN, vì `POST /medical_records` bắt buộc `template_id`. Ngoài ra BE đang nhận cả template CAP cho hồ sơ MAN; nên chặn.
-2. **Gửi thông báo đẩy qua Firebase.** `POST /notifications/token` chỉ lưu token. Cần: phần gửi FCM khi tạo thông báo, file `google-services.json` cho app Android, và tên package đã đăng ký. App đã code xong phần nhận (7.18).
+1. **Tạo hồ sơ không cần template.** BE chốt (tối 2026-12-21): sẽ bỏ bắt buộc `template_id`, nên không cần template cho MAN. App gửi `CAP_TU_KHAI` với hồ sơ CAP, không gửi với MAN. Khi sửa nhờ BE để ý:
+   - `FormRecordServiceImpl` đang gọi `templateRepository.findById(request.templateId())`: `null` sẽ thành lỗi 500, cần bỏ qua bước này khi không có template;
+   - BE đang nhận cả `CAP_TU_KHAI` cho hồ sơ MAN; nên chặn;
+   - sửa sheet `FORM_CREATE_RECORD`: `template_id` thành `[X]`.
+2. **Gửi thông báo đẩy qua Firebase.** BE xác nhận chưa làm (2026-12-21); FE tạm dừng 7.18. `POST /notifications/token` chỉ lưu token. Cần: phần gửi FCM khi tạo thông báo, file `google-services.json` cho app Android, và tên package đã đăng ký. App đã code xong phần nhận (7.18).
 3. **Nhận 3 bản vá** trong `backend-fixes.patch` (chạy `git apply backend-fixes.patch` ở gốc repo BE; đã thử áp được vào `7455608`). Đã chạy thử bản gốc trên DB trống, cả ba đều lỗi; có bản vá thì chạy đúng:
    - BE-20: `POST /prescriptions` **luôn lỗi**. Cột `donthuoc.ma_phien_kham` là `NOT NULL` (thêm ở cuối `V1__init.sql`) nhưng code không ghi. Bản vá gắn đơn vào phiên khám mới nhất của hồ sơ, không thêm trường nào vào API.
    - BE-11: `GET /uas7-scores/patient/{id}` trả 500 mỗi khi gửi `from_date` hoặc `to_date`.
    - BE-15: `PUT /roles/{id}/permissions` luôn lỗi do ép `Instant` sang `OffsetDateTime`.
 
    Kèm theo, `docker-compose.yml` cần `TZ: Asia/Ho_Chi_Minh` (BE-13).
-4. **Danh sách hồ sơ của bệnh nhân (BE-4).** Bệnh nhân vừa tạo hồ sơ thì `GET /patients/{id}/medical-records/history` trả danh sách rỗng, còn `GET /medical-records` trả 403. Cách đơn giản nhất: cho bệnh nhân gọi `GET /medical-records` và chỉ trả hồ sơ của chính họ.
+4. **Danh sách hồ sơ của bệnh nhân (BE-4).** BE đã nhận làm (2026-12-21): mở `GET /medical-records` cho bệnh nhân, chỉ trả hồ sơ của chính họ. Nhờ BE:
+   - trả cả hồ sơ `pending` chưa có phiên khám;
+   - bệnh nhân không gửi `patient_id`, BE lấy từ token; gửi id của người khác thì trả 1003;
+   - thêm role `PATIENT` vào dòng `MEDICAL_RECORDS_LIST_MEDICAL_RECORDS` trong sheet.
 5. **`his_code` khi đăng ký** đang được nhận nhưng không lưu (BE ghi chú là chưa có API của bệnh viện để kiểm tra). Sheet ghi trường này bắt buộc nên app vẫn bắt nhập. Nhờ BE lưu lại ở trạng thái chưa xác minh, hoặc sửa sheet thành không bắt buộc.
 6. **Chi tiết hồ sơ:** sheet để các trường chung trong `record`, BE trả phẳng (`@JsonUnwrapped`). App đọc được cả hai.
 7. Các mục cũ thử lại vẫn còn: BE-6, BE-7, BE-10, BE-12, BE-14, BE-16 (mục 1), BE-24.

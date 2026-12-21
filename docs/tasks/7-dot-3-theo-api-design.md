@@ -178,7 +178,7 @@ Mục này ghi nhầm: màn đã có từ 2026-12-14, dùng chung cho cả 4 vai
 
 ### 7.17 Bệnh nhân tự tạo hồ sơ
 
-**Phụ thuộc:** bước cuối của hồ sơ CAP mở màn khai báo của 7.12 (Huy); các phần khác làm được ngay. **Độ khó:** khó. Bật plan mode trước.
+**Phụ thuộc:** bước cuối của hồ sơ CAP mở màn khai báo của 7.12 (Huy). Phần MAN và danh sách hồ sơ thử được khi BE đẩy bản mới (xem dưới); code thì làm được ngay. **Độ khó:** TB.
 
 - BE đã chốt: bệnh nhân được tự tạo hồ sơ, cả CAP và MAN. API là `FORM_CREATE_RECORD`, `POST /medical_records` (**gạch dưới**). `POST /patients/{id}/medical-records` chỉ dành cho bác sĩ và admin. Đã có hàm `createFormRecord` trong `src/doctor/api/record-forms.ts`: dùng lại.
 - Màn mới `src/patient/pages/my-records/create.tsx`, route `my-records/new`; code gọi API trong `src/patient/api/create-record.ts`. Lối vào khi có URL:
@@ -187,14 +187,17 @@ Mục này ghi nhầm: màn đã có từ 2026-12-14, dùng chung cho cả 4 vai
 
   Bản có URL không mở `/intake/identity` từ hai chỗ này nữa: màn đó là luồng đăng ký tài khoản.
 - Một câu hỏi: "Bạn bị nổi mề đay hoặc phù mạch đã quá 6 tuần chưa?". Rồi → `MAN`; chưa → `CAP`. Hiện loại vừa chọn và hỏi lại trước khi tạo, vì tạo xong bệnh nhân không đổi được loại.
-- `template_id` bắt buộc với **cả hai** loại. Lấy `FORM_LIST_TEMPLATES` với `is_active=true` (bệnh nhân gọi được), chọn theo thứ tự: mã `CAP_TU_KHAI` hoặc `MAN_TU_KHAI` (template dành cho bệnh nhân tự khai); không có thì template mới nhất có mã bắt đầu bằng `CAP` hoặc `MAN`, như `kindOf` trong `src/admin/api/backend/templates.ts` (chuyển hàm này sang `src/shared/`). Không có thì ghi "Bệnh viện chưa mở mẫu khai báo này. Bạn liên hệ phòng khám để được tạo hồ sơ.", không gửi mã đoán. BE **không** kiểm tra template có khớp loại hồ sơ, nên app phải chọn đúng.
-- **BE chỉ seed `CAP_TU_KHAI`, chưa có template cho MAN** (đã yêu cầu ở BE-30). Trong lúc chờ: trên máy mình chạy `npm run backend:seed:forms` để có `MAN-KHAM-DAU-V1`; trên máy chủ chung thì admin tạo `MAN_TU_KHAI` bằng màn Template của app.
+- `template_id` (BE chốt tối 2026-12-21):
+  - **CAP:** gửi cố định `CAP_TU_KHAI`, mã BE seed trong `V7__seed_acute_self_report_template.sql`. Không cần gọi danh sách template.
+  - **MAN:** không gửi. Bệnh nhân mạn khai bằng các màn riêng (đợt tổn thương, UAS7, AAS7), không qua biểu mẫu.
+  - BE **sắp** bỏ bắt buộc `template_id`. Trước đó, MAN không gửi thì bị 1001 và type sinh ra vẫn đòi trường này. Làm CAP trước; Mạnh sinh lại API khi BE đẩy bản mới rồi báo Hằng.
+  - `createFormRecord` trong `src/doctor/api/record-forms.ts` đang nhận `templateId` bắt buộc: đổi thành tuỳ chọn, giữ nguyên cách bác sĩ gọi. Nhắn Tuyển trước, vì Tuyển đang sửa file này (7.19).
 - Đã thử bằng API với BE thật (2026-12-21): tạo được cả CAP và MAN, hồ sơ mới có `status` là `pending`. Với hồ sơ MAN, `active_record_id` có ngay, chấm UAS7, AAS7 và ghi khai báo được luôn.
 - Tạo xong:
   - `CAP`: mở màn khai báo của 7.12 với `medical_record_id` vừa nhận.
-  - `MAN`: màn "Đã tạo hồ sơ" với các việc làm tiếp, đều là màn đã có: đợt tổn thương và ảnh (`/lesions`), nhật ký UAS7 (`/diary`), AAS7 (`/diary/aas7`, 7.7). Template có mục cho bệnh nhân thì thêm dòng khai báo của 7.12.
-- Mỗi bệnh nhân chỉ có **một** hồ sơ đang mở, bất kể loại. API trả 1005 khi đã có hồ sơ mở hoặc khi template vừa bị tắt: đọc lại danh sách template; template vẫn còn thì ghi "Bạn đang có một hồ sơ chưa đóng, nên chưa tạo thêm được.".
-- **Hồ sơ mới tạo chưa có phiên khám nên không hiện ở "Hồ sơ của tôi"** (BE-4). Trong lúc chờ BE: hồ sơ MAN lấy `active_record_id` từ `UAS7_SCORE_GET_ELIGIBILITY`; hồ sơ CAP thì lưu `medical_record_id` trên máy theo tài khoản. Đọc bằng `MEDICAL_RECORDS_GET_MEDICAL_RECORD` rồi ghép vào `getMyRecordList`, bỏ trùng.
+  - `MAN`: màn "Đã tạo hồ sơ" với các việc làm tiếp, đều là màn đã có: đợt tổn thương và ảnh (`/lesions`), nhật ký UAS7 (`/diary`), AAS7 (`/diary/aas7`, 7.7).
+- Mỗi bệnh nhân chỉ có **một** hồ sơ đang mở, bất kể loại. API trả 1005 khi đã có hồ sơ mở, hoặc khi `CAP_TU_KHAI` bị tắt: đọc lại danh sách hồ sơ; có hồ sơ mở thì ghi "Bạn đang có một hồ sơ chưa đóng, nên chưa tạo thêm được.", không có thì ghi "Mẫu khai báo đang tạm khoá. Bạn thử lại sau hoặc liên hệ phòng khám.".
+- **Danh sách "Hồ sơ của tôi" (BE-4):** BE sắp cho bệnh nhân gọi `GET /medical-records` và chỉ trả hồ sơ của chính họ. Đổi `getMyRecordList` (`src/patient/api/my-records.ts`): lấy danh sách từ `MEDICAL_RECORDS_LIST_MEDICAL_RECORDS`, ghép số phiên và lần khám gần nhất từ lịch sử như hiện nay. Hồ sơ chưa có phiên khám ghi "Chưa có phiên khám". Máy chủ cũ trả 1003 thì chỉ dùng lịch sử, như bây giờ. **Không** cần lưu id hồ sơ trên máy hay lấy từ `eligibility` nữa.
 - Các bước lâm sàng của `/intake/*` (`lesion-type`, `photos`, `duration`, `compare`, `triggers`, `history`, `risk`) và `/record/*` chỉ còn dùng cho mock: tiền sử bản thân, đợt trước và chẩn đoán là API của bác sĩ, bệnh nhân gọi sẽ bị 1003. Các câu đó đi qua biểu mẫu của template.
 - Mock: giữ nguyên luồng `/intake/*` hiện tại.
 
@@ -242,11 +245,12 @@ Mục này ghi nhầm: màn đã có từ 2026-12-14, dùng chung cho cả 4 vai
 - ~~Xin code BE mới, chép vào `backend/`~~ (xong 2026-12-21). Repo của BE: `github.com/anhhoangtrung05/DrMayDayBackend`, nhánh `main`. Lần sau chép bản mới: chép đè, rồi áp lại `docs/tasks/backend-fixes.patch` (`git apply --directory=backend docs/tasks/backend-fixes.patch`), giữ `docker-compose.yml` và `.env.example` của nhóm.
 - ~~Thử lại 7.3–7.9 với BE thật~~ (xong 2026-12-21, trên bản web; chi tiết ở CHECKLIST).
 - Thử trên máy: sửa điểm UAS7, đơn thuốc, chỉ dẫn ngừng thuốc, test kích thích, hoàn tất phiên khám, thẻ 7.6 và 7.8, tạo câu hỏi ở template.
-- Gửi `BE-requests.md` (cần nhất là BE-30) và `backend-fixes.patch` cho nhóm BE.
+- Khi BE đẩy bản mới (bỏ bắt buộc `template_id`, mở `GET /medical-records` cho bệnh nhân): chép vào `backend/`, áp lại bản vá, sinh lại API, thử rồi báo Hằng.
+- Gửi `backend-fixes.patch` cho nhóm BE.
 
 ### 7.18 Thông báo đẩy (Android)
 
-**Phụ thuộc:** chờ BE làm phần gửi thông báo (BE-30). **Độ khó:** TB.
+**Tạm dừng (2026-12-21):** BE xác nhận chưa gửi qua Firebase thật, chưa có ngày. Phần app đã xong. Trong lúc đó, thông báo vẫn xem được ở hộp thư trong app.
 
 - Design và máy chủ có `NOTIFICATIONS_SET_DEVTOKEN` (`POST /notifications/token`: `fcm_token`, `device_type`). API này chỉ **lưu** token. Đã đọc code BE mới (2026-12-21): không có Firebase và không có chỗ nào gửi thông báo đẩy, nên app chưa thể nhận được gì. Cần BE làm phần gửi và cho file `google-services.json` của project Firebase.
 - **Code đã xong (2026-12-21)**: `src/shared/push/push.android.ts`; `push.ts` là bản rỗng cho web và iPhone. Tab của bác sĩ và bệnh nhân gọi `usePushNotifications`, đăng xuất gọi `releasePushToken`.
@@ -265,9 +269,9 @@ Mục này ghi nhầm: màn đã có từ 2026-12-14, dùng chung cho cả 4 vai
 
 Đã chốt hết (2026-12-21):
 
-1. ~~Bệnh nhân có được tự tạo hồ sơ không?~~ **Được**, cả CAP và MAN → 7.17. BE có template cho CAP, còn thiếu MAN (BE-30).
+1. ~~Bệnh nhân có được tự tạo hồ sơ không?~~ **Được**, cả CAP và MAN → 7.17. CAP dùng template `CAP_TU_KHAI`, MAN không cần template.
 2. ~~Người chưa có mã HIS có đăng ký được không?~~ **Không**, đúng như 7.9 đang làm. Không phải sửa gì.
-3. ~~Có làm thông báo đẩy không?~~ **Có** → 7.18, chờ BE làm phần gửi (BE-30).
+3. ~~Có làm thông báo đẩy không?~~ **Có** → 7.18, nhưng **tạm dừng**: BE xác nhận chưa gửi qua Firebase thật (2026-12-21).
 
 Bác sĩ tự sửa thông tin của mình: app đã có sẵn, qua `PUT /profile/person` và `PUT /profile/employee` (không phải `/person` và `/staff`).
 

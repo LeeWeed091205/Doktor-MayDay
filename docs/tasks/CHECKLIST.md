@@ -330,17 +330,19 @@ Còn lại:
 | lycalm (Ly) | 7.4 (bệnh nhân gửi báo cáo trước tái khám), 7.5 (trạng thái phiên khám bên bệnh nhân) | 3 + 1 = 4 |
 | dinhngoctuyen4125 (Tuyển) | 7.19 (câu hỏi phụ và "Không có" trong biểu mẫu), 7.14 (đổi thứ tự mục và câu hỏi của template), 7.10 (thử trên máy các màn đợt 2, kèm nhật ký AAS7) | 2 + 1 + 1 = 4 (đã xong 3) |
 | LeeWeed091205 (Huy) | 7.12 (màn bệnh nhân khai báo vào hồ sơ) | 3 |
-| thuyhang511-lt (Hằng) | 7.17 (bệnh nhân tự tạo hồ sơ CAP, MAN), 7.15 (thử trên máy phần bệnh nhân) | 3 + 1 = 4 |
-| NguyenDucManh (Mạnh) | 7.16 (chỉ còn thử trên điện thoại), 7.18 (chờ BE làm phần gửi thông báo); merge và review | 1 + 1 = 2 (đã xong 3) |
+| thuyhang511-lt (Hằng) | 7.17 (bệnh nhân tự tạo hồ sơ CAP, MAN), 7.15 (thử trên máy phần bệnh nhân) | 2 + 1 = 3 |
+| NguyenDucManh (Mạnh) | 7.16 (thử trên điện thoại; chép bản BE sắp tới và sinh lại API); merge và review | 2 (đã xong 3) |
 
-**Thứ tự:** mọi API cần cho các việc trên đã chạy được với BE trên máy mình, không việc nào phải chờ BE, trừ 7.18. 7.12 và 7.17 nối vào nhau: Huy chốt đường dẫn của màn khai báo rồi báo Hằng. 7.19 nên xong trước khi Huy merge 7.12, vì màn của bệnh nhân dùng chung biểu mẫu này.
+**BE trả lời (tối 2026-12-21):** sẽ bỏ bắt buộc `template_id` khi tạo hồ sơ, sẽ mở `GET /medical-records` cho bệnh nhân, chưa gửi thông báo đẩy qua Firebase. Vì vậy 7.17 gọn lại (3 còn 2 điểm) và 7.18 tạm dừng, không tính điểm.
+
+**Thứ tự:** mọi API cần cho các việc trên đã chạy được với BE trên máy mình, trừ hai chỗ của 7.17 chờ BE đẩy bản mới: tạo hồ sơ MAN và danh sách hồ sơ. Hằng làm CAP trước. 7.12 và 7.17 nối vào nhau: Huy chốt đường dẫn của màn khai báo rồi báo Hằng. 7.19 nên xong trước khi Huy merge 7.12, vì màn của bệnh nhân dùng chung biểu mẫu này.
 
 **Tránh conflict trong đợt 3:**
 - `src/patient/pages/my-records/exam.tsx` (P13) và `[id].tsx` (P12): Ly sửa. Huy chỉ thêm một dòng mở màn khai báo ở P12 (7.12), nhắn Ly trước.
 - `src/patient/pages/home/records.tsx`, `today.tsx`, thẻ `MyRecordCards`, `src/patient/api/my-records.ts` và `/intake/*`: chỉ Hằng sửa (7.17).
 - `src/admin/api/backend/template-editor.ts`: chỉ Tuyển sửa (7.14).
 - `src/doctor/pages/medical-record/exam.tsx` (D6) và `tabs/home-tab.tsx`: chỉ Huy sửa.
-- `src/doctor/api/record-forms.ts` và `record-form.tsx`: Tuyển sửa trước (7.19), merge xong Huy mới thêm phần lọc mục theo người điền (7.12). Trong lúc chờ, Huy làm màn, route và lối vào. Hằng chỉ gọi `createFormRecord`.
+- `src/doctor/api/record-forms.ts` và `record-form.tsx`: Tuyển sửa trước (7.19), merge xong Huy mới thêm phần lọc mục theo người điền (7.12). Trong lúc chờ, Huy làm màn, route và lối vào. Hằng chỉ đổi `templateId` của `createFormRecord` thành tuỳ chọn (7.17), nhắn Tuyển trước.
 - Nhãn của báo cáo trước tái khám: `src/shared/constants/pre-visit-report.ts`, Huy đã tạo, Ly dùng lại.
 - `scripts/api/design-overlay.json`: cần sửa thì nhắn Mạnh, sửa xong phải chạy `npm run api:types`.
 
@@ -408,8 +410,8 @@ Còn lại:
 
   Còn lại: thử trên Android và iPhone; gửi `BE-requests.md` và `backend-fixes.patch` cho nhóm BE.
 
-- [ ] **7.17 Bệnh nhân tự tạo hồ sơ** (CAP, MAN). 3 điểm · Người làm: thuyhang511-lt
-- [ ] **7.18 Thông báo đẩy (Android)**. 2 điểm · Người làm: NguyenDucManh · **Chờ BE**: BE mới chỉ lưu token, chưa có phần gửi (BE-30)
+- [ ] **7.17 Bệnh nhân tự tạo hồ sơ** (CAP, MAN). 2 điểm · Người làm: thuyhang511-lt
+- [ ] **7.18 Thông báo đẩy (Android)**. 2 điểm · Người làm: NguyenDucManh · **Tạm dừng**: BE xác nhận chưa gửi qua Firebase thật (BE-30)
 
   Code xong 2026-12-21, `tsc` và lint sạch: `src/shared/push/`, gắn vào tab của bác sĩ và bệnh nhân. Logic thử bằng script với `expo-notifications` giả: xin quyền một lần, gửi token một lần, bấm thông báo mở hộp thư, từ chối quyền, thiếu file Firebase, đăng xuất rồi đăng nhập tài khoản khác. **Chưa chạy trên điện thoại và chưa nhận thông báo thật**: cần `google-services.json` và bản build riêng (development build).
 
