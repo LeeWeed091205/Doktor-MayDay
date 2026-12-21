@@ -699,6 +699,20 @@ export async function getPatientProfile(id: string): Promise<Patient | null> {
 }
 
 /**
+ * The record to show when the doctor taps a patient: the open one, else the newest. Null when the patient has no record, and
+ * in mock mode, where the records have no mock.
+ */
+export async function findRecordToOpen(patientId: string): Promise<string | null> {
+  if (!getApiBaseUrl()) {
+    return null;
+  }
+  const data = await medicalRecordsService.listMedicalRecords({ query: { patient_id: patientId, page: 1, size: 100 } });
+  const records = [...(data.content ?? [])].sort((a, b) => (b.record_id ?? 0) - (a.record_id ?? 0));
+  const record = records.find((item) => item.status !== 'completed' && item.status !== 'cancelled') ?? records[0];
+  return record?.record_id === undefined ? null : String(record.record_id);
+}
+
+/**
  * BS-23 from the backend: the profile (`/doctor/patients/{id}`) plus what the patient's records, exam history and UAS7 scores
  * say. Throws an `ApiError` (404) when the patient does not exist.
  */

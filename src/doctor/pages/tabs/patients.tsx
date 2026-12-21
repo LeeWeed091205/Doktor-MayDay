@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -9,6 +9,7 @@ import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { AuthNoticeCard } from '@/shared/components/auth/auth-notice-card';
 import { DuplicateNameBanner } from '@/doctor/components/patients/duplicate-name-banner';
 import { NotFoundState } from '@/doctor/components/patients/not-found-state';
+import { patientHref } from '@/doctor/components/patients/patient-href';
 import { PatientInput } from '@/doctor/components/patients/patient-input';
 import { PatientResultCard } from '@/doctor/components/patients/patient-result-card';
 import { SearchModeToggle } from '@/doctor/components/patients/search-mode-toggle';
@@ -44,6 +45,9 @@ export default function PatientsScreen() {
   const [mode, setMode] = useState<PatientSearchMode>('name');
   const [state, setState] = useState<SearchState>({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
+  const [openError, setOpenError] = useState<unknown>();
+  // One lookup at a time: a second tap would push a second screen.
+  const opening = useRef(false);
 
   const trimmed = query.trim();
   const tooShort = mode === 'phone' && normalizePhone(trimmed).length < MIN_PHONE_DIGITS;
@@ -70,6 +74,19 @@ export default function PatientsScreen() {
   function handleRetry() {
     setState({ kind: 'loading' });
     setAttempt((value) => value + 1);
+  }
+
+  async function openPatient(patient: PatientSummary) {
+    if (opening.current) return;
+    opening.current = true;
+    setOpenError(undefined);
+    try {
+      router.push(await patientHref(patient.id, patient.name));
+    } catch (error) {
+      setOpenError(error);
+    } finally {
+      opening.current = false;
+    }
   }
 
   const showNotFound = searching && state.kind === 'ready' && state.items.length === 0;
@@ -133,6 +150,10 @@ export default function PatientsScreen() {
             </View>
           ) : null}
 
+          {openError ? (
+            <AuthNoticeCard tone="error" icon="CloseCircleFilled" {...resetNotice(openError, 'Không mở được hồ sơ')} />
+          ) : null}
+
           {searching && state.kind === 'ready' && state.items.length > 0 ? (
             <>
               <ThemedText themeColor="inkSecondary" style={styles.count}>
@@ -144,7 +165,7 @@ export default function PatientsScreen() {
                   <PatientResultCard
                     key={patient.id}
                     patient={patient}
-                    onPress={() => router.push({ pathname: '/patient/[id]', params: { id: patient.id } })}
+                    onPress={() => void openPatient(patient)}
                   />
                 ))}
               </View>
