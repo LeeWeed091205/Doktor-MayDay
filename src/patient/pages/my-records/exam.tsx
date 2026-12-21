@@ -4,7 +4,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'reac
 
 import { getLabResults, getStimulation, labGroups, STIMULATION_SESSION_GROUPS } from '@/doctor/api/exam-orders';
 import { findingsGroups, listLesionDetails, listVitalSigns, type VitalSigns } from '@/doctor/api/exam-findings';
-import { getExam, type ExamDetail } from '@/doctor/api/exams';
+import { EXAM_STATUS_LABEL, getExam, type ExamDetail } from '@/doctor/api/exams';
 import { recordCode, RECORD_TYPE_LABEL, type RecordType } from '@/doctor/api/medical-records';
 import { formatDay, formatMoment } from '@/doctor/components/medical-record/dates';
 import { LoadError } from '@/doctor/components/medical-record/load-error';
@@ -13,6 +13,7 @@ import { examTitle } from '@/doctor/components/medical-record/tabs/exams-tab';
 import { ScreenHeader } from '@/patient/components/lesions/screen-header';
 import { ExamScoresCard } from '@/patient/components/records/exam-scores-card';
 import { InfoRows, yesNo } from '@/patient/components/records/info-rows';
+import { PreVisitReportEntry, takesPreVisitReport } from '@/patient/components/records/pre-visit-report-entry';
 import { SectionView } from '@/patient/components/records/section-view';
 import { useLoad } from '@/patient/logic/use-load';
 import { Routes } from '@/routes';
@@ -20,6 +21,7 @@ import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { AntIcon } from '@/shared/components/icons/ant-icon';
 import type { AntIconName } from '@/shared/components/icons/ant-icon-paths';
 import { ThemedText } from '@/shared/components/themed-text';
+import { StatusBadge } from '@/shared/components/ui/status-badge';
 import { Colors } from '@/shared/constants/theme';
 
 type LoadedPartProps<T> = {
@@ -157,6 +159,12 @@ export default function MyExamScreen() {
         {state.kind === 'error' ? <LoadError title="Không tải được phiên khám" error={state.error} onRetry={reload} /> : null}
         {exam ? (
           <>
+            {/* Task 7.5: no label when the backend sends no status. */}
+            {exam.status ? (
+              <StatusBadge label={EXAM_STATUS_LABEL[exam.status]} tone={exam.status === 'completed' ? 'success' : 'info'} />
+            ) : null}
+            {exam.status === 'draft' ? <Empty>Bác sĩ chưa hoàn tất phiên khám này, nội dung còn có thể thay đổi.</Empty> : null}
+
             <PartCard title="Lần khám" icon="CalendarOutlined" tone="primary">
               <InfoRows
                 rows={[
@@ -185,6 +193,8 @@ export default function MyExamScreen() {
                 <Empty>Bác sĩ chưa ghi kết luận cho lần khám này.</Empty>
               )}
             </PartCard>
+
+            {takesPreVisitReport(exam) ? <PreVisitReportEntry recordId={id} exam={exam} /> : null}
 
             <ExamScoresCard examId={exam.id} recordType={exam.recordType} />
 

@@ -102,6 +102,8 @@ export const Routes = {
     /** Task 7.17: the patient creates their own record. */
     newRecord: '/my-records/new' as Href,
     myExam: (recordId: string, examId: string) => `/my-records/${recordId}/exams/${examId}` as Href,
+    /** Task 7.4: the patient's report before the follow-up set at this exam. */
+    myPreVisitReport: (recordId: string, examId: string) => `/my-records/${recordId}/exams/${examId}/pre-visit-report` as Href,
     myPrescriptions: (recordId: string) => `/my-records/${recordId}/prescriptions` as Href,
   },
   admin: {
