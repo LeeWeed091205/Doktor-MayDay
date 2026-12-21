@@ -3635,6 +3635,15 @@
             }
           },
           {
+            "name": "exam_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
             "name": "prescription_status",
             "in": "query",
             "required": false,
@@ -6281,22 +6290,6 @@
           "float": {
             "type": "boolean"
           },
-          "missingNode": {
-            "type": "boolean"
-          },
-          "integralNumber": {
-            "type": "boolean"
-          },
-          "floatingPointNumber": {
-            "type": "boolean"
-          },
-          "textual": {
-            "type": "boolean",
-            "deprecated": true
-          },
-          "boolean": {
-            "type": "boolean"
-          },
           "nodeType": {
             "type": "string",
             "enum": [
@@ -6311,7 +6304,16 @@
               "STRING"
             ]
           },
+          "integralNumber": {
+            "type": "boolean"
+          },
           "string": {
+            "type": "boolean"
+          },
+          "floatingPointNumber": {
+            "type": "boolean"
+          },
+          "missingNode": {
             "type": "boolean"
           },
           "valueNode": {
@@ -6339,6 +6341,13 @@
             "type": "boolean"
           },
           "bigInteger": {
+            "type": "boolean"
+          },
+          "textual": {
+            "type": "boolean",
+            "deprecated": true
+          },
+          "boolean": {
             "type": "boolean"
           },
           "binary": {
@@ -7342,6 +7351,9 @@
             "type": "string"
           },
           "record_id": {
+            "type": "string"
+          },
+          "exam_id": {
             "type": "string"
           },
           "prescribed_date": {
@@ -10885,6 +10897,10 @@
             "type": "integer",
             "format": "int64"
           },
+          "exam_id": {
+            "type": "integer",
+            "format": "int64"
+          },
           "prescribed_date": {
             "type": "string",
             "format": "date"
@@ -11061,7 +11077,8 @@
         "properties": {
           "template_id": {
             "type": "string",
-            "minLength": 1
+            "maxLength": 50,
+            "minLength": 0
           },
           "loai_benh_an": {
             "type": "string",
@@ -11081,8 +11098,7 @@
           }
         },
         "required": [
-          "loai_benh_an",
-          "template_id"
+          "loai_benh_an"
         ]
       },
       "BaseResponseFormRecordResponse": {

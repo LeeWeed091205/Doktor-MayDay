@@ -463,7 +463,7 @@ export type CreateExamRequest = {
 };
 
 export type CreateFormRecordRequest = {
-  template_id: string;
+  template_id?: string;
   loai_benh_an: string;
   patient_id: number;
   answers: AnswerItemRequest[];
@@ -562,6 +562,7 @@ export type CreatePersonRequest = {
 
 export type CreatePrescriptionRequest = {
   record_id: number;
+  exam_id: number;
   prescribed_date?: string;
   prescription_status?: string;
   treatment_notes?: string;
@@ -831,13 +832,11 @@ export type JsonNode = {
   null?: boolean;
   object?: boolean;
   float?: boolean;
-  missingNode?: boolean;
-  integralNumber?: boolean;
-  floatingPointNumber?: boolean;
-  textual?: boolean;
-  boolean?: boolean;
   nodeType?: "ARRAY" | "BINARY" | "BOOLEAN" | "MISSING" | "NULL" | "NUMBER" | "OBJECT" | "POJO" | "STRING";
+  integralNumber?: boolean;
   string?: boolean;
+  floatingPointNumber?: boolean;
+  missingNode?: boolean;
   valueNode?: boolean;
   container?: boolean;
   pojo?: boolean;
@@ -847,6 +846,8 @@ export type JsonNode = {
   double?: boolean;
   bigDecimal?: boolean;
   bigInteger?: boolean;
+  textual?: boolean;
+  boolean?: boolean;
   binary?: boolean;
   number?: boolean;
   embeddedValue?: boolean;
@@ -1050,8 +1051,6 @@ export type MedicalRecordDetailResponse = {
   allergy_context?: Record<string, unknown>;
   previous_episodes?: Record<string, unknown>;
   infection_status?: Record<string, unknown>;
-  /** The API design nests the general fields here; the current backend sends them next to `diagnosis`. */
-  record?: MedicalRecordResponse;
 };
 
 export type MedicalRecordPageResponse = {
@@ -1210,6 +1209,7 @@ export type PrescriptionItemResponse = {
 export type PrescriptionResponse = {
   prescription_id?: string;
   record_id?: string;
+  exam_id?: string;
   prescribed_date?: string;
   prescription_status?: string;
   treatment_notes?: string;
@@ -3122,6 +3122,7 @@ export type ApiPaths = {
     get: {
       query?: {
         record_id?: number;
+        exam_id?: number;
         prescription_status?: string;
         prescribed_from?: string;
         prescribed_to?: string;

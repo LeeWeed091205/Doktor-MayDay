@@ -303,7 +303,7 @@ type LoadState =
 
 type Editing = { kind: 'new' } | { kind: 'edit'; id: string } | undefined;
 
-function PrescriptionsPart({ recordId }: { recordId: string }) {
+function PrescriptionsPart({ recordId, examId }: { recordId: string; examId: string }) {
   const [state, setState] = useState<LoadState>({ kind: 'loading' });
   const [editing, setEditing] = useState<Editing>();
   const [openId, setOpenId] = useState<string>();
@@ -337,7 +337,7 @@ function PrescriptionsPart({ recordId }: { recordId: string }) {
 
   return (
     <>
-      <PartHint>Đơn thuốc thuộc cả hồ sơ, không riêng phiên khám này.</PartHint>
+      <PartHint>Danh sách gồm đơn của mọi phiên khám trong hồ sơ. Đơn kê mới thuộc phiên khám này.</PartHint>
       {state.prescriptions.length === 0 && editing?.kind !== 'new' ? (
         <ThemedText themeColor="inkSecondary" style={styles.note}>
           Hồ sơ chưa có đơn thuốc.
@@ -346,7 +346,13 @@ function PrescriptionsPart({ recordId }: { recordId: string }) {
       {state.prescriptions.map((prescription) => {
         const open = openId === prescription.id;
         const editingThis = editing?.kind === 'edit' && editing.id === prescription.id;
-        const title = [formatDay(prescription.date) || 'Đơn thuốc', statusLabel(prescription.status)].filter(Boolean).join(' · ');
+        const title = [
+          formatDay(prescription.date) || 'Đơn thuốc',
+          statusLabel(prescription.status),
+          prescription.examId === examId ? 'Phiên này' : '',
+        ]
+          .filter(Boolean)
+          .join(' · ');
         return (
           <View key={prescription.id} style={styles.card}>
             <Pressable
@@ -412,7 +418,7 @@ function PrescriptionsPart({ recordId }: { recordId: string }) {
             medicines={state.medicines}
             onCancel={() => setEditing(undefined)}
             onSave={async (input) => {
-              const id = await createPrescription(recordId, input);
+              const id = await createPrescription(recordId, examId, input);
               setEditing(undefined);
               setOpenId(id);
               load();
@@ -428,7 +434,7 @@ function PrescriptionsPart({ recordId }: { recordId: string }) {
 
 /** D6g "Đơn thuốc" (task 3.7): the prescriptions of the record, a new one, and the stop instructions of each. */
 export default function ExamPrescriptionsScreen() {
-  return <ExamPartFrame title="Đơn thuốc">{(_exam, { recordId }) => <PrescriptionsPart recordId={recordId} />}</ExamPartFrame>;
+  return <ExamPartFrame title="Đơn thuốc">{(exam, { recordId }) => <PrescriptionsPart recordId={recordId} examId={exam.id} />}</ExamPartFrame>;
 }
 
 const styles = StyleSheet.create({

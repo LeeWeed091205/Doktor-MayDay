@@ -1,7 +1,6 @@
 import type {
   AnswerItemRequest,
   AnswerResponse,
-  CreateFormRecordRequest,
   QuestionResponse,
   TemplateTreeResponse,
 } from '@/shared/api/generated/schema';
@@ -333,8 +332,7 @@ export async function createFormRecord(input: { patientId: string; type: 'CAP' |
       patient_id: Number(input.patientId),
       // Required by the API design; the record starts empty and the answers are saved from its form.
       answers: [],
-      // TODO: drop the cast once the API is generated from a backend whose `template_id` is optional (agreed 2026-12-21).
-    } as CreateFormRecordRequest,
+    },
   });
   return String(dto.medical_record_id);
 }

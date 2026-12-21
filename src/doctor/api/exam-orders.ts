@@ -435,6 +435,8 @@ export type PrescriptionItem = {
 
 export type Prescription = {
   id: string;
+  /** The exam it was written in. */
+  examId: string;
   /** 'YYYY-MM-DD', or null. */
   date: string | null;
   status: string;
@@ -447,6 +449,7 @@ export type Prescription = {
 function toPrescription(dto: PrescriptionResponse): Prescription {
   return {
     id: String(dto.prescription_id ?? ''),
+    examId: String(dto.exam_id ?? ''),
     date: dto.prescribed_date ?? null,
     status: dto.prescription_status ?? '',
     notes: dto.treatment_notes ?? '',
@@ -485,10 +488,12 @@ function toItems(input: PrescriptionInput): PrescriptionItemRequest[] {
   }));
 }
 
-export async function createPrescription(recordId: string, input: PrescriptionInput): Promise<string> {
+/** A prescription belongs to one exam of the record (`exam_id`, in the API design since 2026-12-21); the backend refuses one without it. */
+export async function createPrescription(recordId: string, examId: string, input: PrescriptionInput): Promise<string> {
   const dto = await prescriptionsService.createPrescription({
     body: {
       record_id: Number(recordId),
+      exam_id: Number(examId),
       prescription_status: input.status,
       treatment_notes: input.notes.trim() || undefined,
       stop_medication_next_time: input.stopNextTime,

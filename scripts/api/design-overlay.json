@@ -40,14 +40,6 @@
           "his_code"
         ]
       },
-      "MedicalRecordDetailResponse": {
-        "properties": {
-          "record": {
-            "$ref": "#/components/schemas/MedicalRecordResponse",
-            "description": "The API design nests the general fields here; the current backend sends them next to `diagnosis`."
-          }
-        }
-      },
       "UpsertPreVisitReportRequest": {
         "required": [
           "medication_adherence",
@@ -178,7 +170,8 @@
       },
       "CreatePrescriptionRequest": {
         "required": [
-          "record_id"
+          "record_id",
+          "exam_id"
         ]
       },
       "PrescriptionItemRequest": {

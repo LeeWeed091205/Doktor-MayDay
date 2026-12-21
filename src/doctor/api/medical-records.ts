@@ -188,26 +188,22 @@ function asSection(value: unknown): RecordSection | null {
   return value !== null && typeof value === 'object' ? (value as RecordSection) : null;
 }
 
-/**
- * MEDICAL_RECORDS_GET_MEDICAL_RECORD. The API design puts the general fields in `record`; the current backend sends them next
- * to the parts (`diagnosis`...), so both are read. A record that does not exist throws an ApiError with code 1004.
- */
+/** MEDICAL_RECORDS_GET_MEDICAL_RECORD. A record that does not exist throws an ApiError with code 1004. */
 export async function getMedicalRecord(id: string): Promise<MedicalRecordDetail> {
   const dto = await medicalRecordsService.getMedicalRecord({ params: { id } });
-  const head = dto.record ?? dto;
   return {
-    ...toSummary(head),
-    referralDiagnosis: head.referral_diagnosis ?? '',
-    initialClinicDiagnosis: head.initial_clinic_diagnosis ?? '',
-    onsetWeeks: head.onset_duration_weeks ?? null,
-    firstExaminationAt: head.first_examination_at ?? null,
-    outpatientStart: head.outpatient_treatment_start_date ?? null,
-    outpatientEnd: head.outpatient_treatment_end_date ?? null,
-    insuranceOutcome: TREATMENT_OUTCOMES.find((outcome) => outcome === head.insurance_treatment_outcome) ?? null,
-    familyHistory: FAMILY_HISTORIES.find((value) => value === head.family_history) ?? null,
-    familyHistoryDetails: head.family_history_details ?? '',
-    treatedBeforeFirstVisit: head.treated_before_first_visit ?? null,
-    templateId: head.template_id ?? '',
+    ...toSummary(dto),
+    referralDiagnosis: dto.referral_diagnosis ?? '',
+    initialClinicDiagnosis: dto.initial_clinic_diagnosis ?? '',
+    onsetWeeks: dto.onset_duration_weeks ?? null,
+    firstExaminationAt: dto.first_examination_at ?? null,
+    outpatientStart: dto.outpatient_treatment_start_date ?? null,
+    outpatientEnd: dto.outpatient_treatment_end_date ?? null,
+    insuranceOutcome: TREATMENT_OUTCOMES.find((outcome) => outcome === dto.insurance_treatment_outcome) ?? null,
+    familyHistory: FAMILY_HISTORIES.find((value) => value === dto.family_history) ?? null,
+    familyHistoryDetails: dto.family_history_details ?? '',
+    treatedBeforeFirstVisit: dto.treated_before_first_visit ?? null,
+    templateId: dto.template_id ?? '',
     sections: {
       diagnosis: asSection(dto.diagnosis),
       infectionStatus: asSection(dto.infection_status),
