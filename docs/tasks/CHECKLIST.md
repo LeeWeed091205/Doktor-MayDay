@@ -328,21 +328,19 @@ Còn lại:
 | Người | Việc còn lại | Điểm |
 |---|---|---|
 | lycalm (Ly) | 7.4 (bệnh nhân gửi báo cáo trước tái khám), 7.5 (trạng thái phiên khám bên bệnh nhân) | 3 + 1 = 4 |
-| dinhngoctuyen4125 (Tuyển) | 7.19 (câu hỏi phụ và "Không có" trong biểu mẫu), 7.14 (đổi thứ tự mục và câu hỏi của template), 7.10 (thử trên máy các màn đợt 2, kèm nhật ký AAS7) | 2 + 1 + 1 = 4 (đã xong 3) |
+| dinhngoctuyen4125 (Tuyển) | 7.10 (chỉ còn thử trên điện thoại) | 1 (đã xong 3) |
 | LeeWeed091205 (Huy) | 7.12 (màn bệnh nhân khai báo vào hồ sơ) | 3 |
-| thuyhang511-lt (Hằng) | 7.17 (bệnh nhân tự tạo hồ sơ CAP, MAN), 7.15 (thử trên máy phần bệnh nhân) | 2 + 1 = 3 |
-| NguyenDucManh (Mạnh) | 7.16 (thử trên điện thoại; chép bản BE sắp tới và sinh lại API); merge và review | 2 (đã xong 3) |
+| thuyhang511-lt (Hằng) | 7.15 (chỉ còn thử trên điện thoại) | 1 |
+| NguyenDucManh (Mạnh) | 7.16 (thử trên điện thoại; chép bản BE sắp tới và sinh lại API); merge và review | 2 (đã xong 3, làm thay 7.14, 7.17, 7.19) |
 
 **BE trả lời (tối 2026-12-21):** sẽ bỏ bắt buộc `template_id` khi tạo hồ sơ, sẽ mở `GET /medical-records` cho bệnh nhân, chưa gửi thông báo đẩy qua Firebase. Vì vậy 7.17 gọn lại (3 còn 2 điểm) và 7.18 tạm dừng, không tính điểm.
 
-**Thứ tự:** mọi API cần cho các việc trên đã chạy được với BE trên máy mình, trừ hai chỗ của 7.17 chờ BE đẩy bản mới: tạo hồ sơ MAN và danh sách hồ sơ. Hằng làm CAP trước. 7.12 và 7.17 nối vào nhau: Huy chốt đường dẫn của màn khai báo rồi báo Hằng. 7.19 nên xong trước khi Huy merge 7.12, vì màn của bệnh nhân dùng chung biểu mẫu này.
+**Thứ tự:** 7.14, 7.17 và 7.19 đã xong (Mạnh làm thay Tuyển và Hằng, 2026-12-21), nên Huy làm 7.12 được ngay: biểu mẫu đã ẩn hiện câu hỏi phụ, màn tạo hồ sơ đã có. 7.10 và 7.15 đã thử trên bản web, chỉ còn điện thoại; đợi 7.4, 7.5, 7.12 merge rồi thử một lượt.
 
 **Tránh conflict trong đợt 3:**
 - `src/patient/pages/my-records/exam.tsx` (P13) và `[id].tsx` (P12): Ly sửa. Huy chỉ thêm một dòng mở màn khai báo ở P12 (7.12), nhắn Ly trước.
-- `src/patient/pages/home/records.tsx`, `today.tsx`, thẻ `MyRecordCards`, `src/patient/api/my-records.ts` và `/intake/*`: chỉ Hằng sửa (7.17).
-- `src/admin/api/backend/template-editor.ts`: chỉ Tuyển sửa (7.14).
 - `src/doctor/pages/medical-record/exam.tsx` (D6) và `tabs/home-tab.tsx`: chỉ Huy sửa.
-- `src/doctor/api/record-forms.ts` và `record-form.tsx`: Tuyển sửa trước (7.19), merge xong Huy mới thêm phần lọc mục theo người điền (7.12). Trong lúc chờ, Huy làm màn, route và lối vào. Hằng chỉ đổi `templateId` của `createFormRecord` thành tuỳ chọn (7.17), nhắn Tuyển trước.
+- `src/doctor/api/record-forms.ts`, `record-form.tsx` và `src/patient/pages/my-records/create.tsx`: từ giờ chỉ Huy sửa (7.12). Pull `master` trước khi làm.
 - Nhãn của báo cáo trước tái khám: `src/shared/constants/pre-visit-report.ts`, Huy đã tạo, Ly dùng lại.
 - `scripts/api/design-overlay.json`: cần sửa thì nhắn Mạnh, sửa xong phải chạy `npm run api:types`.
 
@@ -377,15 +375,30 @@ Còn lại:
   - Body của các lời gọi đã sửa được đối chiếu bằng script với trường bắt buộc của design: đăng ký, UAS7, sàng lọc, test kích thích, đơn thuốc, chỉ dẫn ngừng thuốc, tạo câu hỏi.
   - Chưa thử: BE local, VPS, Android, iOS; chưa bấm trên màn UAS7, sàng lọc, test kích thích, đơn thuốc và biểu mẫu sau khi sửa.
 
-- [ ] **7.10 Thử trên máy các màn của đợt 2** (3.2, 3.3, 6.11, 6.13, 6.15, 6.16). 1 điểm · Người làm: dinhngoctuyen4125
+- [ ] **7.10 Thử trên máy các màn của đợt 2** (3.2, 3.3, 6.11, 6.13, 6.15, 6.16). 1 điểm · Người làm: dinhngoctuyen4125 · **Còn: điện thoại**
+
+  Bản web (Chrome cỡ điện thoại) với BE thật, Mạnh thử thay 2026-12-21, đều đạt:
+  - 3.2: tìm theo tên, theo số điện thoại, không có kết quả; mở bệnh nhân có hồ sơ và chưa có hồ sơ.
+  - 3.3: tạo hồ sơ cấp từ tab Bệnh nhân; tìm bệnh nhân ngay trong màn; bệnh nhân đã có hồ sơ mở thì báo đúng.
+  - 6.11: thêm, sửa, xoá mục và câu hỏi. 6.13: "Hồ sơ chờ xử lý" khớp với API. 6.15: bác sĩ nhập PROMs, bệnh nhân thấy ở phiên khám. 6.16: tab Tổng quan của D3 có đủ trường mới.
+  - Nhật ký AAS7 (7.7): tạo và sửa trong ngày.
+
+  Mock: các màn bệnh nhân và admin như cũ. **Lỗi có từ trước, chưa sửa:** không có URL thì tab "Hồ sơ" của bác sĩ báo "Không tải được danh sách hồ sơ" (danh sách này không có mock), và lời chào hiện "BS. BS.".
+
+  **Đã sửa một lỗi chung:** hộp thoại xác nhận (`showAlert`) mở lần thứ hai trở đi vẫn hiện nội dung và chạy hành động của lần đầu, ở mọi màn dùng nó. Lý do và cách tránh: RULES mục 2.
 - [x] **7.11 Bệnh nhân sửa thông tin cá nhân**. Đã có sẵn từ 2026-12-14 (LeeWeed091205), giao nhầm nên bỏ, không tính điểm. Đã thử lại trên bản web với BE local (2026-12-21).
 - [ ] **7.12 Bệnh nhân tự khai báo vào hồ sơ** (biểu mẫu động). 3 điểm · Người làm: LeeWeed091205
 - [x] **7.13 API điều dưỡng theo lớp API chung**. 1 điểm · Người làm: NguyenDucManh
 
   Xong 2026-12-21. Thử trên bản web với BE local và máy chủ giả trả lời theo design: danh sách, chi tiết hồ sơ, phiên khám, sinh hiệu, test kích thích, cá nhân. Để mở được các màn này phải tạm bỏ cổng điều dưỡng và dùng tài khoản bác sĩ, vì chưa tài khoản nào vào được app điều dưỡng. **Sau đó nhóm bỏ app điều dưỡng**, đã xoá `src/nurse/`; phần còn dùng là `src/shared/api/profile.ts` gọi qua hàm sinh.
 
-- [ ] **7.14 Đổi thứ tự mục và câu hỏi của template**. 1 điểm · Người làm: dinhngoctuyen4125 (chuyển từ LeeWeed091205)
-- [ ] **7.15 Thử trên máy phần bệnh nhân**. 1 điểm · Người làm: thuyhang511-lt
+- [x] **7.14 Đổi thứ tự mục và câu hỏi của template**. 1 điểm · Người làm: NguyenDucManh (làm thay dinhngoctuyen4125)
+
+  Xong 2026-12-21, `tsc` và lint sạch. Nút lên và xuống cạnh từng mục, từng câu ở thẻ "Cấu trúc"; hàm `moveSection`, `moveQuestion` trong `template-editor.ts`. Đổi chỗ là hai lời gọi; lời gọi sau lỗi thì báo và đọc lại template. Các câu trùng số thứ tự thì đánh số lại từ 1. Thử trên bản web với BE thật: đổi mục, đổi câu đã có câu trả lời (lựa chọn, câu cha, "bắt buộc" giữ nguyên), mục bị người khác xoá giữa chừng.
+
+- [ ] **7.15 Thử trên máy phần bệnh nhân**. 1 điểm · Người làm: thuyhang511-lt · **Còn: điện thoại, và thử 7.4, 7.5, 7.12 sau khi merge**
+
+  Bản web với BE thật, Mạnh thử thay 2026-12-21, đều đạt: sàng lọc không có dấu hiệu, có dấu hiệu rồi đăng nhập (cảnh báo hiện ở "Hôm nay"); sửa điểm UAS7 của hôm nay và của một ngày trong chu kỳ; đăng ký với mã HIS; hai màn sửa thông tin cá nhân; AAS7; tạo hồ sơ (7.17). Bản Android đóng gói được, chưa chạy trên máy.
 - [ ] **7.16 Thử trên máy phần bác sĩ, gửi BE, sinh lại API theo BE mới**. 2 điểm · Người làm: NguyenDucManh
 
   2026-12-21, bản web (Chrome cỡ điện thoại):
@@ -410,12 +423,25 @@ Còn lại:
 
   Còn lại: thử trên Android và iPhone; gửi `BE-requests.md` và `backend-fixes.patch` cho nhóm BE.
 
-- [ ] **7.17 Bệnh nhân tự tạo hồ sơ** (CAP, MAN). 2 điểm · Người làm: thuyhang511-lt
+- [x] **7.17 Bệnh nhân tự tạo hồ sơ** (CAP, MAN). 2 điểm · Người làm: NguyenDucManh (làm thay thuyhang511-lt)
+
+  Xong 2026-12-21, `tsc` và lint sạch. Màn `src/patient/pages/my-records/create.tsx` (`/my-records/new`), API `src/patient/api/create-record.ts`. Lối vào: thẻ "Khai báo bệnh" ở "Hôm nay" (chỉ hiện khi không có hồ sơ mở), nút ở "Hồ sơ của tôi". Danh sách "Hồ sơ của tôi" lấy từ `GET /medical-records`, máy chủ cũ trả 1003 thì dùng lịch sử khám như trước.
+
+  Thử trên bản web với hai BE:
+  - **BE hiện tại:** tạo được hồ sơ cấp. Hồ sơ mạn bị từ chối vì BE còn bắt buộc `template_id`: app báo liên hệ phòng khám. Hồ sơ vừa tạo chưa hiện trong danh sách cho tới lần khám đầu.
+  - **Bản BE tạm trên máy, sửa thêm đúng hai thứ BE đã hứa** (không đưa vào repo): tạo hồ sơ mạn, danh sách có hồ sơ chưa khám, đã có hồ sơ mở, hồ sơ bị huỷ rồi khai báo lại, mẫu khai báo bị tắt.
+
+  Còn lại:
+  - Huy (7.12): tạo xong hồ sơ cấp thì mở màn khai báo. Chỗ cần sửa có ghi `TODO(7.12)` trong `create.tsx`; hiện dừng ở màn "Đã tạo hồ sơ".
+  - Mạnh (7.16): khi BE đẩy bản mới, sinh lại API, bỏ ép kiểu trong `createFormRecord`, thử lại hồ sơ mạn và danh sách.
+
 - [ ] **7.18 Thông báo đẩy (Android)**. 2 điểm · Người làm: NguyenDucManh · **Tạm dừng**: BE xác nhận chưa gửi qua Firebase thật (BE-30)
 
   Code xong 2026-12-21, `tsc` và lint sạch: `src/shared/push/`, gắn vào tab của bác sĩ và bệnh nhân. Logic thử bằng script với `expo-notifications` giả: xin quyền một lần, gửi token một lần, bấm thông báo mở hộp thư, từ chối quyền, thiếu file Firebase, đăng xuất rồi đăng nhập tài khoản khác. **Chưa chạy trên điện thoại và chưa nhận thông báo thật**: cần `google-services.json` và bản build riêng (development build).
 
-- [ ] **7.19 Câu hỏi phụ và lựa chọn "Không có" trong biểu mẫu**. 2 điểm · Người làm: dinhngoctuyen4125
+- [x] **7.19 Câu hỏi phụ và lựa chọn "Không có" trong biểu mẫu**. 2 điểm · Người làm: NguyenDucManh (làm thay dinhngoctuyen4125)
+
+  Xong 2026-12-21, `tsc` và lint sạch. Hàm thuần `visibleQuestionIds`, `toggleChoice` trong `record-forms.ts`; Huy dùng lại được cho màn của bệnh nhân. Mục chỉ còn câu đang ẩn thì ẩn cả mục. Câu phụ dạng ảnh đang ẩn thì ảnh cũ vẫn giữ. Thử trên bản web với BE thật: câu phụ hai tầng, câu phụ bắt buộc đang ẩn, câu cha dạng `checkbox`, đổi câu trả lời thì BE xoá câu cũ, và câu thật `CAP_A7_CHI_TIET`.
 
 Prompt cho task đợt 3 (thay số mục):
 ```

@@ -49,6 +49,7 @@ function toX(dto: PersonProfileResponse): X {
 - Mọi field của **response** đều optional (`?`), nên map với `?? ''`, `?? 0`, `?? []`. Field trống BE gửi là `null` chứ không bỏ đi, dù type ghi `?`: kiểm tra bằng `== null`, **không** dùng `=== undefined`. Field của **request** dùng đúng tên TypeScript báo:
   - nhóm hồ sơ bệnh án dùng tên tiếng Việt (`loai_benh_an`...);
   - không gửi `valid_update` và `phone_number_provided`. Hai field này là getter của Java lọt vào spec, không phải field thật.
+- **Component không đọc thẳng biến `let` ở cấp module.** App bật React Compiler, nó coi biến đó là hằng số và giữ mãi giá trị lần đầu, dù màn có vẽ lại. Đưa qua state hoặc `useSyncExternalStore`; mẫu: `src/shared/components/ui/dialog.tsx`.
 - ID: phần lớn là `number`, nhưng một số DTO dùng `string` (UAS7, đơn thuốc, tổn thương). Cứ theo type. FE dùng id kiểu `string` thì map bằng `String(id)`, gửi lại bằng `Number(id)`.
 - Ngày tháng:
   - `LocalDate` gửi và nhận dạng `'YYYY-MM-DD'`.

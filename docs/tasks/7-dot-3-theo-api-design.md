@@ -147,7 +147,7 @@ Ban đầu giao cho Hằng, Mạnh làm thay. Nhóm chốt làm đúng theo shee
 
 3.2, 3.3, 6.11, 6.13, 6.15 (đã gắn vào P13), 6.16 và nhật ký AAS7 (7.7): code đã merge, ghi chú nói chưa thử trên máy. Chạy cả có URL và mock, ghi kết quả vào CHECKLIST.
 
-### 7.14 Đổi thứ tự mục và câu hỏi của template
+### 7.14 Đổi thứ tự mục và câu hỏi của template (xong 2026-12-21, Mạnh làm thay)
 
 **Phụ thuộc:** không. **Độ khó:** dễ. Chuyển từ Huy, vì Tuyển đã làm 6.11.
 
@@ -155,7 +155,7 @@ Ban đầu giao cho Hằng, Mạnh làm thay. Nhóm chốt làm đúng theo shee
 - Thêm nút lên và xuống ở thẻ "Cấu trúc" của màn chi tiết template (`src/admin/api/backend/template-editor.ts`). Đổi chỗ hai mục cạnh nhau là hai lời gọi: lời gọi sau lỗi thì đọc lại template.
 - `FORM_UPDATE_QUESTION` bắt buộc có `options`: gửi lại các lựa chọn hiện có, kèm `id`.
 
-### 7.19 Câu hỏi phụ và lựa chọn "Không có" trong biểu mẫu
+### 7.19 Câu hỏi phụ và lựa chọn "Không có" trong biểu mẫu (xong 2026-12-21, Mạnh làm thay)
 
 **Phụ thuộc:** không. **Độ khó:** TB. Làm trước 7.14 và 7.10, vì Huy dùng lại ở 7.12.
 
@@ -176,7 +176,7 @@ Template `CAP_TU_KHAI` của BE dùng hai quy ước mà `RecordForm` chưa xử
 
 Mục này ghi nhầm: màn đã có từ 2026-12-14, dùng chung cho cả 4 vai trò (`src/shared/pages/profile/`). Ở tab "Cá nhân" của bệnh nhân là hai dòng "Sửa thông tin cá nhân" (`PROFILE_PERSON_PUT`) và "Thông tin hành chính y tế" (`PROFILE_PATIENT_PUT`).
 
-### 7.17 Bệnh nhân tự tạo hồ sơ
+### 7.17 Bệnh nhân tự tạo hồ sơ (xong 2026-12-21, Mạnh làm thay)
 
 **Phụ thuộc:** bước cuối của hồ sơ CAP mở màn khai báo của 7.12 (Huy). Phần MAN và danh sách hồ sơ thử được khi BE đẩy bản mới (xem dưới); code thì làm được ngay. **Độ khó:** TB.
 
@@ -222,9 +222,9 @@ Mục này ghi nhầm: màn đã có từ 2026-12-14, dùng chung cho cả 4 vai
 - Bác sĩ đã có sẵn `src/doctor/api/record-forms.ts` và component `RecordForm`: dùng lại, thêm cách lọc mục theo người điền. Bệnh nhân chỉ thấy mục có `filled_by` là `patient` hoặc `both`.
 - Lối vào: dòng "Khai báo của bạn" ở P12, chỉ hiện khi hồ sơ đang mở, có `template_id` và có ít nhất một mục dành cho bệnh nhân.
 - Template thật để làm theo: `CAP_TU_KHAI` (10 mục A.0–A.9, đều do bệnh nhân điền, không câu nào bắt buộc; loại câu: `label`, `text`, `radio`, `checkbox`, `image_upload`). Xem bằng màn Template của admin.
-- Câu hỏi phụ và lựa chọn "Không có" do 7.19 (Tuyển) làm trong `RecordForm`; merge sau 7.19.
+- Câu hỏi phụ và lựa chọn "Không có" đã có trong `RecordForm` (7.19): pull `master` trước khi làm.
 - Lưu bằng `FORM_UPDATE_ANSWERS`: chỉ gửi câu thuộc mục của bệnh nhân. Đã thử với BE thật: gửi câu của mục bác sĩ thì bị 1003. Lỗi 1003 là mục không dành cho bệnh nhân, 1005 là hồ sơ đã đóng hoặc template đang sửa: báo câu tiếng Việt, không mất phần đã nhập.
-- Bệnh nhân tự **tạo** hồ sơ là 7.17 (Hằng). Tạo xong hồ sơ, 7.17 mở thẳng màn này, nên route chỉ cần id của hồ sơ, không phụ thuộc phiên khám. Chốt đường dẫn sớm rồi báo Hằng.
+- Bệnh nhân tự **tạo** hồ sơ đã xong (7.17). Route của màn khai báo chỉ cần id của hồ sơ, không phụ thuộc phiên khám. Có route rồi thì sửa chỗ `TODO(7.12)` trong `src/patient/pages/my-records/create.tsx`: tạo xong hồ sơ cấp thì mở thẳng màn khai báo.
 
 ---
 
@@ -245,7 +245,7 @@ Mục này ghi nhầm: màn đã có từ 2026-12-14, dùng chung cho cả 4 vai
 - ~~Xin code BE mới, chép vào `backend/`~~ (xong 2026-12-21). Repo của BE: `github.com/anhhoangtrung05/DrMayDayBackend`, nhánh `main`. Lần sau chép bản mới: chép đè, rồi áp lại `docs/tasks/backend-fixes.patch` (`git apply --directory=backend docs/tasks/backend-fixes.patch`), giữ `docker-compose.yml` và `.env.example` của nhóm.
 - ~~Thử lại 7.3–7.9 với BE thật~~ (xong 2026-12-21, trên bản web; chi tiết ở CHECKLIST).
 - Thử trên máy: sửa điểm UAS7, đơn thuốc, chỉ dẫn ngừng thuốc, test kích thích, hoàn tất phiên khám, thẻ 7.6 và 7.8, tạo câu hỏi ở template.
-- Khi BE đẩy bản mới (bỏ bắt buộc `template_id`, mở `GET /medical-records` cho bệnh nhân): chép vào `backend/`, áp lại bản vá, sinh lại API, thử rồi báo Hằng.
+- Khi BE đẩy bản mới (bỏ bắt buộc `template_id`, mở `GET /medical-records` cho bệnh nhân): chép vào `backend/`, áp lại bản vá, sinh lại API, bỏ ép kiểu trong `createFormRecord`, thử lại tạo hồ sơ mạn và danh sách "Hồ sơ của tôi" (7.17).
 - Gửi `backend-fixes.patch` cho nhóm BE.
 
 ### 7.18 Thông báo đẩy (Android)
