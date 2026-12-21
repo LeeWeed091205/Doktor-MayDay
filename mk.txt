@@ -1,6 +1,0 @@
-Các tài khoản đăng nhập (đều là dữ liệu giả):
-
-Bác sĩ: bacsi@mayday.example, bacsi2@mayday.example, bacsi3@mayday.example, mật khẩu Demo@2026.
-Điều dưỡng: dieuduong@mayday.example, mật khẩu Demo@2026.
-Bệnh nhân: 0911000001 tới 0911000030, mật khẩu Patient@123. Tài khoản 0912345678 cũng đã có hồ sơ.
-Admin: tran.thu.ha / Admin@2026.
