@@ -20,10 +20,6 @@ public class CreatePrescriptionRequest {
     @JsonProperty("record_id")
     private Long recordId;
 
-    /** Visit the prescription belongs to; defaults to the latest visit of the record when omitted. */
-    @JsonProperty("exam_id")
-    private Long examId;
-
     /** Defaults to today when omitted. */
     @JsonProperty("prescribed_date")
     @JsonAlias("ngay_ke_don")

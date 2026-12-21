@@ -101,7 +101,7 @@ public class PrescriptionServiceImpl implements PrescriptionService {
         String stopMedicationSummary = req.getThuocCanNgungTruocTaiKham();
         validateStopMedicationSummary(stopMedicationNextTime, stopMedicationSummary);
 
-        Long visitId = resolveVisitId(req.getRecordId(), req.getExamId());
+        Long visitId = latestVisitId(req.getRecordId());
         Prescription prescription = prescriptionRepository.save(Prescription.builder()
                 .medicalRecordId(req.getRecordId())
                 .medicalVisitId(visitId)
@@ -117,18 +117,10 @@ public class PrescriptionServiceImpl implements PrescriptionService {
     }
 
     /**
-     * The visit a new prescription is attached to: the requested exam (it must belong to the record) or, when none is
-     * given, the record's latest visit. A record without any visit cannot get a prescription yet.
+     * The record's latest visit. donthuoc.ma_phien_kham is NOT NULL but the API has no exam_id, so a new prescription is
+     * attached to it. A record without any visit cannot get a prescription yet.
      */
-    private Long resolveVisitId(Long recordId, Long examId) {
-        if (examId != null) {
-            MedicalVisit visit = medicalVisitRepository.findById(examId)
-                    .orElseThrow(() -> new AppException(ErrorCode.EXAM_NOT_FOUND));
-            if (!recordId.equals(visit.getMedicalRecordId())) {
-                throw new AppException(ErrorCode.INVALID_PARAMETER_VALUE, "exam_id không thuộc hồ sơ record_id");
-            }
-            return visit.getMedicalVisitId();
-        }
+    private Long latestVisitId(Long recordId) {
         List<MedicalVisit> visits = medicalVisitRepository.findByMedicalRecordIdOrderByVisitNumberAsc(recordId);
         if (visits.isEmpty()) {
             throw new AppException(ErrorCode.EXAM_NOT_FOUND, "Hồ sơ chưa có phiên khám: hãy tạo phiên khám trước khi kê đơn");

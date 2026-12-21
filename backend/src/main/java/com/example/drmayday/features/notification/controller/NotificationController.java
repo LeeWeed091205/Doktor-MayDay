@@ -66,7 +66,7 @@ public class NotificationController {
      * NOTIFICATION_DELETE_NOTIFICATION - Deletes one notification of the caller.
      */
     @DeleteMapping("/{id}")
-    public ResponseEntity<BaseResponse<Void>> deleteNotification(@PathVariable("id") Long id) {
+    public ResponseEntity<BaseResponse<Void>> delete(@PathVariable("id") Long id) {
         notificationService.delete(id);
         return ResponseEntity.ok(BaseResponse.success("Xóa thông báo thành công", null));
     }

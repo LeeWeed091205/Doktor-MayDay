@@ -86,6 +86,11 @@ public enum ErrorCode {
     DUPLICATE_EXAM_SEQUENCE(StandardResponseCode.CONFLICT, "Số thứ tự phiên khám đã tồn tại trong hồ sơ", HttpStatus.CONFLICT),
     RECORD_TYPE_MISMATCH(StandardResponseCode.INVALID_REQUEST, "Loại bệnh án không khớp", HttpStatus.BAD_REQUEST),
 
+    // Pre-visit report errors
+    EXAM_FOLLOW_UP_NOT_SCHEDULED(StandardResponseCode.CONFLICT, "Phiên khám chưa hoàn tất hoặc chưa có lịch hẹn tái khám", HttpStatus.CONFLICT),
+    PRE_VISIT_REPORT_LOCKED(StandardResponseCode.CONFLICT, "Báo cáo trước tái khám đã khoá vì bác sĩ đã mở phiên tái khám", HttpStatus.CONFLICT),
+    PRE_VISIT_REPORT_NOT_FOUND(StandardResponseCode.RESOURCE_NOT_FOUND, "Chưa có báo cáo trước tái khám cho phiên khám này", HttpStatus.NOT_FOUND),
+
     // UAS7 score errors
     UAS7_CYCLE_NOT_FOUND(StandardResponseCode.RESOURCE_NOT_FOUND, "Không tìm thấy chu kỳ theo dõi UAS7", HttpStatus.NOT_FOUND),
     UAS7_SCORE_OUT_OF_RANGE(StandardResponseCode.INVALID_REQUEST, "Điểm ISS7 hoặc HSS7 nằm ngoài khoảng cho phép (0-3)", HttpStatus.BAD_REQUEST),
@@ -93,6 +98,10 @@ public enum ErrorCode {
     UAS7_NO_ACTIVE_RECORD(StandardResponseCode.CONFLICT, "Bệnh nhân không có hồ sơ bệnh án đang hoạt động để ghi điểm UAS7", HttpStatus.CONFLICT),
     UAS7_OVERLAPPING_CYCLE(StandardResponseCode.CONFLICT, "Đã tồn tại chu kỳ theo dõi UAS7 đang hoạt động bị trùng thời gian", HttpStatus.CONFLICT),
     UAS7_RECORD_ALREADY_EXISTS_TODAY(StandardResponseCode.CONFLICT, "Đã tồn tại bản ghi điểm UAS7 trong ngày hôm nay", HttpStatus.CONFLICT),
+
+    // AAS7 diary errors
+    AAS7_SCORE_OUT_OF_RANGE(StandardResponseCode.INVALID_REQUEST, "Điểm AAS thành phần nằm ngoài khoảng cho phép (0-3)", HttpStatus.BAD_REQUEST),
+    AAS7_RECORD_ALREADY_EXISTS_TODAY(StandardResponseCode.CONFLICT, "Đã tồn tại nhật ký AAS trong ngày", HttpStatus.CONFLICT),
 
     // Lesion tracking and detail errors
     LESION_EPISODE_NOT_FOUND(StandardResponseCode.RESOURCE_NOT_FOUND, "Không tìm thấy đợt tổn thương da", HttpStatus.NOT_FOUND),
