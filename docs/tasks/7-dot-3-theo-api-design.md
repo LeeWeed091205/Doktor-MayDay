@@ -9,17 +9,17 @@ Ai làm và tiến độ: `CHECKLIST.md`, mục "Đợt 3". Đọc kèm `RULES.m
 | Phần | Khác | Task |
 |---|---|---|
 | Mã phản hồi | 13 mã 1000–1012, bỏ hết mã 99xx | 7.1 (xong) |
-| Phiên khám | thêm `status` (`draft`, `completed`) ở tạo, sửa, chi tiết, danh sách, lịch sử; lọc danh sách theo `status` | 7.3 (xong, bác sĩ), 7.5 (bệnh nhân) |
-| Báo cáo trước tái khám (B.9) | API mới: `GET`, `PUT /exams/{exam_id}/pre-visit-report` | 7.4 (bệnh nhân), 7.6 (bác sĩ) |
-| Nhật ký AAS7 | API mới: `POST`, `PUT`, `GET /aas7-scores` | 7.7 (bệnh nhân), 7.8 (bác sĩ) |
+| Phiên khám | thêm `status` (`draft`, `completed`) ở tạo, sửa, chi tiết, danh sách, lịch sử; lọc danh sách theo `status` | 7.3, 7.5 (xong) |
+| Báo cáo trước tái khám (B.9) | API mới: `GET`, `PUT /exams/{exam_id}/pre-visit-report` | 7.4, 7.6 (xong) |
+| Nhật ký AAS7 | API mới: `POST`, `PUT`, `GET /aas7-scores` | 7.7, 7.8 (xong) |
 | Đăng ký bệnh nhân | thêm `his_code`, bắt buộc | 7.9 (xong) |
 | Trường bắt buộc `[O]` | nhiều trường BE để tuỳ chọn nhưng design bắt buộc | 7.9 (xong) |
-| Chi tiết hồ sơ | các trường chung nằm trong `record` | 7.3 (xong) |
+| Đơn thuốc | `exam_id` bắt buộc khi kê đơn, có trong đơn trả về (sheet sửa 2026-12-21) | 7.16 (xong) |
 
 ## Gọi API mà backend chưa có
 
 - Type và hàm của các API mới đã có sẵn trong `src/shared/api/services/`: `preVisitReportService`, `aas7Service`. Xem bằng `npm run -s api:show -- <mã>` như mọi API khác.
-- Phần design có mà backend chưa có được khai báo trong `scripts/api/design-overlay.json`. `npm run api:types` ghép file này với `openapi.json` của backend. Khi backend làm xong, bản của backend được dùng, và lệnh in ra mục nào xoá được khỏi overlay. Từ 2026-12-21 BE mới đã có đủ các API này, nên overlay chỉ còn trường bắt buộc, giá trị cho phép và `record` lồng của chi tiết hồ sơ.
+- Phần design có mà backend chưa có được khai báo trong `scripts/api/design-overlay.json`. `npm run api:types` ghép file này với `openapi.json` của backend. Khi backend làm xong, bản của backend được dùng, và lệnh in ra mục nào xoá được khỏi overlay. Từ 2026-12-21 BE mới đã có đủ các API này, nên overlay chỉ còn trường bắt buộc và giá trị cho phép.
 - Trường design ghi `[O]` trong body được khai báo `required` trong overlay, nên thiếu thì `tsc` báo lỗi. Trường có danh sách giá trị thì khai `enum`, gửi giá trị lạ `tsc` cũng báo. Trường được phép để trống thì có `nullable`: gửi `null`, không bỏ trường.
 - Từ tối 2026-12-21, `backend/` trong repo là bản BE mới nhất và có đủ API của đợt 3: thử với BE thật trên máy mình (`cd backend && docker compose up -d --build`, dữ liệu: `npm run backend:seed:bulk`).
 - Backend chưa có API thì màn báo lỗi bình thường khi gọi. Không viết code lách, không giữ dữ liệu giả ở bản có URL. Nhánh mock (không có URL) phải chạy được đủ các trạng thái, để thử giao diện ngay.
@@ -44,7 +44,6 @@ Ai làm và tiến độ: `CHECKLIST.md`, mục "Đợt 3". Đọc kèm `RULES.m
 
 - `src/doctor/api/exams.ts`: `status` (`draft`, `completed`, hoặc `null` khi BE chưa trả).
 - Thẻ phiên khám trong D3 có nhãn "Đang khám" hoặc "Đã hoàn tất". D6 có nút "Hoàn tất phiên khám": hỏi lại, lưu các ô đang nhập và gửi `status: 'completed'`. BE chưa ghi nhận thì màn nói rõ.
-- `getMedicalRecord` đọc được cả `record` lồng (design) lẫn dạng phẳng (BE hiện tại).
 - `ExamScoresCard` (6.15) đã gắn vào P13.
 
 ### 7.9 Mã HIS khi đăng ký và các trường bắt buộc khác (xong 2026-12-20)
@@ -61,7 +60,7 @@ Ban đầu giao cho Hằng, Mạnh làm thay. Nhóm chốt làm đúng theo shee
 
 ## Ly
 
-### 7.4 Báo cáo trước tái khám của bệnh nhân (B.9)
+### 7.4 Báo cáo trước tái khám của bệnh nhân (B.9) (xong 2026-12-21)
 
 **Phụ thuộc:** không. **Độ khó:** khó. Bật plan mode trước.
 
@@ -87,7 +86,7 @@ Ban đầu giao cho Hằng, Mạnh làm thay. Nhóm chốt làm đúng theo shee
 - Mock: có phiên chưa gửi, đã gửi và đã khoá.
 - Thử với BE thật (sau `backend:seed:bulk`, mật khẩu `Patient@123`): `0912345678` có phiên gần nhất đã hoàn tất, chưa gửi báo cáo; `0911000005` có báo cáo đã khoá ở phiên 3. BE khoá báo cáo ngay khi bác sĩ tạo phiên khám sau, kể cả phiên còn `draft`.
 
-### 7.5 Trạng thái phiên khám bên bệnh nhân
+### 7.5 Trạng thái phiên khám bên bệnh nhân (xong 2026-12-21)
 
 **Phụ thuộc:** không. **Độ khó:** dễ.
 
@@ -190,7 +189,7 @@ Mục này ghi nhầm: màn đã có từ 2026-12-14, dùng chung cho cả 4 vai
 - `template_id` (BE chốt tối 2026-12-21):
   - **CAP:** gửi cố định `CAP_TU_KHAI`, mã BE seed trong `V7__seed_acute_self_report_template.sql`. Không cần gọi danh sách template.
   - **MAN:** không gửi. Bệnh nhân mạn khai bằng các màn riêng (đợt tổn thương, UAS7, AAS7), không qua biểu mẫu.
-  - BE **sắp** bỏ bắt buộc `template_id`. Trước đó, MAN không gửi thì bị 1001 và type sinh ra vẫn đòi trường này. Làm CAP trước; Mạnh sinh lại API khi BE đẩy bản mới rồi báo Hằng.
+  - BE đã bỏ bắt buộc `template_id` (`69d5562`, 2026-12-21).
   - `createFormRecord` trong `src/doctor/api/record-forms.ts` đang nhận `templateId` bắt buộc: đổi thành tuỳ chọn, giữ nguyên cách bác sĩ gọi. Nhắn Tuyển trước, vì Tuyển đang sửa file này (7.19).
 - Đã thử bằng API với BE thật (2026-12-21): tạo được cả CAP và MAN, hồ sơ mới có `status` là `pending`. Với hồ sơ MAN, `active_record_id` có ngay, chấm UAS7, AAS7 và ghi khai báo được luôn.
 - Tạo xong:
@@ -214,7 +213,7 @@ Mục này ghi nhầm: màn đã có từ 2026-12-14, dùng chung cho cả 4 vai
 
 ## Huy (việc mới)
 
-### 7.12 Bệnh nhân tự khai báo vào hồ sơ
+### 7.12 Bệnh nhân tự khai báo vào hồ sơ (xong 2026-12-21, Tuyển làm)
 
 **Phụ thuộc:** không. **Độ khó:** khó. Bật plan mode trước.
 
@@ -245,7 +244,7 @@ Mục này ghi nhầm: màn đã có từ 2026-12-14, dùng chung cho cả 4 vai
 - ~~Xin code BE mới, chép vào `backend/`~~ (xong 2026-12-21). Repo của BE: `github.com/anhhoangtrung05/DrMayDayBackend`, nhánh `main`. Lần sau chép bản mới: chép đè, rồi áp lại `docs/tasks/backend-fixes.patch` (`git apply --directory=backend docs/tasks/backend-fixes.patch`), giữ `docker-compose.yml` và `.env.example` của nhóm.
 - ~~Thử lại 7.3–7.9 với BE thật~~ (xong 2026-12-21, trên bản web; chi tiết ở CHECKLIST).
 - Thử trên máy: sửa điểm UAS7, đơn thuốc, chỉ dẫn ngừng thuốc, test kích thích, hoàn tất phiên khám, thẻ 7.6 và 7.8, tạo câu hỏi ở template.
-- Khi BE đẩy bản mới (bỏ bắt buộc `template_id`, mở `GET /medical-records` cho bệnh nhân): chép vào `backend/`, áp lại bản vá, sinh lại API, bỏ ép kiểu trong `createFormRecord`, thử lại tạo hồ sơ mạn và danh sách "Hồ sơ của tôi" (7.17).
+- ~~Nhận bản BE bỏ bắt buộc `template_id`, mở `GET /medical-records` cho bệnh nhân~~ (xong 2026-12-21, `69d5562`; chi tiết ở CHECKLIST).
 - Gửi `backend-fixes.patch` cho nhóm BE.
 
 ### 7.18 Thông báo đẩy (Android)
