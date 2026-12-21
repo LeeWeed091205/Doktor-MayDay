@@ -1,7 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { getStimulationSession } from '@/nurse/api/records';
+import { getStimulationTest } from '@/nurse/api/records';
 import { text, yesNo } from '@/nurse/logic/labels';
 import { DetailField } from '@/admin/components/detail-field';
 import { AdminScreenHeader } from '@/admin/components/screen-header';
@@ -19,40 +19,36 @@ import { Colors } from '@/shared/constants/theme';
 export default function NurseStimulationScreen() {
   const router = useRouter();
   const { id, record } = useLocalSearchParams<{ id: string; record: string }>();
-  const session = useAdminResource(() => getStimulationSession(record, id));
+  const test = useAdminResource(() => getStimulationTest(record, id));
 
   return (
     <AuthBackground>
       <AdminScreenHeader title="Test kích thích" subtitle={`Lần khám ${id}`} onBack={() => router.back()} />
       <ScrollView contentContainerStyle={styles.content}>
         <AdminResourceView
-          resource={session}
-          isEmpty={(data) => data === null}
+          resource={test}
+          isEmpty={(data) => data.session === null}
           emptyTitle="Chưa có test kích thích"
           errorTitle="Không tải được test kích thích">
-          {(data) =>
-            data ? (
+          {({ session, results }) =>
+            session ? (
               <>
                 <View style={styles.card}>
-                  <DetailField label="Đã ngừng kháng histamin" value={yesNo(data.antihistamine_discontinued)} />
-                  <DetailField label="Số ngày ngừng kháng histamin" value={text(data.antihistamine_discontinuation_days)} />
-                  <DetailField label="Đã ngừng corticoid" value={yesNo(data.corticosteroid_discontinued)} />
-                  <DetailField label="Số ngày ngừng corticoid" value={text(data.corticosteroid_discontinuation_days)} />
+                  <DetailField label="Đã ngừng kháng histamin" value={yesNo(session.antihistamine_discontinued)} />
+                  <DetailField label="Số ngày ngừng kháng histamin" value={text(session.antihistamine_discontinuation_days)} />
+                  <DetailField label="Đã ngừng corticoid" value={yesNo(session.corticosteroid_discontinued)} />
+                  <DetailField label="Số ngày ngừng corticoid" value={text(session.corticosteroid_discontinuation_days)} />
                 </View>
                 <ThemedText themeColor="inkTertiary" style={styles.section}>
-                  Kết quả ({data.results.length})
+                  Kết quả ({results.length})
                 </ThemedText>
-                {data.results.map((result) => (
-                  <View key={result.stimulation_test_result_id} style={styles.card}>
-                    <DetailField label="Loại test" value={text(result.test_type_name ?? result.other_trigger_name)} />
-                    <DetailField label="Kết quả" value={text(result.result)} />
-                    <DetailField
-                      label="Ngưỡng"
-                      value={result.numeric_threshold !== null ? `${result.numeric_threshold} ${text(result.unit)}` : text(result.text_threshold)}
-                    />
-                    <DetailField label="Ngứa (NRS)" value={text(result.itch_nrs_score)} />
-                    <DetailField label="Đau (NRS)" value={text(result.pain_nrs_score)} />
-                    <DetailField label="Rát (NRS)" value={text(result.burning_nrs_score)} />
+                {results.map((result) => (
+                  <View key={result.id} style={styles.card}>
+                    <DetailField label="Loại test" value={result.title} />
+                    <DetailField label="Kết quả" value={text(result.meta)} />
+                    <DetailField label="Ngứa (NRS)" value={text(result.data.itch_nrs_score)} />
+                    <DetailField label="Đau (NRS)" value={text(result.data.pain_nrs_score)} />
+                    <DetailField label="Rát (NRS)" value={text(result.data.burning_nrs_score)} />
                   </View>
                 ))}
               </>

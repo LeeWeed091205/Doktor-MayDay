@@ -1,12 +1,15 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
+import { EXAM_STATUS_LABEL } from '@/doctor/api/exams';
+import { RECORD_STATUS_LABEL, RECORD_TYPE_LABEL, recordCode } from '@/doctor/api/medical-records';
+import { formatDay, formatMoment } from '@/doctor/components/medical-record/dates';
 import { getRecord, listExams } from '@/nurse/api/records';
-import { recordTypeLabel, text } from '@/nurse/logic/labels';
+import { text } from '@/nurse/logic/labels';
 import { DetailField } from '@/admin/components/detail-field';
 import { AdminScreenHeader } from '@/admin/components/screen-header';
 import { AdminResourceView } from '@/admin/components/states';
-import { UserRow } from '@/admin/components/user-row';
+import { StatusTag, UserRow } from '@/admin/components/user-row';
 import { useAdminResource } from '@/admin/logic/use-admin-resource';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { ThemedText } from '@/shared/components/themed-text';
@@ -22,18 +25,18 @@ export default function NurseRecordScreen() {
 
   return (
     <AuthBackground>
-      <AdminScreenHeader title="Chi tiết bệnh án" subtitle={`Hồ sơ ${id}`} onBack={() => router.back()} />
+      <AdminScreenHeader title="Chi tiết bệnh án" subtitle={recordCode(id)} onBack={() => router.back()} />
       <ScrollView contentContainerStyle={styles.content}>
         <AdminResourceView resource={record} emptyTitle="" errorTitle="Không tải được bệnh án">
           {(data) => (
             <View style={styles.card}>
-              <DetailField label="Bệnh nhân" value={text(data.full_name)} />
-              <DetailField label="Loại bệnh án" value={recordTypeLabel(data.record_type)} />
-              <DetailField label="Trạng thái" value={text(data.status)} />
-              <DetailField label="Chẩn đoán tuyến trước" value={text(data.referral_diagnosis)} />
-              <DetailField label="Chẩn đoán ban đầu" value={text(data.initial_clinic_diagnosis)} />
-              <DetailField label="Khởi phát (tuần)" value={text(data.onset_duration_weeks)} />
-              <DetailField label="Khám lần đầu" value={text(data.first_examination_at)} />
+              <DetailField label="Bệnh nhân" value={text(data.patientName)} />
+              <DetailField label="Loại bệnh án" value={data.type ? RECORD_TYPE_LABEL[data.type] : '—'} />
+              <DetailField label="Trạng thái" value={data.status ? RECORD_STATUS_LABEL[data.status] : '—'} />
+              <DetailField label="Chẩn đoán tuyến trước" value={text(data.referralDiagnosis)} />
+              <DetailField label="Chẩn đoán ban đầu" value={text(data.initialClinicDiagnosis)} />
+              <DetailField label="Khởi phát (tuần)" value={text(data.onsetWeeks)} />
+              <DetailField label="Khám lần đầu" value={text(formatMoment(data.firstExaminationAt))} />
             </View>
           )}
         </AdminResourceView>
@@ -49,13 +52,18 @@ export default function NurseRecordScreen() {
           {(list) =>
             list.map((exam) => (
               <UserRow
-                key={exam.exam_id}
-                avatarInitials={String(exam.visit_number ?? '#')}
+                key={exam.id}
+                avatarInitials={String(exam.visitNumber ?? '#')}
                 avatarTone="cyan"
-                title={`Lần khám ${text(exam.visit_number)}`}
-                subtitle={`${text(exam.exam_date)} · ${text(exam.doctor?.doctor_name)}`}
+                title={`Lần khám ${text(exam.visitNumber)}`}
+                subtitle={`${text(formatDay(exam.date))} · ${text(exam.doctorName)}`}
                 minHeight={68}
-                onPress={() => router.push(Routes.nurse.exam(String(exam.exam_id)))}
+                trailing={
+                  exam.status ? (
+                    <StatusTag label={EXAM_STATUS_LABEL[exam.status]} tone={exam.status === 'completed' ? 'success' : 'gold'} />
+                  ) : undefined
+                }
+                onPress={() => router.push(Routes.nurse.exam(exam.id))}
               />
             ))
           }

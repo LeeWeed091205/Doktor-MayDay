@@ -32,7 +32,7 @@ export default function EmployeeBranchScreen() {
   const router = useRouter();
   const resource = useAdminResource(async () => {
     const employee = await getEmployeeProfileRecord();
-    const branch = await getBranch(employee.branch_id).catch(() => null);
+    const branch = employee.branch_id === null ? null : await getBranch(employee.branch_id).catch(() => null);
     return { employee, branch };
   });
 
@@ -100,7 +100,7 @@ function BranchPicker({ employee, current, onDone }: { employee: EmployeeProfile
     <>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
         <View style={styles.card}>
-          <DetailField label="Chi nhánh hiện tại" value={current?.branch_name ?? `Mã ${employee.branch_id}`} />
+          <DetailField label="Chi nhánh hiện tại" value={current?.branch_name ?? (employee.branch_id === null ? '—' : `Mã ${employee.branch_id}`)} />
           <DetailField label="Chi nhánh sẽ lưu" value={chosen?.branch_name ?? '—'} />
         </View>
         <AdminSearchField value={text} onChangeText={setText} placeholder="Tìm chi nhánh theo tên" />
@@ -112,7 +112,7 @@ function BranchPicker({ employee, current, onDone }: { employee: EmployeeProfile
             avatarInitials={String(branch.branch_id)}
             avatarTone={chosen?.branch_id === branch.branch_id ? 'primary' : 'grey'}
             title={branch.branch_name}
-            subtitle={branch.address ?? '—'}
+            subtitle={branch.address || '—'}
             trailing={chosen?.branch_id === branch.branch_id ? <StatusTag label="Đã chọn" tone="primary" /> : undefined}
             onPress={() => setChosen(branch)}
           />

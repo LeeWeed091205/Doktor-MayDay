@@ -1,6 +1,8 @@
 # Điều dưỡng (`src/nurse/`)
 
-Vai trò mới, **chỉ chạy với backend thật** (không có dữ liệu giả). Nếu chưa cấu hình `EXPO_PUBLIC_API_TARGET`, các hàm trong `api/records.ts` báo "Chưa cấu hình máy chủ". Backend chỉ cho điều dưỡng (`dieu_duong`) dùng nhóm endpoint kích thích (`StimulationTestController`); các endpoint bệnh án, lần khám, sinh hiệu có thể từ chối tuỳ vai trò. [Unverified] chưa thử với tài khoản điều dưỡng thật vì backend chưa seed sẵn.
+**Chưa ai vào được app này.** Tài khoản `dieu_duong` đăng nhập thì vào app bác sĩ (`toSessionRole` trong `src/doctor/api/auth.ts`), không có phiên nào mang vai trò `nurse`. Theo API Design, điều dưỡng cũng không được đọc danh sách hồ sơ, chi tiết hồ sơ, phiên khám và sinh hiệu (mã 1003); chỉ đọc và nhập được test kích thích. Giữ hay bỏ app này: xem "Cần nhóm chốt" mục 4 trong `docs/tasks/7-dot-3-theo-api-design.md`.
+
+App chỉ chạy với backend thật, không có dữ liệu giả. Chưa cấu hình `EXPO_PUBLIC_API_TARGET` thì các hàm trong `api/records.ts` báo "Chưa cấu hình máy chủ".
 
 | Màn | URL | API |
 |---|---|---|
@@ -12,6 +14,4 @@ Vai trò mới, **chỉ chạy với backend thật** (không có dữ liệu gi
 | Sửa thông tin cá nhân | `/nurse/profile/person` | `GET/PUT /profile/person` |
 | Chi nhánh công tác | `/nurse/profile/employee` | `GET/PUT /profile/employee`, `GET /branches?keyword=` |
 
-Cấu trúc: `api/records.ts` (gọi backend), `logic/session-gate.tsx` (cổng phiên, vai trò `nurse` trong `src/shared/auth/session.ts`), `logic/labels.ts` (nhãn loại và trạng thái), `pages/app/...` (nội dung màn). File route trong `src/app/nurse/` chỉ re-export. Giao diện dùng lại bộ thành phần của admin (`src/admin/components`).
-
-Đăng nhập điều dưỡng thuộc phần auth do người khác phụ trách, chưa nối: màn bị từ chối chuyển về `/login`.
+Cấu trúc: `api/records.ts` (dùng lại các hàm của `src/doctor/api/`), `logic/session-gate.tsx` (cổng phiên, vai trò `nurse` trong `src/shared/auth/session.ts`), `logic/labels.ts` (cách hiện giá trị trống), `pages/app/...` (nội dung màn). File route trong `src/app/nurse/` chỉ re-export. Giao diện dùng lại bộ thành phần của admin (`src/admin/components`).

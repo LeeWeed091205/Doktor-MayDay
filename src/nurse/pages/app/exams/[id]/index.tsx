@@ -1,6 +1,8 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { EXAM_STATUS_LABEL } from '@/doctor/api/exams';
+import { formatDay, formatMoment } from '@/doctor/components/medical-record/dates';
 import { getExam, listVitalSigns } from '@/nurse/api/records';
 import { text, yesNo } from '@/nurse/logic/labels';
 import { DetailField } from '@/admin/components/detail-field';
@@ -28,22 +30,23 @@ export default function NurseExamScreen() {
           {(data) => (
             <>
               <View style={styles.card}>
-                <DetailField label="Lần khám" value={text(data.visit_number)} />
-                <DetailField label="Ngày khám" value={text(data.exam_date)} />
-                <DetailField label="Bác sĩ" value={text(data.doctor?.doctor_name)} />
-                <DetailField label="Phòng khám" value={text(data.clinic?.clinic_name)} />
-                <DetailField label="Có sốt" value={yesNo(data.has_fever)} />
-                <DetailField label="Nhiệt độ sốt (°C)" value={text(data.fever_temperature_c)} />
-                <DetailField label="Đã lấy huyết thanh" value={yesNo(data.serum_sample_collected)} />
-                <DetailField label="Tóm tắt" value={text(data.visit_summary)} />
-                <DetailField label="Kế hoạch lần sau" value={text(data.next_visit_plan)} />
+                <DetailField label="Lần khám" value={text(data.visitNumber)} />
+                {data.status ? <DetailField label="Trạng thái" value={EXAM_STATUS_LABEL[data.status]} /> : null}
+                <DetailField label="Ngày khám" value={text(formatDay(data.date))} />
+                <DetailField label="Bác sĩ" value={text(data.doctorName)} />
+                <DetailField label="Phòng khám" value={text(data.clinicName)} />
+                <DetailField label="Có sốt" value={yesNo(data.hasFever)} />
+                <DetailField label="Nhiệt độ sốt (°C)" value={text(data.temperature)} />
+                <DetailField label="Đã lấy huyết thanh" value={yesNo(data.serumCollected)} />
+                <DetailField label="Tóm tắt" value={text(data.summary)} />
+                <DetailField label="Kế hoạch lần sau" value={text(data.nextPlan)} />
                 <DetailField label="Dặn dò" value={text(data.instructions)} />
-                <DetailField label="Hẹn tái khám" value={text(data.follow_up_date)} />
+                <DetailField label="Hẹn tái khám" value={text(formatDay(data.followUpDate))} />
               </View>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Test kích thích"
-                onPress={() => router.push(Routes.nurse.stimulation(String(data.record_id), id))}
+                onPress={() => router.push(Routes.nurse.stimulation(data.recordId, id))}
                 style={styles.link}>
                 <AntIcon name="ExperimentOutlined" size={18} color={Colors.primary} />
                 <ThemedText style={styles.linkLabel}>Test kích thích</ThemedText>
@@ -63,17 +66,17 @@ export default function NurseExamScreen() {
           errorTitle="Không tải được sinh hiệu">
           {(list) =>
             list.map((vital) => (
-              <View key={vital.vital_sign_id} style={styles.card}>
-                <DetailField label="Thời điểm đo" value={text(vital.measured_at)} />
-                <DetailField label="Ý thức" value={text(vital.consciousness_level)} />
+              <View key={vital.id} style={styles.card}>
+                <DetailField label="Thời điểm đo" value={text(formatMoment(vital.measuredAt))} />
+                <DetailField label="Ý thức" value={text(vital.consciousness)} />
                 <DetailField label="Nhiệt độ (°C)" value={text(vital.temperature)} />
-                <DetailField label="Mạch (lần/phút)" value={text(vital.heart_rate)} />
+                <DetailField label="Mạch (lần/phút)" value={text(vital.heartRate)} />
                 <DetailField
                   label="Huyết áp (mmHg)"
-                  value={vital.systolic_blood_pressure === null ? '—' : `${vital.systolic_blood_pressure}/${text(vital.diastolic_blood_pressure)}`}
+                  value={vital.systolic === null ? '—' : `${vital.systolic}/${text(vital.diastolic)}`}
                 />
-                <DetailField label="Nhịp thở (lần/phút)" value={text(vital.respiratory_rate)} />
-                <DetailField label="SpO2 (%)" value={text(vital.oxygen_saturation)} />
+                <DetailField label="Nhịp thở (lần/phút)" value={text(vital.respiratoryRate)} />
+                <DetailField label="SpO2 (%)" value={text(vital.spo2)} />
               </View>
             ))
           }
