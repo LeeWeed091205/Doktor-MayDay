@@ -21,6 +21,7 @@ Ai làm và tiến độ: `CHECKLIST.md`, mục "Đợt 3". Đọc kèm `RULES.m
 - Type và hàm của các API mới đã có sẵn trong `src/shared/api/services/`: `preVisitReportService`, `aas7Service`. Xem bằng `npm run -s api:show -- <mã>` như mọi API khác.
 - Phần design có mà backend chưa có được khai báo trong `scripts/api/design-overlay.json`. `npm run api:types` ghép file này với `openapi.json` của backend. Khi backend làm xong, bản của backend được dùng, và lệnh in ra mục nào xoá được khỏi overlay. Từ 2026-12-21 BE mới đã có đủ các API này, nên overlay chỉ còn trường bắt buộc, giá trị cho phép và `record` lồng của chi tiết hồ sơ.
 - Trường design ghi `[O]` trong body được khai báo `required` trong overlay, nên thiếu thì `tsc` báo lỗi. Trường có danh sách giá trị thì khai `enum`, gửi giá trị lạ `tsc` cũng báo. Trường được phép để trống thì có `nullable`: gửi `null`, không bỏ trường.
+- Từ tối 2026-12-21, `backend/` trong repo là bản BE mới nhất và có đủ API của đợt 3: thử với BE thật trên máy mình (`cd backend && docker compose up -d --build`, dữ liệu: `npm run backend:seed:bulk`).
 - Backend chưa có API thì màn báo lỗi bình thường khi gọi. Không viết code lách, không giữ dữ liệu giả ở bản có URL. Nhánh mock (không có URL) phải chạy được đủ các trạng thái, để thử giao diện ngay.
 - Trong PR, ghi rõ phần nào mới thử bằng mock và phần nào đã thử với BE.
 
@@ -84,13 +85,14 @@ Ban đầu giao cho Hằng, Mạnh làm thay. Nhóm chốt làm đúng theo shee
 - `GET` trả 404: chưa gửi lần nào, mở form trống. `locked: true`: chỉ xem, ghi "Bác sĩ đã mở phiên tái khám nên không sửa được nữa."
 - `PUT` trả 1005 có ba nguyên nhân (báo cáo đã khoá, phiên khám chưa hẹn tái khám, hồ sơ đã đóng). Đọc lại bằng `GET`: nếu `locked` thì chuyển sang chỉ xem; nếu không thì ghi "Chưa gửi được: phiên khám chưa hẹn tái khám hoặc hồ sơ đã đóng."
 - Mock: có phiên chưa gửi, đã gửi và đã khoá.
+- Thử với BE thật (sau `backend:seed:bulk`, mật khẩu `Patient@123`): `0912345678` có phiên gần nhất đã hoàn tất, chưa gửi báo cáo; `0911000005` có báo cáo đã khoá ở phiên 3. BE khoá báo cáo ngay khi bác sĩ tạo phiên khám sau, kể cả phiên còn `draft`.
 
 ### 7.5 Trạng thái phiên khám bên bệnh nhân
 
 **Phụ thuộc:** không. **Độ khó:** dễ.
 
 - P12 (danh sách phiên khám) và P13: hiện nhãn trạng thái, dùng `exam.status` và `EXAM_STATUS_LABEL` của `src/doctor/api/exams.ts`. `null` thì ẩn nhãn.
-- Phiên `draft`: P13 ghi "Bác sĩ chưa hoàn tất phiên khám này, nội dung còn có thể thay đổi."
+- Phiên `draft`: P13 ghi "Bác sĩ chưa hoàn tất phiên khám này, nội dung còn có thể thay đổi." Thử với BE thật: `0911000005`, phiên 4.
 
 ---
 
@@ -145,6 +147,27 @@ Ban đầu giao cho Hằng, Mạnh làm thay. Nhóm chốt làm đúng theo shee
 
 3.2, 3.3, 6.11, 6.13, 6.15 (đã gắn vào P13), 6.16 và nhật ký AAS7 (7.7): code đã merge, ghi chú nói chưa thử trên máy. Chạy cả có URL và mock, ghi kết quả vào CHECKLIST.
 
+### 7.14 Đổi thứ tự mục và câu hỏi của template
+
+**Phụ thuộc:** không. **Độ khó:** dễ. Chuyển từ Huy, vì Tuyển đã làm 6.11.
+
+- Phần còn thiếu của 6.11. API: `FORM_UPDATE_SECTION`, `FORM_UPDATE_QUESTION`, trường `order`.
+- Thêm nút lên và xuống ở thẻ "Cấu trúc" của màn chi tiết template (`src/admin/api/backend/template-editor.ts`). Đổi chỗ hai mục cạnh nhau là hai lời gọi: lời gọi sau lỗi thì đọc lại template.
+- `FORM_UPDATE_QUESTION` bắt buộc có `options`: gửi lại các lựa chọn hiện có, kèm `id`.
+
+### 7.19 Câu hỏi phụ và lựa chọn "Không có" trong biểu mẫu
+
+**Phụ thuộc:** không. **Độ khó:** TB. Làm trước 7.14 và 7.10, vì Huy dùng lại ở 7.12.
+
+Template `CAP_TU_KHAI` của BE dùng hai quy ước mà `RecordForm` chưa xử lý, nên hiện mọi câu lúc nào cũng hiện và "Không có" chọn được cùng "Khó thở".
+
+- File: `src/doctor/api/record-forms.ts` (logic, viết thành hàm thuần) và `src/doctor/components/medical-record/record-form.tsx`.
+- **Câu hỏi phụ:** câu có `parent_question_id` và `show_if_answer` dạng `{"value": "co"}` chỉ hiện khi câu cha đang chọn lựa chọn có `option_value` đó (câu cha `checkbox`: có chọn giá trị đó). Câu cha đang ẩn thì câu con cũng ẩn. Ví dụ: `CAP_A7_CHI_TIET` chỉ hiện khi `CAP_A7_DA_DIEU_TRI` là `co`.
+  - Câu đang ẩn: không báo thiếu dù bắt buộc, và khi lưu thì gửi trống để BE xoá câu trả lời cũ.
+  - `show_if_answer` không có `value`, hoặc chỉ có `condition_rules`: BE chưa dùng, cứ hiện câu hỏi.
+- **"Không có":** trong câu `checkbox`, lựa chọn có `option_value` là `khong_co` loại trừ các lựa chọn khác. Chọn nó thì bỏ các lựa chọn kia, chọn lựa chọn khác thì bỏ nó. BE không tự chặn.
+- Thử với BE thật: tab "Biểu mẫu" của một hồ sơ theo `CAP_TU_KHAI`. Bác sĩ tạo hồ sơ này ở "Hồ sơ mới", chọn template, cho bệnh nhân chưa có hồ sơ mở.
+
 ---
 
 ## Hằng
@@ -164,7 +187,9 @@ Mục này ghi nhầm: màn đã có từ 2026-12-14, dùng chung cho cả 4 vai
 
   Bản có URL không mở `/intake/identity` từ hai chỗ này nữa: màn đó là luồng đăng ký tài khoản.
 - Một câu hỏi: "Bạn bị nổi mề đay hoặc phù mạch đã quá 6 tuần chưa?". Rồi → `MAN`; chưa → `CAP`. Hiện loại vừa chọn và hỏi lại trước khi tạo, vì tạo xong bệnh nhân không đổi được loại.
-- `template_id` bắt buộc với **cả hai** loại. Lấy `FORM_LIST_TEMPLATES` với `is_active=true` (bệnh nhân gọi được), chọn template có mã bắt đầu bằng `CAP-` hoặc `MAN-`, như `kindOf` trong `src/admin/api/backend/templates.ts` (chuyển hàm này sang `src/shared/`). Có nhiều template thì lấy bản mới nhất. Không có thì ghi "Bệnh viện chưa mở mẫu khai báo này. Bạn liên hệ phòng khám để được tạo hồ sơ.", không gửi mã đoán. Mã template BE đã seed: đang hỏi (BE-29).
+- `template_id` bắt buộc với **cả hai** loại. Lấy `FORM_LIST_TEMPLATES` với `is_active=true` (bệnh nhân gọi được), chọn theo thứ tự: mã `CAP_TU_KHAI` hoặc `MAN_TU_KHAI` (template dành cho bệnh nhân tự khai); không có thì template mới nhất có mã bắt đầu bằng `CAP` hoặc `MAN`, như `kindOf` trong `src/admin/api/backend/templates.ts` (chuyển hàm này sang `src/shared/`). Không có thì ghi "Bệnh viện chưa mở mẫu khai báo này. Bạn liên hệ phòng khám để được tạo hồ sơ.", không gửi mã đoán. BE **không** kiểm tra template có khớp loại hồ sơ, nên app phải chọn đúng.
+- **BE chỉ seed `CAP_TU_KHAI`, chưa có template cho MAN** (đã yêu cầu ở BE-30). Trong lúc chờ: trên máy mình chạy `npm run backend:seed:forms` để có `MAN-KHAM-DAU-V1`; trên máy chủ chung thì admin tạo `MAN_TU_KHAI` bằng màn Template của app.
+- Đã thử bằng API với BE thật (2026-12-21): tạo được cả CAP và MAN, hồ sơ mới có `status` là `pending`. Với hồ sơ MAN, `active_record_id` có ngay, chấm UAS7, AAS7 và ghi khai báo được luôn.
 - Tạo xong:
   - `CAP`: mở màn khai báo của 7.12 với `medical_record_id` vừa nhận.
   - `MAN`: màn "Đã tạo hồ sơ" với các việc làm tiếp, đều là màn đã có: đợt tổn thương và ảnh (`/lesions`), nhật ký UAS7 (`/diary`), AAS7 (`/diary/aas7`, 7.7). Template có mục cho bệnh nhân thì thêm dòng khai báo của 7.12.
@@ -193,16 +218,10 @@ Mục này ghi nhầm: màn đã có từ 2026-12-14, dùng chung cho cả 4 vai
 - Design cho bệnh nhân dùng `FORM_GET_TEMPLATE`, `FORM_GET_ANSWERS`, `FORM_UPDATE_ANSWERS` (BE-8).
 - Bác sĩ đã có sẵn `src/doctor/api/record-forms.ts` và component `RecordForm`: dùng lại, thêm cách lọc mục theo người điền. Bệnh nhân chỉ thấy mục có `filled_by` là `patient` hoặc `both`.
 - Lối vào: dòng "Khai báo của bạn" ở P12, chỉ hiện khi hồ sơ đang mở, có `template_id` và có ít nhất một mục dành cho bệnh nhân.
-- Lưu bằng `FORM_UPDATE_ANSWERS`: chỉ gửi câu thuộc mục của bệnh nhân. Lỗi 1003 là mục không dành cho bệnh nhân, 1005 là hồ sơ đã đóng hoặc template đang sửa: báo câu tiếng Việt, không mất phần đã nhập.
+- Template thật để làm theo: `CAP_TU_KHAI` (10 mục A.0–A.9, đều do bệnh nhân điền, không câu nào bắt buộc; loại câu: `label`, `text`, `radio`, `checkbox`, `image_upload`). Xem bằng màn Template của admin.
+- Câu hỏi phụ và lựa chọn "Không có" do 7.19 (Tuyển) làm trong `RecordForm`; merge sau 7.19.
+- Lưu bằng `FORM_UPDATE_ANSWERS`: chỉ gửi câu thuộc mục của bệnh nhân. Đã thử với BE thật: gửi câu của mục bác sĩ thì bị 1003. Lỗi 1003 là mục không dành cho bệnh nhân, 1005 là hồ sơ đã đóng hoặc template đang sửa: báo câu tiếng Việt, không mất phần đã nhập.
 - Bệnh nhân tự **tạo** hồ sơ là 7.17 (Hằng). Tạo xong hồ sơ, 7.17 mở thẳng màn này, nên route chỉ cần id của hồ sơ, không phụ thuộc phiên khám. Chốt đường dẫn sớm rồi báo Hằng.
-
-### 7.14 Đổi thứ tự mục và câu hỏi của template
-
-**Phụ thuộc:** không. **Độ khó:** dễ.
-
-- Phần còn thiếu của 6.11. API: `FORM_UPDATE_SECTION`, `FORM_UPDATE_QUESTION`, trường `order`.
-- Thêm nút lên và xuống ở thẻ "Cấu trúc" của màn chi tiết template (`src/admin/api/backend/template-editor.ts`). Đổi chỗ hai mục cạnh nhau là hai lời gọi: lời gọi sau lỗi thì đọc lại template.
-- `FORM_UPDATE_QUESTION` bắt buộc có `options`: gửi lại các lựa chọn hiện có, kèm `id`.
 
 ---
 
@@ -218,18 +237,18 @@ Mục này ghi nhầm: màn đã có từ 2026-12-14, dùng chung cho cả 4 vai
 
 **Phụ thuộc:** không. **Độ khó:** TB.
 
-- **BE mới đã chạy trên máy chủ của thầy** (kiểm tra 2026-12-21 bằng cách đọc tài liệu `/v3/api-docs`, chưa đăng nhập và chưa gọi API nào): có báo cáo trước tái khám, AAS7, `status` của phiên khám, `his_code`. Code BE mới chưa có trong `backend/`.
-- ~~Sinh lại API theo bản mới~~ (xong 2026-12-21): hàm AAS7 là `createAasScore`, `updateAasScore`, `listAasScores`. BE đặt tên hàm xoá thông báo là `delete`, không dùng làm tên hàm được, nên `generate-services.mjs` giữ tên `deleteNotification`. Sinh lại lần sau: `BACKEND_URL=http://<máy chủ>:<cổng> npm run api:fetch && npm run api:types`. **Đừng sinh lại từ `backend/` trong repo khi chưa chép code BE mới**, vì bản đó cũ hơn.
-- Xin code BE mới; Tuyển chép vào `backend/`.
-- Thử lại 7.3–7.9 với BE thật.
+- **BE mới đã chạy trên máy chủ của thầy** (kiểm tra 2026-12-21 bằng cách đọc tài liệu `/v3/api-docs`, chưa đăng nhập và chưa gọi API nào): có báo cáo trước tái khám, AAS7, `status` của phiên khám, `his_code`.
+- ~~Sinh lại API theo bản mới~~ (xong 2026-12-21): hàm AAS7 là `createAasScore`, `updateAasScore`, `listAasScores`. BE đặt tên hàm xoá thông báo là `delete`, không dùng làm tên hàm được, nên `generate-services.mjs` giữ tên `deleteNotification`. Sinh lại lần sau: `BACKEND_URL=http://<máy chủ>:<cổng> npm run api:fetch && npm run api:types`. Sinh từ `backend/` trên máy mình cũng được: hai bản giống hệt nhau (kiểm tra 2026-12-21).
+- ~~Xin code BE mới, chép vào `backend/`~~ (xong 2026-12-21). Repo của BE: `github.com/anhhoangtrung05/DrMayDayBackend`, nhánh `main`. Lần sau chép bản mới: chép đè, rồi áp lại `docs/tasks/backend-fixes.patch` (`git apply --directory=backend docs/tasks/backend-fixes.patch`), giữ `docker-compose.yml` và `.env.example` của nhóm.
+- ~~Thử lại 7.3–7.9 với BE thật~~ (xong 2026-12-21, trên bản web; chi tiết ở CHECKLIST).
 - Thử trên máy: sửa điểm UAS7, đơn thuốc, chỉ dẫn ngừng thuốc, test kích thích, hoàn tất phiên khám, thẻ 7.6 và 7.8, tạo câu hỏi ở template.
-- Gửi `BE-requests.md` cho nhóm BE, cần nhất là BE-29.
+- Gửi `BE-requests.md` (cần nhất là BE-30) và `backend-fixes.patch` cho nhóm BE.
 
 ### 7.18 Thông báo đẩy (Android)
 
-**Phụ thuộc:** chờ BE trả lời BE-29 mục 3. **Độ khó:** TB.
+**Phụ thuộc:** chờ BE làm phần gửi thông báo (BE-30). **Độ khó:** TB.
 
-- Design và máy chủ có `NOTIFICATIONS_SET_DEVTOKEN` (`POST /notifications/token`: `fcm_token`, `device_type`). API này chỉ **lưu** token. Trong `backend/` không có Firebase và không có chỗ nào gửi thông báo đẩy, nên phải hỏi BE trước: máy chủ có gửi thật không, và xin `google-services.json` của project Firebase.
+- Design và máy chủ có `NOTIFICATIONS_SET_DEVTOKEN` (`POST /notifications/token`: `fcm_token`, `device_type`). API này chỉ **lưu** token. Đã đọc code BE mới (2026-12-21): không có Firebase và không có chỗ nào gửi thông báo đẩy, nên app chưa thể nhận được gì. Cần BE làm phần gửi và cho file `google-services.json` của project Firebase.
 - **Code đã xong (2026-12-21)**: `src/shared/push/push.android.ts`; `push.ts` là bản rỗng cho web và iPhone. Tab của bác sĩ và bệnh nhân gọi `usePushNotifications`, đăng xuất gọi `releasePushToken`.
   - Sau khi đăng nhập: tạo kênh thông báo, xin quyền một lần, lấy token FCM và gửi lên máy chủ. Bấm vào thông báo thì mở hộp thư (`/notifications` hoặc `/inbox`).
   - Đăng xuất: huỷ token ở Firebase, vì design không có API xoá token. Người đăng nhập sau nhận token mới.
@@ -246,9 +265,9 @@ Mục này ghi nhầm: màn đã có từ 2026-12-14, dùng chung cho cả 4 vai
 
 Đã chốt hết (2026-12-21):
 
-1. ~~Bệnh nhân có được tự tạo hồ sơ không?~~ **Được**, cả CAP và MAN → 7.17. Còn hỏi BE về template (BE-29).
+1. ~~Bệnh nhân có được tự tạo hồ sơ không?~~ **Được**, cả CAP và MAN → 7.17. BE có template cho CAP, còn thiếu MAN (BE-30).
 2. ~~Người chưa có mã HIS có đăng ký được không?~~ **Không**, đúng như 7.9 đang làm. Không phải sửa gì.
-3. ~~Có làm thông báo đẩy không?~~ **Có** → 7.18, làm sau khi BE xác nhận máy chủ gửi thông báo thật (BE-29).
+3. ~~Có làm thông báo đẩy không?~~ **Có** → 7.18, chờ BE làm phần gửi (BE-30).
 
 Bác sĩ tự sửa thông tin của mình: app đã có sẵn, qua `PUT /profile/person` và `PUT /profile/employee` (không phải `/person` và `/staff`).
 

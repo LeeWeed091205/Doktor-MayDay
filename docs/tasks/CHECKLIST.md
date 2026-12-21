@@ -266,7 +266,7 @@ Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, 
 Sửa ở `backend/`. Sau mỗi thay đổi API, **chỉ làn B** chạy `npm run api:fetch && npm run api:types` và commit các file sinh ra trong **PR riêng**. Như vậy các file `generated/` và `services/` không bị conflict. Các làn FE không tự sinh lại.
 
 **Từ 2026-12-19 nhóm chỉ làm FE.** Việc BE còn mở (BE-4, BE-5 phần AAS7, BE-6, BE-7 và các mục "chưa" trong `BE-requests.md`) là yêu cầu gửi nhóm BE, không giao cho ai trong nhóm. Tuyển vẫn là người chép bản BE mới vào `backend/` và sinh lại `generated/`, `services/` trong PR riêng.
-- BE-11, BE-13, BE-15, BE-20 do nhóm tự sửa trong `backend/` (ghi chú bên dưới: "đã gắn lại" sau khi thay backend mới). Tuyển kiểm tra repo của nhóm BE đã có các sửa này chưa; chưa có thì gửi cho họ, nếu không lần chép BE sau sẽ mất.
+- BE-11, BE-13, BE-15, BE-20 do nhóm tự sửa trong `backend/`. Đã kiểm tra 2026-12-21: repo của nhóm BE vẫn chưa có, nên khi chép bản mới phải giữ lại (`backend-fixes.patch`).
 
 - [x] **BE-2** `keyword` rỗng làm danh sách lỗi 1005 (7 repository). Gấp, đang chặn làn A khi thử. · Người làm: dinhngoctuyen4125
   Xong 2026-12-15: ép kiểu `keyword` ở 7 repository, 7 endpoint danh sách trả 200 khi không có keyword. Backend bản mới (2026-12-19) sửa bằng `LikePatternUtils`; đã thử lại 7 danh sách, đều 200.
@@ -314,30 +314,33 @@ Prompt cho 3.2 và 3.3: dùng prompt của 3.1 (làn D), thay số mục. Nhớ 
 - Mô tả kỹ thuật từng task: `7-dot-3-theo-api-design.md`. Quy trình như cũ: nhánh riêng, PR vào `master`, đánh `[x]` trong cùng PR.
 - Chia người dưới đây là **gợi ý** của Mạnh, cả nhóm đổi lại nếu không hợp.
 
-Cập nhật chiều 2026-12-21:
-- **Bỏ app điều dưỡng** (nhóm chốt): chỉ tập trung bệnh nhân và bác sĩ. Đã xoá `src/nurse/` và các màn `/nurse/*`.
-- **7.7 của Tuyển đã merge**, kèm tab "Bệnh nhân" của bác sĩ (3.2).
-- **API đã sinh lại theo BE mới** (7.16) và **đã có code thông báo đẩy** (7.18).
-- **Pull xong thì chạy `npm install`**, vì có thêm `expo-notifications`. Vẫn chạy bằng Expo Go như cũ.
+Cập nhật tối 2026-12-21:
+- **`backend/` đã là bản BE mới nhất** (`anhhoangtrung05/DrMayDayBackend`, nhánh `main`, commit `7455608`), cộng 3 bản vá của nhóm mà repo BE chưa có (BE-11, BE-15, BE-20). Có đủ báo cáo trước tái khám, nhật ký AAS7, `status` của phiên khám, bệnh nhân tự tạo hồ sơ và template `CAP_TU_KHAI`.
+- **Pull xong thì chạy:**
+  1. `npm install` (có thêm `expo-notifications`);
+  2. `cd backend && docker compose up -d --build`. Dữ liệu cũ trên máy giữ nguyên, bảng mới được thêm tự động;
+  3. `npm run backend:seed` rồi `npm run backend:seed:bulk`, chỉ khi DB còn trống: 31 bệnh nhân, có phiên khám đã hoàn tất, đang khám, báo cáo tái khám đã gửi.
+- **Bỏ app điều dưỡng**: chỉ tập trung bệnh nhân và bác sĩ.
+- **Chia lại:** 7.14 chuyển từ Huy sang Tuyển (Tuyển đã làm phần soạn câu hỏi, 6.11). Thêm **7.19** cho Tuyển: template của BE có câu hỏi phụ và lựa chọn "Không có" mà biểu mẫu của app chưa xử lý.
 
 Còn lại:
 
 | Người | Việc còn lại | Điểm |
 |---|---|---|
 | lycalm (Ly) | 7.4 (bệnh nhân gửi báo cáo trước tái khám), 7.5 (trạng thái phiên khám bên bệnh nhân) | 3 + 1 = 4 |
-| dinhngoctuyen4125 (Tuyển) | 7.10 (thử trên máy các màn đợt 2, kèm nhật ký AAS7 của 7.7); chép code BE mới vào `backend/` khi BE gửi | 1 (đã xong 3) |
-| LeeWeed091205 (Huy) | 7.12 (màn bệnh nhân khai báo vào hồ sơ), 7.14 (đổi thứ tự mục và câu hỏi của template) | 3 + 1 = 4 |
+| dinhngoctuyen4125 (Tuyển) | 7.19 (câu hỏi phụ và "Không có" trong biểu mẫu), 7.14 (đổi thứ tự mục và câu hỏi của template), 7.10 (thử trên máy các màn đợt 2, kèm nhật ký AAS7) | 2 + 1 + 1 = 4 (đã xong 3) |
+| LeeWeed091205 (Huy) | 7.12 (màn bệnh nhân khai báo vào hồ sơ) | 3 |
 | thuyhang511-lt (Hằng) | 7.17 (bệnh nhân tự tạo hồ sơ CAP, MAN), 7.15 (thử trên máy phần bệnh nhân) | 3 + 1 = 4 |
-| NguyenDucManh (Mạnh) | 7.16 (thử với BE mới và trên điện thoại, gửi BE), 7.18 (bật thông báo đẩy khi có file Firebase); merge và review | 1 + 1 = 2 (đã xong 2) |
+| NguyenDucManh (Mạnh) | 7.16 (chỉ còn thử trên điện thoại), 7.18 (chờ BE làm phần gửi thông báo); merge và review | 1 + 1 = 2 (đã xong 3) |
 
-**Thứ tự:** không còn việc nào phải chờ Mạnh. 7.12 và 7.17 nối vào nhau: Huy chốt đường dẫn của màn khai báo rồi báo Hằng. BE mới đã chạy trên máy chủ của thầy nên 7.4, 7.5, 7.7 thử được với API thật; muốn tạo dữ liệu thử trên máy chủ chung thì hỏi nhóm trước.
+**Thứ tự:** mọi API cần cho các việc trên đã chạy được với BE trên máy mình, không việc nào phải chờ BE, trừ 7.18. 7.12 và 7.17 nối vào nhau: Huy chốt đường dẫn của màn khai báo rồi báo Hằng. 7.19 nên xong trước khi Huy merge 7.12, vì màn của bệnh nhân dùng chung biểu mẫu này.
 
 **Tránh conflict trong đợt 3:**
 - `src/patient/pages/my-records/exam.tsx` (P13) và `[id].tsx` (P12): Ly sửa. Huy chỉ thêm một dòng mở màn khai báo ở P12 (7.12), nhắn Ly trước.
 - `src/patient/pages/home/records.tsx`, `today.tsx`, thẻ `MyRecordCards`, `src/patient/api/my-records.ts` và `/intake/*`: chỉ Hằng sửa (7.17).
-- `src/admin/api/backend/template-editor.ts`: chỉ Huy sửa (7.14).
+- `src/admin/api/backend/template-editor.ts`: chỉ Tuyển sửa (7.14).
 - `src/doctor/pages/medical-record/exam.tsx` (D6) và `tabs/home-tab.tsx`: chỉ Huy sửa.
-- `src/doctor/api/record-forms.ts` và `record-form.tsx`: chỉ Huy sửa (7.12). Hằng chỉ gọi `createFormRecord`.
+- `src/doctor/api/record-forms.ts` và `record-form.tsx`: Tuyển sửa trước (7.19), merge xong Huy mới thêm phần lọc mục theo người điền (7.12). Trong lúc chờ, Huy làm màn, route và lối vào. Hằng chỉ gọi `createFormRecord`.
 - Nhãn của báo cáo trước tái khám: `src/shared/constants/pre-visit-report.ts`, Huy đã tạo, Ly dùng lại.
 - `scripts/api/design-overlay.json`: cần sửa thì nhắn Mạnh, sửa xong phải chạy `npm run api:types`.
 
@@ -379,7 +382,7 @@ Còn lại:
 
   Xong 2026-12-21. Thử trên bản web với BE local và máy chủ giả trả lời theo design: danh sách, chi tiết hồ sơ, phiên khám, sinh hiệu, test kích thích, cá nhân. Để mở được các màn này phải tạm bỏ cổng điều dưỡng và dùng tài khoản bác sĩ, vì chưa tài khoản nào vào được app điều dưỡng. **Sau đó nhóm bỏ app điều dưỡng**, đã xoá `src/nurse/`; phần còn dùng là `src/shared/api/profile.ts` gọi qua hàm sinh.
 
-- [ ] **7.14 Đổi thứ tự mục và câu hỏi của template**. 1 điểm · Người làm: LeeWeed091205
+- [ ] **7.14 Đổi thứ tự mục và câu hỏi của template**. 1 điểm · Người làm: dinhngoctuyen4125 (chuyển từ LeeWeed091205)
 - [ ] **7.15 Thử trên máy phần bệnh nhân**. 1 điểm · Người làm: thuyhang511-lt
 - [ ] **7.16 Thử trên máy phần bác sĩ, gửi BE, sinh lại API theo BE mới**. 2 điểm · Người làm: NguyenDucManh
 
@@ -393,13 +396,24 @@ Còn lại:
   - `design-overlay.json` không còn khai API nào, chỉ giữ trường bắt buộc, giá trị cho phép và `record` lồng của chi tiết hồ sơ.
   - Thử lại trên bản web với máy chủ giả trả lời theo design: 7.3, 7.6, 7.7 (tạo, sửa, trùng ngày), 7.8, lưu và hoàn tất phiên khám sau khi quay lại từ "Khám lâm sàng"; mock của bác sĩ và bệnh nhân. Bản Android đóng gói được (`expo export -p android`), chưa chạy trên máy.
 
-  Còn lại: thử 7.3–7.9 với BE mới (cần code BE mới hoặc tài khoản trên máy chủ của thầy), thử trên Android và iPhone, gửi `BE-requests.md` cho nhóm BE.
+  Đưa BE mới vào `backend/` và thử với **BE thật** chạy trên máy (tối 2026-12-21):
+  - Test của BE chạy trong Docker, có Postgres, Redis và MinIO: 1566 test, không lỗi (13 test tự bỏ qua).
+  - DB trống: tạo được từ đầu, nạp được `backend:seed`, `seed:forms`, `seed:notifications`, `seed:bulk`. Bản sao của DB cũ: nâng cấp được, dữ liệu còn nguyên.
+  - API sinh lại từ bản này giống hệt bản đang dùng, nên không đổi gì ở `src/shared/api/`.
+  - Bản web, bác sĩ: nhãn trạng thái phiên khám, hoàn tất phiên khám, thẻ báo cáo trước tái khám (có, chưa gửi, vừa gửi), AAS7 và UAS7 ở "Diễn biến tại nhà", sửa điểm UAS7, test kích thích, đơn thuốc, chỉ dẫn ngừng thuốc, biểu mẫu `CAP_TU_KHAI`.
+  - Bản web, bệnh nhân: đăng ký với mã HIS (kể cả trùng số điện thoại), nhật ký AAS7 (tạo rồi sửa trong ngày), ngày đầu của nhật ký UAS7, hồ sơ, phiên khám, đơn thuốc, sửa thông tin cá nhân.
+  - Bản web, admin: thêm câu hỏi vào template, lưu quyền của vai trò, các danh sách.
+  - Gọi thẳng API: sàng lọc phản vệ có và không có dấu hiệu, bệnh nhân tự tạo hồ sơ CAP và MAN, ghi khai báo, gửi báo cáo trước tái khám.
+  - Không phải sửa gì ở app. `scripts/dev-seed-bulk.sql` thêm trạng thái phiên khám và báo cáo tái khám để thử 7.4, 7.5.
+
+  Còn lại: thử trên Android và iPhone; gửi `BE-requests.md` và `backend-fixes.patch` cho nhóm BE.
 
 - [ ] **7.17 Bệnh nhân tự tạo hồ sơ** (CAP, MAN). 3 điểm · Người làm: thuyhang511-lt
-- [ ] **7.18 Thông báo đẩy (Android)**. 2 điểm · Người làm: NguyenDucManh · Chờ BE trả lời BE-29 mục 3
+- [ ] **7.18 Thông báo đẩy (Android)**. 2 điểm · Người làm: NguyenDucManh · **Chờ BE**: BE mới chỉ lưu token, chưa có phần gửi (BE-30)
 
   Code xong 2026-12-21, `tsc` và lint sạch: `src/shared/push/`, gắn vào tab của bác sĩ và bệnh nhân. Logic thử bằng script với `expo-notifications` giả: xin quyền một lần, gửi token một lần, bấm thông báo mở hộp thư, từ chối quyền, thiếu file Firebase, đăng xuất rồi đăng nhập tài khoản khác. **Chưa chạy trên điện thoại và chưa nhận thông báo thật**: cần `google-services.json` và bản build riêng (development build).
 
+- [ ] **7.19 Câu hỏi phụ và lựa chọn "Không có" trong biểu mẫu**. 2 điểm · Người làm: dinhngoctuyen4125
 
 Prompt cho task đợt 3 (thay số mục):
 ```

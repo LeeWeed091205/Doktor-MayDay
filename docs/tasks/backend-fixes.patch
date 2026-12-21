@@ -1,0 +1,211 @@
+diff --git a/src/main/java/com/example/drmayday/entity/Prescription.java b/src/main/java/com/example/drmayday/entity/Prescription.java
+index 0d67ec4..08d586a 100644
+--- a/src/main/java/com/example/drmayday/entity/Prescription.java
++++ b/src/main/java/com/example/drmayday/entity/Prescription.java
+@@ -19,6 +19,8 @@ public class Prescription {
+     @GeneratedValue(strategy = GenerationType.IDENTITY)
+     @Column(name = "ma_don_thuoc", nullable = false) private Long prescriptionId;
+     @Column(name = "ma_ho_so", nullable = false) private Long medicalRecordId;
++    /** The visit the prescription was written at (donthuoc.ma_phien_kham is NOT NULL). */
++    @Column(name = "ma_phien_kham", nullable = false) private Long medicalVisitId;
+     @Column(name = "ngay_ke_don", nullable = false) private LocalDate prescriptionDate;
+     @Column(name = "trang_thai_don", length = 50) private String prescriptionStatus;
+     @Column(name = "ghi_chu_dieu_tri") private String treatmentNotes;
+diff --git a/src/main/java/com/example/drmayday/features/prescription/service/impl/PrescriptionServiceImpl.java b/src/main/java/com/example/drmayday/features/prescription/service/impl/PrescriptionServiceImpl.java
+index 1018076..55388b9 100644
+--- a/src/main/java/com/example/drmayday/features/prescription/service/impl/PrescriptionServiceImpl.java
++++ b/src/main/java/com/example/drmayday/features/prescription/service/impl/PrescriptionServiceImpl.java
+@@ -3,6 +3,7 @@ package com.example.drmayday.features.prescription.service.impl;
+ import com.example.drmayday.common.exception.AppException;
+ import com.example.drmayday.common.exception.ErrorCode;
+ import com.example.drmayday.common.security.SecurityUtils;
++import com.example.drmayday.entity.MedicalVisit;
+ import com.example.drmayday.entity.MedicationDiscontinuation;
+ import com.example.drmayday.entity.Prescription;
+ import com.example.drmayday.entity.PrescriptionItem;
+@@ -15,6 +16,7 @@ import com.example.drmayday.features.prescription.dto.UpdatePrescriptionRequest;
+ import com.example.drmayday.features.prescription.dto.UpsertStopMedicationRequest;
+ import com.example.drmayday.features.prescription.service.PrescriptionService;
+ import com.example.drmayday.repository.MedicalRecordRepository;
++import com.example.drmayday.repository.MedicalVisitRepository;
+ import com.example.drmayday.repository.MedicationDiscontinuationRepository;
+ import com.example.drmayday.repository.MedicationRepository;
+ import com.example.drmayday.repository.PrescriptionItemRepository;
+@@ -64,17 +66,20 @@ public class PrescriptionServiceImpl implements PrescriptionService {
+     private final MedicationRepository medicationRepository;
+     private final MedicationDiscontinuationRepository discontinuationRepository;
+     private final MedicalRecordRepository medicalRecordRepository;
++    private final MedicalVisitRepository medicalVisitRepository;
+ 
+     public PrescriptionServiceImpl(PrescriptionRepository prescriptionRepository,
+                                    PrescriptionItemRepository prescriptionItemRepository,
+                                    MedicationRepository medicationRepository,
+                                    MedicationDiscontinuationRepository discontinuationRepository,
+-                                   MedicalRecordRepository medicalRecordRepository) {
++                                   MedicalRecordRepository medicalRecordRepository,
++                                   MedicalVisitRepository medicalVisitRepository) {
+         this.prescriptionRepository = prescriptionRepository;
+         this.prescriptionItemRepository = prescriptionItemRepository;
+         this.medicationRepository = medicationRepository;
+         this.discontinuationRepository = discontinuationRepository;
+         this.medicalRecordRepository = medicalRecordRepository;
++        this.medicalVisitRepository = medicalVisitRepository;
+     }
+ 
+     /** PRESCRIPTIONS_CREATE_PRESCRIPTIONS - Creates a prescription for an existing medical record and its medication items. */
+@@ -96,8 +101,10 @@ public class PrescriptionServiceImpl implements PrescriptionService {
+         String stopMedicationSummary = req.getThuocCanNgungTruocTaiKham();
+         validateStopMedicationSummary(stopMedicationNextTime, stopMedicationSummary);
+ 
++        Long visitId = latestVisitId(req.getRecordId());
+         Prescription prescription = prescriptionRepository.save(Prescription.builder()
+                 .medicalRecordId(req.getRecordId())
++                .medicalVisitId(visitId)
+                 .prescriptionDate(req.getNgayKeDon() != null ? req.getNgayKeDon() : LocalDate.now())
+                 .prescriptionStatus(status)
+                 .treatmentNotes(req.getGhiChuDieuTri())
+@@ -109,6 +116,18 @@ public class PrescriptionServiceImpl implements PrescriptionService {
+         return PrescriptionResponse.from(prescription, items, medicineNames(items));
+     }
+ 
++    /**
++     * The record's latest visit. donthuoc.ma_phien_kham is NOT NULL but the API has no exam_id, so a new prescription is
++     * attached to it. A record without any visit cannot get a prescription yet.
++     */
++    private Long latestVisitId(Long recordId) {
++        List<MedicalVisit> visits = medicalVisitRepository.findByMedicalRecordIdOrderByVisitNumberAsc(recordId);
++        if (visits.isEmpty()) {
++            throw new AppException(ErrorCode.EXAM_NOT_FOUND, "Hồ sơ chưa có phiên khám: hãy tạo phiên khám trước khi kê đơn");
++        }
++        return visits.get(visits.size() - 1).getMedicalVisitId();
++    }
++
+     /** PRESCRIPTIONS_GET_PRESCRIPTIONS - Lists prescriptions using record, status, date-range, and pagination filters. */
+     @Override
+     @Transactional(readOnly = true)
+diff --git a/src/main/java/com/example/drmayday/features/rbac/service/impl/RolePermissionServiceImpl.java b/src/main/java/com/example/drmayday/features/rbac/service/impl/RolePermissionServiceImpl.java
+index 2347429..db6c711 100644
+--- a/src/main/java/com/example/drmayday/features/rbac/service/impl/RolePermissionServiceImpl.java
++++ b/src/main/java/com/example/drmayday/features/rbac/service/impl/RolePermissionServiceImpl.java
+@@ -62,9 +62,9 @@ public class RolePermissionServiceImpl implements RolePermissionService {
+                     .toList();
+             rolePermissionRepository.saveAll(assignments);
+             rolePermissionRepository.flush();
+-            assignedAt = rolePermissionRepository.findLatestAssignedAtByRoleId(roleId);
++            assignedAt = toOffset(rolePermissionRepository.findLatestAssignedAtByRoleId(roleId));
+         } else {
+-            assignedAt = rolePermissionRepository.currentDatabaseTime();
++            assignedAt = toOffset(rolePermissionRepository.currentDatabaseTime());
+         }
+         if (assignedAt == null) {
+             throw new IllegalStateException("Database did not return role-permission assignment time");
+@@ -106,4 +106,8 @@ public class RolePermissionServiceImpl implements RolePermissionService {
+             throw new AppException(ErrorCode.ROLE_NOT_FOUND);
+         }
+     }
++    /** Native timestamptz queries come back as Instant (Hibernate 6+), not OffsetDateTime. */
++    private static OffsetDateTime toOffset(java.time.Instant instant) {
++        return instant == null ? null : OffsetDateTime.ofInstant(instant, java.time.ZoneOffset.UTC);
++    }
+ }
+diff --git a/src/main/java/com/example/drmayday/repository/DailyUasLogRepository.java b/src/main/java/com/example/drmayday/repository/DailyUasLogRepository.java
+index ed2d4dc..3abea53 100644
+--- a/src/main/java/com/example/drmayday/repository/DailyUasLogRepository.java
++++ b/src/main/java/com/example/drmayday/repository/DailyUasLogRepository.java
+@@ -26,13 +26,30 @@ public interface DailyUasLogRepository extends JpaRepository<DailyUasLog, Long>
+     List<Object[]> countByTrackingCycleIdsAndDayStatus(@Param("cycleIds") Collection<Long> cycleIds,
+                                                        @Param("dayStatus") String dayStatus);
+ 
++    /**
++     * Optional filters. A null bind parameter reaches PostgreSQL untyped (bytea) and breaks `:p IS NULL OR ...`
++     * (BE-11), so the null cases are resolved here and the queries only ever see typed values.
++     */
++    default List<DailyUasLog> findByPatientIdFiltered(Long patientId, LocalDate fromDate, LocalDate toDate, Long cycleId) {
++        LocalDate from = fromDate != null ? fromDate : LocalDate.of(1900, 1, 1);
++        LocalDate to = toDate != null ? toDate : LocalDate.of(2999, 12, 31);
++        return cycleId == null
++                ? findByPatientIdAndDateRange(patientId, from, to)
++                : findByPatientIdAndDateRangeAndCycle(patientId, from, to, cycleId);
++    }
++
++    @Query("SELECT d FROM DailyUasLog d WHERE d.patientId = :patientId "
++            + "AND d.scoreDate >= :fromDate AND d.scoreDate <= :toDate "
++            + "ORDER BY d.scoreDate DESC, d.dailyUasLogId DESC")
++    List<DailyUasLog> findByPatientIdAndDateRange(@Param("patientId") Long patientId,
++                                                  @Param("fromDate") LocalDate fromDate,
++                                                  @Param("toDate") LocalDate toDate);
++
+     @Query("SELECT d FROM DailyUasLog d WHERE d.patientId = :patientId "
+-            + "AND (:fromDate IS NULL OR d.scoreDate >= :fromDate) "
+-            + "AND (:toDate IS NULL OR d.scoreDate <= :toDate) "
+-            + "AND (:cycleId IS NULL OR d.trackingCycleId = :cycleId) "
++            + "AND d.scoreDate >= :fromDate AND d.scoreDate <= :toDate AND d.trackingCycleId = :cycleId "
+             + "ORDER BY d.scoreDate DESC, d.dailyUasLogId DESC")
+-    List<DailyUasLog> findByPatientIdFiltered(@Param("patientId") Long patientId,
+-                                              @Param("fromDate") LocalDate fromDate,
+-                                              @Param("toDate") LocalDate toDate,
+-                                              @Param("cycleId") Long cycleId);
++    List<DailyUasLog> findByPatientIdAndDateRangeAndCycle(@Param("patientId") Long patientId,
++                                                          @Param("fromDate") LocalDate fromDate,
++                                                          @Param("toDate") LocalDate toDate,
++                                                          @Param("cycleId") Long cycleId);
+ }
+diff --git a/src/main/java/com/example/drmayday/repository/RolePermissionRepository.java b/src/main/java/com/example/drmayday/repository/RolePermissionRepository.java
+index f826934..b70a9e4 100644
+--- a/src/main/java/com/example/drmayday/repository/RolePermissionRepository.java
++++ b/src/main/java/com/example/drmayday/repository/RolePermissionRepository.java
+@@ -35,8 +35,8 @@ public interface RolePermissionRepository extends JpaRepository<RolePermission,
+     boolean existsByIdRoleIdAndIdPermissionId(Long roleId, Long permissionId);
+ 
+     @Query(value = "SELECT MAX(thoi_diem_gan) FROM vaitroquyenhan WHERE ma_vai_tro = :roleId", nativeQuery = true)
+-    OffsetDateTime findLatestAssignedAtByRoleId(@Param("roleId") Long roleId);
++    java.time.Instant findLatestAssignedAtByRoleId(@Param("roleId") Long roleId);
+ 
+     @Query(value = "SELECT CURRENT_TIMESTAMP", nativeQuery = true)
+-    OffsetDateTime currentDatabaseTime();
++    java.time.Instant currentDatabaseTime();
+ }
+diff --git a/src/test/java/com/example/drmayday/features/prescription/service/PrescriptionServiceImplTest.java b/src/test/java/com/example/drmayday/features/prescription/service/PrescriptionServiceImplTest.java
+index d5e9797..f0fb650 100644
+--- a/src/test/java/com/example/drmayday/features/prescription/service/PrescriptionServiceImplTest.java
++++ b/src/test/java/com/example/drmayday/features/prescription/service/PrescriptionServiceImplTest.java
+@@ -68,6 +68,7 @@ class PrescriptionServiceImplTest {
+     @Mock private MedicationRepository medicationRepository;
+     @Mock private MedicationDiscontinuationRepository discontinuationRepository;
+     @Mock private MedicalRecordRepository medicalRecordRepository;
++    @Mock private com.example.drmayday.repository.MedicalVisitRepository medicalVisitRepository;
+ 
+     @InjectMocks private PrescriptionServiceImpl service;
+ 
+@@ -111,6 +112,9 @@ class PrescriptionServiceImplTest {
+ 
+     private void givenRecord() {
+         when(medicalRecordRepository.findById(RECORD_ID)).thenReturn(Optional.of(record(RECORD_ID, PATIENT_ID)));
++        // Creating a prescription attaches it to the record's latest visit.
++        org.mockito.Mockito.lenient().when(medicalVisitRepository.findByMedicalRecordIdOrderByVisitNumberAsc(RECORD_ID))
++                .thenReturn(List.of(com.example.drmayday.entity.MedicalVisit.builder().medicalVisitId(77L).medicalRecordId(RECORD_ID).build()));
+     }
+ 
+     private void givenCatalog(String... medicationIds) {
+diff --git a/src/test/java/com/example/drmayday/features/rbac/service/RolePermissionServiceTest.java b/src/test/java/com/example/drmayday/features/rbac/service/RolePermissionServiceTest.java
+index 94002b1..fbc22c1 100644
+--- a/src/test/java/com/example/drmayday/features/rbac/service/RolePermissionServiceTest.java
++++ b/src/test/java/com/example/drmayday/features/rbac/service/RolePermissionServiceTest.java
+@@ -70,7 +70,7 @@ class RolePermissionServiceTest {
+             when(roleRepository.findById(ROLE_ID)).thenReturn(Optional.of(role()));
+             when(permissionRepository.findAllById(List.of(PERMISSION_ID))).thenReturn(List.of(permission(PERMISSION_ID)));
+             when(rolePermissionRepository.saveAll(any())).thenAnswer(invocation -> invocation.getArgument(0));
+-            when(rolePermissionRepository.findLatestAssignedAtByRoleId(ROLE_ID)).thenReturn(OffsetDateTime.now());
++            when(rolePermissionRepository.findLatestAssignedAtByRoleId(ROLE_ID)).thenReturn(java.time.Instant.now());
+ 
+             AssignedRolePermissionsResponse response = rolePermissionService.setRolePermissions(
+                     ROLE_ID, SetRolePermissionsRequest.builder()
+@@ -87,7 +87,7 @@ class RolePermissionServiceTest {
+         @DisplayName("[Alternate Path] Empty permission IDs — clears all assignments")
+         void setRolePermissions_emptyRequest_clearsAssignments() {
+             when(roleRepository.findById(ROLE_ID)).thenReturn(Optional.of(role()));
+-            when(rolePermissionRepository.currentDatabaseTime()).thenReturn(OffsetDateTime.now());
++            when(rolePermissionRepository.currentDatabaseTime()).thenReturn(java.time.Instant.now());
+             AssignedRolePermissionsResponse response = rolePermissionService.setRolePermissions(
+                     ROLE_ID, SetRolePermissionsRequest.builder().permissionIds(List.of()).build(), null);
+             verify(rolePermissionRepository).deleteByRoleId(ROLE_ID);

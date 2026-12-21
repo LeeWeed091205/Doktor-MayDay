@@ -89,7 +89,7 @@ API trả được nhiều lỗi 1005 (chấm điểm UAS7, đăng ký, sửa te
 - Phân trang:
   - admin, rbac, topology: `{items, page, page_size, total_items, total_pages}`, `page` **bắt đầu từ 1**.
   - `/medical-records`: query `page` (**gửi từ 1**) và `size`. Kết quả `{content, number, size, totalElements, totalPages}`, trong đó `number` **đếm từ 0** (trang 1 trả `number: 0`).
-- Dữ liệu seed rất ít: 1 chi nhánh, 0 phòng khám, 0 thuốc, 2 quyền, chưa vai trò nào được gán quyền. Cần dữ liệu thì tự tạo qua API hoặc qua màn đang làm.
+- Dữ liệu seed rất ít: 1 chi nhánh, 0 phòng khám, 0 thuốc, 2 quyền, chưa vai trò nào được gán quyền. Cần nhiều dữ liệu thì chạy `npm run backend:seed:bulk` (31 bệnh nhân có hồ sơ, phiên khám, nhật ký, đơn thuốc; tài khoản ghi ở đầu `scripts/dev-seed-bulk.sql`).
 - `/profile/employee` chỉ trả `person_id` và `branch_id`. Tên chi nhánh lấy qua `topologyService.getBranch`; bác sĩ cũng gọi được API này.
 
 ## 5. Chạy thử

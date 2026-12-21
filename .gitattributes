@@ -1,0 +1,2 @@
+# Patches must keep LF, or `git apply` refuses them on Windows.
+*.patch -text

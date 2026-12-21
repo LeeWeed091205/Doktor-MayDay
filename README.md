@@ -78,6 +78,7 @@ Cần Docker Desktop đang chạy. Lần đầu build mất vài phút.
 ```bash
 cd backend && docker compose up -d --build && cd ..   # Postgres, Redis, MinIO và API ở cổng 8080
 npm run backend:seed                                   # thêm tài khoản bác sĩ và admin của README (chạy lại không sao)
+npm run backend:seed:bulk                              # tuỳ chọn: 31 bệnh nhân giả có hồ sơ, phiên khám, nhật ký, đơn thuốc
 ```
 
 Rồi đặt trong `.env` (có tiền tố `/api/v1`), và khởi động lại Metro:
@@ -86,7 +87,9 @@ Rồi đặt trong `.env` (có tiền tố `/api/v1`), và khởi động lại 
 |---|---|
 | Android Emulator | `http://10.0.2.2:8080/api/v1` |
 | Điện thoại thật (cùng Wi-Fi) | `http://<IP LAN của máy tính>:8080/api/v1` |
-| Web (`npm run web`) | Chưa được: backend chưa bật CORS nên trình duyệt chặn |
+| Web (`npm run web`) | `http://localhost:8080/api/v1` |
+
+Mỗi lần pull có thay đổi ở `backend/` thì chạy lại `docker compose up -d --build`. Bảng mới được thêm tự động (Flyway), dữ liệu cũ giữ nguyên.
 
 Tài khoản khi chạy với backend:
 
