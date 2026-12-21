@@ -1,4 +1,10 @@
-import type { AnswerItemRequest, AnswerResponse, QuestionResponse, TemplateTreeResponse } from '@/shared/api/generated/schema';
+import type {
+  AnswerItemRequest,
+  AnswerResponse,
+  CreateFormRecordRequest,
+  QuestionResponse,
+  TemplateTreeResponse,
+} from '@/shared/api/generated/schema';
 import * as answerImageService from '@/shared/api/services/answer-image';
 import * as formRecordService from '@/shared/api/services/form-record';
 import * as formTemplateService from '@/shared/api/services/form-template';
@@ -29,6 +35,10 @@ export type FormQuestion = {
   help: string;
   required: boolean;
   choices: FormChoice[];
+  /** The question this one follows up on; a follow-up is hidden as long as its parent is. */
+  parentId?: string;
+  /** The `option_value` the parent must be answered with; undefined when the follow-up always shows. */
+  showIfValue?: string;
 };
 
 export type FormSection = {
@@ -72,6 +82,12 @@ const KINDS: Record<string, QuestionKind> = {
   label: 'label',
 };
 
+/** `show_if_answer` as the templates write it, `{"value": "co"}`. Any other shape gives undefined: the question always shows. */
+function toShowIfValue(rule: unknown): string | undefined {
+  const value = typeof rule === 'object' && rule !== null ? (rule as { value?: unknown }).value : undefined;
+  return typeof value === 'string' || typeof value === 'number' ? String(value) : undefined;
+}
+
 function toQuestion(dto: QuestionResponse): FormQuestion | undefined {
   // `group_questions` is a container with no answer of its own: its children are listed in the section.
   const kind = KINDS[dto.type_question ?? ''];
@@ -94,6 +110,7 @@ function toQuestion(dto: QuestionResponse): FormQuestion | undefined {
         label: option.option_text ?? '',
         extraText: option.has_text_input === true,
       })),
+    ...(dto.parent_question_id ? { parentId: dto.parent_question_id, showIfValue: toShowIfValue(dto.show_if_answer) } : {}),
   };
 }
 
@@ -168,18 +185,69 @@ export function toDraft(form: RecordForm, saved: Record<string, AnswerResponse>)
   return draft;
 }
 
+function isAnsweredWith(question: FormQuestion, answer: FormAnswer, value: string): boolean {
+  switch (question.kind) {
+    case 'radio':
+      return question.choices.some((choice) => String(choice.id) === answer.choice && choice.value === value);
+    case 'checkbox':
+      return answer.choices.includes(value);
+    default:
+      return answer.text.trim() === value;
+  }
+}
+
+/**
+ * The ids of the questions that show for the answers in `draft`: a follow-up shows once its parent shows and is answered with
+ * the value it waits for. `condition_rules` has no agreed shape yet, so it hides nothing.
+ */
+export function visibleQuestionIds(form: RecordForm, draft: FormDraft): Set<string> {
+  const byId = new Map(form.sections.flatMap((section) => section.questions).map((question) => [question.id, question]));
+  const known = new Map<string, boolean>();
+
+  function shows(question: FormQuestion): boolean {
+    const answer = known.get(question.id);
+    if (answer !== undefined) {
+      return answer;
+    }
+    // Set before looking at the parent, so a chain of parents that loops ends.
+    known.set(question.id, true);
+    const parent = question.parentId === undefined ? undefined : byId.get(question.parentId);
+    const result =
+      parent === undefined ||
+      (shows(parent) &&
+        (question.showIfValue === undefined || isAnsweredWith(parent, draft[parent.id] ?? emptyAnswer(), question.showIfValue)));
+    known.set(question.id, result);
+    return result;
+  }
+
+  return new Set([...byId.values()].filter(shows).map((question) => question.id));
+}
+
+/** `option_value` of "Không có" in the templates: it cannot stand next to another choice. The backend does not check this. */
+const NONE_VALUE = 'khong_co';
+
+/** The choices of a checkbox question after `value` is ticked or cleared; "Không có" and the others clear each other. */
+export function toggleChoice(choices: string[], value: string, checked: boolean): string[] {
+  if (!checked) {
+    return choices.filter((item) => item !== value);
+  }
+  return value === NONE_VALUE ? [value] : [...choices.filter((item) => item !== NONE_VALUE), value];
+}
+
 export type FormErrors = Record<string, string>;
 
 /**
  * The body of the save, or the message of each wrong question. Every answerable question is sent: an empty one deletes
- * its saved answer, which is how a value is cleared. The backend refuses a free text next to a choice that does not allow
- * it, so the text is sent only for a chosen choice that does.
+ * its saved answer, which is how a value is cleared. A hidden follow-up is sent empty and is never missing. The backend
+ * refuses a free text next to a choice that does not allow it, so the text is sent only for a chosen choice that does.
  */
 export function toItems(form: RecordForm, draft: FormDraft): { items: AnswerItemRequest[]; errors: FormErrors } {
   const items: AnswerItemRequest[] = [];
   const errors: FormErrors = {};
+  const visible = visibleQuestionIds(form, draft);
   for (const question of form.sections.flatMap((section) => section.questions)) {
-    const answer = draft[question.id] ?? emptyAnswer();
+    const shown = visible.has(question.id);
+    const answer = (shown ? draft[question.id] : undefined) ?? emptyAnswer();
     const text = answer.text.trim();
     switch (question.kind) {
       case 'text':
@@ -225,7 +293,7 @@ export function toItems(form: RecordForm, draft: FormDraft): { items: AnswerItem
         // label and image_upload carry no value the doctor types.
         break;
     }
-    if (question.required && !errors[question.id] && !isFilled(question, answer)) {
+    if (shown && question.required && !errors[question.id] && !isFilled(question, answer)) {
       errors[question.id] = 'Câu này bắt buộc.';
     }
   }
@@ -249,12 +317,19 @@ function isFilled(question: FormQuestion, answer: FormAnswer): boolean {
 /**
  * `POST /medical_records` (MEDICAL_RECORDS_CREATE_FORM_RECORD): a record that follows a form template. Unlike
  * `POST /patients/{id}/medical-records` it takes no diagnosis or onset: those are answered in the form. Resolves to the id
- * of the new record. A patient with an open record throws the same `ApiError` as the other way of creating one.
+ * of the new record. A patient with an open record throws the same `ApiError` as the other way of creating one. The patient
+ * app creates its own records here too (task 7.17), a chronic one without a template.
  */
-export async function createFormRecord(input: { patientId: string; type: 'CAP' | 'MAN'; templateId: string }): Promise<string> {
+export async function createFormRecord(input: { patientId: string; type: 'CAP' | 'MAN'; templateId?: string }): Promise<string> {
   const dto = await formRecordService.createFormRecord({
-    // `answers` is required by the API design; the record starts empty and the answers are saved from its form.
-    body: { template_id: input.templateId, loai_benh_an: input.type, patient_id: Number(input.patientId), answers: [] },
+    body: {
+      ...(input.templateId === undefined ? {} : { template_id: input.templateId }),
+      loai_benh_an: input.type,
+      patient_id: Number(input.patientId),
+      // Required by the API design; the record starts empty and the answers are saved from its form.
+      answers: [],
+      // TODO: drop the cast once the API is generated from a backend whose `template_id` is optional (agreed 2026-12-21).
+    } as CreateFormRecordRequest,
   });
   return String(dto.medical_record_id);
 }

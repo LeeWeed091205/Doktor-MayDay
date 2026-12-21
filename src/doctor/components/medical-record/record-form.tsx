@@ -8,7 +8,9 @@ import {
   getRecordForm,
   saveRecordAnswers,
   toDraft,
+  toggleChoice,
   toItems,
+  visibleQuestionIds,
   type FormAnswer,
   type FormDraft,
   type FormErrors,
@@ -45,8 +47,8 @@ type RecordFormProps = {
 
 /**
  * The dynamic form of a record: the sections and questions of its template, drawn by question type, filled from the
- * answers already saved and saved in one request (`PUT /medical_records/{id}/answers`). Questions about images and the
- * conditions that show one question after another are not drawn yet.
+ * answers already saved and saved in one request (`PUT /medical_records/{id}/answers`). A follow-up question shows only for
+ * the answer it waits for, and "Không có" clears the other choices (task 7.19).
  */
 export function RecordForm({ recordId, templateId, readOnly }: RecordFormProps) {
   const [state, setState] = useState<LoadState>({ kind: 'loading' });
@@ -82,6 +84,7 @@ export function RecordForm({ recordId, templateId, readOnly }: RecordFormProps) 
   }
 
   const { form, draft, ids } = state;
+  const visible = visibleQuestionIds(form, draft);
 
   function keepAnswerId(question: FormQuestion, answerId: number) {
     setState((prev) => (prev.kind === 'ready' ? { ...prev, ids: { ...prev.ids, [question.id]: answerId } } : prev));
@@ -127,28 +130,34 @@ export function RecordForm({ recordId, templateId, readOnly }: RecordFormProps) 
         {form.name}
         {form.version ? ` · v${form.version.replace(/^v/i, '')}` : ''}
       </ThemedText>
-      {form.sections.map((section, index) => (
-        <PartCard
-          key={section.id}
-          title={section.title}
-          icon={section.filledBy === 'doctor' ? 'MedicineBoxOutlined' : 'FormOutlined'}
-          tone={TONES[index % TONES.length]}
-          meta={section.filledBy === 'doctor' ? 'Bác sĩ điền' : undefined}>
-          {section.questions.map((question) => (
-            <Question
-              key={question.id}
-              question={question}
-              answer={draft[question.id] ?? emptyAnswer()}
-              error={errors[question.id]}
-              readOnly={readOnly}
-              recordId={recordId}
-              answerId={ids[question.id]}
-              onAnswerId={(answerId) => keepAnswerId(question, answerId)}
-              onChange={(patch) => change(question, patch)}
-            />
-          ))}
-        </PartCard>
-      ))}
+      {form.sections.map((section, index) => {
+        const questions = section.questions.filter((question) => visible.has(question.id));
+        if (questions.length === 0 && section.questions.length > 0) {
+          return null;
+        }
+        return (
+          <PartCard
+            key={section.id}
+            title={section.title}
+            icon={section.filledBy === 'doctor' ? 'MedicineBoxOutlined' : 'FormOutlined'}
+            tone={TONES[index % TONES.length]}
+            meta={section.filledBy === 'doctor' ? 'Bác sĩ điền' : undefined}>
+            {questions.map((question) => (
+              <Question
+                key={question.id}
+                question={question}
+                answer={draft[question.id] ?? emptyAnswer()}
+                error={errors[question.id]}
+                readOnly={readOnly}
+                recordId={recordId}
+                answerId={ids[question.id]}
+                onAnswerId={(answerId) => keepAnswerId(question, answerId)}
+                onChange={(patch) => change(question, patch)}
+              />
+            ))}
+          </PartCard>
+        );
+      })}
       {readOnly ? null : (
         <View style={styles.actions}>
           {save.kind === 'saved' ? (
@@ -232,12 +241,7 @@ function Question({ question, answer, error, readOnly, recordId, answerId, onAns
               key={choice.id}
               label={choice.label}
               checked={answer.choices.includes(choice.value)}
-              onChange={(checked) =>
-                !readOnly &&
-                onChange({
-                  choices: checked ? [...answer.choices, choice.value] : answer.choices.filter((value) => value !== choice.value),
-                })
-              }
+              onChange={(checked) => !readOnly && onChange({ choices: toggleChoice(answer.choices, choice.value, checked) })}
             />
           ))}
           {wantsExtra ? (
