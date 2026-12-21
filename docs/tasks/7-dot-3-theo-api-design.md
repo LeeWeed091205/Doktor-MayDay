@@ -149,29 +149,16 @@ Ban đầu giao cho Hằng, Mạnh làm thay. Nhóm chốt làm đúng theo shee
 
 ## Hằng
 
-### 7.11 Bệnh nhân sửa thông tin cá nhân
+### 7.11 Bệnh nhân sửa thông tin cá nhân (đã có sẵn, không phải làm)
 
-**Phụ thuộc:** không. **Độ khó:** TB.
-
-- API: `PROFILE_PERSON_PUT`, `PROFILE_PATIENT_PUT` (`profileService.updatePersonProfile`, `updatePatientProfile`). Tab "Cá nhân" (`me.tsx`) đang chỉ đọc.
-- Lối vào: dòng "Sửa thông tin" ở tab "Cá nhân", mở màn mới `/my-profile/edit`.
-- Hai nhóm trường:
-
-  | API | Trường |
-  |---|---|
-  | `PROFILE_PERSON_PUT` | họ tên, ngày sinh, giới tính, tỉnh, xã, địa chỉ |
-  | `PROFILE_PATIENT_PUT` | nghề nghiệp (5 giá trị, nhãn ở `src/shared/constants/occupations.ts`), dân tộc, số và hạn BHYT, người liên hệ khẩn cấp và SĐT |
-
-- `PROFILE_PATIENT_PUT` bắt buộc có `person_id` của chính người đang đăng nhập.
-- Chỉ gửi trường đã đổi. `PROFILE_PERSON_PUT` không có trường nào thì BE trả 400: không gọi khi nhóm đó không đổi.
-- `PROFILE_PERSON_GET` chỉ trả **năm** sinh: để ô ngày sinh trống kèm năm hiện có, chỉ gửi khi người dùng nhập ngày mới.
-- Số điện thoại để chỉ đọc, vì khi tự đăng ký nó cũng là tên đăng nhập (1.6).
+Mục này ghi nhầm: màn đã có từ 2026-12-14, dùng chung cho cả 4 vai trò (`src/shared/pages/profile/`). Ở tab "Cá nhân" của bệnh nhân là hai dòng "Sửa thông tin cá nhân" (`PROFILE_PERSON_PUT`) và "Thông tin hành chính y tế" (`PROFILE_PATIENT_PUT`).
 
 ### 7.15 Thử trên máy phần bệnh nhân
 
 **Phụ thuộc:** không. **Độ khó:** dễ.
 
 - Các lời gọi đã đổi ở 7.9: sửa điểm UAS7 (tuần và chu kỳ), sàng lọc phản vệ có và không có dấu hiệu, đăng ký với mã HIS.
+- Hai màn sửa thông tin cá nhân của 7.11 (mới thử trên bản web).
 - 7.4, 7.5, 7.7, 7.12 sau khi merge.
 - Chạy trên Android, cả có URL và mock; có iPhone thì thử thêm. Ghi kết quả vào CHECKLIST.
 
@@ -201,12 +188,11 @@ Ban đầu giao cho Hằng, Mạnh làm thay. Nhóm chốt làm đúng theo shee
 
 ## Mạnh (việc mới)
 
-### 7.13 API điều dưỡng theo lớp API chung
+### 7.13 API điều dưỡng theo lớp API chung (xong 2026-12-21)
 
-**Phụ thuộc:** không. **Độ khó:** dễ.
-
-- `src/nurse/api/records.ts` còn 6 lời gọi viết tay bằng `apiRequest` và type tự khai, nên `tsc` không báo khi lệch design. Chuyển sang hàm trong `src/shared/api/services/`.
-- Hiện trạng thái phiên khám (7.3) và đọc `record` lồng ở chi tiết hồ sơ như bên bác sĩ.
+- `src/nurse/api/records.ts` dùng lại các hàm của bác sĩ (`src/doctor/api/`), vốn gọi qua `src/shared/api/services/`. Nhờ vậy màn điều dưỡng đọc được `record` lồng và hiện trạng thái phiên khám.
+- `src/shared/api/profile.ts` (màn sửa hồ sơ của cả 4 vai trò) và trang `/dev/live` cũng chuyển sang hàm sinh, đã xoá `src/shared/api/http.ts`. Lời gọi viết tay chỉ còn ở phần cũ của bác sĩ, viết theo endpoint đoán: `worklist.ts`, `records.ts`, `attachments.ts`, `sync.ts` trong `src/doctor/api/`.
+- **Chưa ai vào được app điều dưỡng**, và theo design điều dưỡng không được đọc hồ sơ: xem "Cần nhóm chốt" mục 4.
 
 ### 7.16 Thử trên máy phần bác sĩ, gửi BE, thử lại khi có BE mới
 
@@ -223,4 +209,4 @@ Ban đầu giao cho Hằng, Mạnh làm thay. Nhóm chốt làm đúng theo shee
 1. Bệnh nhân chưa có hồ sơ có được tự **tạo** hồ sơ không (`FORM_CREATE_RECORD` cho phép)? Nếu có thì dùng template nào và loại CAP hay MAN. Chốt xong mới nối được luồng `/intake/*`, hiện đang ghi "chưa có trên máy chủ" (6.4).
 2. Người chưa từng khám nên chưa có mã HIS: theo design thì không tự đăng ký được. Nếu bệnh viện muốn cho phép thì phải sửa design trước.
 3. Thông báo đẩy (`NOTIFICATIONS_SET_DEVTOKEN`): cần thêm package và development build. Có làm trong đồ án này không?
-4. Bác sĩ, điều dưỡng tự sửa thông tin cá nhân (`PROFILE_PERSON_PUT`, `PROFILE_EMPLOYEE_PUT`): design cho phép, app đang chỉ đọc. Có cần không?
+4. **App điều dưỡng (`src/nurse/`) giữ hay bỏ?** Tài khoản `dieu_duong` đăng nhập thì vào app bác sĩ, nên không ai mở được các màn `/nurse/*`. Design (và backend hiện tại) cũng không cho điều dưỡng đọc danh sách hồ sơ, chi tiết hồ sơ, phiên khám và sinh hiệu: gọi là bị 1003. Điều dưỡng chỉ có: tìm và xem bệnh nhân, đọc điểm hoạt động bệnh và PROMs, nhập test kích thích. Đề xuất: bỏ `src/nurse/`, và ở app bác sĩ chỉ hiện những phần điều dưỡng dùng được. Nếu muốn giữ thì phải hỏi BE sửa quyền trong design trước.

@@ -314,18 +314,18 @@ Prompt cho 3.2 và 3.3: dùng prompt của 3.1 (làn D), thay số mục. Nhớ 
 - Mô tả kỹ thuật từng task: `7-dot-3-theo-api-design.md`. Quy trình như cũ: nhánh riêng, PR vào `master`, đánh `[x]` trong cùng PR.
 - Chia người dưới đây là **gợi ý** của Mạnh, cả nhóm đổi lại nếu không hợp.
 
-Cập nhật 2026-12-21: đợt 2 đã merge hết (6.1–6.16), 7.1–7.3, 7.6, 7.8 và 7.9 đã xong. Còn lại:
+Cập nhật 2026-12-21: đợt 2 đã merge hết (6.1–6.16), 7.1–7.3, 7.6, 7.8, 7.9 và 7.13 đã xong, 7.11 hoá ra đã có sẵn. Còn lại:
 
 | Người | Việc còn lại | Điểm |
 |---|---|---|
 | lycalm (Ly) | 7.4 (bệnh nhân gửi báo cáo trước tái khám), 7.5 (trạng thái phiên khám bên bệnh nhân) | 3 + 1 = 4 |
 | dinhngoctuyen4125 (Tuyển) | 7.7 (nhật ký AAS7 của bệnh nhân), 7.10 (thử trên máy các màn đợt 2) | 3 + 1 = 4 |
 | LeeWeed091205 (Huy) | 7.12 (bệnh nhân tự khai báo vào hồ sơ), 7.14 (đổi thứ tự mục và câu hỏi của template) | 3 + 1 = 4 |
-| thuyhang511-lt (Hằng) | 7.11 (bệnh nhân sửa thông tin cá nhân), 7.15 (thử trên máy phần bệnh nhân) | 2 + 1 = 3 |
-| NguyenDucManh (Mạnh) | 7.13 (API điều dưỡng theo lớp API chung), 7.16 (thử trên máy phần bác sĩ, gửi BE, thử lại khi có BE mới); merge và review | 1 + 2 = 3 |
+| thuyhang511-lt (Hằng) | 7.15 (thử trên máy phần bệnh nhân) | 1 |
+| NguyenDucManh (Mạnh) | 7.16 (phần còn lại: thử trên điện thoại, gửi BE, thử lại khi có BE mới); merge và review | 2 |
 
 **Tránh conflict trong đợt 3:**
-- `src/patient/api/home.ts`: Hằng (7.11, phần hồ sơ cá nhân). Tuyển chỉ chuyển phần AAS7 sang `src/patient/api/aas7.ts` trong 7.7.
+- `src/patient/api/home.ts`: chỉ Tuyển sửa, để chuyển phần AAS7 sang `src/patient/api/aas7.ts` (7.7).
 - `src/patient/pages/my-records/exam.tsx` (P13) và `[id].tsx` (P12): Ly sửa. Huy chỉ thêm một dòng mở màn khai báo ở P12 (7.12), nhắn Ly trước.
 - `src/doctor/pages/medical-record/exam.tsx` (D6) và `tabs/home-tab.tsx`: chỉ Huy sửa.
 - `src/doctor/api/record-forms.ts` và `record-form.tsx`: chỉ Huy sửa (7.12).
@@ -362,12 +362,23 @@ Cập nhật 2026-12-21: đợt 2 đã merge hết (6.1–6.16), 7.1–7.3, 7.6,
   - Chưa thử: BE local, VPS, Android, iOS; chưa bấm trên màn UAS7, sàng lọc, test kích thích, đơn thuốc và biểu mẫu sau khi sửa.
 
 - [ ] **7.10 Thử trên máy các màn của đợt 2** (3.2, 3.3, 6.11, 6.13, 6.15, 6.16). 1 điểm · Người làm: dinhngoctuyen4125
-- [ ] **7.11 Bệnh nhân sửa thông tin cá nhân**. 2 điểm · Người làm: thuyhang511-lt
+- [x] **7.11 Bệnh nhân sửa thông tin cá nhân**. Đã có sẵn từ 2026-12-14 (LeeWeed091205), giao nhầm nên bỏ, không tính điểm. Đã thử lại trên bản web với BE local (2026-12-21).
 - [ ] **7.12 Bệnh nhân tự khai báo vào hồ sơ** (biểu mẫu động). 3 điểm · Người làm: LeeWeed091205
-- [ ] **7.13 API điều dưỡng theo lớp API chung**. 1 điểm · Người làm: NguyenDucManh
+- [x] **7.13 API điều dưỡng theo lớp API chung**. 1 điểm · Người làm: NguyenDucManh
+
+  Xong 2026-12-21. Thử trên bản web với BE local và máy chủ giả trả lời theo design: danh sách, chi tiết hồ sơ, phiên khám, sinh hiệu, test kích thích, cá nhân. Để mở được các màn này phải tạm bỏ cổng điều dưỡng và dùng tài khoản bác sĩ, vì chưa tài khoản nào vào được app điều dưỡng ("Cần nhóm chốt" mục 4).
+
 - [ ] **7.14 Đổi thứ tự mục và câu hỏi của template**. 1 điểm · Người làm: LeeWeed091205
 - [ ] **7.15 Thử trên máy phần bệnh nhân**. 1 điểm · Người làm: thuyhang511-lt
 - [ ] **7.16 Thử trên máy phần bác sĩ, gửi BE, thử lại khi có BE mới**. 2 điểm · Người làm: NguyenDucManh
+
+  2026-12-21, bản web (Chrome cỡ điện thoại):
+  - Với **BE local**: sửa điểm UAS7 một ngày; test kích thích (lưu phần ngừng thuốc, thêm, sửa, xoá kết quả); đơn thuốc (kê, sửa); chỉ dẫn ngừng thuốc; hoàn tất phiên khám khi BE chưa có `status`; thêm câu hỏi vào template; sửa thông tin cá nhân và thông tin hành chính của bệnh nhân.
+  - Với máy chủ giả trả lời theo design: hoàn tất phiên khám, thẻ 7.6 và 7.8.
+  - Đã sửa: nhập ngưỡng mà thiếu đơn vị, hoặc nhập cả ngưỡng số lẫn ngưỡng chữ, thì app báo tiếng Việt thay vì hiện câu tiếng Anh của BE; "chưa có test kích thích" nhận theo mã 1004 như design, không dựa vào câu chữ của BE.
+
+  Còn lại: thử trên Android và iPhone, gửi `BE-requests.md` cho nhóm BE, thử lại 7.3–7.9 khi có BE mới.
+
 
 Prompt cho task đợt 3 (thay số mục):
 ```
