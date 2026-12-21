@@ -314,7 +314,7 @@ export function stimulationResultGroups(testTypes: readonly ChoiceOption[]): Sec
         {
           key: 'other_trigger_name',
           read: 'other_trigger_name',
-          label: 'Tác nhân khác (chỉ với nghiệm pháp "tác nhân khác")',
+          label: 'Tên căn nguyên (chỉ với nghiệm pháp "Căn nguyên khác")',
           kind: 'text',
         },
         { key: 'numeric_threshold', read: 'numeric_threshold', label: 'Ngưỡng (số)', kind: 'decimal' },
@@ -365,8 +365,8 @@ export async function getStimulation(recordId: string, examId: string): Promise<
     });
     return { session: detail, results: (detail.results ?? []).map(toResult) };
   } catch (error) {
-    // The backend answers MEDICAL_RECORD_NOT_FOUND with "Stimulation test session has not been initialized".
-    if (error instanceof ApiError && /not been initialized/i.test(error.message)) return { session: null, results: [] };
+    // The design answers 1004 (MEDICAL_RECORD_NOT_FOUND) for an exam with no session yet.
+    if (isNotFound(error, [])) return { session: null, results: [] };
     throw error;
   }
 }
@@ -383,6 +383,13 @@ function toResultInput(body: Record<string, unknown>): StimulationTestResultInpu
   for (const key of ['itch_nrs_score', 'pain_nrs_score', 'burning_nrs_score']) {
     const score = input[key];
     if (typeof score === 'number' && score > 10) throw new ApiError('Điểm NRS từ 0 đến 10.');
+  }
+  // One threshold at most, and never without its unit.
+  if (input.numeric_threshold !== undefined && input.text_threshold !== undefined) {
+    throw new ApiError('Chỉ nhập một loại ngưỡng: số hoặc chữ.');
+  }
+  if ((input.numeric_threshold !== undefined || input.text_threshold !== undefined) && input.unit === undefined) {
+    throw new ApiError('Nhập đơn vị của ngưỡng.');
   }
   // `other_trigger_name` is required by the design for every test; empty text means there is none, and clears a saved one.
   return { ...input, test_type_id: Number(input.test_type_id), other_trigger_name: input.other_trigger_name ?? '' } as StimulationTestResultInput;
