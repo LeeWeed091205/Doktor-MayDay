@@ -7,11 +7,11 @@ Gửi file này cho người làm BE. FE ghi thêm vào đây khi gặp việc m
 | BE-1 | CORS cho bản web | thử trên web | đã sửa (2026-12-19): `SecurityConfig`, `app.cors.allowed-origin-patterns` |
 | BE-2 | Danh sách có `keyword` rỗng trả 1005 | 2.x, 5.x: danh sách vai trò, tài khoản, nhân viên, người, quyền, chi nhánh trống khi chưa gõ từ khoá | đã sửa (2026-12-15; bản mới sửa bằng `LikePatternUtils`) |
 | BE-3 | API tìm bệnh nhân cho bác sĩ (gap #1) | 3.1, cả giai đoạn 3 | một phần: có `GET /doctor/patients/search` và `/{id}`; chưa có tạo bệnh nhân, HIS |
-| BE-4 | API "hồ sơ của tôi" cho bệnh nhân (gap #4) | 4.2, 6.6 (FE tạm gom hồ sơ từ lịch sử phiên khám, nên hồ sơ chưa khám không hiện) | chưa |
-| BE-5 | Thông báo (gap #9); AAS7, PROMs, mức độ hoạt động (gap #8) | thông báo, `/diary/aas7`, D6d | gần xong: còn AAS7, design đã có (BE-26) |
+| BE-4 | API "hồ sơ của tôi" cho bệnh nhân (gap #4) | 4.2, 6.6 (FE tạm gom hồ sơ từ lịch sử phiên khám, nên hồ sơ chưa khám không hiện), 7.17 | chưa. Cần hơn trước, vì bệnh nhân được tự tạo hồ sơ |
+| BE-5 | Thông báo (gap #9); AAS7, PROMs, mức độ hoạt động (gap #8) | thông báo, `/diary/aas7`, D6d | gần xong: còn AAS7 (BE-26) |
 | BE-6 | Hồ sơ nhân viên thiếu khoa, chức danh, mã nhân viên, email | 1.1 (một phần) | chưa |
 | BE-7 | Seed quyền và gán quyền cho vai trò | 2.1 (thử ma trận quyền) | chưa |
-| BE-8 | Bệnh nhân có được ghi khai báo bệnh án không | 4.3, 1.6 (phần khai báo) | design đã trả lời (2026-12-20): được, qua `FORM_*`, chỉ các mục dành cho bệnh nhân |
+| BE-8 | Bệnh nhân có được ghi khai báo bệnh án không | 4.3, 1.6 (phần khai báo) | đóng (2026-12-21): được, cả tự tạo hồ sơ, qua `FORM_*`, chỉ các mục dành cho bệnh nhân (7.12, 7.17) |
 | BE-9 | 2FA cho admin (nếu design bắt buộc) | 0.4 | chưa |
 | BE-10 | Chi tiết hồ sơ thiếu tên bệnh nhân; không đổi được tiền sử gia đình từ "Có" về giá trị khác | 3.4a | chưa |
 | BE-11 | Danh sách điểm UAS7 có `from_date`/`to_date` trả 1005 | 1.5, 4.3 | đã sửa trong `backend/` (2026-12-15); BE deploy lại trả 500/1012 (2026-12-20) |
@@ -26,10 +26,11 @@ Gửi file này cho người làm BE. FE ghi thêm vào đây khi gặp việc m
 | BE-20 | Kê đơn (`POST /prescriptions`) luôn lỗi: `donthuoc.ma_phien_kham` bắt buộc nhưng API không có `exam_id` | 3.7 (D6g) | đã sửa (2026-12-15): đơn gắn vào phiên khám mới nhất, hoặc `exam_id` nếu gửi |
 | BE-23 | Lỗi 409 (mã template trùng, template đã có hồ sơ) chỉ trả `1005` chung, mất `error_key` và câu tiếng Việt | 6.10 | đóng phần `error_key`: design cũng chỉ có mã chung. FE suy ra từ API (7.1) |
 | BE-24 | Tệp đính kèm không cho biết ai tải lên; bệnh nhân xoá được cả ảnh của bác sĩ | 6.8 (FE đánh dấu ảnh bệnh nhân bằng mục đích "Ảnh bệnh nhân gửi") | chưa |
-| BE-25 | Báo cáo trước tái khám (`GET`, `PUT /exams/{exam_id}/pre-visit-report`) | 7.4, 7.6 | chưa, design đã có |
-| BE-26 | Nhật ký AAS7 (`POST`, `PUT`, `GET /aas7-scores`) | 7.7, 7.8 | chưa, design đã có |
-| BE-27 | Trạng thái phiên khám (`status`) và `his_code` khi đăng ký | 7.3, 7.5, 7.9 | chưa, design đã có |
+| BE-25 | Báo cáo trước tái khám (`GET`, `PUT /exams/{exam_id}/pre-visit-report`) | 7.4, 7.6 | BE xong trên máy chủ của thầy (đọc tài liệu API 2026-12-21, chưa gọi thử); code chưa có trong `backend/` |
+| BE-26 | Nhật ký AAS7 (`POST`, `PUT`, `GET /aas7-scores`) | 7.7, 7.8 | như BE-25 |
+| BE-27 | Trạng thái phiên khám (`status`) và `his_code` khi đăng ký | 7.3, 7.5, 7.9 | như BE-25 |
 | BE-28 | Các điểm chưa khớp trong sheet API Design | 7.7, 7.9 | FE đã làm theo sheet (2026-12-20), gửi BE để biết |
+| **BE-29** | Câu hỏi sau khi BE trả lời ngày 2026-12-21 | 7.12, 7.16, 7.17, 7.18 | chờ BE trả lời |
 
 ---
 
@@ -81,7 +82,7 @@ DB sau khi seed chỉ có 2 quyền (`quyenhan`), và `vaitroquyenhan` không c�
 
 ### BE-8. Bệnh nhân khai báo bệnh án
 
-App bệnh nhân có luồng tự khai báo (`/intake/*`, `/record/step`), nhưng BE chỉ cho bệnh nhân **xem** hồ sơ. Cần chốt: BE mở API ghi cho bệnh nhân, hay bỏ luồng này khỏi app.
+BE trả lời (2026-12-21): bệnh nhân được tự tạo hồ sơ và khai báo, dùng cho luồng cấp/mạn trong slide của thầy. FE làm ở 7.12 và 7.17; câu hỏi còn lại ở BE-29.
 
 ### BE-9. 2FA admin
 
@@ -237,6 +238,8 @@ Thử trên BE local (2026-12-19), token admin:
 
 ### BE-25, BE-26, BE-27. Design có, `backend/` chưa có
 
+Cập nhật 2026-12-21: tài liệu API của máy chủ của thầy đã có đủ ba mục này. Còn thiếu code trong `backend/` (BE-29 mục 4).
+
 So sánh API Design (170 API) với `openapi.json` của `backend/` (163 API), ngày 2026-12-20. FE đã khai báo các phần này trong `scripts/api/design-overlay.json` và code theo design.
 
 - BE-25: `MEDICAL_RECORDS_GET_PRE_VISIT_REPORT`, `MEDICAL_RECORDS_UPSERT_PRE_VISIT_REPORT`. Cần bảng `baocaotruoctaikham` và trạng thái phiên khám (BE-27).
@@ -263,3 +266,15 @@ FE làm đúng theo sheet, không chờ xác nhận (chốt 2026-12-20). Chỗ c
 | `RBAC_UPDATE_ROLE`, `RBAC_UPDATE_PERMISSION`, `FORM_UPDATE_QUESTION`, `FORM_UPDATE_SECTION` | vài trường viết camelCase, trái quy ước "Đặt tên trường JSON: snake_case" ở sheet tổng quan và kịch bản thử của chính các API đó | gửi snake_case theo quy ước |
 | Lỗi 400 | sheet ghi `data.errors[]`, BE trả `data.field_errors[]` | chưa dùng |
 | Báo cáo trước tái khám | nhắc tới sheet "B.9 BÁO CÁO TRƯỚC TÁI KHÁM" không có trong workbook | theo cột Input |
+
+### BE-29. Câu hỏi sau khi BE trả lời ngày 2026-12-21
+
+1. **Template để bệnh nhân tạo hồ sơ.** `POST /medical_records` bắt buộc `template_id` với cả CAP và MAN.
+   - Mã của template CAP đã seed là gì? Trong `backend/` của repo không có.
+   - Có template MAN không? Nếu không thì tạo hồ sơ MAN gửi `template_id` nào? Các API cho bệnh nhân (đợt tổn thương, UAS7, AAS7) đều cần có hồ sơ MAN trước.
+   - FE đang định chọn template đang bật có mã bắt đầu bằng `CAP-` hoặc `MAN-`. Nhờ BE đặt mã theo cách này.
+2. **Đường dẫn.** FE dùng `POST /medical_records` (gạch dưới) như sheet. Máy chủ không có `POST /medical-records`. Nhờ xác nhận.
+3. **Thông báo đẩy.** `POST /notifications/token` chỉ lưu token. Máy chủ có gửi thông báo qua Firebase thật không, gửi khi nào? Nếu có, nhờ gửi file `google-services.json` cho app Android.
+4. **Code BE mới** (bản đang chạy trên máy chủ của thầy), để chép vào `backend/` và chạy local.
+5. **Danh sách hồ sơ của bệnh nhân (BE-4).** Bệnh nhân tự tạo hồ sơ xong thì không API nào liệt kê được hồ sơ đó cho tới lần khám đầu tiên. Cách đơn giản nhất: cho bệnh nhân gọi `GET /medical-records` và chỉ trả hồ sơ của chính họ.
+6. **Chi tiết hồ sơ.** Sheet để các trường chung trong `record`, máy chủ vẫn trả phẳng. FE đọc được cả hai; nhờ BE trả theo sheet.

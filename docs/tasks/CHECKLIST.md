@@ -314,21 +314,25 @@ Prompt cho 3.2 và 3.3: dùng prompt của 3.1 (làn D), thay số mục. Nhớ 
 - Mô tả kỹ thuật từng task: `7-dot-3-theo-api-design.md`. Quy trình như cũ: nhánh riêng, PR vào `master`, đánh `[x]` trong cùng PR.
 - Chia người dưới đây là **gợi ý** của Mạnh, cả nhóm đổi lại nếu không hợp.
 
-Cập nhật 2026-12-21: đợt 2 đã merge hết (6.1–6.16), 7.1–7.3, 7.6, 7.8, 7.9 và 7.13 đã xong, 7.11 hoá ra đã có sẵn. Còn lại:
+Cập nhật 2026-12-21: đợt 2 đã merge hết (6.1–6.16), 7.1–7.3, 7.6, 7.8, 7.9 và 7.13 đã xong, 7.11 hoá ra đã có sẵn. Chiều cùng ngày BE trả lời các mục "Cần nhóm chốt" nên có thêm hai việc (7.17, 7.18), và chia lại cho đều. 7.14 về lại Huy để Hằng nhận 7.17. Còn lại:
 
 | Người | Việc còn lại | Điểm |
 |---|---|---|
 | lycalm (Ly) | 7.4 (bệnh nhân gửi báo cáo trước tái khám), 7.5 (trạng thái phiên khám bên bệnh nhân) | 3 + 1 = 4 |
 | dinhngoctuyen4125 (Tuyển) | 7.7 (nhật ký AAS7 của bệnh nhân), 7.10 (thử trên máy các màn đợt 2) | 3 + 1 = 4 |
-| LeeWeed091205 (Huy) | 7.12 (bệnh nhân tự khai báo vào hồ sơ) | 3 |
-| thuyhang511-lt (Hằng) | 7.14 (đổi thứ tự mục và câu hỏi của template), 7.15 (thử trên máy phần bệnh nhân) | 1 + 1 = 2 |
-| NguyenDucManh (Mạnh) | 7.16 (phần còn lại: thử trên điện thoại, gửi BE, thử lại khi có BE mới); merge và review | 2 |
+| LeeWeed091205 (Huy) | 7.12 (màn bệnh nhân khai báo vào hồ sơ), 7.14 (đổi thứ tự mục và câu hỏi của template) | 3 + 1 = 4 |
+| thuyhang511-lt (Hằng) | 7.17 (bệnh nhân tự tạo hồ sơ CAP, MAN), 7.15 (thử trên máy phần bệnh nhân) | 3 + 1 = 4 |
+| NguyenDucManh (Mạnh) | 7.16 (phần còn lại: sinh lại API theo BE mới, thử lại, thử trên điện thoại, gửi BE), 7.18 (thông báo đẩy, chờ BE trả lời); merge và review | 2 + 2 = 4 |
+
+**Thứ tự:** 7.16 của Mạnh sinh lại API trước, vì vài hàm đổi tên. 7.12 và 7.17 nối vào nhau: Huy chốt đường dẫn của màn khai báo rồi báo Hằng. Các việc khác không chờ nhau. BE mới đã chạy trên máy chủ của thầy nên 7.4, 7.5, 7.7 thử được với API thật; muốn tạo dữ liệu thử trên máy chủ chung thì hỏi nhóm trước.
 
 **Tránh conflict trong đợt 3:**
 - `src/patient/api/home.ts`: chỉ Tuyển sửa, để chuyển phần AAS7 sang `src/patient/api/aas7.ts` (7.7).
 - `src/patient/pages/my-records/exam.tsx` (P13) và `[id].tsx` (P12): Ly sửa. Huy chỉ thêm một dòng mở màn khai báo ở P12 (7.12), nhắn Ly trước.
+- `src/patient/pages/home/records.tsx`, `today.tsx`, thẻ `MyRecordCards`, `src/patient/api/my-records.ts` và `/intake/*`: chỉ Hằng sửa (7.17).
+- `src/admin/api/backend/template-editor.ts`: chỉ Huy sửa (7.14).
 - `src/doctor/pages/medical-record/exam.tsx` (D6) và `tabs/home-tab.tsx`: chỉ Huy sửa.
-- `src/doctor/api/record-forms.ts` và `record-form.tsx`: chỉ Huy sửa (7.12).
+- `src/doctor/api/record-forms.ts` và `record-form.tsx`: chỉ Huy sửa (7.12). Hằng chỉ gọi `createFormRecord`.
 - Nhãn của báo cáo trước tái khám: `src/shared/constants/pre-visit-report.ts`, Huy đã tạo, Ly dùng lại.
 - `scripts/api/design-overlay.json`: cần sửa thì nhắn Mạnh, sửa xong phải chạy `npm run api:types`.
 
@@ -368,16 +372,19 @@ Cập nhật 2026-12-21: đợt 2 đã merge hết (6.1–6.16), 7.1–7.3, 7.6,
 
   Xong 2026-12-21. Thử trên bản web với BE local và máy chủ giả trả lời theo design: danh sách, chi tiết hồ sơ, phiên khám, sinh hiệu, test kích thích, cá nhân. Để mở được các màn này phải tạm bỏ cổng điều dưỡng và dùng tài khoản bác sĩ, vì chưa tài khoản nào vào được app điều dưỡng ("Cần nhóm chốt" mục 4).
 
-- [ ] **7.14 Đổi thứ tự mục và câu hỏi của template**. 1 điểm · Người làm: thuyhang511-lt
+- [ ] **7.14 Đổi thứ tự mục và câu hỏi của template**. 1 điểm · Người làm: LeeWeed091205
 - [ ] **7.15 Thử trên máy phần bệnh nhân**. 1 điểm · Người làm: thuyhang511-lt
-- [ ] **7.16 Thử trên máy phần bác sĩ, gửi BE, thử lại khi có BE mới**. 2 điểm · Người làm: NguyenDucManh
+- [ ] **7.16 Thử trên máy phần bác sĩ, gửi BE, sinh lại API theo BE mới**. 2 điểm · Người làm: NguyenDucManh
 
   2026-12-21, bản web (Chrome cỡ điện thoại):
   - Với **BE local**: sửa điểm UAS7 một ngày; test kích thích (lưu phần ngừng thuốc, thêm, sửa, xoá kết quả); đơn thuốc (kê, sửa); chỉ dẫn ngừng thuốc; hoàn tất phiên khám khi BE chưa có `status`; thêm câu hỏi vào template; sửa thông tin cá nhân và thông tin hành chính của bệnh nhân.
   - Với máy chủ giả trả lời theo design: hoàn tất phiên khám, thẻ 7.6 và 7.8.
   - Đã sửa: nhập ngưỡng mà thiếu đơn vị, hoặc nhập cả ngưỡng số lẫn ngưỡng chữ, thì app báo tiếng Việt thay vì hiện câu tiếng Anh của BE; "chưa có test kích thích" nhận theo mã 1004 như design, không dựa vào câu chữ của BE.
 
-  Còn lại: thử trên Android và iPhone, gửi `BE-requests.md` cho nhóm BE, thử lại 7.3–7.9 khi có BE mới.
+  Còn lại: sinh lại API theo BE mới (đã chạy trên máy chủ của thầy), thử lại 7.3–7.9, thử trên Android và iPhone, gửi `BE-requests.md` cho nhóm BE.
+
+- [ ] **7.17 Bệnh nhân tự tạo hồ sơ** (CAP, MAN). 3 điểm · Người làm: thuyhang511-lt
+- [ ] **7.18 Thông báo đẩy (Android)**. 2 điểm · Người làm: NguyenDucManh · Chờ BE trả lời BE-29
 
 
 Prompt cho task đợt 3 (thay số mục):
