@@ -128,6 +128,14 @@ export default function DiaryScreen() {
                   Xem lịch sử và chu kỳ UAS7
                 </ThemedText>
               </Pressable>
+              <Pressable
+                accessibilityRole="link"
+                onPress={() => router.push('/diary/aas7')}
+                style={({ pressed }) => [styles.historyLink, pressed && styles.pressed]}>
+                <ThemedText themeColor="primary" style={styles.historyLinkText}>
+                  Bị sưng phù? Ghi nhật ký AAS7
+                </ThemedText>
+              </Pressable>
             </View>
           </>
         ) : null}

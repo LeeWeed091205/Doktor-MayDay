@@ -18,6 +18,7 @@ import { BottomActionBar } from '@/doctor/components/patients/bottom-action-bar'
 import { GenderToggle } from '@/doctor/components/patients/gender-toggle';
 import { PatientIllustration } from '@/shared/components/patients/illustrations/patient';
 import { PatientHeader } from '@/doctor/components/patients/patient-header';
+import { patientHref } from '@/doctor/components/patients/patient-href';
 import { PatientInput } from '@/doctor/components/patients/patient-input';
 import {
   formatDobInput,
@@ -37,7 +38,7 @@ type Owner = { id: string; code: string; name: string };
 
 const EMPTY_FORM: NewPatientForm = { code: '', name: '', phone: '', birthDate: '', gender: 'female', nationalId: '' };
 
-/** BS-22: register a new patient. Creating one opens its profile (BS-23). */
+/** BS-22: register a new patient. Creating one goes on to their first record. */
 export default function NewPatientScreen() {
   const router = useRouter();
   // The design shows "Nữ" chosen by default.
@@ -88,8 +89,12 @@ export default function NewPatientScreen() {
     setTouched((current) => ({ ...current, [key]: true }));
   }
 
-  function openProfile(owner: Owner) {
-    router.push({ pathname: '/patient/[id]', params: { id: owner.id } });
+  async function openProfile(owner: Owner) {
+    try {
+      router.push(await patientHref(owner.id, owner.name));
+    } catch (error) {
+      setNotice(resetNotice(error, 'Không mở được hồ sơ'));
+    }
   }
 
   async function handleLookup() {
@@ -138,7 +143,7 @@ export default function NewPatientScreen() {
         gender: form.gender,
         nationalId: form.nationalId || undefined,
       });
-      router.replace({ pathname: '/patient/[id]', params: { id: created.id } });
+      router.replace(await patientHref(created.id, created.name));
     } catch (error) {
       if (error instanceof PatientApiError && error.status === 409 && error.existing) {
         // The number or the ID already belongs to someone: show it under the right field.
