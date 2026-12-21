@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { useCallback } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet } from 'react-native';
 
-import type { ExamDetail } from '@/doctor/api/exams';
+import { listExams, type ExamDetail } from '@/doctor/api/exams';
 import { formatDay, formatMoment } from '@/doctor/components/medical-record/dates';
 import { LoadError } from '@/doctor/components/medical-record/load-error';
 import { PartCard } from '@/doctor/components/medical-record/part-card';
@@ -29,13 +29,28 @@ function statusLine(report: MyPreVisitReport): { text: string; action: string } 
   return { text: `Đã gửi${when}. Bạn vẫn sửa được cho tới buổi tái khám.`, action: 'Xem và sửa báo cáo' };
 }
 
+/**
+ * The report of the exam, or undefined when there is nothing to offer: nothing was sent and the doctor has already opened a
+ * later exam, so the backend would refuse it (1005).
+ */
+async function loadEntry(recordId: string, examId: string, visit: number | null): Promise<MyPreVisitReport | undefined> {
+  const [report, exams] = await Promise.all([getMyPreVisitReport(examId), listExams(recordId)]);
+  const hasLater = visit != null && exams.some((other) => other.visitNumber != null && other.visitNumber > visit);
+  return report.kind === 'none' && hasLater ? undefined : report;
+}
+
 /** Task 7.4: the card of P13, after "Kết luận và dặn dò", that opens the pre-visit report of this exam. */
 export function PreVisitReportEntry({ recordId, exam }: { recordId: string; exam: ExamDetail }) {
   const router = useRouter();
   const examId = exam.id;
-  const load = useCallback(() => getMyPreVisitReport(examId), [examId]);
+  const visit = exam.visitNumber;
+  const load = useCallback(() => loadEntry(recordId, examId, visit), [recordId, examId, visit]);
   const { state, reload } = useLoad(load);
-  const line = state.kind === 'ready' ? statusLine(state.data) : undefined;
+  const line = state.kind === 'ready' && state.data ? statusLine(state.data) : undefined;
+
+  if (state.kind === 'ready' && !state.data) {
+    return null;
+  }
 
   return (
     <PartCard title="Báo cáo trước tái khám" icon="FileDoneOutlined" tone="primary">
