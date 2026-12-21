@@ -22,12 +22,15 @@ import {
   deleteQuestion,
   deleteSection,
   isEditableQuestion,
+  moveQuestion,
+  moveSection,
   QUESTION_FORM_FIELDS,
   questionFormValues,
   saveQuestion,
   saveSection,
   SECTION_FORM_FIELDS,
   sectionFormValues,
+  type MoveStep,
 } from '@/admin/api/backend/template-editor';
 import { EntityEditorSheets } from '@/admin/components/entity-form-sheet';
 import { AdminScreenHeader } from '@/admin/components/screen-header';
@@ -36,6 +39,7 @@ import { StatusTag } from '@/admin/components/user-row';
 import { VersionRow } from '@/admin/components/version-row';
 import { getApiBaseUrl } from '@/shared/api/client';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
+import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { showAlert } from '@/shared/components/ui/dialog';
@@ -169,15 +173,21 @@ function sizeLabel(detail: LiveTemplateDetail): string {
  * AD-31 with the backend: status and size of the template, its sections with their question counts, and the actions the
  * backend has: edit the details or delete (pencil in the header), switch "Đang dùng" / "Ngừng dùng", and preview. The backend
  * keeps no version history, so the history list of the mock is not drawn. Sections and questions are edited here too
- * (task 6.11): tap a section or a question to edit or delete it, or use "Thêm câu hỏi" and "Thêm phần".
+ * (task 6.11): tap a section or a question to edit or delete it, or use "Thêm câu hỏi" and "Thêm phần"; the arrows at the right
+ * move it one place up or down (task 7.14).
  */
 function LiveTemplateDetailScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const resource = useAdminResource(() => getLiveTemplate(id));
-  const { reload } = resource;
-  const detail = resource.state.kind === 'ready' ? resource.state.data : undefined;
+  const read = useAdminResource(() => getLiveTemplate(id));
+  const { reload } = read;
+  const loaded = read.state.kind === 'ready' ? read.state.data : undefined;
+  /** The template after a move, shown without reading it again so the list does not jump to its top. Dropped by the next read. */
+  const [arranged, setArranged] = useState<{ from: LiveTemplateDetail; detail: LiveTemplateDetail }>();
+  const detail = arranged && arranged.from === loaded ? arranged.detail : loaded;
+  const resource = detail ? { ...read, state: { kind: 'ready' as const, data: detail } } : read;
+  const [moving, setMoving] = useState(false);
   const [switching, setSwitching] = useState(false);
   const firstFocus = useRef(true);
 
@@ -218,6 +228,19 @@ function LiveTemplateDetailScreen() {
     remove: deleteQuestion,
     onDone: () => reload(),
   });
+
+  function handleMove(move: (template: LiveTemplateDetail) => Promise<LiveTemplateDetail>) {
+    if (!loaded || !detail || moving) return;
+    setMoving(true);
+    move(detail)
+      .then((next) => setArranged({ from: loaded, detail: next }))
+      .catch((error: unknown) => {
+        // One of the two calls may have gone through: show what the backend has now.
+        reload();
+        showAlert('Không đổi được thứ tự', error instanceof Error ? error.message : 'Thử lại sau.');
+      })
+      .finally(() => setMoving(false));
+  }
 
   function confirmSwitch(target: LiveTemplateDetail) {
     const nextActive = !target.active;
@@ -299,40 +322,54 @@ function LiveTemplateDetailScreen() {
                 ) : (
                   data.sections.map((section, index) => (
                     <View key={section.id} style={styles.liveSection}>
-                      <Pressable
-                        accessibilityRole="button"
-                        accessibilityLabel={`Phần ${index + 1}, ${section.title}, ${section.questions.length} câu, ${section.filledByLabel}. Sửa phần này`}
-                        onPress={() => sectionEditor.openEdit(section.id, sectionFormValues(section))}
-                        style={({ pressed }) => [styles.sectionHead, pressed && styles.pressed]}>
-                        <View style={styles.structureRow}>
+                      <View style={styles.movableRow}>
+                        <Pressable
+                          accessibilityRole="button"
+                          accessibilityLabel={`Phần ${index + 1}, ${section.title}, ${section.questions.length} câu, ${section.filledByLabel}. Sửa phần này`}
+                          onPress={() => sectionEditor.openEdit(section.id, sectionFormValues(section))}
+                          style={({ pressed }) => [styles.sectionHead, pressed && styles.pressed]}>
                           <ThemedText style={styles.sectionName}>{`${index + 1}. ${section.title}`}</ThemedText>
-                          <ThemedText themeColor="textSecondary" style={styles.structureCount}>
-                            {`${section.questions.length} câu`}
+                          <ThemedText themeColor="inkTertiary" style={styles.sectionMeta}>
+                            {[`${section.questions.length} câu`, section.filledByLabel, section.required ? 'bắt buộc' : '']
+                              .filter(Boolean)
+                              .join(' · ')}
                           </ThemedText>
-                        </View>
-                        <ThemedText themeColor="inkTertiary" style={styles.sectionMeta}>
-                          {section.required ? `${section.filledByLabel} · bắt buộc` : section.filledByLabel}
-                        </ThemedText>
-                      </Pressable>
+                        </Pressable>
+                        <MoveButtons
+                          name={`phần ${section.title}`}
+                          first={index === 0}
+                          last={index === data.sections.length - 1}
+                          busy={moving}
+                          onMove={(step) => handleMove((template) => moveSection(template, section.id, step))}
+                        />
+                      </View>
                       {section.questions.map((question, questionIndex) => {
                         const editable = isEditableQuestion(question);
                         return (
-                          <Pressable
-                            key={question.id}
-                            accessibilityRole={editable ? 'button' : 'text'}
-                            accessibilityLabel={`Câu ${questionIndex + 1}, ${question.text}, ${question.typeLabel}${editable ? '. Sửa câu hỏi' : ''}`}
-                            disabled={!editable}
-                            onPress={() => questionEditor.openEdit(question.id, questionFormValues(section.id, question))}
-                            style={({ pressed }) => [styles.questionRow, pressed && styles.pressed]}>
-                            <ThemedText numberOfLines={2} style={styles.questionText}>
-                              {`${questionIndex + 1}. ${question.text}`}
-                            </ThemedText>
-                            <ThemedText themeColor="inkTertiary" style={styles.sectionMeta}>
-                              {[question.typeLabel, question.required ? 'bắt buộc' : '', question.options.length > 0 ? `${question.options.length} lựa chọn` : '']
-                                .filter(Boolean)
-                                .join(' · ')}
-                            </ThemedText>
-                          </Pressable>
+                          <View key={question.id} style={[styles.movableRow, styles.questionIndent]}>
+                            <Pressable
+                              accessibilityRole={editable ? 'button' : 'text'}
+                              accessibilityLabel={`Câu ${questionIndex + 1}, ${question.text}, ${question.typeLabel}${editable ? '. Sửa câu hỏi' : ''}`}
+                              disabled={!editable}
+                              onPress={() => questionEditor.openEdit(question.id, questionFormValues(section.id, question))}
+                              style={({ pressed }) => [styles.questionRow, pressed && styles.pressed]}>
+                              <ThemedText numberOfLines={2} style={styles.questionText}>
+                                {`${questionIndex + 1}. ${question.text}`}
+                              </ThemedText>
+                              <ThemedText themeColor="inkTertiary" style={styles.sectionMeta}>
+                                {[question.typeLabel, question.required ? 'bắt buộc' : '', question.options.length > 0 ? `${question.options.length} lựa chọn` : '']
+                                  .filter(Boolean)
+                                  .join(' · ')}
+                              </ThemedText>
+                            </Pressable>
+                            <MoveButtons
+                              name={`câu ${question.text}`}
+                              first={questionIndex === 0}
+                              last={questionIndex === section.questions.length - 1}
+                              busy={moving}
+                              onMove={(step) => handleMove((template) => moveQuestion(template, section.id, question.id, step))}
+                            />
+                          </View>
                         );
                       })}
                       <View style={styles.addQuestion}>
@@ -396,6 +433,51 @@ function LiveTemplateDetailScreen() {
         deleteMessage="Template đã dùng để tạo hồ sơ bệnh án thì máy chủ không cho xoá; khi đó hãy chuyển sang Ngừng dùng."
       />
     </AuthBackground>
+  );
+}
+
+type MoveButtonsProps = {
+  /** "phần Tiền sử", "câu Bạn có sốt không?": what the arrows move, for the screen reader. */
+  name: string;
+  first: boolean;
+  last: boolean;
+  busy: boolean;
+  onMove: (step: MoveStep) => void;
+};
+
+/** The two arrows that move a section or a question one place; the first cannot go up and the last cannot go down. */
+function MoveButtons({ name, first, last, busy, onMove }: MoveButtonsProps) {
+  if (first && last) {
+    return null;
+  }
+  return (
+    <View style={styles.moveButtons}>
+      <MoveButton icon="UpOutlined" label={`Đưa ${name} lên`} disabled={first || busy} dimmed={first} onPress={() => onMove(-1)} />
+      <MoveButton icon="DownOutlined" label={`Đưa ${name} xuống`} disabled={last || busy} dimmed={last} onPress={() => onMove(1)} />
+    </View>
+  );
+}
+
+type MoveButtonProps = {
+  icon: 'UpOutlined' | 'DownOutlined';
+  label: string;
+  disabled: boolean;
+  /** Only the end of the list is dimmed: dimming every arrow for the moment a move takes would make the card flicker. */
+  dimmed: boolean;
+  onPress: () => void;
+};
+
+function MoveButton({ icon, label, disabled, dimmed, onPress }: MoveButtonProps) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [styles.moveButton, dimmed && styles.dimmed, pressed && styles.pressed]}>
+      <AntIcon name={icon} size={14} color={Colors.textSecondary} />
+    </Pressable>
   );
 }
 
@@ -481,19 +563,39 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: Colors.borderSecondary,
   },
+  movableRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
   sectionHead: {
+    flex: 1,
     gap: 2,
   },
   sectionName: {
-    flexShrink: 1,
     fontSize: 14,
     lineHeight: 20,
     fontWeight: 600,
   },
-  questionRow: {
-    gap: 2,
+  questionIndent: {
     marginLeft: 12,
+  },
+  questionRow: {
+    flex: 1,
+    gap: 2,
     paddingVertical: 4,
+  },
+  moveButtons: {
+    flexDirection: 'row',
+  },
+  moveButton: {
+    width: 36,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dimmed: {
+    opacity: 0.25,
   },
   questionText: {
     fontSize: 14,

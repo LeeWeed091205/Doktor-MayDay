@@ -3,6 +3,7 @@ import {
   FILLED_BY_LABEL,
   QUESTION_TYPE_LABEL,
   type FilledBy,
+  type LiveOption,
   type LiveQuestion,
   type LiveSection,
   type LiveTemplateDetail,
@@ -12,9 +13,9 @@ import { ApiError } from '@/shared/api/client';
 import type { CreateOptionRequest, UpdateOptionRequest } from '@/shared/api/generated/schema';
 import * as formTemplateService from '@/shared/api/services/form-template';
 
-// Task 6.11: add, edit and delete the sections and questions of a template, for the structure card of AD-31. Backend only.
-// `show_if_answer` and `condition_rules` are not edited (the doctor's form does not apply them either), so an edit sends neither
-// and the backend keeps what is stored. A question or section that already has answers is refused by the backend (HTTP 409,
+// Tasks 6.11 and 7.14: add, edit, delete and move the sections and questions of a template, for the structure card of AD-31.
+// Backend only. `show_if_answer` and `condition_rules` are not edited here, so an edit sends neither and the backend keeps what
+// is stored. A question or section that already has answers is refused by the backend (HTTP 409,
 // without the name of the error), so a 409 is read by the call that failed.
 
 // --- Sections -------------------------------------------------------------------------------------------------------------------
@@ -51,6 +52,51 @@ function readSection(values: EntityFormValues) {
 
 function nextOrder(orders: number[]): number {
   return orders.length === 0 ? 1 : Math.max(...orders) + 1;
+}
+
+/** One place up or down. */
+export type MoveStep = -1 | 1;
+
+/**
+ * The list after the item at `index` changed places with its neighbour, each item with its new `order`. The two swap their
+ * orders and nothing else changes; a list with equal orders, which a swap would not move, is numbered again from 1.
+ */
+function moved<T extends { order: number }>(items: T[], index: number, step: MoveStep): T[] {
+  const target = index + step;
+  if (index < 0 || target < 0 || target >= items.length) {
+    return items;
+  }
+  const next = [...items];
+  [next[index], next[target]] = [next[target], next[index]];
+  const distinct = items.every((item, position) => position === 0 || item.order > items[position - 1].order);
+  return next.map((item, position) => {
+    const order = distinct ? items[position].order : position + 1;
+    return item.order === order ? item : { ...item, order };
+  });
+}
+
+/** The items of `next` whose `order` is not the one the backend has. */
+function reordered<T extends { id: string; order: number }>(items: T[], next: T[]): T[] {
+  return next.filter((item) => items.find((candidate) => candidate.id === item.id)?.order !== item.order);
+}
+
+const MOVE_CONFLICT = 'Template đang được người khác sửa. Thử lại sau ít phút.';
+
+/**
+ * Moves a section one place up or down (FORM_UPDATE_SECTION, one call per section that moves) and resolves with the template
+ * in its new order. The calls are not one transaction: when one fails, read the template again.
+ */
+export async function moveSection(template: LiveTemplateDetail, sectionId: string, step: MoveStep): Promise<LiveTemplateDetail> {
+  const { sections } = template;
+  const next = moved(sections, sections.findIndex((section) => section.id === sectionId), step);
+  for (const section of reordered(sections, next)) {
+    try {
+      await formTemplateService.updateSection({ params: { section_id: Number(section.id) }, body: { order: section.order } });
+    } catch (error) {
+      throw conflictAs(error, MOVE_CONFLICT);
+    }
+  }
+  return { ...template, sections: next };
 }
 
 /** Adds a section at the end of the template, or edits section `sectionId`. */
@@ -169,21 +215,26 @@ function newQuestionId(): string {
   return `Q-${Date.now().toString(36).toUpperCase()}${Math.floor(Math.random() * 1296).toString(36).toUpperCase()}`;
 }
 
+/** A choice the question already has, sent back unchanged at place `order`. */
+function keptOption(option: LiveOption, order: number): UpdateOptionRequest {
+  return {
+    ...(option.id !== '' ? { id: Number(option.id) } : {}),
+    option_text: option.text,
+    option_value: option.value,
+    order,
+    ...(option.hasTextInput ? { has_text_input: true } : {}),
+    ...(option.triggerImageUpload ? { trigger_image_upload: true } : {}),
+    ...(option.imageUploadLabel !== '' ? { image_upload_label: option.imageUploadLabel } : {}),
+  };
+}
+
 /** The choices of an edited question: a line that matches an existing choice keeps its id and value, a new line gets its own. */
 function editedOptions(lines: string[], existing: LiveQuestion['options']): UpdateOptionRequest[] {
   const free = [...existing];
   return lines.map((line, index) => {
     const matchAt = free.findIndex((option) => option.text === line);
     const kept = matchAt === -1 ? undefined : free.splice(matchAt, 1)[0];
-    return {
-      ...(kept && kept.id !== '' ? { id: Number(kept.id) } : {}),
-      option_text: line,
-      option_value: kept?.value ?? line,
-      order: index + 1,
-      ...(kept?.hasTextInput ? { has_text_input: true } : {}),
-      ...(kept?.triggerImageUpload ? { trigger_image_upload: true } : {}),
-      ...(kept && kept.imageUploadLabel !== '' ? { image_upload_label: kept.imageUploadLabel } : {}),
-    };
+    return kept ? keptOption(kept, index + 1) : { option_text: line, option_value: line, order: index + 1 };
   });
 }
 
@@ -237,6 +288,32 @@ export async function saveQuestion(template: LiveTemplateDetail, values: EntityF
       'Câu hỏi này đã có câu trả lời trong hồ sơ nên không đổi được loại câu hỏi, không đổi tên hay xoá lựa chọn đã có người chọn. Sửa nội dung, hướng dẫn hoặc thêm lựa chọn mới thì được.',
     );
   }
+}
+
+/** Moves a question one place up or down in its section, as `moveSection` does for a section. */
+export async function moveQuestion(
+  template: LiveTemplateDetail,
+  sectionId: string,
+  questionId: string,
+  step: MoveStep,
+): Promise<LiveTemplateDetail> {
+  const questions = template.sections.find((section) => section.id === sectionId)?.questions ?? [];
+  const next = moved(questions, questions.findIndex((question) => question.id === questionId), step);
+  for (const question of reordered(questions, next)) {
+    try {
+      await formTemplateService.updateQuestion({
+        params: { question_id: question.id },
+        // `options` is required by the design, and a choice left out of it is deleted: send them all back.
+        body: { order: question.order, options: question.options.map((option, index) => keptOption(option, index + 1)) },
+      });
+    } catch (error) {
+      throw conflictAs(error, MOVE_CONFLICT);
+    }
+  }
+  return {
+    ...template,
+    sections: template.sections.map((section) => (section.id === sectionId ? { ...section, questions: next } : section)),
+  };
 }
 
 /** Deletes a question. The backend refuses one that has answers or is the parent of another question. */
