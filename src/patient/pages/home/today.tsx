@@ -14,6 +14,7 @@ import {
   type LatestScreening,
   type TodayOverview,
 } from '@/patient/api/home';
+import { getMyRecordList, openRecordOf } from '@/patient/api/my-records';
 import { getRecordBranch } from '@/patient/api/record';
 import { ApiError, getApiBaseUrl } from '@/shared/api/client';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
@@ -25,6 +26,7 @@ import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { MedicalRecordIllustration } from '@/shared/components/worklist/illustrations/medical-record';
 import { Colors, FontFamily } from '@/shared/constants/theme';
+import { Routes } from '@/routes';
 import { getCurrentSession } from '@/shared/auth/session';
 
 /** "Chào buổi sáng / trưa / chiều / tối" by the hour of the phone's clock. */
@@ -50,6 +52,19 @@ function initials(name: string): string {
   return `${first}${last}`.toUpperCase();
 }
 
+/**
+ * Whether the patient may create a record (task 7.17). An open acute record also leaves the diary without one, so the list is
+ * read. The card is extra: when the read fails it stays away.
+ */
+async function hasNoOpenRecord(): Promise<boolean> {
+  try {
+    return openRecordOf(await getMyRecordList()) === undefined;
+  } catch (error) {
+    console.warn('[today] getMyRecordList failed', error);
+    return false;
+  }
+}
+
 /** BN-60: the "Hôm nay" tab. Greeting, the diary card with the week, and the things to do. */
 export default function TodayScreen() {
   const router = useRouter();
@@ -61,6 +76,8 @@ export default function TodayScreen() {
   const [failed, setFailed] = useState(false);
   /** No chronic (MAN) record yet: the diary card gives way to a note, the rest of the tab still shows. */
   const [noRecord, setNoRecord] = useState(false);
+  /** With the backend: no open record of either type, so the patient can create one (task 7.17). */
+  const [canDeclare, setCanDeclare] = useState(false);
   /** The diary read failed for another reason: only its card shows the error, the rest of the tab still shows. */
   const [diaryError, setDiaryError] = useState<string | null>(null);
 
@@ -90,10 +107,13 @@ export default function TodayScreen() {
       .then(([nextDiary, nextOverview, nextScreening]) => {
         setWeek(nextDiary.week);
         setDiaryError(nextDiary.error);
-        setNoRecord(nextDiary.week === null && nextDiary.error === null);
+        const noChronicRecord = nextDiary.week === null && nextDiary.error === null;
+        setNoRecord(noChronicRecord);
         setOverview(nextOverview);
         setScreening(nextScreening);
+        return noChronicRecord && getApiBaseUrl() ? hasNoOpenRecord() : false;
       })
+      .then(setCanDeclare)
       .catch((error: unknown) => {
         console.warn('[today] load failed', error);
         setFailed(true);
@@ -254,6 +274,14 @@ export default function TodayScreen() {
                   onPress={() => router.push('/appointment')}
                 />
               </>
+            ) : null}
+            {canDeclare ? (
+              <TodoCard
+                icon="FormOutlined"
+                title="Khai báo bệnh"
+                subtitle="Trả lời một câu để tạo hồ sơ trước buổi khám"
+                onPress={() => router.push(Routes.patient.newRecord)}
+              />
             ) : null}
             <TodoCard
               icon="PictureOutlined"

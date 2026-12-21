@@ -3,11 +3,12 @@ import { StyleSheet, View } from 'react-native';
 
 import { formatDay } from '@/doctor/components/medical-record/dates';
 import { RecordStatusTag } from '@/doctor/components/medical-record/record-status-tag';
-import type { MyRecordItem } from '@/patient/api/my-records';
+import { openRecordOf, type MyRecordItem, type MyRecordList } from '@/patient/api/my-records';
 import { Routes } from '@/routes';
 import { RecordListCard } from '@/shared/components/flat-records/record-list-card';
 import { RecordTypeTag, recordTone } from '@/shared/components/flat-records/record-tags';
 import { ThemedText } from '@/shared/components/themed-text';
+import { Button } from '@/shared/components/ui/button';
 import { MedicalRecordIllustration } from '@/shared/components/worklist/illustrations/medical-record';
 
 /** The short word in the card's square: the patient reads "Mạn" or "Cấp", not the codes. */
@@ -24,11 +25,12 @@ function latestLine(item: MyRecordItem): string {
 }
 
 /**
- * P11 with the backend (task 6.6): one flat card per record, as the doctor's list draws them, opening P12.
- * Empty: a record shows only after its first exam (BE-4), and the patient cannot start a declaration here (BE-8).
+ * P11 with the backend (task 6.6): one flat card per record, as the doctor's list draws them, opening P12. With no open record
+ * the patient can create one (task 7.17).
  */
-export function MyRecordCards({ items }: { items: MyRecordItem[] }) {
+export function MyRecordCards({ list }: { list: MyRecordList }) {
   const router = useRouter();
+  const { items } = list;
 
   if (items.length === 0) {
     return (
@@ -38,8 +40,11 @@ export function MyRecordCards({ items }: { items: MyRecordItem[] }) {
           Bạn chưa có hồ sơ nào
         </ThemedText>
         <ThemedText themeColor="textSecondary" style={styles.emptyText}>
-          Hồ sơ sẽ hiện sau lần khám đầu tiên.
+          Bắt đầu khai báo để bác sĩ có thông tin trước buổi khám.
         </ThemedText>
+        <View style={styles.start}>
+          <Button shape="pill" elevated label="Bắt đầu khai báo" onPress={() => router.push(Routes.patient.newRecord)} />
+        </View>
       </View>
     );
   }
@@ -67,11 +72,14 @@ export function MyRecordCards({ items }: { items: MyRecordItem[] }) {
             }
             status={<RecordStatusTag status={item.status} />}
             recordCode={`HS-${item.id}`}
-            patientCode={`${item.examCount} lần khám`}
+            patientCode={item.examCount === 0 ? 'Chưa có phiên khám' : `${item.examCount} lần khám`}
             onPress={() => router.push(Routes.patient.myRecord(item.id))}
           />
         );
       })}
+      {openRecordOf(list) ? null : (
+        <Button shape="pill" variant="secondary" label="Khai báo đợt bệnh mới" onPress={() => router.push(Routes.patient.newRecord)} />
+      )}
     </View>
   );
 }
@@ -92,6 +100,10 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingTop: 48,
     paddingHorizontal: 8,
+  },
+  start: {
+    alignSelf: 'stretch',
+    marginTop: 12,
   },
   // Design: the picture is turned -8 degrees, as on the mock's empty state.
   picture: {

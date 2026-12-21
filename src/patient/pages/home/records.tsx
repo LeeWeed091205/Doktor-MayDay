@@ -23,7 +23,7 @@ type State =
   | { kind: 'error' }
   | { kind: 'empty' }
   | { kind: 'data'; records: MyRecords }
-  /** With the backend (task 6.6): the records grouped from the exam history, possibly none. */
+  /** With the backend (tasks 6.6 and 7.17): the patient's records, possibly none. */
   | { kind: 'list'; list: MyRecordList };
 
 /**
@@ -32,8 +32,8 @@ type State =
  * declaring (the intake first when there is no draft); the photos and the sent records have no screen yet, so they are drawn and
  * do nothing when pressed.
  *
- * With EXPO_PUBLIC_API_URL the tab shows the patient's records from the backend instead (task 6.6), each opening P12; there is
- * no "Bắt đầu khai báo" there, since the backend does not let the patient write a declaration (BE-8).
+ * With EXPO_PUBLIC_API_URL the tab shows the patient's records from the backend instead (task 6.6), each opening P12, and
+ * "Bắt đầu khai báo" creates a record (task 7.17) instead of opening the intake, which there is only the sign-up.
  */
 export default function RecordsScreen() {
   const router = useRouter();
@@ -109,7 +109,7 @@ export default function RecordsScreen() {
           </>
         ) : null}
 
-        {state.kind === 'list' ? <MyRecordCards items={state.list.items} /> : null}
+        {state.kind === 'list' ? <MyRecordCards list={state.list} /> : null}
 
         {state.kind === 'data' ? (
           <>

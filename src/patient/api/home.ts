@@ -114,7 +114,7 @@ export async function saveDiaryDay(day: DayKey, entry: DiaryEntry): Promise<Diar
 // ---- UAS7 với backend (task 1.5) ----
 
 /** What the diary screens show while the patient has no chronic record to score against. */
-export const NO_CHRONIC_RECORD_MESSAGE = 'Bạn chưa có hồ sơ theo dõi mày đay mạn. Bác sĩ sẽ tạo hồ sơ sau lần khám.';
+export const NO_CHRONIC_RECORD_MESSAGE = 'Bạn chưa có hồ sơ theo dõi mày đay mạn. Bạn tự khai báo để tạo hồ sơ, hoặc bác sĩ tạo khi bạn đi khám.';
 
 /** The patient has no active chronic (MAN) record yet, so the backend refuses UAS7 (409 UAS7_NO_ACTIVE_RECORD). */
 export class NoChronicRecordError extends ApiError {
