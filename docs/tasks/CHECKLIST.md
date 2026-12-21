@@ -293,8 +293,8 @@ Sửa xong thì chạy lại BE (cd backend && docker compose up -d --build) và
 
 Xong việc BE thì làn B làm tiếp các task FE dùng chính API mình vừa làm:
 
-- [ ] **3.2 Tab Bệnh nhân** (tìm và xem bệnh nhân). 2 điểm · Người làm: dinhngoctuyen4125
-  Code đã nối (`src/doctor/api/patients.ts` gọi `/doctor/patients/**`), `tsc` và lint sạch. Chưa tick vì chưa thử trên máy ở cả hai chế độ (mock và có URL). Tạo bệnh nhân mới và lấy từ HIS chưa có API (BE-21): bản có backend báo lỗi tiếng Việt.
+- [x] **3.2 Tab Bệnh nhân** (tìm và xem bệnh nhân). 2 điểm · Người làm: dinhngoctuyen4125
+  Code đã nối (`src/doctor/api/patients.ts` gọi `/doctor/patients/**`). 2026-12-21: thêm tab "Bệnh nhân" (design D1 không có tab này) và sửa lỗi chạm vào kết quả ra trang trống: nay mở hồ sơ đang mở hoặc mới nhất, chưa có hồ sơ thì mở màn tạo hồ sơ. `tsc` và lint sạch; đã thử trên bản web với BE local, chưa thử mock và trên máy (7.10). Tạo bệnh nhân mới và lấy từ HIS chưa có API (BE-21): bản có backend báo lỗi tiếng Việt.
 - [x] **3.3 Tạo hồ sơ** (D2). 2 điểm · Người làm: dinhngoctuyen4125
   Code đã nối: màn tạo hồ sơ có ô tìm bệnh nhân (tên, SĐT, mã) khi có URL, mock vẫn gõ ID. `tsc` và lint sạch; chưa thử trên máy (7.10).
 - [x] **4.2 Hồ sơ của tôi** (P11–P14, chỉ xem). 2 điểm · Người làm: lycalm
@@ -353,7 +353,9 @@ Cập nhật 2026-12-21: đợt 2 đã merge hết (6.1–6.16), 7.1–7.3, 7.6,
 - [x] **7.6 Bác sĩ xem báo cáo trước tái khám**. 2 điểm · Người làm: LeeWeed091205
 
   Code xong (2026-12-20), `tsc` và lint sạch. Code: `src/shared/constants/pre-visit-report.ts` (nhãn dùng chung với 7.4), `src/doctor/api/pre-visit-report.ts` (`getPreviousVisitReport`: lấy phiên liền trước theo `visit_number`, 404 thành "chưa gửi"), thẻ `pre-visit-report-card.tsx` gắn vào `exam.tsx` (chỉ hồ sơ MAN, phiên đầu không hiện). Nhãn tiếng Việt chưa có nguồn xác nhận (design và overlay chỉ ghi giá trị `slug`): `tu_dung_thuoc` đang để "Tự ngưng thuốc", suy từ việc lý do chỉ bắt buộc khi chọn nó; nhờ nhóm đối chiếu với sheet B.9 trước khi 7.4 dùng. Đã thử trên bản web với máy chủ giả trả lời theo design (2026-12-21): có báo cáo, 404, phiên đầu. Chưa thử hồ sơ CAP. BE: không có file Java nào trong `BE/` nhắc `pre-visit-report` (đã có BE-25), `GET /exams/{id}/pre-visit-report` trên container đang chạy trả 500 (mã 1012) với phiên 11; hồ sơ seed mới có phiên 1 nên chưa có phiên "lần N" để thử.
-- [ ] **7.7 Nhật ký AAS7 của bệnh nhân bằng API thật**. 3 điểm · Người làm: dinhngoctuyen4125
+- [x] **7.7 Nhật ký AAS7 của bệnh nhân bằng API thật**. 3 điểm · Người làm: dinhngoctuyen4125
+
+  Xong 2026-12-21, `tsc` và lint sạch. Code: `src/patient/api/aas7.ts`, `src/patient/pages/diary/aas7.tsx` (thêm câu `overall_severity`, mở lại trong ngày thì sửa bản ghi cũ). Thêm đường vào AAS7 ở màn Nhật ký UAS7 (trước đó không màn nào dẫn tới), hiện cho mọi bệnh nhân vì app chưa biết ai có phù mạch. Đã thử trên bản web: mock, và BE local với API AAS7 giả lập theo design (tạo, sửa, 409, lỗi rồi thử lại). Chưa thử với BE thật và trên máy.
 - [x] **7.8 Bác sĩ xem nhật ký AAS7**. 2 điểm · Người làm: LeeWeed091205
 
   Code xong (2026-12-20), `tsc` và lint sạch. Code: `src/doctor/api/aas7.ts` (`getAas7Week`, 7 ngày gần nhất, nhánh mock có 5/7 ngày), thẻ "Nhật ký AAS7" trong `home-tab.tsx` (không có bản ghi thì không hiện thẻ). Đã thử trên bản web với máy chủ giả trả lời theo design (2026-12-21): có dữ liệu, rỗng, lỗi rồi thử lại. Chưa thử mock. BE: không có file Java nào trong `BE/` nhắc `aas7-scores`, và `GET /aas7-scores/patient/{id}` trên container đang chạy trả 500 (mã 1012); chưa xác nhận container có phải bản mới nhất. Bản có URL sẽ hiện thẻ lỗi có nút thử lại cho tới khi BE làm xong.

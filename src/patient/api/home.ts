@@ -55,15 +55,6 @@ export type DiaryWeek = {
   backfillFrom?: number;
 };
 
-export type AasEntry = {
-  swelling: boolean;
-  /** Which third of the day, when there was swelling. */
-  period?: 'night' | 'day' | 'evening';
-  physical?: 0 | 1 | 2 | 3;
-  activity?: 0 | 1 | 2 | 3;
-  appearance?: 0 | 1 | 2 | 3;
-};
-
 const MOCK_LATENCY_MS = 300;
 
 function wait(ms: number): Promise<void> {
@@ -394,21 +385,6 @@ export type TodayOverview = {
 export async function getTodayOverview(): Promise<TodayOverview> {
   await wait(MOCK_LATENCY_MS / 2);
   return { recordDone: 3, recordTotal: 10, appointmentLine: 'Hẹn 24/10 · còn 6 ngày' };
-}
-
-/** Which day of the 7 the AAS7 diary is on (BN-63 "NGÀY 2/7"). ASSUMPTION: a fixed sample, like the UAS7 week. */
-export const AAS_DAY_NUMBER = 2;
-
-let aasToday: AasEntry | null = null;
-
-export async function getAasToday(): Promise<AasEntry | null> {
-  await wait(MOCK_LATENCY_MS / 2);
-  return aasToday;
-}
-
-export async function saveAasDay(entry: AasEntry): Promise<void> {
-  await wait(MOCK_LATENCY_MS);
-  aasToday = entry;
 }
 
 // ---- Hồ sơ (BN-64, BN-70, BN-71) ----

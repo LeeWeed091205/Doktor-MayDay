@@ -1,9 +1,11 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AAS_DAY_NUMBER, saveAasDay, type AasEntry } from '@/patient/api/home';
+import { AAS_PERIODS, getAasDiary, saveAasDay, type AasDiary, type AasScale } from '@/patient/api/aas7';
+import { useLoad } from '@/patient/logic/use-load';
+import { ApiError } from '@/shared/api/client';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { PatientDiaryIllustration } from '@/patient/components/illustrations/patient-diary';
@@ -14,27 +16,19 @@ import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { Colors } from '@/shared/constants/theme';
 
-type Scale = 0 | 1 | 2 | 3;
-
 const SWELLING = [
   { value: 'yes', label: 'Có' },
   { value: 'no', label: 'Không' },
 ] as const;
 
-const PERIODS = [
-  { value: 'night', label: '0h – 8h' },
-  { value: 'day', label: '8h – 16h' },
-  { value: 'evening', label: '16h – 0h' },
-] as const;
-
-const PHYSICAL: readonly { value: Scale; label: string }[] = [
+const PHYSICAL: readonly { value: AasScale; label: string }[] = [
   { value: 0, label: 'Không' },
   { value: 1, label: 'Nhẹ' },
   { value: 2, label: 'Vừa' },
   { value: 3, label: 'Nặng' },
 ];
 
-const ACTIVITY: readonly { value: Scale; label: string }[] = [
+const ACTIVITY: readonly { value: AasScale; label: string }[] = [
   { value: 0, label: 'Không hạn chế' },
   { value: 1, label: 'Nhẹ' },
   { value: 2, label: 'Nặng' },
@@ -42,20 +36,47 @@ const ACTIVITY: readonly { value: Scale; label: string }[] = [
 ];
 
 /**
- * BN-63: one day of the AAS7 angioedema diary. Offered only to a patient whose lesion type has angioedema. ASSUMPTION: the
- * questions follow the standard AAS7 in the design's own words, and the design marks them "chưa duyệt" until the clinicians
- * compare them with the official translation; the notice at the bottom keeps that warning visible.
+ * BN-63: one day of the AAS7 angioedema diary. ASSUMPTION: the questions follow the standard AAS7 in the design's own words,
+ * and the design marks them "chưa duyệt" until the clinicians compare them with the official translation; the notice at
+ * the bottom keeps that warning visible. Today's record is read first, so a second visit changes it.
  */
 export default function Aas7Screen() {
+  const { state, reload } = useLoad(getAasDiary);
+
+  if (state.kind === 'ready') {
+    return <Aas7Form diary={state.data} />;
+  }
+  return (
+    <AuthBackground>
+      <IntakeHeader step="PHỤ LỤC B · AAS7" progress={0} illustration={<PatientDiaryIllustration size={66} />} />
+      <View style={styles.content}>
+        {state.kind === 'loading' ? (
+          <ActivityIndicator color={Colors.primary} size="large" accessibilityLabel="Đang tải nhật ký AAS7" />
+        ) : (
+          <>
+            <ThemedText themeColor="error" style={styles.errorText}>
+              {state.error instanceof ApiError ? state.error.message : 'Không tải được dữ liệu.'}
+            </ThemedText>
+            <Button shape="pill" variant="secondary" label="Thử lại" onPress={reload} />
+          </>
+        )}
+      </View>
+    </AuthBackground>
+  );
+}
+
+function Aas7Form({ diary }: { diary: AasDiary }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const [swelling, setSwelling] = useState<'yes' | 'no' | undefined>();
-  const [period, setPeriod] = useState<AasEntry['period']>();
-  const [physical, setPhysical] = useState<Scale | undefined>();
-  const [activity, setActivity] = useState<Scale | undefined>();
-  const [appearance, setAppearance] = useState<Scale | undefined>();
+  const saved = diary.today;
+  const [swelling, setSwelling] = useState<'yes' | 'no' | undefined>(saved && (saved.swelling ? 'yes' : 'no'));
+  const [period, setPeriod] = useState(saved?.period);
+  const [physical, setPhysical] = useState(saved?.physical);
+  const [activity, setActivity] = useState(saved?.activity);
+  const [appearance, setAppearance] = useState(saved?.appearance);
+  const [overall, setOverall] = useState(saved?.overall);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string>();
 
   const complete =
     swelling === 'no' ||
@@ -63,21 +84,23 @@ export default function Aas7Screen() {
       period !== undefined &&
       physical !== undefined &&
       activity !== undefined &&
-      appearance !== undefined);
+      appearance !== undefined &&
+      overall !== undefined);
 
   async function handleSave() {
     if (!swelling || !complete) {
       return;
     }
     setBusy(true);
-    setError(false);
+    setError(undefined);
     try {
       await saveAasDay(
-        swelling === 'no' ? { swelling: false } : { swelling: true, period, physical, activity, appearance },
+        swelling === 'no' ? { swelling: false } : { swelling: true, period, physical, activity, appearance, overall },
+        saved?.id,
       );
       router.back();
-    } catch {
-      setError(true);
+    } catch (failure) {
+      setError(failure instanceof ApiError ? failure.message : 'Chưa lưu được. Thử lại sau ít phút.');
       setBusy(false);
     }
   }
@@ -85,8 +108,8 @@ export default function Aas7Screen() {
   return (
     <AuthBackground>
       <IntakeHeader
-        step={`PHỤ LỤC B · AAS7 · NGÀY ${AAS_DAY_NUMBER}/7`}
-        progress={AAS_DAY_NUMBER / 7}
+        step={`PHỤ LỤC B · AAS7 · NGÀY ${diary.dayNumber}/7`}
+        progress={diary.dayNumber / 7}
         illustration={<PatientDiaryIllustration size={66} />}
       />
       <ScrollView contentContainerStyle={styles.content}>
@@ -112,7 +135,7 @@ export default function Aas7Screen() {
               </ThemedText>
               <ChipGrid
                 accessibilityLabel="Thời điểm trong ngày"
-                options={PERIODS}
+                options={AAS_PERIODS}
                 value={period}
                 onChange={setPeriod}
                 fontSize={14}
@@ -121,6 +144,7 @@ export default function Aas7Screen() {
             <ScaleQuestion title="Khó chịu về thể chất (đau, bỏng rát, ngứa)" options={PHYSICAL} value={physical} onChange={setPhysical} />
             <ScaleQuestion title="Hoạt động hằng ngày" options={ACTIVITY} value={activity} onChange={setActivity} />
             <ScaleQuestion title="Ảnh hưởng đến ngoại hình" options={PHYSICAL} value={appearance} onChange={setAppearance} />
+            <ScaleQuestion title="Nhìn chung, mức độ của đợt sưng phù" options={PHYSICAL} value={overall} onChange={setOverall} />
           </>
         ) : null}
 
@@ -134,7 +158,7 @@ export default function Aas7Screen() {
         </View>
         {error ? (
           <ThemedText themeColor="error" style={styles.errorText}>
-            Chưa lưu được. Kiểm tra kết nối mạng rồi thử lại.
+            {error}
           </ThemedText>
         ) : null}
       </ScrollView>
@@ -147,9 +171,9 @@ export default function Aas7Screen() {
 
 type ScaleProps = {
   title: string;
-  options: readonly { value: Scale; label: string }[];
-  value: Scale | undefined;
-  onChange: (value: Scale) => void;
+  options: readonly { value: AasScale; label: string }[];
+  value: AasScale | undefined;
+  onChange: (value: AasScale) => void;
 };
 
 function ScaleQuestion({ title, options, value, onChange }: ScaleProps) {
