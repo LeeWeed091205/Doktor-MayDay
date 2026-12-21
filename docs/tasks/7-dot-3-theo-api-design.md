@@ -19,8 +19,8 @@ Ai làm và tiến độ: `CHECKLIST.md`, mục "Đợt 3". Đọc kèm `RULES.m
 ## Gọi API mà backend chưa có
 
 - Type và hàm của các API mới đã có sẵn trong `src/shared/api/services/`: `preVisitReportService`, `aas7Service`. Xem bằng `npm run -s api:show -- <mã>` như mọi API khác.
-- Phần design có mà backend chưa có được khai báo trong `scripts/api/design-overlay.json`. `npm run api:types` ghép file này với `openapi.json` của backend. Khi backend làm xong, bản của backend được dùng, và lệnh in ra mục nào xoá được khỏi overlay.
-- Trường design ghi `[O]` trong body được khai báo `required` trong overlay, nên thiếu thì `tsc` báo lỗi. Trường được phép để trống thì có `nullable`: gửi `null`, không bỏ trường.
+- Phần design có mà backend chưa có được khai báo trong `scripts/api/design-overlay.json`. `npm run api:types` ghép file này với `openapi.json` của backend. Khi backend làm xong, bản của backend được dùng, và lệnh in ra mục nào xoá được khỏi overlay. Từ 2026-12-21 BE mới đã có đủ các API này, nên overlay chỉ còn trường bắt buộc, giá trị cho phép và `record` lồng của chi tiết hồ sơ.
+- Trường design ghi `[O]` trong body được khai báo `required` trong overlay, nên thiếu thì `tsc` báo lỗi. Trường có danh sách giá trị thì khai `enum`, gửi giá trị lạ `tsc` cũng báo. Trường được phép để trống thì có `nullable`: gửi `null`, không bỏ trường.
 - Backend chưa có API thì màn báo lỗi bình thường khi gọi. Không viết code lách, không giữ dữ liệu giả ở bản có URL. Nhánh mock (không có URL) phải chạy được đủ các trạng thái, để thử giao diện ngay.
 - Trong PR, ghi rõ phần nào mới thử bằng mock và phần nào đã thử với BE.
 
@@ -110,14 +110,14 @@ Ban đầu giao cho Hằng, Mạnh làm thay. Nhóm chốt làm đúng theo shee
 
 **Phụ thuộc:** không. **Độ khó:** TB.
 
-- API: `AAS7_SCORE_LIST_PATIENT_SCORES` (`aas7Service.getAas7ScoresByPatient`, có `from_date`, `to_date`).
+- API: `AAS7_SCORE_LIST_PATIENT_SCORES` (`aas7Service.listAasScores`, có `from_date`, `to_date`).
 - Tab "Diễn biến tại nhà" (`home-tab.tsx`): thêm phần AAS7 cạnh UAS7, 7 ngày gần nhất, điểm ngày 0–12, tổng tuần 0–84. Không có bản ghi nào thì ẩn cả phần.
 
 ---
 
 ## Tuyển
 
-### 7.7 Nhật ký AAS7 của bệnh nhân bằng API thật
+### 7.7 Nhật ký AAS7 của bệnh nhân bằng API thật (xong 2026-12-21)
 
 **Phụ thuộc:** không. **Độ khó:** khó.
 
@@ -143,7 +143,7 @@ Ban đầu giao cho Hằng, Mạnh làm thay. Nhóm chốt làm đúng theo shee
 
 **Phụ thuộc:** không. **Độ khó:** dễ.
 
-3.2, 3.3, 6.11, 6.13, 6.15 (đã gắn vào P13), 6.16: code đã merge, ghi chú nói chưa thử trên máy. Chạy cả có URL và mock, ghi kết quả vào CHECKLIST.
+3.2, 3.3, 6.11, 6.13, 6.15 (đã gắn vào P13), 6.16 và nhật ký AAS7 (7.7): code đã merge, ghi chú nói chưa thử trên máy. Chạy cả có URL và mock, ghi kết quả vào CHECKLIST.
 
 ---
 
@@ -208,18 +208,18 @@ Mục này ghi nhầm: màn đã có từ 2026-12-14, dùng chung cho cả 4 vai
 
 ## Mạnh (việc mới)
 
-### 7.13 API điều dưỡng theo lớp API chung (xong 2026-12-21)
+### 7.13 API điều dưỡng theo lớp API chung (xong 2026-12-21, app điều dưỡng đã bỏ)
 
 - `src/nurse/api/records.ts` dùng lại các hàm của bác sĩ (`src/doctor/api/`), vốn gọi qua `src/shared/api/services/`. Nhờ vậy màn điều dưỡng đọc được `record` lồng và hiện trạng thái phiên khám.
 - `src/shared/api/profile.ts` (màn sửa hồ sơ của cả 4 vai trò) và trang `/dev/live` cũng chuyển sang hàm sinh, đã xoá `src/shared/api/http.ts`. Lời gọi viết tay chỉ còn ở phần cũ của bác sĩ, viết theo endpoint đoán: `worklist.ts`, `records.ts`, `attachments.ts`, `sync.ts` trong `src/doctor/api/`.
-- **Chưa ai vào được app điều dưỡng**, và theo design điều dưỡng không được đọc hồ sơ: xem "Cần nhóm chốt" mục 4.
+- Sau đó nhóm bỏ app điều dưỡng (2026-12-21), đã xoá `src/nurse/`.
 
 ### 7.16 Thử trên máy phần bác sĩ, gửi BE, sinh lại API theo BE mới
 
 **Phụ thuộc:** không. **Độ khó:** TB.
 
 - **BE mới đã chạy trên máy chủ của thầy** (kiểm tra 2026-12-21 bằng cách đọc tài liệu `/v3/api-docs`, chưa đăng nhập và chưa gọi API nào): có báo cáo trước tái khám, AAS7, `status` của phiên khám, `his_code`. Code BE mới chưa có trong `backend/`.
-- Sinh lại API theo bản mới, **làm trước** để Ly và Tuyển code trên hàm đúng tên. Vài hàm và type sẽ đổi tên theo BE, ví dụ `createAas7Score` thành `createAasScore`: sửa chỗ đang dùng (7.8), xoá mục overlay mà `npm run api:types` báo đã có. Riêng `record` lồng trong chi tiết hồ sơ thì BE vẫn chưa có, giữ trong overlay.
+- ~~Sinh lại API theo bản mới~~ (xong 2026-12-21): hàm AAS7 là `createAasScore`, `updateAasScore`, `listAasScores`. BE đặt tên hàm xoá thông báo là `delete`, không dùng làm tên hàm được, nên `generate-services.mjs` giữ tên `deleteNotification`. Sinh lại lần sau: `BACKEND_URL=http://<máy chủ>:<cổng> npm run api:fetch && npm run api:types`. **Đừng sinh lại từ `backend/` trong repo khi chưa chép code BE mới**, vì bản đó cũ hơn.
 - Xin code BE mới; Tuyển chép vào `backend/`.
 - Thử lại 7.3–7.9 với BE thật.
 - Thử trên máy: sửa điểm UAS7, đơn thuốc, chỉ dẫn ngừng thuốc, test kích thích, hoàn tất phiên khám, thẻ 7.6 và 7.8, tạo câu hỏi ở template.
@@ -230,23 +230,26 @@ Mục này ghi nhầm: màn đã có từ 2026-12-14, dùng chung cho cả 4 vai
 **Phụ thuộc:** chờ BE trả lời BE-29 mục 3. **Độ khó:** TB.
 
 - Design và máy chủ có `NOTIFICATIONS_SET_DEVTOKEN` (`POST /notifications/token`: `fcm_token`, `device_type`). API này chỉ **lưu** token. Trong `backend/` không có Firebase và không có chỗ nào gửi thông báo đẩy, nên phải hỏi BE trước: máy chủ có gửi thật không, và xin `google-services.json` của project Firebase.
-- Cần thêm `expo-notifications` và development build: Expo Go trên Android không nhận được thông báo đẩy. Đọc docs đúng SDK trước khi cài. Package mới thì cả nhóm phải build lại app, nên báo trước.
-- Xin quyền sau khi đăng nhập, tạo kênh thông báo, lấy token FCM bằng `getDevicePushTokenAsync()`, gửi lên máy chủ. Bấm vào thông báo thì mở hộp thư `/notifications`.
-- Chỉ làm Android: trên iPhone hàm này trả token APNs, không phải FCM. Web và mock: bỏ qua, không báo lỗi.
+- **Code đã xong (2026-12-21)**: `src/shared/push/push.android.ts`; `push.ts` là bản rỗng cho web và iPhone. Tab của bác sĩ và bệnh nhân gọi `usePushNotifications`, đăng xuất gọi `releasePushToken`.
+  - Sau khi đăng nhập: tạo kênh thông báo, xin quyền một lần, lấy token FCM và gửi lên máy chủ. Bấm vào thông báo thì mở hộp thư (`/notifications` hoặc `/inbox`).
+  - Đăng xuất: huỷ token ở Firebase, vì design không có API xoá token. Người đăng nhập sau nhận token mới.
+  - Expo Go, web, iPhone và mock: không làm gì, không báo lỗi. Expo Go trên Android không hỗ trợ thông báo đẩy.
+- Còn lại, khi BE gửi `google-services.json`:
+  1. Đặt file ở thư mục gốc, thêm `android.googleServicesFile` và `android.package` vào `app.json`. Tên package phải trùng với tên đăng ký trong Firebase.
+  2. Build bản riêng (`npx expo run:android` hoặc EAS), cài lên máy Android, thử nhận thông báo thật.
+- Chỉ làm Android: trên iPhone hàm lấy token trả token APNs, không phải FCM.
 - Không đưa khoá riêng của Firebase (service account) vào repo.
 
 ---
 
 ## Cần nhóm chốt
 
-BE đã trả lời ba mục đầu (2026-12-21):
+Đã chốt hết (2026-12-21):
 
 1. ~~Bệnh nhân có được tự tạo hồ sơ không?~~ **Được**, cả CAP và MAN → 7.17. Còn hỏi BE về template (BE-29).
 2. ~~Người chưa có mã HIS có đăng ký được không?~~ **Không**, đúng như 7.9 đang làm. Không phải sửa gì.
 3. ~~Có làm thông báo đẩy không?~~ **Có** → 7.18, làm sau khi BE xác nhận máy chủ gửi thông báo thật (BE-29).
 
-Bác sĩ và điều dưỡng tự sửa thông tin của mình: app đã có sẵn cho cả 4 vai trò, qua `PUT /profile/person` và `PUT /profile/employee` (không phải `/person` và `/staff`).
+Bác sĩ tự sửa thông tin của mình: app đã có sẵn, qua `PUT /profile/person` và `PUT /profile/employee` (không phải `/person` và `/staff`).
 
-Còn phải chốt:
-
-4. **App điều dưỡng (`src/nurse/`) giữ hay bỏ?** Tài khoản `dieu_duong` đăng nhập thì vào app bác sĩ, nên không ai mở được các màn `/nurse/*`. Design (và backend hiện tại) cũng không cho điều dưỡng đọc danh sách hồ sơ, chi tiết hồ sơ, phiên khám và sinh hiệu: gọi là bị 1003. Điều dưỡng chỉ có: tìm và xem bệnh nhân, đọc điểm hoạt động bệnh và PROMs, nhập test kích thích. Đề xuất: bỏ `src/nurse/`, và ở app bác sĩ chỉ hiện những phần điều dưỡng dùng được. Nếu muốn giữ thì phải hỏi BE sửa quyền trong design trước.
+4. ~~App điều dưỡng giữ hay bỏ?~~ **Bỏ** (2026-12-21): tập trung bệnh nhân và bác sĩ. Đã xoá `src/nurse/`. Tài khoản `dieu_duong` nếu đăng nhập thì vẫn vào app bác sĩ và bị báo không có quyền ở các màn hồ sơ; không làm thêm gì cho vai trò này.

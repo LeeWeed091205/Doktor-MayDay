@@ -314,20 +314,25 @@ Prompt cho 3.2 và 3.3: dùng prompt của 3.1 (làn D), thay số mục. Nhớ 
 - Mô tả kỹ thuật từng task: `7-dot-3-theo-api-design.md`. Quy trình như cũ: nhánh riêng, PR vào `master`, đánh `[x]` trong cùng PR.
 - Chia người dưới đây là **gợi ý** của Mạnh, cả nhóm đổi lại nếu không hợp.
 
-Cập nhật 2026-12-21: đợt 2 đã merge hết (6.1–6.16), 7.1–7.3, 7.6, 7.8, 7.9 và 7.13 đã xong, 7.11 hoá ra đã có sẵn. Chiều cùng ngày BE trả lời các mục "Cần nhóm chốt" nên có thêm hai việc (7.17, 7.18), và chia lại cho đều. 7.14 về lại Huy để Hằng nhận 7.17. Còn lại:
+Cập nhật chiều 2026-12-21:
+- **Bỏ app điều dưỡng** (nhóm chốt): chỉ tập trung bệnh nhân và bác sĩ. Đã xoá `src/nurse/` và các màn `/nurse/*`.
+- **7.7 của Tuyển đã merge**, kèm tab "Bệnh nhân" của bác sĩ (3.2).
+- **API đã sinh lại theo BE mới** (7.16) và **đã có code thông báo đẩy** (7.18).
+- **Pull xong thì chạy `npm install`**, vì có thêm `expo-notifications`. Vẫn chạy bằng Expo Go như cũ.
+
+Còn lại:
 
 | Người | Việc còn lại | Điểm |
 |---|---|---|
 | lycalm (Ly) | 7.4 (bệnh nhân gửi báo cáo trước tái khám), 7.5 (trạng thái phiên khám bên bệnh nhân) | 3 + 1 = 4 |
-| dinhngoctuyen4125 (Tuyển) | 7.7 (nhật ký AAS7 của bệnh nhân), 7.10 (thử trên máy các màn đợt 2) | 3 + 1 = 4 |
+| dinhngoctuyen4125 (Tuyển) | 7.10 (thử trên máy các màn đợt 2, kèm nhật ký AAS7 của 7.7); chép code BE mới vào `backend/` khi BE gửi | 1 (đã xong 3) |
 | LeeWeed091205 (Huy) | 7.12 (màn bệnh nhân khai báo vào hồ sơ), 7.14 (đổi thứ tự mục và câu hỏi của template) | 3 + 1 = 4 |
 | thuyhang511-lt (Hằng) | 7.17 (bệnh nhân tự tạo hồ sơ CAP, MAN), 7.15 (thử trên máy phần bệnh nhân) | 3 + 1 = 4 |
-| NguyenDucManh (Mạnh) | 7.16 (phần còn lại: sinh lại API theo BE mới, thử lại, thử trên điện thoại, gửi BE), 7.18 (thông báo đẩy, chờ BE trả lời); merge và review | 2 + 2 = 4 |
+| NguyenDucManh (Mạnh) | 7.16 (thử với BE mới và trên điện thoại, gửi BE), 7.18 (bật thông báo đẩy khi có file Firebase); merge và review | 1 + 1 = 2 (đã xong 2) |
 
-**Thứ tự:** 7.16 của Mạnh sinh lại API trước, vì vài hàm đổi tên. 7.12 và 7.17 nối vào nhau: Huy chốt đường dẫn của màn khai báo rồi báo Hằng. Các việc khác không chờ nhau. BE mới đã chạy trên máy chủ của thầy nên 7.4, 7.5, 7.7 thử được với API thật; muốn tạo dữ liệu thử trên máy chủ chung thì hỏi nhóm trước.
+**Thứ tự:** không còn việc nào phải chờ Mạnh. 7.12 và 7.17 nối vào nhau: Huy chốt đường dẫn của màn khai báo rồi báo Hằng. BE mới đã chạy trên máy chủ của thầy nên 7.4, 7.5, 7.7 thử được với API thật; muốn tạo dữ liệu thử trên máy chủ chung thì hỏi nhóm trước.
 
 **Tránh conflict trong đợt 3:**
-- `src/patient/api/home.ts`: chỉ Tuyển sửa, để chuyển phần AAS7 sang `src/patient/api/aas7.ts` (7.7).
 - `src/patient/pages/my-records/exam.tsx` (P13) và `[id].tsx` (P12): Ly sửa. Huy chỉ thêm một dòng mở màn khai báo ở P12 (7.12), nhắn Ly trước.
 - `src/patient/pages/home/records.tsx`, `today.tsx`, thẻ `MyRecordCards`, `src/patient/api/my-records.ts` và `/intake/*`: chỉ Hằng sửa (7.17).
 - `src/admin/api/backend/template-editor.ts`: chỉ Huy sửa (7.14).
@@ -355,7 +360,7 @@ Cập nhật 2026-12-21: đợt 2 đã merge hết (6.1–6.16), 7.1–7.3, 7.6,
   Code xong (2026-12-20), `tsc` và lint sạch. Code: `src/shared/constants/pre-visit-report.ts` (nhãn dùng chung với 7.4), `src/doctor/api/pre-visit-report.ts` (`getPreviousVisitReport`: lấy phiên liền trước theo `visit_number`, 404 thành "chưa gửi"), thẻ `pre-visit-report-card.tsx` gắn vào `exam.tsx` (chỉ hồ sơ MAN, phiên đầu không hiện). Nhãn tiếng Việt chưa có nguồn xác nhận (design và overlay chỉ ghi giá trị `slug`): `tu_dung_thuoc` đang để "Tự ngưng thuốc", suy từ việc lý do chỉ bắt buộc khi chọn nó; nhờ nhóm đối chiếu với sheet B.9 trước khi 7.4 dùng. Đã thử trên bản web với máy chủ giả trả lời theo design (2026-12-21): có báo cáo, 404, phiên đầu. Chưa thử hồ sơ CAP. BE: không có file Java nào trong `BE/` nhắc `pre-visit-report` (đã có BE-25), `GET /exams/{id}/pre-visit-report` trên container đang chạy trả 500 (mã 1012) với phiên 11; hồ sơ seed mới có phiên 1 nên chưa có phiên "lần N" để thử.
 - [x] **7.7 Nhật ký AAS7 của bệnh nhân bằng API thật**. 3 điểm · Người làm: dinhngoctuyen4125
 
-  Xong 2026-12-21, `tsc` và lint sạch. Code: `src/patient/api/aas7.ts`, `src/patient/pages/diary/aas7.tsx` (thêm câu `overall_severity`, mở lại trong ngày thì sửa bản ghi cũ). Thêm đường vào AAS7 ở màn Nhật ký UAS7 (trước đó không màn nào dẫn tới), hiện cho mọi bệnh nhân vì app chưa biết ai có phù mạch. Đã thử trên bản web: mock, và BE local với API AAS7 giả lập theo design (tạo, sửa, 409, lỗi rồi thử lại). Chưa thử với BE thật và trên máy.
+  Xong 2026-12-21, `tsc` và lint sạch. Code: `src/patient/api/aas7.ts`, `src/patient/pages/diary/aas7.tsx` (thêm câu `overall_severity`, mở lại trong ngày thì sửa bản ghi cũ). Thêm đường vào AAS7 ở màn Nhật ký UAS7 (trước đó không màn nào dẫn tới), hiện cho mọi bệnh nhân vì app chưa biết ai có phù mạch. Đã đổi sang tên hàm của BE mới (7.16). Đã thử trên bản web: mock, và BE local với API AAS7 giả lập theo design (tạo, sửa, 409, lỗi rồi thử lại). Chưa thử với BE thật và trên máy.
 - [x] **7.8 Bác sĩ xem nhật ký AAS7**. 2 điểm · Người làm: LeeWeed091205
 
   Code xong (2026-12-20), `tsc` và lint sạch. Code: `src/doctor/api/aas7.ts` (`getAas7Week`, 7 ngày gần nhất, nhánh mock có 5/7 ngày), thẻ "Nhật ký AAS7" trong `home-tab.tsx` (không có bản ghi thì không hiện thẻ). Đã thử trên bản web với máy chủ giả trả lời theo design (2026-12-21): có dữ liệu, rỗng, lỗi rồi thử lại. Chưa thử mock. BE: không có file Java nào trong `BE/` nhắc `aas7-scores`, và `GET /aas7-scores/patient/{id}` trên container đang chạy trả 500 (mã 1012); chưa xác nhận container có phải bản mới nhất. Bản có URL sẽ hiện thẻ lỗi có nút thử lại cho tới khi BE làm xong.
@@ -372,7 +377,7 @@ Cập nhật 2026-12-21: đợt 2 đã merge hết (6.1–6.16), 7.1–7.3, 7.6,
 - [ ] **7.12 Bệnh nhân tự khai báo vào hồ sơ** (biểu mẫu động). 3 điểm · Người làm: LeeWeed091205
 - [x] **7.13 API điều dưỡng theo lớp API chung**. 1 điểm · Người làm: NguyenDucManh
 
-  Xong 2026-12-21. Thử trên bản web với BE local và máy chủ giả trả lời theo design: danh sách, chi tiết hồ sơ, phiên khám, sinh hiệu, test kích thích, cá nhân. Để mở được các màn này phải tạm bỏ cổng điều dưỡng và dùng tài khoản bác sĩ, vì chưa tài khoản nào vào được app điều dưỡng ("Cần nhóm chốt" mục 4).
+  Xong 2026-12-21. Thử trên bản web với BE local và máy chủ giả trả lời theo design: danh sách, chi tiết hồ sơ, phiên khám, sinh hiệu, test kích thích, cá nhân. Để mở được các màn này phải tạm bỏ cổng điều dưỡng và dùng tài khoản bác sĩ, vì chưa tài khoản nào vào được app điều dưỡng. **Sau đó nhóm bỏ app điều dưỡng**, đã xoá `src/nurse/`; phần còn dùng là `src/shared/api/profile.ts` gọi qua hàm sinh.
 
 - [ ] **7.14 Đổi thứ tự mục và câu hỏi của template**. 1 điểm · Người làm: LeeWeed091205
 - [ ] **7.15 Thử trên máy phần bệnh nhân**. 1 điểm · Người làm: thuyhang511-lt
@@ -383,10 +388,17 @@ Cập nhật 2026-12-21: đợt 2 đã merge hết (6.1–6.16), 7.1–7.3, 7.6,
   - Với máy chủ giả trả lời theo design: hoàn tất phiên khám, thẻ 7.6 và 7.8.
   - Đã sửa: nhập ngưỡng mà thiếu đơn vị, hoặc nhập cả ngưỡng số lẫn ngưỡng chữ, thì app báo tiếng Việt thay vì hiện câu tiếng Anh của BE; "chưa có test kích thích" nhận theo mã 1004 như design, không dựa vào câu chữ của BE.
 
-  Còn lại: sinh lại API theo BE mới (đã chạy trên máy chủ của thầy), thử lại 7.3–7.9, thử trên Android và iPhone, gửi `BE-requests.md` cho nhóm BE.
+  Sinh lại API theo BE mới (2026-12-21), lấy từ tài liệu API của máy chủ của thầy:
+  - Hàm AAS7 đổi tên theo BE: `createAasScore`, `updateAasScore`, `listAasScores`. Đã sửa 7.7 và 7.8.
+  - `design-overlay.json` không còn khai API nào, chỉ giữ trường bắt buộc, giá trị cho phép và `record` lồng của chi tiết hồ sơ.
+  - Thử lại trên bản web với máy chủ giả trả lời theo design: 7.3, 7.6, 7.7 (tạo, sửa, trùng ngày), 7.8, lưu và hoàn tất phiên khám sau khi quay lại từ "Khám lâm sàng"; mock của bác sĩ và bệnh nhân. Bản Android đóng gói được (`expo export -p android`), chưa chạy trên máy.
+
+  Còn lại: thử 7.3–7.9 với BE mới (cần code BE mới hoặc tài khoản trên máy chủ của thầy), thử trên Android và iPhone, gửi `BE-requests.md` cho nhóm BE.
 
 - [ ] **7.17 Bệnh nhân tự tạo hồ sơ** (CAP, MAN). 3 điểm · Người làm: thuyhang511-lt
-- [ ] **7.18 Thông báo đẩy (Android)**. 2 điểm · Người làm: NguyenDucManh · Chờ BE trả lời BE-29
+- [ ] **7.18 Thông báo đẩy (Android)**. 2 điểm · Người làm: NguyenDucManh · Chờ BE trả lời BE-29 mục 3
+
+  Code xong 2026-12-21, `tsc` và lint sạch: `src/shared/push/`, gắn vào tab của bác sĩ và bệnh nhân. Logic thử bằng script với `expo-notifications` giả: xin quyền một lần, gửi token một lần, bấm thông báo mở hộp thư, từ chối quyền, thiếu file Firebase, đăng xuất rồi đăng nhập tài khoản khác. **Chưa chạy trên điện thoại và chưa nhận thông báo thật**: cần `google-services.json` và bản build riêng (development build).
 
 
 Prompt cho task đợt 3 (thay số mục):

@@ -8,7 +8,7 @@ Gửi file này cho người làm BE. FE ghi thêm vào đây khi gặp việc m
 | BE-2 | Danh sách có `keyword` rỗng trả 1005 | 2.x, 5.x: danh sách vai trò, tài khoản, nhân viên, người, quyền, chi nhánh trống khi chưa gõ từ khoá | đã sửa (2026-12-15; bản mới sửa bằng `LikePatternUtils`) |
 | BE-3 | API tìm bệnh nhân cho bác sĩ (gap #1) | 3.1, cả giai đoạn 3 | một phần: có `GET /doctor/patients/search` và `/{id}`; chưa có tạo bệnh nhân, HIS |
 | BE-4 | API "hồ sơ của tôi" cho bệnh nhân (gap #4) | 4.2, 6.6 (FE tạm gom hồ sơ từ lịch sử phiên khám, nên hồ sơ chưa khám không hiện), 7.17 | chưa. Cần hơn trước, vì bệnh nhân được tự tạo hồ sơ |
-| BE-5 | Thông báo (gap #9); AAS7, PROMs, mức độ hoạt động (gap #8) | thông báo, `/diary/aas7`, D6d | gần xong: còn AAS7 (BE-26) |
+| BE-5 | Thông báo (gap #9); AAS7, PROMs, mức độ hoạt động (gap #8) | thông báo, `/diary/aas7`, D6d | xong trên máy chủ của thầy (AAS7: BE-26) |
 | BE-6 | Hồ sơ nhân viên thiếu khoa, chức danh, mã nhân viên, email | 1.1 (một phần) | chưa |
 | BE-7 | Seed quyền và gán quyền cho vai trò | 2.1 (thử ma trận quyền) | chưa |
 | BE-8 | Bệnh nhân có được ghi khai báo bệnh án không | 4.3, 1.6 (phần khai báo) | đóng (2026-12-21): được, cả tự tạo hồ sơ, qua `FORM_*`, chỉ các mục dành cho bệnh nhân (7.12, 7.17) |
@@ -240,7 +240,7 @@ Thử trên BE local (2026-12-19), token admin:
 
 Cập nhật 2026-12-21: tài liệu API của máy chủ của thầy đã có đủ ba mục này. Còn thiếu code trong `backend/` (BE-29 mục 4).
 
-So sánh API Design (170 API) với `openapi.json` của `backend/` (163 API), ngày 2026-12-20. FE đã khai báo các phần này trong `scripts/api/design-overlay.json` và code theo design.
+So sánh API Design (170 API) với `openapi.json` của `backend/` (163 API), ngày 2026-12-20. FE đã code theo design và đã sinh lại lớp API từ máy chủ của thầy (2026-12-21).
 
 - BE-25: `MEDICAL_RECORDS_GET_PRE_VISIT_REPORT`, `MEDICAL_RECORDS_UPSERT_PRE_VISIT_REPORT`. Cần bảng `baocaotruoctaikham` và trạng thái phiên khám (BE-27).
 - BE-26: `AAS7_SCORE_CREATE_DAILY_SCORE`, `AAS7_SCORE_UPDATE_DAILY_SCORE`, `AAS7_SCORE_LIST_PATIENT_SCORES`.
@@ -274,7 +274,7 @@ FE làm đúng theo sheet, không chờ xác nhận (chốt 2026-12-20). Chỗ c
    - Có template MAN không? Nếu không thì tạo hồ sơ MAN gửi `template_id` nào? Các API cho bệnh nhân (đợt tổn thương, UAS7, AAS7) đều cần có hồ sơ MAN trước.
    - FE đang định chọn template đang bật có mã bắt đầu bằng `CAP-` hoặc `MAN-`. Nhờ BE đặt mã theo cách này.
 2. **Đường dẫn.** FE dùng `POST /medical_records` (gạch dưới) như sheet. Máy chủ không có `POST /medical-records`. Nhờ xác nhận.
-3. **Thông báo đẩy.** `POST /notifications/token` chỉ lưu token. Máy chủ có gửi thông báo qua Firebase thật không, gửi khi nào? Nếu có, nhờ gửi file `google-services.json` cho app Android.
+3. **Thông báo đẩy.** `POST /notifications/token` chỉ lưu token. Máy chủ có gửi thông báo qua Firebase thật không, gửi khi nào? Nếu có, nhờ gửi file `google-services.json` cho app Android và cho biết tên package đã đăng ký trong Firebase; chưa đăng ký thì hai bên thống nhất tên trước. FE đã code xong phần nhận (7.18), chỉ chờ file này.
 4. **Code BE mới** (bản đang chạy trên máy chủ của thầy), để chép vào `backend/` và chạy local.
 5. **Danh sách hồ sơ của bệnh nhân (BE-4).** Bệnh nhân tự tạo hồ sơ xong thì không API nào liệt kê được hồ sơ đó cho tới lần khám đầu tiên. Cách đơn giản nhất: cho bệnh nhân gọi `GET /medical-records` và chỉ trả hồ sơ của chính họ.
 6. **Chi tiết hồ sơ.** Sheet để các trường chung trong `record`, máy chủ vẫn trả phẳng. FE đọc được cả hai; nhờ BE trả theo sheet.
