@@ -5,7 +5,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { MAX_OTP_REQUESTS, MOCK_OFFLINE_PHONE, MOCK_PATIENT_OTP } from '@/patient/api/auth';
 import { setRecordsScenario } from '@/patient/api/home';
 import { setUploadScenario } from '@/patient/api/intake';
+import { MOCK_PRE_VISIT_EXAMS } from '@/patient/api/pre-visit-report';
 import { setRecordSaveScenario } from '@/patient/api/record';
+import { Routes } from '@/routes';
 import { ThemedText } from '@/shared/components/themed-text';
 import { ThemedView } from '@/shared/components/themed-view';
 import { Button } from '@/shared/components/ui/button';
@@ -62,6 +64,27 @@ export default function PatientDevScreen() {
             <Button label="Lưu bình thường" variant="secondary" onPress={() => setRecordSaveScenario('ok')} />
             {/* The next save of the drug cards (B.6) comes back as a conflict, once. */}
             <Button label="Xung đột (BN-75)" variant="secondary" onPress={() => setRecordSaveScenario('conflict')} />
+          </View>
+
+          <View style={styles.group}>
+            <ThemedText type="smallBold" themeColor="textSecondary">
+              Báo cáo trước tái khám (7.4, mock; cần đăng nhập OTP trước)
+            </ThemedText>
+            <Button
+              label="Chưa gửi"
+              variant="secondary"
+              onPress={() => router.push(Routes.patient.myPreVisitReport('1', MOCK_PRE_VISIT_EXAMS.notSent))}
+            />
+            <Button
+              label="Đã gửi, còn sửa được"
+              variant="secondary"
+              onPress={() => router.push(Routes.patient.myPreVisitReport('1', MOCK_PRE_VISIT_EXAMS.sent))}
+            />
+            <Button
+              label="Đã khoá"
+              variant="secondary"
+              onPress={() => router.push(Routes.patient.myPreVisitReport('1', MOCK_PRE_VISIT_EXAMS.locked))}
+            />
           </View>
 
           <View style={styles.group}>

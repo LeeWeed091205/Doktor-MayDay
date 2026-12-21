@@ -358,6 +358,11 @@ Còn lại:
 
 - [ ] **7.4 Báo cáo trước tái khám của bệnh nhân** (B.9). 3 điểm · Người làm: lycalm
 - [ ] **7.5 Trạng thái phiên khám bên bệnh nhân**. 1 điểm · Người làm: lycalm
+
+  Code xong trên nhánh `task/7.4-7.5-pre-visit-report` (2026-12-21), chưa thử trên app. `tsc` và lint không có lỗi mới; `expo export --platform web` chạy được.
+  - 7.4: `src/patient/api/pre-visit-report.ts` (đọc, gửi, kiểm tra form; 404 là chưa gửi; 1005 thì đọc lại để biết đã khoá hay không gửi được), màn `src/patient/pages/my-records/pre-visit-report.tsx`, thẻ `src/patient/components/records/pre-visit-report-entry.tsx` gắn ở P13 sau "Kết luận và dặn dò" (chỉ MAN, đã hoàn tất, có ngày tái khám). Route `my-records/[id]/exams/[examId]/pre-visit-report`; file P13 chuyển thành `[examId]/index.tsx`. Mock: ba phiên mẫu (chưa gửi, đã gửi, đã khoá), mở từ `/dev/patient`.
+  - 7.5: P13 có nhãn trạng thái và câu báo khi phiên còn `draft`. P12 đã có nhãn sẵn từ 7.3 (`VisitTimeline`).
+  - Còn phải thử: mock ở `/dev/patient`; BE thật với `0912345678` (gửi, sửa) và `0911000005` (phiên 3 khoá, phiên 4 `draft`).
 - [x] **7.6 Bác sĩ xem báo cáo trước tái khám**. 2 điểm · Người làm: LeeWeed091205
 
   Code xong (2026-12-20), `tsc` và lint sạch. Code: `src/shared/constants/pre-visit-report.ts` (nhãn dùng chung với 7.4), `src/doctor/api/pre-visit-report.ts` (`getPreviousVisitReport`: lấy phiên liền trước theo `visit_number`, 404 thành "chưa gửi"), thẻ `pre-visit-report-card.tsx` gắn vào `exam.tsx` (chỉ hồ sơ MAN, phiên đầu không hiện). Nhãn tiếng Việt chưa có nguồn xác nhận (design và overlay chỉ ghi giá trị `slug`): `tu_dung_thuoc` đang để "Tự ngưng thuốc", suy từ việc lý do chỉ bắt buộc khi chọn nó; nhờ nhóm đối chiếu với sheet B.9 trước khi 7.4 dùng. Đã thử trên bản web với máy chủ giả trả lời theo design (2026-12-21): có báo cáo, 404, phiên đầu. Chưa thử hồ sơ CAP. BE: không có file Java nào trong `BE/` nhắc `pre-visit-report` (đã có BE-25), `GET /exams/{id}/pre-visit-report` trên container đang chạy trả 500 (mã 1012) với phiên 11; hồ sơ seed mới có phiên 1 nên chưa có phiên "lần N" để thử.
