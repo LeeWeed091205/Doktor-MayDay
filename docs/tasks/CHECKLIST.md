@@ -411,12 +411,14 @@ Còn lại (code của đợt 3 đã xong, chỉ còn thử trên điện thoạ
 
   Xong 2026-12-21, `tsc` và lint sạch. Nút lên và xuống cạnh từng mục, từng câu ở thẻ "Cấu trúc"; hàm `moveSection`, `moveQuestion` trong `template-editor.ts`. Đổi chỗ là hai lời gọi; lời gọi sau lỗi thì báo và đọc lại template. Các câu trùng số thứ tự thì đánh số lại từ 1. Thử trên bản web với BE thật: đổi mục, đổi câu đã có câu trả lời (lựa chọn, câu cha, "bắt buộc" giữ nguyên), mục bị người khác xoá giữa chừng.
 
-- [ ] **7.15 Thử trên máy phần bệnh nhân**. 1 điểm · Người làm: thuyhang511-lt · **Còn: điện thoại** (gồm cả 7.4, 7.5, 7.12)
+- [x] **7.15 Thử trên máy phần bệnh nhân**. 1 điểm · Người làm: thuyhang511-lt
 
   Bản web với BE thật, Mạnh thử thay 2026-12-21, đều đạt: sàng lọc không có dấu hiệu, có dấu hiệu rồi đăng nhập (cảnh báo hiện ở "Hôm nay"); sửa điểm UAS7 của hôm nay và của một ngày trong chu kỳ; đăng ký với mã HIS; hai màn sửa thông tin cá nhân; AAS7; tạo hồ sơ (7.17). Bản Android đóng gói được, chưa chạy trên máy.
-  Android (emulator Medium_Phone), Hằng thử 2026-12-22, với BE deploy và mock: sàng lọc có và không có dấu hiệu, đăng ký với mã HIS, tạo hồ sơ CAP rồi khai báo (7.12, 7.17), tạo hồ sơ MAN, sửa điểm UAS7 hôm nay và trong chu kỳ, AAS7 (7.7), hai màn sửa thông tin cá nhân (7.11): **đạt**. **Còn:** báo cáo trước tái khám và trạng thái phiên khám (7.4, 7.5) với BE, cần một phiên khám MAN đã hoàn tất có ngày tái khám.
+  Android (emulator Medium_Phone), Hằng thử 2026-12-22, với BE deploy và mock: sàng lọc có và không có dấu hiệu, đăng ký với mã HIS, tạo hồ sơ CAP rồi khai báo (7.12, 7.17), tạo hồ sơ MAN, sửa điểm UAS7 hôm nay và trong chu kỳ, AAS7 (7.7), hai màn sửa thông tin cá nhân (7.11): **đạt**.
+  - 7.4 và 7.5 (2026-12-22, BE local từ `backend/` với dữ liệu mẫu, bệnh nhân 0911000004 và 0911000005; BE deploy đã có đủ API nhưng không tạo dữ liệu thử trên máy chủ chung): nhãn "Đã hoàn tất" và "Đang khám" ở danh sách và chi tiết, phiên đang khám có câu báo; thẻ "Làm báo cáo"; để trống thì báo lỗi, câu "Vì sao?" hiện đúng lúc; gửi, mở lại ("Đã gửi lúc… Bạn vẫn sửa được"), sửa và gửi lại; báo cáo đã khoá chỉ xem: **đạt**. Thẻ "Trả lời B.9 trước tái khám" ở "Hôm nay" chỉ có ở mock, đúng với code.
   - Đã sửa (nhánh `task/7.15-phone-test`): đang đăng nhập, mở màn cấp cứu từ cảnh báo ở "Hôm nay" rồi bấm kết thúc cuộc gọi thì bị đưa ra màn sàng lọc. Nay đã đăng nhập thì quay lại, chưa đăng nhập thì về màn chào (`src/patient/pages/emergency.tsx`).
   - Lỗi mock, chưa sửa: tab Tôi, "Sửa thông tin cá nhân" và "Thông tin hành chính y tế" báo "Máy chủ không phản hồi" khi không có URL, vì `src/shared/api/profile.ts` không có nhánh mock. Với BE thì chạy đúng.
+  - Lỗi nhỏ, chưa sửa: tab Tôi tải lỗi thì chỉ có "Thử lại", không có "Đăng xuất" (kẹt khi đổi từ mock sang BE mà còn phiên mock); biểu tượng đè lên nhãn "Đang xử lý" ở thẻ hồ sơ; ảnh đại diện mặc định có hai nút máy ảnh chồng nhau.
   - Góp ý UX cho nhóm: màn chào chưa có lối rõ cho người chưa có tài khoản (phải qua "Kiểm tra dấu hiệu nguy hiểm" hoặc "Tôi đã có tài khoản" mới tới "Tạo hồ sơ"); màn đăng nhập không có nút quay lại.
 - [ ] **7.16 Thử trên máy phần bác sĩ, gửi BE, sinh lại API theo BE mới**. 2 điểm · Người làm: NguyenDucManh
 
