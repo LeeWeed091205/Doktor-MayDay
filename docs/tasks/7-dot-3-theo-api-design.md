@@ -96,7 +96,7 @@ Ban đầu giao cho Hằng, Mạnh làm thay. Nhóm chốt làm đúng theo shee
 
 ## Huy
 
-### 7.6 Bác sĩ xem báo cáo trước tái khám
+### 7.6 Bác sĩ xem báo cáo trước tái khám (xong 2026-12-20)
 
 **Phụ thuộc:** không (dùng chung type với 7.4). **Độ khó:** TB.
 
@@ -106,7 +106,7 @@ Ban đầu giao cho Hằng, Mạnh làm thay. Nhóm chốt làm đúng theo shee
 - Nhãn tiếng Việt của các giá trị đặt ở `src/shared/constants/pre-visit-report.ts` để 7.4 dùng chung. Ai làm trước thì tạo file này.
 - Design gợi ý dùng `medication_adherence` để điền sẵn mức tuân thủ ở D6d. Request của `/activity-assessments` chưa có trường này, nên chưa làm.
 
-### 7.8 Bác sĩ xem nhật ký AAS7
+### 7.8 Bác sĩ xem nhật ký AAS7 (xong 2026-12-20)
 
 **Phụ thuộc:** không. **Độ khó:** TB.
 
@@ -149,16 +149,78 @@ Ban đầu giao cho Hằng, Mạnh làm thay. Nhóm chốt làm đúng theo shee
 
 ## Hằng
 
-### Việc còn lại của đợt 2: 6.1–6.5
+### 7.11 Bệnh nhân sửa thông tin cá nhân
 
-Chưa có nhánh hay PR nào trên GitHub tính đến 2026-12-20. Nếu đã làm ở máy thì push lên. Mô tả trong `6-dot-2-benh-nhan-admin.md`, có hai thay đổi:
+**Phụ thuộc:** không. **Độ khó:** TB.
 
-- 6.4: **không** ẩn `/diary/aas7` nữa, vì design đã có API (7.7 của Tuyển).
-- 6.2: sai mật khẩu hiện tại là 401 kèm mã 1007. Màn dùng chung đã xử lý.
+- API: `PROFILE_PERSON_PUT`, `PROFILE_PATIENT_PUT` (`profileService.updatePersonProfile`, `updatePatientProfile`). Tab "Cá nhân" (`me.tsx`) đang chỉ đọc.
+- Lối vào: dòng "Sửa thông tin" ở tab "Cá nhân", mở màn mới `/my-profile/edit`.
+- Hai nhóm trường:
+
+  | API | Trường |
+  |---|---|
+  | `PROFILE_PERSON_PUT` | họ tên, ngày sinh, giới tính, tỉnh, xã, địa chỉ |
+  | `PROFILE_PATIENT_PUT` | nghề nghiệp (5 giá trị, nhãn ở `src/shared/constants/occupations.ts`), dân tộc, số và hạn BHYT, người liên hệ khẩn cấp và SĐT |
+
+- `PROFILE_PATIENT_PUT` bắt buộc có `person_id` của chính người đang đăng nhập.
+- Chỉ gửi trường đã đổi. `PROFILE_PERSON_PUT` không có trường nào thì BE trả 400: không gọi khi nhóm đó không đổi.
+- `PROFILE_PERSON_GET` chỉ trả **năm** sinh: để ô ngày sinh trống kèm năm hiện có, chỉ gửi khi người dùng nhập ngày mới.
+- Số điện thoại để chỉ đọc, vì khi tự đăng ký nó cũng là tên đăng nhập (1.6).
+
+### 7.15 Thử trên máy phần bệnh nhân
+
+**Phụ thuộc:** không. **Độ khó:** dễ.
+
+- Các lời gọi đã đổi ở 7.9: sửa điểm UAS7 (tuần và chu kỳ), sàng lọc phản vệ có và không có dấu hiệu, đăng ký với mã HIS.
+- 7.4, 7.5, 7.7, 7.12 sau khi merge.
+- Chạy trên Android, cả có URL và mock; có iPhone thì thử thêm. Ghi kết quả vào CHECKLIST.
+
+---
+
+## Huy (việc mới)
+
+### 7.12 Bệnh nhân tự khai báo vào hồ sơ
+
+**Phụ thuộc:** không. **Độ khó:** khó. Bật plan mode trước.
+
+- Design cho bệnh nhân dùng `FORM_GET_TEMPLATE`, `FORM_GET_ANSWERS`, `FORM_UPDATE_ANSWERS` (BE-8).
+- Bác sĩ đã có sẵn `src/doctor/api/record-forms.ts` và component `RecordForm`: dùng lại, thêm cách lọc mục theo người điền. Bệnh nhân chỉ thấy mục có `filled_by` là `patient` hoặc `both`.
+- Lối vào: dòng "Khai báo của bạn" ở P12, chỉ hiện khi hồ sơ đang mở, có `template_id` và có ít nhất một mục dành cho bệnh nhân.
+- Lưu bằng `FORM_UPDATE_ANSWERS`: chỉ gửi câu thuộc mục của bệnh nhân. Lỗi 1003 là mục không dành cho bệnh nhân, 1005 là hồ sơ đã đóng hoặc template đang sửa: báo câu tiếng Việt, không mất phần đã nhập.
+- Chưa làm: bệnh nhân tự **tạo** hồ sơ từ luồng `/intake/*` (xem "Cần nhóm chốt").
+
+### 7.14 Đổi thứ tự mục và câu hỏi của template
+
+**Phụ thuộc:** không. **Độ khó:** dễ.
+
+- Phần còn thiếu của 6.11. API: `FORM_UPDATE_SECTION`, `FORM_UPDATE_QUESTION`, trường `order`.
+- Thêm nút lên và xuống ở thẻ "Cấu trúc" của màn chi tiết template (`src/admin/api/backend/template-editor.ts`). Đổi chỗ hai mục cạnh nhau là hai lời gọi: lời gọi sau lỗi thì đọc lại template.
+- `FORM_UPDATE_QUESTION` bắt buộc có `options`: gửi lại các lựa chọn hiện có, kèm `id`.
+
+---
+
+## Mạnh (việc mới)
+
+### 7.13 API điều dưỡng theo lớp API chung
+
+**Phụ thuộc:** không. **Độ khó:** dễ.
+
+- `src/nurse/api/records.ts` còn 6 lời gọi viết tay bằng `apiRequest` và type tự khai, nên `tsc` không báo khi lệch design. Chuyển sang hàm trong `src/shared/api/services/`.
+- Hiện trạng thái phiên khám (7.3) và đọc `record` lồng ở chi tiết hồ sơ như bên bác sĩ.
+
+### 7.16 Thử trên máy phần bác sĩ, gửi BE, thử lại khi có BE mới
+
+**Phụ thuộc:** phần cuối chờ BE. **Độ khó:** TB.
+
+- Thử trên máy: sửa điểm UAS7, đơn thuốc, chỉ dẫn ngừng thuốc, test kích thích, hoàn tất phiên khám, thẻ 7.6 và 7.8, tạo câu hỏi ở template.
+- Gửi `BE-requests.md` cho nhóm BE. Cần nhất: BE-25 (báo cáo trước tái khám), BE-26 (AAS7), BE-27 (trạng thái phiên khám, `his_code`), BE-28.
+- Có BE mới: Tuyển chép vào `backend/` và sinh lại API, xoá mục overlay mà `npm run api:types` báo đã có, rồi thử lại 7.3–7.9 với BE thật.
 
 ---
 
 ## Cần nhóm chốt
 
-1. Bệnh nhân tự điền biểu mẫu: theo design, `FORM_CREATE_RECORD`, `FORM_GET_ANSWERS`, `FORM_UPDATE_ANSWERS` cho phép bệnh nhân điền các mục dành cho mình (BE-8). Có thể nối luồng `/intake/*` vào đây. Chưa giao cho ai: cần chốt luồng và template trước.
+1. Bệnh nhân chưa có hồ sơ có được tự **tạo** hồ sơ không (`FORM_CREATE_RECORD` cho phép)? Nếu có thì dùng template nào và loại CAP hay MAN. Chốt xong mới nối được luồng `/intake/*`, hiện đang ghi "chưa có trên máy chủ" (6.4).
 2. Người chưa từng khám nên chưa có mã HIS: theo design thì không tự đăng ký được. Nếu bệnh viện muốn cho phép thì phải sửa design trước.
+3. Thông báo đẩy (`NOTIFICATIONS_SET_DEVTOKEN`): cần thêm package và development build. Có làm trong đồ án này không?
+4. Bác sĩ, điều dưỡng tự sửa thông tin cá nhân (`PROFILE_PERSON_PUT`, `PROFILE_EMPLOYEE_PUT`): design cho phép, app đang chỉ đọc. Có cần không?

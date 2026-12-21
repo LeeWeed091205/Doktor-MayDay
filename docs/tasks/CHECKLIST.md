@@ -314,21 +314,22 @@ Prompt cho 3.2 và 3.3: dùng prompt của 3.1 (làn D), thay số mục. Nhớ 
 - Mô tả kỹ thuật từng task: `7-dot-3-theo-api-design.md`. Quy trình như cũ: nhánh riêng, PR vào `master`, đánh `[x]` trong cùng PR.
 - Chia người dưới đây là **gợi ý** của Mạnh, cả nhóm đổi lại nếu không hợp.
 
-| Người | Việc | Điểm |
-|---|---|---|
-| NguyenDucManh (Mạnh) | 7.1 (mã phản hồi), 7.2 (ghép design vào lớp API), 7.3 (trạng thái phiên khám bên bác sĩ), 7.9 (mã HIS và các trường bắt buộc, làm thay Hằng); merge và review | 3 + 2 + 1 + 1 = 7 |
-| lycalm (Ly) | 7.4 (báo cáo trước tái khám), 7.5 (trạng thái phiên khám bên bệnh nhân) | 3 + 1 = 4 |
-| LeeWeed091205 (Huy) | 7.6 (bác sĩ xem báo cáo), 7.8 (bác sĩ xem AAS7) | 2 + 2 = 4 |
-| dinhngoctuyen4125 (Tuyển) | 7.7 (nhật ký AAS7 của bệnh nhân), 7.10 (thử trên máy các màn đợt 2) | 3 + 1 = 4 |
-| thuyhang511-lt (Hằng) | 6.1–6.5 còn lại của đợt 2 | 8 |
+Cập nhật 2026-12-21: đợt 2 đã merge hết (6.1–6.16), 7.1–7.3, 7.6, 7.8 và 7.9 đã xong. Còn lại:
 
-Hằng đang nhiều việc nhất. Ai xong sớm thì nhận đỡ 6.3 hoặc 6.5 (nhắn Hằng trước).
+| Người | Việc còn lại | Điểm |
+|---|---|---|
+| lycalm (Ly) | 7.4 (bệnh nhân gửi báo cáo trước tái khám), 7.5 (trạng thái phiên khám bên bệnh nhân) | 3 + 1 = 4 |
+| dinhngoctuyen4125 (Tuyển) | 7.7 (nhật ký AAS7 của bệnh nhân), 7.10 (thử trên máy các màn đợt 2) | 3 + 1 = 4 |
+| LeeWeed091205 (Huy) | 7.12 (bệnh nhân tự khai báo vào hồ sơ), 7.14 (đổi thứ tự mục và câu hỏi của template) | 3 + 1 = 4 |
+| thuyhang511-lt (Hằng) | 7.11 (bệnh nhân sửa thông tin cá nhân), 7.15 (thử trên máy phần bệnh nhân) | 2 + 1 = 3 |
+| NguyenDucManh (Mạnh) | 7.13 (API điều dưỡng theo lớp API chung), 7.16 (thử trên máy phần bác sĩ, gửi BE, thử lại khi có BE mới); merge và review | 1 + 2 = 3 |
 
 **Tránh conflict trong đợt 3:**
-- `src/patient/api/home.ts`: Hằng (6.1, 6.4). Tuyển chỉ chuyển phần AAS7 sang `src/patient/api/aas7.ts` trong 7.7.
-- `src/patient/pages/my-records/exam.tsx` (P13) và `[id].tsx` (P12): chỉ Ly sửa.
+- `src/patient/api/home.ts`: Hằng (7.11, phần hồ sơ cá nhân). Tuyển chỉ chuyển phần AAS7 sang `src/patient/api/aas7.ts` trong 7.7.
+- `src/patient/pages/my-records/exam.tsx` (P13) và `[id].tsx` (P12): Ly sửa. Huy chỉ thêm một dòng mở màn khai báo ở P12 (7.12), nhắn Ly trước.
 - `src/doctor/pages/medical-record/exam.tsx` (D6) và `tabs/home-tab.tsx`: chỉ Huy sửa.
-- Nhãn của báo cáo trước tái khám: `src/shared/constants/pre-visit-report.ts`, Ly và Huy dùng chung. Ai làm trước thì tạo.
+- `src/doctor/api/record-forms.ts` và `record-form.tsx`: chỉ Huy sửa (7.12).
+- Nhãn của báo cáo trước tái khám: `src/shared/constants/pre-visit-report.ts`, Huy đã tạo, Ly dùng lại.
 - `scripts/api/design-overlay.json`: cần sửa thì nhắn Mạnh, sửa xong phải chạy `npm run api:types`.
 
 - [x] **7.1 Mã phản hồi theo design**. 3 điểm · Người làm: NguyenDucManh
@@ -347,11 +348,11 @@ Hằng đang nhiều việc nhất. Ai xong sớm thì nhận đỡ 6.3 hoặc 6
 - [ ] **7.5 Trạng thái phiên khám bên bệnh nhân**. 1 điểm · Người làm: lycalm
 - [x] **7.6 Bác sĩ xem báo cáo trước tái khám**. 2 điểm · Người làm: LeeWeed091205
 
-  Code xong (2026-12-20), `tsc` và lint sạch. Code: `src/shared/constants/pre-visit-report.ts` (nhãn dùng chung với 7.4), `src/doctor/api/pre-visit-report.ts` (`getPreviousVisitReport`: lấy phiên liền trước theo `visit_number`, 404 thành "chưa gửi"), thẻ `pre-visit-report-card.tsx` gắn vào `exam.tsx` (chỉ hồ sơ MAN, phiên đầu không hiện). Nhãn tiếng Việt chưa có nguồn xác nhận (design và overlay chỉ ghi giá trị `slug`): `tu_dung_thuoc` đang để "Tự ngưng thuốc", suy từ việc lý do chỉ bắt buộc khi chọn nó; nhờ nhóm đối chiếu với sheet B.9 trước khi 7.4 dùng. Chưa thử giao diện ở trạng thái nào (có báo cáo, 404, phiên đầu, CAP). BE: không có file Java nào trong `BE/` nhắc `pre-visit-report` (đã có BE-25), `GET /exams/{id}/pre-visit-report` trên container đang chạy trả 500 (mã 1012) với phiên 11; hồ sơ seed mới có phiên 1 nên chưa có phiên "lần N" để thử.
+  Code xong (2026-12-20), `tsc` và lint sạch. Code: `src/shared/constants/pre-visit-report.ts` (nhãn dùng chung với 7.4), `src/doctor/api/pre-visit-report.ts` (`getPreviousVisitReport`: lấy phiên liền trước theo `visit_number`, 404 thành "chưa gửi"), thẻ `pre-visit-report-card.tsx` gắn vào `exam.tsx` (chỉ hồ sơ MAN, phiên đầu không hiện). Nhãn tiếng Việt chưa có nguồn xác nhận (design và overlay chỉ ghi giá trị `slug`): `tu_dung_thuoc` đang để "Tự ngưng thuốc", suy từ việc lý do chỉ bắt buộc khi chọn nó; nhờ nhóm đối chiếu với sheet B.9 trước khi 7.4 dùng. Đã thử trên bản web với máy chủ giả trả lời theo design (2026-12-21): có báo cáo, 404, phiên đầu. Chưa thử hồ sơ CAP. BE: không có file Java nào trong `BE/` nhắc `pre-visit-report` (đã có BE-25), `GET /exams/{id}/pre-visit-report` trên container đang chạy trả 500 (mã 1012) với phiên 11; hồ sơ seed mới có phiên 1 nên chưa có phiên "lần N" để thử.
 - [ ] **7.7 Nhật ký AAS7 của bệnh nhân bằng API thật**. 3 điểm · Người làm: dinhngoctuyen4125
 - [x] **7.8 Bác sĩ xem nhật ký AAS7**. 2 điểm · Người làm: LeeWeed091205
 
-  Code xong (2026-12-20), `tsc` và lint sạch. Code: `src/doctor/api/aas7.ts` (`getAas7Week`, 7 ngày gần nhất, nhánh mock có 5/7 ngày), thẻ "Nhật ký AAS7" trong `home-tab.tsx` (không có bản ghi thì không hiện thẻ). Chưa thử giao diện ở trạng thái nào (có dữ liệu, rỗng, lỗi), cả mock lẫn có URL. BE: không có file Java nào trong `BE/` nhắc `aas7-scores`, và `GET /aas7-scores/patient/{id}` trên container đang chạy trả 500 (mã 1012); chưa xác nhận container có phải bản mới nhất. Bản có URL sẽ hiện thẻ lỗi có nút thử lại cho tới khi BE làm xong.
+  Code xong (2026-12-20), `tsc` và lint sạch. Code: `src/doctor/api/aas7.ts` (`getAas7Week`, 7 ngày gần nhất, nhánh mock có 5/7 ngày), thẻ "Nhật ký AAS7" trong `home-tab.tsx` (không có bản ghi thì không hiện thẻ). Đã thử trên bản web với máy chủ giả trả lời theo design (2026-12-21): có dữ liệu, rỗng, lỗi rồi thử lại. Chưa thử mock. BE: không có file Java nào trong `BE/` nhắc `aas7-scores`, và `GET /aas7-scores/patient/{id}` trên container đang chạy trả 500 (mã 1012); chưa xác nhận container có phải bản mới nhất. Bản có URL sẽ hiện thẻ lỗi có nút thử lại cho tới khi BE làm xong.
 - [x] **7.9 Mã HIS khi đăng ký, gửi đủ trường bắt buộc của design**. 1 điểm · Người làm: NguyenDucManh (làm thay thuyhang511-lt)
 
   Xong 2026-12-20:
@@ -361,6 +362,12 @@ Hằng đang nhiều việc nhất. Ai xong sớm thì nhận đỡ 6.3 hoặc 6
   - Chưa thử: BE local, VPS, Android, iOS; chưa bấm trên màn UAS7, sàng lọc, test kích thích, đơn thuốc và biểu mẫu sau khi sửa.
 
 - [ ] **7.10 Thử trên máy các màn của đợt 2** (3.2, 3.3, 6.11, 6.13, 6.15, 6.16). 1 điểm · Người làm: dinhngoctuyen4125
+- [ ] **7.11 Bệnh nhân sửa thông tin cá nhân**. 2 điểm · Người làm: thuyhang511-lt
+- [ ] **7.12 Bệnh nhân tự khai báo vào hồ sơ** (biểu mẫu động). 3 điểm · Người làm: LeeWeed091205
+- [ ] **7.13 API điều dưỡng theo lớp API chung**. 1 điểm · Người làm: NguyenDucManh
+- [ ] **7.14 Đổi thứ tự mục và câu hỏi của template**. 1 điểm · Người làm: LeeWeed091205
+- [ ] **7.15 Thử trên máy phần bệnh nhân**. 1 điểm · Người làm: thuyhang511-lt
+- [ ] **7.16 Thử trên máy phần bác sĩ, gửi BE, thử lại khi có BE mới**. 2 điểm · Người làm: NguyenDucManh
 
 Prompt cho task đợt 3 (thay số mục):
 ```
@@ -373,7 +380,7 @@ Xong thì chạy tsc và lint, đánh dấu task trong docs/tasks/CHECKLIST.md, 
 
 ## Đợt 2: hoàn thiện Bệnh nhân và Admin (từ 2026-12-19)
 
-**Tình trạng 2026-12-20:** đã merge vào `master` nhánh của Ly (6.6, 6.7, 6.8) và của Tuyển (6.11, 6.13, 6.15, 6.16, 3.3). 6.1–6.5 của Hằng chưa có nhánh hay PR.
+**Tình trạng 2026-12-20:** đã merge vào `master` nhánh của Ly (6.6, 6.7, 6.8) và của Tuyển (6.11, 6.13, 6.15, 6.16, 3.3). 6.1–6.5 của Hằng merge ngày 2026-12-21 (PR #15–#21).
 
 - **Bác sĩ:** LeeWeed091205 đã nối hết API, trừ các chỗ BE đang lỗi. Đã merge vào `master` ngày 2026-12-19.
 - **Điều dưỡng:** tạm dừng.
