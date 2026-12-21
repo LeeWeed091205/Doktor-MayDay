@@ -414,6 +414,10 @@ Còn lại (code của đợt 3 đã xong, chỉ còn thử trên điện thoạ
 - [ ] **7.15 Thử trên máy phần bệnh nhân**. 1 điểm · Người làm: thuyhang511-lt · **Còn: điện thoại** (gồm cả 7.4, 7.5, 7.12)
 
   Bản web với BE thật, Mạnh thử thay 2026-12-21, đều đạt: sàng lọc không có dấu hiệu, có dấu hiệu rồi đăng nhập (cảnh báo hiện ở "Hôm nay"); sửa điểm UAS7 của hôm nay và của một ngày trong chu kỳ; đăng ký với mã HIS; hai màn sửa thông tin cá nhân; AAS7; tạo hồ sơ (7.17). Bản Android đóng gói được, chưa chạy trên máy.
+  Android (emulator Medium_Phone), Hằng thử 2026-12-22, với BE deploy và mock: sàng lọc có và không có dấu hiệu, đăng ký với mã HIS, tạo hồ sơ CAP rồi khai báo (7.12, 7.17), tạo hồ sơ MAN, sửa điểm UAS7 hôm nay và trong chu kỳ, AAS7 (7.7), hai màn sửa thông tin cá nhân (7.11): **đạt**. **Còn:** báo cáo trước tái khám và trạng thái phiên khám (7.4, 7.5) với BE, cần một phiên khám MAN đã hoàn tất có ngày tái khám.
+  - Đã sửa (nhánh `task/7.15-phone-test`): đang đăng nhập, mở màn cấp cứu từ cảnh báo ở "Hôm nay" rồi bấm kết thúc cuộc gọi thì bị đưa ra màn sàng lọc. Nay đã đăng nhập thì quay lại, chưa đăng nhập thì về màn chào (`src/patient/pages/emergency.tsx`).
+  - Lỗi mock, chưa sửa: tab Tôi, "Sửa thông tin cá nhân" và "Thông tin hành chính y tế" báo "Máy chủ không phản hồi" khi không có URL, vì `src/shared/api/profile.ts` không có nhánh mock. Với BE thì chạy đúng.
+  - Góp ý UX cho nhóm: màn chào chưa có lối rõ cho người chưa có tài khoản (phải qua "Kiểm tra dấu hiệu nguy hiểm" hoặc "Tôi đã có tài khoản" mới tới "Tạo hồ sơ"); màn đăng nhập không có nút quay lại.
 - [ ] **7.16 Thử trên máy phần bác sĩ, gửi BE, sinh lại API theo BE mới**. 2 điểm · Người làm: NguyenDucManh
 
   2026-12-21, bản web (Chrome cỡ điện thoại):
