@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 
 import { AntIcon } from '@/shared/components/icons/ant-icon';
@@ -38,23 +38,29 @@ const VARIANT: Record<NonNullable<DialogButton['style']>, ButtonVariant> = {
   destructive: 'destructive',
 };
 
-/** Renders the dialog `showAlert` asks for. */
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+function getCurrent(): DialogRequest | undefined {
+  return current;
+}
+
+/**
+ * Renders the dialog `showAlert` asks for. `current` must come in through the hook: read straight from the module, the React
+ * Compiler takes it for a constant and every later dialog shows, and runs, the first one.
+ */
 export function DialogHost() {
-  const [, force] = useState(0);
+  const request = useSyncExternalStore(subscribe, getCurrent, getCurrent);
 
-  useEffect(() => {
-    const listener = () => force((value) => value + 1);
-    listeners.add(listener);
-    return () => {
-      listeners.delete(listener);
-    };
-  }, []);
-
-  if (!current) {
+  if (!request) {
     return null;
   }
 
-  const { title, message, buttons } = current;
+  const { title, message, buttons } = request;
   const destructive = buttons.some((button) => button.style === 'destructive');
   const cancel = buttons.find((button) => button.style === 'cancel');
 
