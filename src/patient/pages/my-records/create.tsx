@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -44,13 +44,24 @@ const ANSWERS: readonly { type: RecordType; label: string; explain: string }[] =
  */
 export default function CreateRecordScreen() {
   const { state, reload } = useLoad(getMyRecordList);
-  const [created, setCreated] = useState<{ id: string; type: RecordType }>();
+  const router = useRouter();
+  /** The chronic record just created. An acute one goes straight on to its declaration. */
+  const [createdId, setCreatedId] = useState<string>();
   /** An open record that only the refusal of the backend revealed. */
   const [blockedBy, setBlockedBy] = useState<MyRecordItem>();
   const open = blockedBy ?? (state.kind === 'ready' ? openRecordOf(state.data) : undefined);
 
-  if (created) {
-    return <CreatedView id={created.id} type={created.type} />;
+  function handleCreated({ id, type }: { id: string; type: RecordType }) {
+    if (type === 'CAP') {
+      // Task 7.12. Replaced, not pushed: Back must not return to the question about a record that now exists.
+      router.replace(`/my-records/${id}/form?created=1` as Href);
+    } else {
+      setCreatedId(id);
+    }
+  }
+
+  if (createdId) {
+    return <CreatedView id={createdId} />;
   }
   return (
     <AuthBackground>
@@ -62,7 +73,7 @@ export default function CreateRecordScreen() {
         </View>
       ) : null}
       {state.kind === 'ready' && open ? <OpenRecordView record={open} /> : null}
-      {state.kind === 'ready' && !open ? <QuestionView onCreated={setCreated} onBlocked={setBlockedBy} /> : null}
+      {state.kind === 'ready' && !open ? <QuestionView onCreated={handleCreated} onBlocked={setBlockedBy} /> : null}
     </AuthBackground>
   );
 }
@@ -162,7 +173,8 @@ function OpenRecordView({ record }: { record: MyRecordItem }) {
   );
 }
 
-function CreatedView({ id, type }: { id: string; type: RecordType }) {
+/** After creating a chronic record: what to do next. */
+function CreatedView({ id }: { id: string }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   return (
@@ -173,38 +185,29 @@ function CreatedView({ id, type }: { id: string; type: RecordType }) {
         <ThemedText accessibilityRole="header" accessibilityLiveRegion="polite" style={styles.question}>
           Đã tạo hồ sơ {recordCode(id)}
         </ThemedText>
-        {type === 'MAN' ? (
-          <>
-            <ThemedText themeColor="inkSecondary" style={styles.text}>
-              Hồ sơ {RECORD_TYPE_LABEL.MAN.toLowerCase()} của bạn đã mở. Bạn làm tiếp các việc sau, theo thứ tự nào cũng được:
-            </ThemedText>
-            <View style={styles.answers}>
-              <TodoCard
-                icon="LineChartOutlined"
-                title="Nhật ký UAS7"
-                subtitle="Chấm sẩn phù và ngứa mỗi ngày"
-                onPress={() => router.push(Routes.patient.diary)}
-              />
-              <TodoCard
-                icon="PictureOutlined"
-                title="Tổn thương da"
-                subtitle="Ghi lại đợt bùng phát, vị trí và ảnh"
-                onPress={() => router.push('/lesions/list')}
-              />
-              <TodoCard
-                icon="FormOutlined"
-                title="Nhật ký AAS7"
-                subtitle="Dành cho ngày bị phù mạch"
-                onPress={() => router.push(Routes.patient.diaryAas7)}
-              />
-            </View>
-          </>
-        ) : (
-          // TODO(7.12): open the patient's declaration of the record here once that screen exists.
-          <ThemedText themeColor="inkSecondary" style={styles.text}>
-            Hồ sơ {RECORD_TYPE_LABEL.CAP.toLowerCase()} của bạn đã mở. Bạn mở hồ sơ để gửi ảnh tổn thương cho bác sĩ trước buổi khám.
-          </ThemedText>
-        )}
+        <ThemedText themeColor="inkSecondary" style={styles.text}>
+          Hồ sơ {RECORD_TYPE_LABEL.MAN.toLowerCase()} của bạn đã mở. Bạn làm tiếp các việc sau, theo thứ tự nào cũng được:
+        </ThemedText>
+        <View style={styles.answers}>
+          <TodoCard
+            icon="LineChartOutlined"
+            title="Nhật ký UAS7"
+            subtitle="Chấm sẩn phù và ngứa mỗi ngày"
+            onPress={() => router.push(Routes.patient.diary)}
+          />
+          <TodoCard
+            icon="PictureOutlined"
+            title="Tổn thương da"
+            subtitle="Ghi lại đợt bùng phát, vị trí và ảnh"
+            onPress={() => router.push('/lesions/list')}
+          />
+          <TodoCard
+            icon="FormOutlined"
+            title="Nhật ký AAS7"
+            subtitle="Dành cho ngày bị phù mạch"
+            onPress={() => router.push(Routes.patient.diaryAas7)}
+          />
+        </View>
       </ScrollView>
       <View style={[styles.footer, { paddingBottom: 8 + Math.max(insets.bottom, 16) }]}>
         <Button shape="pill" label="Mở hồ sơ" onPress={() => router.replace(Routes.patient.myRecord(id))} />

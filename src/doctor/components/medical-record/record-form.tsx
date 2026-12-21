@@ -6,6 +6,7 @@ import {
   emptyAnswer,
   getRecordAnswers,
   getRecordForm,
+  patientForm,
   saveRecordAnswers,
   toDraft,
   toggleChoice,
@@ -21,7 +22,8 @@ import { AnswerImages } from '@/doctor/components/medical-record/answer-images';
 import { LoadError } from '@/doctor/components/medical-record/load-error';
 import { PartCard, type PartTone } from '@/doctor/components/medical-record/part-card';
 import { ChoiceGroup } from '@/doctor/components/records/choice-group';
-import { ApiError } from '@/shared/api/client';
+import { ApiError, isApiError } from '@/shared/api/client';
+import { ResponseCode } from '@/shared/api/response-codes';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { Checkbox } from '@/shared/components/ui/checkbox';
@@ -43,14 +45,28 @@ type RecordFormProps = {
   templateId: string;
   /** A closed record: the answers show but nothing is saved. */
   readOnly: boolean;
+  /** Who fills it in. A patient sees and saves only the sections meant for them (task 7.12). */
+  audience?: 'doctor' | 'patient';
 };
+
+/** Why a patient's save was refused. Their input stays on the screen either way. */
+function patientSaveMessage(error: unknown): string {
+  if (isApiError(error, ResponseCode.ACCESS_DENIED)) {
+    return 'Có mục không dành cho bạn nên chưa lưu được. Đóng màn này rồi mở lại.';
+  }
+  if (isApiError(error, ResponseCode.CONFLICT)) {
+    return 'Hồ sơ đã đóng hoặc mẫu khai báo đang được sửa, nên chưa lưu được. Bạn thử lại sau.';
+  }
+  return error instanceof ApiError ? error.message : 'Không lưu được. Thử lại sau.';
+}
 
 /**
  * The dynamic form of a record: the sections and questions of its template, drawn by question type, filled from the
  * answers already saved and saved in one request (`PUT /medical_records/{id}/answers`). A follow-up question shows only for
  * the answer it waits for, and "Không có" clears the other choices (task 7.19).
  */
-export function RecordForm({ recordId, templateId, readOnly }: RecordFormProps) {
+export function RecordForm({ recordId, templateId, readOnly, audience = 'doctor' }: RecordFormProps) {
+  const forPatient = audience === 'patient';
   const [state, setState] = useState<LoadState>({ kind: 'loading' });
   const [errors, setErrors] = useState<FormErrors>({});
   const [save, setSave] = useState<SaveState>({ kind: 'idle' });
@@ -58,12 +74,15 @@ export function RecordForm({ recordId, templateId, readOnly }: RecordFormProps) 
   const load = useCallback(() => {
     let active = true;
     Promise.all([getRecordForm(templateId), getRecordAnswers(recordId)])
-      .then(([form, saved]) => active && setState({ kind: 'ready', form, draft: toDraft(form, saved), ids: answerIds(saved) }))
+      .then(([whole, saved]) => {
+        const form = forPatient ? patientForm(whole) : whole;
+        if (active) setState({ kind: 'ready', form, draft: toDraft(form, saved), ids: answerIds(saved) });
+      })
       .catch((error: unknown) => active && setState({ kind: 'error', error }));
     return () => {
       active = false;
     };
-  }, [recordId, templateId]);
+  }, [recordId, templateId, forPatient]);
 
   useEffect(() => load(), [load]);
 
@@ -111,7 +130,8 @@ export function RecordForm({ recordId, templateId, readOnly }: RecordFormProps) 
     try {
       setSave({ kind: 'saved', count: await saveRecordAnswers(recordId, result.items) });
     } catch (error) {
-      setSave({ kind: 'error', message: error instanceof ApiError ? error.message : 'Không lưu được. Thử lại sau.' });
+      const message = error instanceof ApiError ? error.message : 'Không lưu được. Thử lại sau.';
+      setSave({ kind: 'error', message: forPatient ? patientSaveMessage(error) : message });
     }
   }
 
@@ -141,7 +161,7 @@ export function RecordForm({ recordId, templateId, readOnly }: RecordFormProps) 
             title={section.title}
             icon={section.filledBy === 'doctor' ? 'MedicineBoxOutlined' : 'FormOutlined'}
             tone={TONES[index % TONES.length]}
-            meta={section.filledBy === 'doctor' ? 'Bác sĩ điền' : undefined}>
+            meta={!forPatient && section.filledBy === 'doctor' ? 'Bác sĩ điền' : undefined}>
             {questions.map((question) => (
               <Question
                 key={question.id}
@@ -162,7 +182,7 @@ export function RecordForm({ recordId, templateId, readOnly }: RecordFormProps) 
         <View style={styles.actions}>
           {save.kind === 'saved' ? (
             <ThemedText accessibilityLiveRegion="polite" themeColor="success" style={styles.status}>
-              Đã lưu {save.count} câu trả lời.
+              {forPatient ? 'Đã lưu khai báo. Bác sĩ xem được trong hồ sơ của bạn.' : `Đã lưu ${save.count} câu trả lời.`}
             </ThemedText>
           ) : null}
           {save.kind === 'error' ? (
@@ -170,7 +190,7 @@ export function RecordForm({ recordId, templateId, readOnly }: RecordFormProps) 
               {save.message}
             </ThemedText>
           ) : null}
-          <Button label="Lưu biểu mẫu" loading={save.kind === 'saving'} onPress={handleSave} />
+          <Button label={forPatient ? 'Lưu khai báo' : 'Lưu biểu mẫu'} loading={save.kind === 'saving'} onPress={handleSave} />
         </View>
       )}
     </View>

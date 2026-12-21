@@ -136,6 +136,11 @@ function toForm(dto: TemplateTreeResponse): RecordForm {
   };
 }
 
+/** The part of a form the patient fills in (task 7.12): the backend refuses their answers to a doctor's section. */
+export function patientForm(form: RecordForm): RecordForm {
+  return { ...form, sections: form.sections.filter((section) => section.filledBy === 'patient' || section.filledBy === 'both') };
+}
+
 /** The template a record follows, with its sections and questions in order. */
 export async function getRecordForm(templateId: string): Promise<RecordForm> {
   return toForm(await formTemplateService.getTemplateTree({ params: { id: templateId } }));
