@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useState, type ReactNode } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 
 import { formatDay, formatMoment } from '@/doctor/components/medical-record/dates';
 import { LoadError } from '@/doctor/components/medical-record/load-error';
@@ -248,29 +248,35 @@ export default function PreVisitReportScreen() {
   return (
     <AuthBackground>
       <ScreenHeader title="Báo cáo trước tái khám" />
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Note>
-          {followUp
-            ? `Trả lời trước buổi tái khám ngày ${followUp} để bác sĩ biết đợt điều trị vừa rồi của bạn.`
-            : 'Trả lời trước buổi tái khám để bác sĩ biết đợt điều trị vừa rồi của bạn.'}
-        </Note>
-        {state.kind === 'loading' && !lockedReport ? (
-          <ActivityIndicator color={Colors.primary} size="large" accessibilityLabel="Đang tải báo cáo" />
-        ) : null}
-        {state.kind === 'error' && !lockedReport ? <LoadError title="Không tải được báo cáo" error={state.error} onRetry={reload} /> : null}
-        {report && locked && report.kind === 'sent' ? (
-          <PartCard title="Báo cáo đã gửi" icon="LockOutlined" tone="warning">
-            <Note>{LOCKED_NOTE}</Note>
-            <ReportView answers={report.answers} />
-          </PartCard>
-        ) : null}
-        {report && !locked ? <ReportForm key={examId} examId={examId} initial={report} onLocked={setLockedReport} /> : null}
-      </ScrollView>
+      {/* Expo docs (keyboard-handling): on Android the app is edge-to-edge, so set `behavior` on both platforms. */}
+      <KeyboardAvoidingView behavior="padding" style={styles.flex}>
+        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          <Note>
+            {followUp
+              ? `Trả lời trước buổi tái khám ngày ${followUp} để bác sĩ biết đợt điều trị vừa rồi của bạn.`
+              : 'Trả lời trước buổi tái khám để bác sĩ biết đợt điều trị vừa rồi của bạn.'}
+          </Note>
+          {state.kind === 'loading' && !lockedReport ? (
+            <ActivityIndicator color={Colors.primary} size="large" accessibilityLabel="Đang tải báo cáo" />
+          ) : null}
+          {state.kind === 'error' && !lockedReport ? <LoadError title="Không tải được báo cáo" error={state.error} onRetry={reload} /> : null}
+          {report && locked && report.kind === 'sent' ? (
+            <PartCard title="Báo cáo đã gửi" icon="LockOutlined" tone="warning">
+              <Note>{LOCKED_NOTE}</Note>
+              <ReportView answers={report.answers} />
+            </PartCard>
+          ) : null}
+          {report && !locked ? <ReportForm key={examId} examId={examId} initial={report} onLocked={setLockedReport} /> : null}
+        </ScrollView>
+      </KeyboardAvoidingView>
     </AuthBackground>
   );
 }
 
 const styles = StyleSheet.create({
+  flex: {
+    flex: 1,
+  },
   content: {
     gap: 20,
     paddingHorizontal: 20,
