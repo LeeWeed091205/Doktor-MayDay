@@ -2,6 +2,7 @@ import { Redirect } from 'expo-router';
 import { Tabs, type BottomTabBarProps } from 'expo-router/js-tabs';
 
 import { TabBar, type TabConfig } from '@/shared/components/tab-bar';
+import { usePushNotifications } from '@/shared/push/push';
 import { usePatientGate } from '@/patient/logic/session-gate';
 import { usePatientUnread } from '@/patient/logic/use-unread';
 
@@ -24,6 +25,7 @@ function PatientTabBar(props: BottomTabBarProps) {
 // Detail screens (diary, appointment, notification settings) live outside this group so the bar is hidden on them.
 export default function PatientHomeLayout() {
   const gate = usePatientGate();
+  usePushNotifications(gate === 'allowed' ? '/inbox' : null);
 
   if (gate === 'checking') {
     return null;

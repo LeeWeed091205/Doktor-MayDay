@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 
 import { getCurrentSession, isDoctorSession } from '@/shared/auth/session';
 import { restoreSession } from '@/shared/auth/restore';
+import { usePushNotifications } from '@/shared/push/push';
 import AppTabs from '@/doctor/components/app-tabs';
 
 type Gate = 'checking' | 'allowed' | 'denied';
@@ -17,6 +18,8 @@ export default function TabsLayout() {
     }
     return isDoctorSession(current) ? 'allowed' : 'denied';
   });
+
+  usePushNotifications(gate === 'allowed' ? '/notifications' : null);
 
   useEffect(() => {
     if (gate !== 'checking') {

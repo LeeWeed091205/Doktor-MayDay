@@ -1,6 +1,7 @@
 import { getApiBaseUrl } from '@/shared/api/client';
 import * as authService from '@/shared/api/services/auth';
 import { clearSession, getCurrentSession } from '@/shared/auth/session';
+import { releasePushToken } from '@/shared/push/push';
 
 /**
  * Signs out: tells the backend (AUTH_LOGOUT, which also revokes the refresh token) when one is configured, then clears
@@ -16,5 +17,6 @@ export async function logout(): Promise<void> {
       // Nothing to do: the device forgets the session either way.
     }
   }
+  releasePushToken();
   await clearSession();
 }
