@@ -6,8 +6,9 @@
 //   - a path + method the backend lacks is added;
 //   - on one it has, only the listed query parameters are added, unless the backend has them by now;
 //   - a schema the backend lacks is added; on one it has, the missing properties are, plus what the design says about the
-//     others: `required` (marked [O]) and `nullable`. The backend checks most of its required fields in code, so its document
-//     shows them as optional; here `tsc` reports a call that leaves one out.
+//     others: `required` (marked [O]), `nullable` and `enum`. The backend checks most of its required fields and allowed
+//     values in code, so its document shows them as optional and as plain strings; here `tsc` reports a call that leaves one
+//     out or sends another value.
 // So the backend's version wins as soon as it exists, and the overlay entry can then be deleted: the generators print which.
 
 import { readFile } from 'node:fs/promises';
@@ -52,8 +53,18 @@ export async function loadSpec() {
       if (!(property in own.properties)) {
         own.properties[property] = definition;
         changed = true;
-      } else if (definition.nullable && !own.properties[property].nullable) {
+        continue;
+      }
+      if (definition.nullable && !own.properties[property].nullable) {
         own.properties[property] = { ...own.properties[property], nullable: true, description: definition.description };
+        changed = true;
+      }
+      if (definition.enum && !own.properties[property].enum) {
+        own.properties[property] = { ...own.properties[property], enum: definition.enum };
+        changed = true;
+      }
+      if (definition.items?.enum && !own.properties[property].items?.enum) {
+        own.properties[property] = { ...own.properties[property], items: { ...own.properties[property].items, enum: definition.items.enum } };
         changed = true;
       }
     }

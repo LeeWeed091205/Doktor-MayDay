@@ -57,6 +57,9 @@ const FILES = {
   'red-flag-screening-controller': 'triage',
 };
 
+// Java method names that cannot name a TypeScript function -> the name used here.
+const RENAMED = { 'delete /notifications/{id}': 'deleteNotification' };
+
 const doc = await loadSpec();
 const files = new Map();
 const seenIds = new Set();
@@ -69,7 +72,7 @@ for (const fullPath of Object.keys(doc.paths ?? {}).sort()) {
     if (!operation) {
       continue;
     }
-    const name = operation.operationId;
+    const name = RENAMED[`${method} ${path}`] ?? operation.operationId;
     if (!name || seenIds.has(name)) {
       throw new Error(`Missing or repeated operationId at ${method.toUpperCase()} ${fullPath}`);
     }

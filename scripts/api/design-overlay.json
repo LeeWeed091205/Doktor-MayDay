@@ -1,324 +1,7 @@
 {
-  "paths": {
-    "/api/v1/exams/{exam_id}/pre-visit-report": {
-      "get": {
-        "tags": [
-          "pre-visit-report-controller"
-        ],
-        "operationId": "getPreVisitReport",
-        "parameters": [
-          {
-            "name": "exam_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "$ref": "#/components/schemas/PreVisitReportResponse"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "pre-visit-report-controller"
-        ],
-        "operationId": "upsertPreVisitReport",
-        "parameters": [
-          {
-            "name": "exam_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpsertPreVisitReportRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "$ref": "#/components/schemas/PreVisitReportResponse"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/aas7-scores": {
-      "post": {
-        "tags": [
-          "aas-7-controller"
-        ],
-        "operationId": "createAas7Score",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateAas7ScoreRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "$ref": "#/components/schemas/Aas7ScoreResponse"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/aas7-scores/{aas7_score_id}": {
-      "put": {
-        "tags": [
-          "aas-7-controller"
-        ],
-        "operationId": "updateAas7Score",
-        "parameters": [
-          {
-            "name": "aas7_score_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateAas7ScoreRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "$ref": "#/components/schemas/Aas7ScoreResponse"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/aas7-scores/patient/{patient_id}": {
-      "get": {
-        "tags": [
-          "aas-7-controller"
-        ],
-        "operationId": "getAas7ScoresByPatient",
-        "parameters": [
-          {
-            "name": "patient_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
-          },
-          {
-            "name": "from_date",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "format": "date"
-            }
-          },
-          {
-            "name": "to_date",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "format": "date"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "data": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/Aas7ScoreListItem"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/exams": {
-      "get": {
-        "parameters": [
-          {
-            "name": "status",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "draft",
-                "completed"
-              ]
-            }
-          }
-        ]
-      }
-    },
-    "/api/v1/patients/{patient_id}/medical-records/history": {
-      "get": {
-        "parameters": [
-          {
-            "name": "status",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "draft",
-                "completed"
-              ]
-            }
-          }
-        ]
-      }
-    }
-  },
+  "paths": {},
   "components": {
     "schemas": {
-      "CreateExamRequest": {
-        "properties": {
-          "status": {
-            "type": "string",
-            "enum": [
-              "draft",
-              "completed"
-            ]
-          }
-        }
-      },
-      "UpdateExamRequest": {
-        "properties": {
-          "status": {
-            "type": "string",
-            "enum": [
-              "draft",
-              "completed"
-            ]
-          }
-        }
-      },
-      "ExamResponse": {
-        "properties": {
-          "status": {
-            "type": "string",
-            "enum": [
-              "draft",
-              "completed"
-            ]
-          }
-        }
-      },
       "ExamDetailResponse": {
         "properties": {
           "status": {
@@ -355,13 +38,7 @@
       "RegisterPatientRequest": {
         "required": [
           "his_code"
-        ],
-        "properties": {
-          "his_code": {
-            "type": "string",
-            "description": "HIS code of the patient."
-          }
-        }
+        ]
       },
       "MedicalRecordDetailResponse": {
         "properties": {
@@ -372,7 +49,6 @@
         }
       },
       "UpsertPreVisitReportRequest": {
-        "type": "object",
         "required": [
           "medication_adherence",
           "has_side_effects",
@@ -400,19 +76,7 @@
                 "khong_mua_duoc",
                 "khac"
               ]
-            },
-            "description": "At least one with dung_khong_deu or tu_dung_thuoc; left out otherwise."
-          },
-          "non_adherence_other_reason": {
-            "type": "string",
-            "description": "Required when the reasons hold khac."
-          },
-          "has_side_effects": {
-            "type": "boolean"
-          },
-          "side_effects_description": {
-            "type": "string",
-            "description": "Required when has_side_effects; up to 1000 characters."
+            }
           },
           "treatment_response": {
             "type": "string",
@@ -423,32 +87,11 @@
               "khong_do",
               "nang_hon"
             ]
-          },
-          "question_for_doctor": {
-            "type": "string",
-            "description": "Up to 2000 characters."
           }
         }
       },
       "PreVisitReportResponse": {
-        "type": "object",
         "properties": {
-          "report_id": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "exam_id": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "record_id": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "follow_up_date": {
-            "type": "string",
-            "format": "date"
-          },
           "medication_adherence": {
             "type": "string",
             "enum": [
@@ -472,15 +115,6 @@
               ]
             }
           },
-          "non_adherence_other_reason": {
-            "type": "string"
-          },
-          "has_side_effects": {
-            "type": "boolean"
-          },
-          "side_effects_description": {
-            "type": "string"
-          },
           "treatment_response": {
             "type": "string",
             "enum": [
@@ -490,197 +124,13 @@
               "khong_do",
               "nang_hon"
             ]
-          },
-          "question_for_doctor": {
-            "type": "string"
-          },
-          "locked": {
-            "type": "boolean",
-            "description": "True once the doctor has opened the next exam: the report can no longer be changed."
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "updated_at": {
-            "type": "string",
-            "format": "date-time"
           }
         }
       },
-      "CreateAas7ScoreRequest": {
-        "type": "object",
+      "CreateAasScoreRequest": {
         "required": [
           "has_swelling_episode"
-        ],
-        "properties": {
-          "record_id": {
-            "type": "string",
-            "description": "The chronic (MAN) record, when there is one."
-          },
-          "date": {
-            "type": "string",
-            "format": "date",
-            "description": "Today when left out."
-          },
-          "has_swelling_episode": {
-            "type": "boolean"
-          },
-          "onset_at": {
-            "type": "string",
-            "description": "Up to 50 characters."
-          },
-          "discomfort_level": {
-            "type": "integer",
-            "format": "int32",
-            "description": "0-3; with an episode the four scores are all required, without one all left out"
-          },
-          "activity_limitation": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "appearance_impact": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "overall_severity": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "UpdateAas7ScoreRequest": {
-        "type": "object",
-        "properties": {
-          "has_swelling_episode": {
-            "type": "boolean"
-          },
-          "onset_at": {
-            "type": "string"
-          },
-          "discomfort_level": {
-            "type": "integer",
-            "format": "int32",
-            "description": "0-3; with an episode the four scores are all required, without one all left out"
-          },
-          "activity_limitation": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "appearance_impact": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "overall_severity": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "Aas7ScoreResponse": {
-        "type": "object",
-        "description": "Answer of POST and PUT. The list names three fields differently: see Aas7ScoreListItem.",
-        "properties": {
-          "aas_id": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "record_id": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "patient_id": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "tracking_date": {
-            "type": "string",
-            "format": "date"
-          },
-          "has_swelling_episode": {
-            "type": "boolean"
-          },
-          "onset_at": {
-            "type": "string"
-          },
-          "discomfort_level": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "activity_limitation": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "appearance_impact": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "overall_severity": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "daily_aas_score": {
-            "type": "integer",
-            "format": "int32",
-            "description": "0-12"
-          },
-          "updated_at": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "Aas7ScoreListItem": {
-        "type": "object",
-        "properties": {
-          "aas7_score_id": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "chronic_record_id": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "patient_id": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "tracking_date": {
-            "type": "string",
-            "format": "date"
-          },
-          "has_swelling_episode": {
-            "type": "boolean"
-          },
-          "onset_time": {
-            "type": "string"
-          },
-          "discomfort_level": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "activity_limitation": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "appearance_impact": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "overall_severity": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "daily_aas_score": {
-            "type": "integer",
-            "format": "int32",
-            "description": "0-12"
-          },
-          "updated_at": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
+        ]
       },
       "SetRolePermissionsRequest": {
         "required": [

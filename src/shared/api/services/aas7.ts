@@ -6,7 +6,7 @@ import { call, type ApiArgs, type ApiData, type CallOptions } from '@/shared/api
 /**
  * AAS7_SCORE_CREATE_DAILY_SCORE · POST /aas7-scores
  */
-export function createAas7Score(
+export function createAasScore(
   args: ApiArgs<'/aas7-scores', 'post'>,
   options?: CallOptions,
 ): Promise<ApiData<'/aas7-scores', 'post'>> {
@@ -16,7 +16,7 @@ export function createAas7Score(
 /**
  * AAS7_SCORE_LIST_PATIENT_SCORES · GET /aas7-scores/patient/{patient_id}
  */
-export function getAas7ScoresByPatient(
+export function listAasScores(
   args: ApiArgs<'/aas7-scores/patient/{patient_id}', 'get'>,
   options?: CallOptions,
 ): Promise<ApiData<'/aas7-scores/patient/{patient_id}', 'get'>> {
@@ -26,7 +26,7 @@ export function getAas7ScoresByPatient(
 /**
  * AAS7_SCORE_UPDATE_DAILY_SCORE · PUT /aas7-scores/{aas7_score_id}
  */
-export function updateAas7Score(
+export function updateAasScore(
   args: ApiArgs<'/aas7-scores/{aas7_score_id}', 'put'>,
   options?: CallOptions,
 ): Promise<ApiData<'/aas7-scores/{aas7_score_id}', 'put'>> {

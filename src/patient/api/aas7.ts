@@ -4,7 +4,7 @@
  */
 import { addDays, patientId, ymd } from '@/patient/api/home';
 import { getApiBaseUrl, isApiError } from '@/shared/api/client';
-import type { Aas7ScoreListItem, Aas7ScoreResponse } from '@/shared/api/generated/schema';
+import type { Aas7DailyScoreResponse, AasScoreResponse } from '@/shared/api/generated/schema';
 import { ResponseCode } from '@/shared/api/response-codes';
 import * as aas7Service from '@/shared/api/services/aas7';
 
@@ -37,7 +37,7 @@ export type AasDiary = {
 };
 
 /** A row under either naming: the list says `aas7_score_id` and `onset_time`, the write answers `aas_id` and `onset_at`. */
-type AasRow = Aas7ScoreListItem & Aas7ScoreResponse;
+type AasRow = Aas7DailyScoreResponse & AasScoreResponse;
 
 const MOCK_LATENCY_MS = 300;
 const mockDays = new Map<string, AasEntry>([[ymd(addDays(new Date(), -1)), { swelling: false }]]);
@@ -79,7 +79,7 @@ function toEntry(row: AasRow): AasEntry {
 
 /** The rows of the last 7 days, today included. */
 async function readRows(now: Date): Promise<AasRow[]> {
-  const rows = await aas7Service.getAas7ScoresByPatient({
+  const rows = await aas7Service.listAasScores({
     params: { patient_id: Number(patientId()) },
     query: { from_date: ymd(addDays(now, -6)), to_date: ymd(now) },
   });
@@ -137,11 +137,11 @@ export async function saveAasDay(entry: AasEntry, id?: string, now: Date = new D
   }
   const body = toBody(entry);
   if (id !== undefined) {
-    await aas7Service.updateAas7Score({ params: { aas7_score_id: id }, body });
+    await aas7Service.updateAasScore({ params: { aas7_score_id: Number(id) }, body });
     return;
   }
   try {
-    await aas7Service.createAas7Score({ body: { ...body, date: ymd(now) } });
+    await aas7Service.createAasScore({ body: { ...body, date: ymd(now) } });
   } catch (error) {
     // Today was saved meanwhile (another phone, or an answer that got lost): change that record instead.
     if (!isApiError(error, ResponseCode.CONFLICT)) {
@@ -151,6 +151,6 @@ export async function saveAasDay(entry: AasEntry, id?: string, now: Date = new D
     if (!today) {
       throw error;
     }
-    await aas7Service.updateAas7Score({ params: { aas7_score_id: today.id }, body });
+    await aas7Service.updateAasScore({ params: { aas7_score_id: Number(today.id) }, body });
   }
 }

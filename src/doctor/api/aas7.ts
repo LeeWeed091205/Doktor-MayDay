@@ -1,5 +1,5 @@
 import { getApiBaseUrl } from '@/shared/api/client';
-import type { Aas7ScoreListItem } from '@/shared/api/generated/schema';
+import type { Aas7DailyScoreResponse } from '@/shared/api/generated/schema';
 import * as aas7Service from '@/shared/api/services/aas7';
 
 /** A day of the AAS7 diary is scored 0 to 12; the week is the sum of its 7 days, 0 to 84. */
@@ -37,7 +37,7 @@ function lastSevenDays(now: Date): string[] {
 }
 
 /** Fields the backend leaves empty come as `null`, so they are compared with `== null`. */
-function fromDto(dto: Aas7ScoreListItem): Aas7Day | undefined {
+function fromDto(dto: Aas7DailyScoreResponse): Aas7Day | undefined {
   if (dto.tracking_date == null) {
     return undefined;
   }
@@ -81,7 +81,7 @@ export async function getAas7Week(patientId: string, now: Date = new Date()): Pr
     return toWeek(mockDays(now), now);
   }
   const dates = lastSevenDays(now);
-  const dtos = await aas7Service.getAas7ScoresByPatient({
+  const dtos = await aas7Service.listAasScores({
     params: { patient_id: Number(patientId) },
     query: { from_date: dates[0], to_date: dates[6] },
   });
