@@ -45,7 +45,7 @@ const ICON_BOX = 26;
 // Low damping gives the circle its inertia: it overshoots the next tab a little and settles back.
 const GLIDE = { damping: 11, stiffness: 150, mass: 0.9 };
 
-// Shared by the doctor, patient, admin and nurse apps. The selected item sits in a soft circle that glides to the next tab
+// Shared by the doctor, patient and admin apps. The selected item sits in a soft circle that glides to the next tab
 // with a spring (and squashes a little when it leaves), the icon and label change colour and weight.
 export function TabBar({ state, emitter, navigateToTab, insets, tabs, badges }: TabBarProps) {
   const keyboardVisible = useKeyboardVisible();

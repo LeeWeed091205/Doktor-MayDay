@@ -24,7 +24,7 @@ function latestLine(item: MyRecordItem): string {
 }
 
 /**
- * P11 with the backend (task 6.6): one flat card per record, as the doctor's and the nurse's lists draw them, opening P12.
+ * P11 with the backend (task 6.6): one flat card per record, as the doctor's list draws them, opening P12.
  * Empty: a record shows only after its first exam (BE-4), and the patient cannot start a declaration here (BE-8).
  */
 export function MyRecordCards({ items }: { items: MyRecordItem[] }) {

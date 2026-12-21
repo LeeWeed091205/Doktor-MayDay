@@ -4,9 +4,8 @@ import { StatusTag, type TagIconName } from '@/shared/components/flat-records/st
 type RecordKind = 'CAP' | 'MAN';
 
 /**
- * The acute (CAP) or chronic (MAN) kind of a record from what a backend screen sends. The doctor app gets 'CAP' and 'MAN';
- * the nurse screens read the same records and only guessed other spellings [Unverified], so a value that contains "cap" or
- * "man" counts. Anything else is unknown.
+ * The acute (CAP) or chronic (MAN) kind of a record from what a backend screen sends. A value that contains
+ * "cap" or "man" counts, in either case. Anything else is unknown.
  */
 function kindOfType(type: string | null | undefined): RecordKind | undefined {
   const key = (type ?? '').toLowerCase();

@@ -38,7 +38,7 @@ function wait(ms: number): Promise<void> {
 
 /**
  * Maps `role_name` of the backend to the role of the app. The backend seeds `admin`, `bac_si`, `dieu_duong` and
- * `benh_nhan` (backend/sql/init.sql); a nurse uses the doctor app.
+ * `benh_nhan` (backend/sql/init.sql). The team builds no nurse app: a `dieu_duong` account lands in the doctor app.
  */
 export function toSessionRole(roleName: string): NonNullable<Session['role']> {
   const name = roleName.trim().toUpperCase();
