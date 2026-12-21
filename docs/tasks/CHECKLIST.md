@@ -328,7 +328,7 @@ Còn lại (code của đợt 3 đã xong, chỉ còn thử trên điện thoạ
 
 | Người | Việc còn lại | Điểm |
 |---|---|---|
-| dinhngoctuyen4125 (Tuyển) | 7.10 (thử trên điện thoại) | 1 (đã xong 6) |
+| dinhngoctuyen4125 (Tuyển) | hết việc (7.10 thử trên máy ảo Android) | 0 (đã xong 7) |
 | thuyhang511-lt (Hằng) | 7.15 (thử trên điện thoại, thêm 7.4, 7.5, 7.12) | 1 |
 | NguyenDucManh (Mạnh) | 7.16 (thử trên điện thoại phần bác sĩ) | 2 (đã xong 3, làm thay 7.14, 7.17, 7.19) |
 | lycalm (Ly) | hết việc; thử giúp 7.4, 7.5 trên điện thoại nếu rảnh | 0 (đã xong 4) |
@@ -388,7 +388,7 @@ Còn lại (code của đợt 3 đã xong, chỉ còn thử trên điện thoạ
   - Body của các lời gọi đã sửa được đối chiếu bằng script với trường bắt buộc của design: đăng ký, UAS7, sàng lọc, test kích thích, đơn thuốc, chỉ dẫn ngừng thuốc, tạo câu hỏi.
   - Chưa thử: BE local, VPS, Android, iOS; chưa bấm trên màn UAS7, sàng lọc, test kích thích, đơn thuốc và biểu mẫu sau khi sửa.
 
-- [ ] **7.10 Thử trên máy các màn của đợt 2** (3.2, 3.3, 6.11, 6.13, 6.15, 6.16). 1 điểm · Người làm: dinhngoctuyen4125 · **Còn: điện thoại**
+- [x] **7.10 Thử trên máy các màn của đợt 2** (3.2, 3.3, 6.11, 6.13, 6.15, 6.16). 1 điểm · Người làm: dinhngoctuyen4125
 
   Bản web (Chrome cỡ điện thoại) với BE thật, Mạnh thử thay 2026-12-21, đều đạt:
   - 3.2: tìm theo tên, theo số điện thoại, không có kết quả; mở bệnh nhân có hồ sơ và chưa có hồ sơ.
@@ -399,6 +399,12 @@ Còn lại (code của đợt 3 đã xong, chỉ còn thử trên điện thoạ
   Mock: các màn bệnh nhân và admin như cũ. **Lỗi có từ trước, chưa sửa:** không có URL thì tab "Hồ sơ" của bác sĩ báo "Không tải được danh sách hồ sơ" (danh sách này không có mock), và lời chào hiện "BS. BS.".
 
   **Đã sửa một lỗi chung:** hộp thoại xác nhận (`showAlert`) mở lần thứ hai trở đi vẫn hiện nội dung và chạy hành động của lần đầu, ở mọi màn dùng nó. Lý do và cách tránh: RULES mục 2.
+
+  2026-12-21, **máy ảo Android** (Expo Go 58, BE local bằng Docker), đều đạt, không phải sửa code. Chưa thử trên điện thoại thật; chế độ mock chưa thử trên máy ảo.
+  - 3.2: tìm theo tên, theo số điện thoại, không có kết quả; mở bệnh nhân có hồ sơ và chưa có hồ sơ (ra màn tạo hồ sơ).
+  - 3.3: tạo hồ sơ cấp, tìm bệnh nhân ngay trong màn; tạo lần hai thì báo đã có hồ sơ.
+  - 6.11: thêm, sửa, xoá mục và câu hỏi. 6.13: số liệu hiện đủ. 6.15: bác sĩ nhập PROMs, bệnh nhân thấy ở phiên khám. 6.16: tab Tổng quan của D3 có đủ trường.
+  - Máy ảo không gọi được BE qua `10.0.2.2` thì chạy `adb reverse tcp:8080 tcp:8080` và đặt `EXPO_PUBLIC_API_ANDROID_REVERSE=1` khi chạy Expo.
 - [x] **7.11 Bệnh nhân sửa thông tin cá nhân**. Đã có sẵn từ 2026-12-14 (LeeWeed091205), giao nhầm nên bỏ, không tính điểm. Đã thử lại trên bản web với BE local (2026-12-21).
 - [x] **7.12 Bệnh nhân tự khai báo vào hồ sơ** (biểu mẫu động). 3 điểm · Người làm: dinhngoctuyen4125 (làm thay LeeWeed091205)
 
