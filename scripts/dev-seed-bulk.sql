@@ -1,5 +1,5 @@
--- Bulk fictional sample data for local development: many patients with records, visits, UAS7/AAS7 diaries,
--- prescriptions and notifications. Unlike dev-seed-clinical.sql it looks up every id itself, so it works on a fresh DB.
+-- Bulk fictional sample data for local development: many patients with records, visits, pre-visit reports, UAS7/AAS7
+-- diaries, prescriptions and notifications. Unlike dev-seed-clinical.sql it looks up every id itself, so it works on a fresh DB.
 --
 -- Run it with: npm run backend:seed:bulk   (after the backend has started once and npm run backend:seed)
 -- Safe to run again: it skips itself when patient 0911000001 already exists. Dates are relative to CURRENT_DATE.
@@ -180,10 +180,12 @@ BEGIN
           v_day := CURRENT_DATE;           -- on today's worklist
         END IF;
         INSERT INTO public.phienkham (
-          ma_ho_so, ma_bac_si, loai_benh_an, ngay_kham, lan_kham_thu, sot, ngay_hen_tai_kham, tom_tat_buoi_kham, dan_do
+          ma_ho_so, ma_bac_si, loai_benh_an, ngay_kham, lan_kham_thu, sot, ngay_hen_tai_kham, tom_tat_buoi_kham, dan_do, trang_thai
         ) VALUES (
           v_rec, v_doc, 'MAN', v_day, k, false, v_day + 28,
-          tom_tat[1 + (i + k) % 5], 'Tránh rượu bia, stress; ghi nhật ký UAS7 mỗi ngày.'
+          tom_tat[1 + (i + k) % 5], 'Tránh rượu bia, stress; ghi nhật ký UAS7 mỗi ngày.',
+          -- Today's visits are still open; the others are finished, so their patients can send the pre-visit report.
+          CASE WHEN k = v_nvisits AND i % 3 = 0 AND i % 7 <> 0 THEN 'draft' ELSE 'completed' END
         ) RETURNING ma_phien_kham INTO v_visit;
         INSERT INTO public.phienkhamman (
           ma_phien_kham, hien_tai_co_san_phu, hien_tai_co_phu_mach, so_lan_phu_mach_dot_nay, diem_aas7, vi_tri_san_phu
@@ -191,6 +193,20 @@ BEGIN
           v_visit, true, (i % 3 = 0), (i + k) % 4, GREATEST(0, 24 - k * 4 + (i % 6)),
           (ARRAY['Thân mình','Tay chân','Toàn thân','Mặt và cổ'])[1 + (i + k) % 4]
         );
+        -- Every other patient reported before the last visit; the doctor reads it when opening that visit.
+        IF k = v_nvisits - 1 AND i % 2 = 0 THEN
+          INSERT INTO public.baocaotruoctaikham (
+            ma_phien_kham, tinh_trang_dung_thuoc, ly_do_khong_tuan_thu, co_tac_dung_phu, tac_dung_phu_ghi_ro,
+            muc_do_dap_ung, cau_hoi_cho_bac_si, ma_tai_khoan_cap_nhat
+          )
+          SELECT v_visit,
+            CASE WHEN i % 4 = 0 THEN 'dung_khong_deu' ELSE 'dung_deu' END,
+            CASE WHEN i % 4 = 0 THEN '["quen_uong", "tac_dung_phu"]'::JSONB END,
+            i % 4 = 0, CASE WHEN i % 4 = 0 THEN 'Buồn ngủ vào buổi sáng' END,
+            (ARRAY['do_nhieu','do_mot_phan','khong_do'])[1 + i % 3],
+            'Tôi có cần kiêng hải sản không?', t.ma_tai_khoan
+          FROM public.taikhoan t WHERE t.ma_nguoi = v_pid;
+        END IF;
       END LOOP;
 
       -- Prescription for the last visit: antihistamine, plus a second drug for every third patient.
@@ -250,8 +266,8 @@ BEGIN
       ) VALUES (v_rec, (i % 8 = 3), (i % 8 <> 3), (i % 8 = 3), true, yeu_to_cap[1 + i % 6], true, 20 + i % 30, i % 3);
 
       v_day := CASE WHEN i % 2 = 0 THEN CURRENT_DATE ELSE CURRENT_DATE - i % 21 END;
-      INSERT INTO public.phienkham (ma_ho_so, ma_bac_si, loai_benh_an, ngay_kham, lan_kham_thu, sot, ngay_hen_tai_kham, tom_tat_buoi_kham)
-      VALUES (v_rec, v_doc, 'CAP', v_day, 1, false, v_day + 7, 'Nổi sẩn phù cấp sau tiếp xúc nghi ngờ, theo dõi 1 tuần.')
+      INSERT INTO public.phienkham (ma_ho_so, ma_bac_si, loai_benh_an, ngay_kham, lan_kham_thu, sot, ngay_hen_tai_kham, tom_tat_buoi_kham, trang_thai)
+      VALUES (v_rec, v_doc, 'CAP', v_day, 1, false, v_day + 7, 'Nổi sẩn phù cấp sau tiếp xúc nghi ngờ, theo dõi 1 tuần.', 'completed')
       RETURNING ma_phien_kham INTO v_visit;
       INSERT INTO public.phienkhamcap (ma_phien_kham, co_san_phu, co_anh_san_phu, so_lan_non)
       VALUES (v_visit, true, (i % 3 = 0), i % 3);
@@ -295,4 +311,5 @@ SELECT
   (SELECT count(*) FROM public.nhatkyuashangngay) AS uas7_days,
   (SELECT count(*) FROM public.nhatkyaashangngay) AS aas7_days,
   (SELECT count(*) FROM public.donthuoc)          AS prescriptions,
+  (SELECT count(*) FROM public.baocaotruoctaikham) AS pre_visit_reports,
   (SELECT count(*) FROM public.thongbao)          AS notifications;
