@@ -329,7 +329,7 @@ Còn lại (code của đợt 3 đã xong, chỉ còn thử trên điện thoạ
 | Người | Việc còn lại | Điểm |
 |---|---|---|
 | dinhngoctuyen4125 (Tuyển) | hết việc (7.10 thử trên máy ảo Android) | 0 (đã xong 7) |
-| thuyhang511-lt (Hằng) | 7.15 (thử trên điện thoại, thêm 7.4, 7.5, 7.12) | 1 |
+| thuyhang511-lt (Hằng) | hết việc (7.15 thử trên máy ảo Android) | 0 (đã xong 1) |
 | NguyenDucManh (Mạnh) | 7.16 (thử trên điện thoại phần bác sĩ) | 2 (đã xong 3, làm thay 7.14, 7.17, 7.19) |
 | lycalm (Ly) | hết việc; thử giúp 7.4, 7.5 trên điện thoại nếu rảnh | 0 (đã xong 4) |
 | LeeWeed091205 (Huy) | hết việc; thử giúp phần bác sĩ (7.6, 7.8) trên điện thoại nếu rảnh | 0 |
