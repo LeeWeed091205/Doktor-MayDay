@@ -5,7 +5,7 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleShe
 import { listMyClinics, type ClinicOption } from '@/doctor/api/catalogs';
 import { EXAM_STATUS_LABEL, getExam, updateExam, type ExamChange, type ExamDetail } from '@/doctor/api/exams';
 import { recordCode, RECORD_TYPE_LABEL } from '@/doctor/api/medical-records';
-import { formatDay, parseDayInput } from '@/doctor/components/medical-record/dates';
+import { formatDay, isFutureDay, parseDayInput } from '@/doctor/components/medical-record/dates';
 import { ExamParts } from '@/doctor/components/medical-record/exam-parts';
 import { ExamSheet } from '@/doctor/components/medical-record/exam-sheet';
 import { LoadError } from '@/doctor/components/medical-record/load-error';
@@ -72,6 +72,7 @@ function toChange(draft: Draft): { change: ExamChange; errors: Errors } {
 
   const date = draft.date.trim() === '' ? undefined : parseDayInput(draft.date);
   if (date === null) errors.date = 'Nhập ngày theo dạng 25/12/2026.';
+  else if (date && isFutureDay(date)) errors.date = 'Ngày khám không được ở tương lai.';
   const followUp = draft.followUp.trim() === '' ? undefined : parseDayInput(draft.followUp);
   if (followUp === null) errors.followUp = 'Nhập ngày theo dạng 25/12/2026.';
   else if (followUp && date && followUp < date) errors.followUp = 'Ngày tái khám không được trước ngày khám.';

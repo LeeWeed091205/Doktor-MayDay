@@ -17,6 +17,7 @@ import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { Colors } from '@/shared/constants/theme';
 import { useAutosave, useIntakeDraft } from '@/patient/logic/intake-draft';
+import { intakeProgress } from '@/patient/logic/intake-progress';
 import { mockOnlyScreen } from '@/patient/logic/mock-only';
 
 const COLUMNS = 3;
@@ -111,8 +112,7 @@ function PhotosScreen() {
   return (
     <AuthBackground>
       <IntakeHeader
-        step="BƯỚC 2/4 · ẢNH TỔN THƯƠNG"
-        progress={0.55}
+        {...intakeProgress('photos', draft)}
         illustration={<PatientInjuryPhotoIllustration size={66} />}
       />
       <ScrollView contentContainerStyle={styles.content}>

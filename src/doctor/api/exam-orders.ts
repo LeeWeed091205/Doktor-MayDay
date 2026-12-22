@@ -253,6 +253,7 @@ export async function saveLabResults(
   if (typeof body.performed_at === 'string') {
     const iso = parseMoment(body.performed_at);
     if (!iso) throw new ApiError('Thời điểm thực hiện theo dạng 25/12/2026 08:30.');
+    if (Date.parse(iso) > Date.now() + 60_000) throw new ApiError('Thời điểm thực hiện không được ở tương lai.');
     request.performed_at = iso;
   }
   return examsService.upsertLabResults({

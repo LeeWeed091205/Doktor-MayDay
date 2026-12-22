@@ -59,7 +59,10 @@ export function RecordListCard({ patientName, initials, tone, tags, status, reco
       </View>
       <View style={styles.footer}>
         <View style={styles.codes}>
-          <RecordCodeTag code={recordCode} />
+          {/* The status tag keeps free room above it for its picture; the code tag sits on the same bottom line. */}
+          <View style={styles.codeTag}>
+            <RecordCodeTag code={recordCode} />
+          </View>
           {status}
         </View>
         <PatientCodeTag label={patientCode} />
@@ -147,6 +150,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-end',
     gap: 6,
+  },
+  codeTag: {
+    alignSelf: 'flex-end',
   },
   footer: {
     flexDirection: 'row',

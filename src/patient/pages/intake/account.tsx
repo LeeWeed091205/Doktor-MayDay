@@ -13,6 +13,7 @@ import { BnInput } from '@/patient/components/bn-input';
 import { InUseSheet } from '@/patient/components/in-use-sheet';
 import { IntakeHeader } from '@/patient/components/intake-header';
 import { useAutosave, useIntakeDraft } from '@/patient/logic/intake-draft';
+import { intakeProgress } from '@/patient/logic/intake-progress';
 import { ApiError } from '@/shared/api/client';
 import { resetNotice, type ResetNotice } from '@/shared/auth/reset-error';
 import { saveSession } from '@/shared/auth/session';
@@ -81,7 +82,7 @@ export default function AccountScreen() {
 
   return (
     <AuthBackground>
-      <IntakeHeader step="BƯỚC 1/4 · TẠO TÀI KHOẢN" progress={0.35} saved={saveState === 'saved'} />
+      <IntakeHeader {...intakeProgress('account', draft)} saved={saveState === 'saved'} />
       {/* On Android the window already shrinks above the keyboard (as the admin forms rely on), so `padding` there would count the keyboard twice and squeeze the fields. */}
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>

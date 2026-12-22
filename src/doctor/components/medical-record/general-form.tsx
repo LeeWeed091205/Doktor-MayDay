@@ -14,7 +14,7 @@ import {
   type RecordStatus,
   type TreatmentOutcome,
 } from '@/doctor/api/medical-records';
-import { formatDay, formatMoment, parseDayInput, parseMomentInput } from '@/doctor/components/medical-record/dates';
+import { formatDay, formatMoment, isFutureDay, isFutureMoment, parseDayInput, parseMomentInput } from '@/doctor/components/medical-record/dates';
 import { ChoiceGroup } from '@/doctor/components/records/choice-group';
 import { FieldRow } from '@/doctor/components/records/field-row';
 import { ThemedText } from '@/shared/components/themed-text';
@@ -73,18 +73,21 @@ function toChange(draft: Draft): { change: GeneralInfoChange; errors: Errors } {
   }
   if (draft.firstExaminationAt.trim()) {
     const moment = parseMomentInput(draft.firstExaminationAt);
-    if (moment) change.firstExaminationAt = moment;
-    else errors.firstExaminationAt = 'Nhập dạng 25/12/2026 hoặc 25/12/2026 08:30.';
+    if (!moment) errors.firstExaminationAt = 'Nhập dạng 25/12/2026 hoặc 25/12/2026 08:30.';
+    else if (isFutureMoment(moment)) errors.firstExaminationAt = 'Ngày khám đầu tiên không được ở tương lai.';
+    else change.firstExaminationAt = moment;
   }
   if (draft.outpatientStart.trim()) {
     const day = parseDayInput(draft.outpatientStart);
-    if (day) change.outpatientStart = day;
-    else errors.outpatientStart = 'Nhập dạng 25/12/2026.';
+    if (!day) errors.outpatientStart = 'Nhập dạng 25/12/2026.';
+    else if (isFutureDay(day)) errors.outpatientStart = 'Ngày bắt đầu không được ở tương lai.';
+    else change.outpatientStart = day;
   }
   if (draft.outpatientEnd.trim()) {
     const day = parseDayInput(draft.outpatientEnd);
-    if (day) change.outpatientEnd = day;
-    else errors.outpatientEnd = 'Nhập dạng 25/12/2026.';
+    if (!day) errors.outpatientEnd = 'Nhập dạng 25/12/2026.';
+    else if (isFutureDay(day)) errors.outpatientEnd = 'Ngày kết thúc không được ở tương lai.';
+    else change.outpatientEnd = day;
   }
   if (change.outpatientStart && change.outpatientEnd && change.outpatientEnd < change.outpatientStart) {
     errors.outpatientEnd = 'Ngày kết thúc phải sau ngày bắt đầu.';
