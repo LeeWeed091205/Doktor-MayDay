@@ -10,6 +10,7 @@ import { RiskHeadline, RiskReasons, RiskThresholdNote } from '@/patient/componen
 import { Colors } from '@/shared/constants/theme';
 import { branchFor } from '@/patient/logic/branching';
 import { useAutosave, useIntakeDraft } from '@/patient/logic/intake-draft';
+import { intakeProgress } from '@/patient/logic/intake-progress';
 import { assessRisk } from '@/patient/logic/risk';
 import { mockOnlyScreen } from '@/patient/logic/mock-only';
 
@@ -41,7 +42,7 @@ function RiskScreen() {
 
   return (
     <AuthBackground>
-      <IntakeHeader step="BƯỚC 3/4 · ĐÁNH GIÁ" progress={0.9} />
+      <IntakeHeader {...intakeProgress('risk', draft)} />
       <ScrollView contentContainerStyle={styles.content}>
         <RiskHeadline />
         <RiskReasons reasons={risk.reasons} />
