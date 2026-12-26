@@ -275,9 +275,12 @@ export function statusChoices(current: RecordStatus | null): RecordStatus[] {
   return current === null ? [] : [current, ...NEXT_STATUSES[current]];
 }
 
-/** A record nobody has taken yet: the doctor can take charge of it. */
+/**
+ * A record waiting for a doctor: the backend makes a record a patient or an admin creates `pending`, and moves it out of
+ * `pending` once a doctor is in charge. A `draft` may already have one (the doctor who created it), so it is not offered.
+ */
 export function canClaimRecord(status: RecordStatus | null): boolean {
-  return status === 'pending' || status === 'draft';
+  return status === 'pending';
 }
 
 /** MEDICAL_RECORDS_UPDATE_MEDICAL_RECORD with the status only. The screens never move a closed record. */
@@ -330,6 +333,8 @@ export async function createMedicalRecord(input: NewMedicalRecord): Promise<stri
     body: {
       patient_id: Number(input.patientId),
       loai_benh_an: input.type,
+      // The doctor who creates a record is in charge of it; without a status the backend would keep it a draft.
+      trang_thai: 'in_progress',
       thoi_gian_khoi_phat_tuan: input.onsetWeeks,
       chan_doan_tuyen_truoc: input.referralDiagnosis,
       chan_doan_ban_dau_phong_kham: input.initialClinicDiagnosis,
