@@ -4,8 +4,8 @@ import { StyleSheet, View } from 'react-native';
 import {
   FAMILY_HISTORIES,
   FAMILY_HISTORY_LABEL,
-  RECORD_STATUSES,
   RECORD_STATUS_LABEL,
+  statusChoices,
   TREATMENT_OUTCOMES,
   TREATMENT_OUTCOME_LABEL,
   type FamilyHistory,
@@ -107,7 +107,6 @@ const YES_NO_OPTIONS: { value: YesNo; label: string }[] = [
   { value: 'yes', label: 'Có' },
   { value: 'no', label: 'Không' },
 ];
-const STATUS_OPTIONS = RECORD_STATUSES.map((value) => ({ value, label: RECORD_STATUS_LABEL[value] }));
 
 type GeneralFormProps = {
   record: MedicalRecordDetail;
@@ -216,7 +215,7 @@ export function GeneralForm({ record, saving, saveError, onSave, onCancel }: Gen
       <FieldRow label="Trạng thái hồ sơ">
         <ChoiceGroup
           accessibilityLabel="Trạng thái hồ sơ"
-          options={STATUS_OPTIONS}
+          options={statusChoices(record.status).map((value) => ({ value, label: RECORD_STATUS_LABEL[value] }))}
           value={draft.status}
           onChange={(value) => set('status', value)}
         />

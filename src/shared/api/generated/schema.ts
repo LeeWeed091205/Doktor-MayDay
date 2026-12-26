@@ -147,6 +147,14 @@ export type AdminPageResponseAdminUserResponse = {
   total_pages?: number;
 };
 
+export type AdminPageResponseRequestLogSummary = {
+  items?: RequestLogSummary[];
+  page?: number;
+  page_size?: number;
+  total_items?: number;
+  total_pages?: number;
+};
+
 export type AdminPatientResponse = {
   person_id?: number;
   full_name?: string;
@@ -832,9 +840,7 @@ export type JsonNode = {
   null?: boolean;
   object?: boolean;
   float?: boolean;
-  nodeType?: "ARRAY" | "BINARY" | "BOOLEAN" | "MISSING" | "NULL" | "NUMBER" | "OBJECT" | "POJO" | "STRING";
   integralNumber?: boolean;
-  string?: boolean;
   floatingPointNumber?: boolean;
   missingNode?: boolean;
   valueNode?: boolean;
@@ -844,6 +850,8 @@ export type JsonNode = {
   int?: boolean;
   long?: boolean;
   double?: boolean;
+  nodeType?: "ARRAY" | "BINARY" | "BOOLEAN" | "MISSING" | "NULL" | "NUMBER" | "OBJECT" | "POJO" | "STRING";
+  string?: boolean;
   bigDecimal?: boolean;
   bigInteger?: boolean;
   textual?: boolean;
@@ -1130,6 +1138,11 @@ export type PageResponseTemplateResponse = {
   total_pages?: number;
 };
 
+export type PathCount = {
+  path?: string;
+  count?: number;
+};
+
 export type PatientProfileResponse = {
   person_id?: number;
   occupation?: string;
@@ -1342,6 +1355,41 @@ export type RegisterPatientResponse = {
   role_name?: string;
   is_active?: boolean;
   created_at?: string;
+};
+
+export type RequestLogDetail = {
+  summary?: RequestLogSummary;
+  request_headers?: Record<string, string>;
+  request_content_type?: string;
+  request_body?: string;
+  response_content_type?: string;
+  response_body?: string;
+  stack_trace?: string;
+};
+
+export type RequestLogStats = {
+  total?: number;
+  success?: number;
+  client_errors?: number;
+  server_errors?: number;
+  average_duration_ms?: number;
+  top_failing_paths?: PathCount[];
+};
+
+export type RequestLogSummary = {
+  id?: string;
+  timestamp?: string;
+  method?: string;
+  path?: string;
+  query?: string;
+  status?: number;
+  response_code?: string;
+  duration_ms?: number;
+  user_id?: number;
+  role?: string;
+  client_ip?: string;
+  error_type?: string;
+  error_message?: string;
 };
 
 export type ResetPasswordRequest = {
@@ -2335,6 +2383,42 @@ export type ApiPaths = {
       };
       body: UpdatePersonProfileRequest;
       data: PersonProfileResponse;
+    };
+  };
+  "/admin/request-logs": {
+    /** list */
+    get: {
+      query?: {
+        method?: string;
+        status?: string;
+        path?: string;
+        user_id?: number;
+        errors_only?: boolean;
+        from?: string;
+        to?: string;
+        page?: number;
+        page_size?: number;
+      };
+      data: AdminPageResponseRequestLogSummary;
+    };
+    /** clear */
+    delete: {
+      data: Record<string, number>;
+    };
+  };
+  "/admin/request-logs/stats": {
+    /** stats */
+    get: {
+      data: RequestLogStats;
+    };
+  };
+  "/admin/request-logs/{log_id}": {
+    /** detail */
+    get: {
+      params: {
+        log_id: string;
+      };
+      data: RequestLogDetail;
     };
   };
   "/admin/staff": {

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'rea
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 
 import {
+  claimMedicalRecord,
   deleteMedicalRecord,
   getMedicalRecord,
   getPatientName,
@@ -86,6 +87,15 @@ export default function MedicalRecordScreen() {
   async function changeStatus(status: RecordStatus) {
     await setRecordStatus(id, status);
     await reload();
+  }
+
+  // A doctor who comes second is refused (403): the reload then shows the record as it is now.
+  async function claim() {
+    try {
+      await claimMedicalRecord(id);
+    } finally {
+      await reload();
+    }
   }
 
   // A part saved in the clinical tab updates the record kept here, so its card shows "Đã nhập" without a reload.
@@ -193,7 +203,7 @@ export default function MedicalRecordScreen() {
           {record ? (
             <TabTransition tabKey={view.tab} direction={view.direction}>
               {view.tab === 'overview' ? (
-                <OverviewTab record={record} patient={profile?.id === record.patientId ? patient : undefined} onSaveGeneral={saveGeneral} onChangeStatus={changeStatus} onDelete={remove} />
+                <OverviewTab record={record} patient={profile?.id === record.patientId ? patient : undefined} onSaveGeneral={saveGeneral} onChangeStatus={changeStatus} onClaim={claim} onDelete={remove} />
               ) : null}
               {view.tab === 'clinical' ? <ClinicalTab record={record} onSaved={keepSaved} /> : null}
               {view.tab === 'form' ? <FormTab record={record} /> : null}

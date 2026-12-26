@@ -4,8 +4,10 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import {
+  canClaimRecord,
   FAMILY_HISTORY_LABEL,
   isRecordClosed,
+  isTakenByOtherDoctor,
   RECORD_STATUS_LABEL,
   RECORD_TYPE_LABEL,
   TREATMENT_OUTCOME_LABEL,
@@ -46,6 +48,8 @@ type OverviewTabProps = {
   /** Saves the general fields; rejects with the backend's error. */
   onSaveGeneral: (change: GeneralInfoChange) => Promise<void>;
   onChangeStatus: (status: RecordStatus) => Promise<void>;
+  /** The doctor takes charge of the record; rejects with the backend's error (403 when another doctor got there first). */
+  onClaim: () => Promise<void>;
   onDelete: () => Promise<void>;
 };
 
@@ -183,7 +187,7 @@ function OpenRecordCard({ patient }: { patient: Patient }) {
  * D3 "Tổng quan": three colour chips with the short facts, then the general fields in cards (diagnosis, visits and
  * treatment, history), the record's status and deleting it. A closed record is read only.
  */
-export function OverviewTab({ record, patient, onSaveGeneral, onChangeStatus, onDelete }: OverviewTabProps) {
+export function OverviewTab({ record, patient, onSaveGeneral, onChangeStatus, onClaim, onDelete }: OverviewTabProps) {
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string>();
@@ -234,6 +238,20 @@ export function OverviewTab({ record, patient, onSaveGeneral, onChangeStatus, on
     void saveGeneral(change, status);
   }
 
+  async function claim() {
+    setBusy(true);
+    try {
+      await onClaim();
+    } catch (error) {
+      showAlert(
+        'Không nhận được hồ sơ',
+        isTakenByOtherDoctor(error) ? 'Hồ sơ đã có bác sĩ khác phụ trách.' : messageOf(error),
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
   function confirmDelete() {
     showAlert('Xoá hồ sơ này?', 'Chỉ xoá được hồ sơ chưa có phiên khám. Không khôi phục lại được.', [
       { text: 'Huỷ', style: 'cancel' },
@@ -275,6 +293,14 @@ export function OverviewTab({ record, patient, onSaveGeneral, onChangeStatus, on
         />
       ) : (
         <>
+          {canClaimRecord(record.status) ? (
+            <View style={styles.claim}>
+              <ThemedText style={styles.claimText}>
+                Hồ sơ chưa có bác sĩ phụ trách. Nhận hồ sơ để sửa và khám cho bệnh nhân.
+              </ThemedText>
+              <Button label="Nhận hồ sơ" shape="pill" onPress={() => void claim()} disabled={busy} />
+            </View>
+          ) : null}
           {patient ? <PatientInfoCard patient={patient} /> : null}
           {patient ? <OpenRecordCard patient={patient} /> : null}
           <View style={styles.stats}>
@@ -331,6 +357,17 @@ export function OverviewTab({ record, patient, onSaveGeneral, onChangeStatus, on
 }
 
 const styles = StyleSheet.create({
+  claim: {
+    gap: 12,
+    padding: 16,
+    borderRadius: 20,
+    backgroundColor: Colors.warningSoft,
+  },
+  claimText: {
+    fontSize: 15,
+    lineHeight: 22,
+    fontWeight: 600,
+  },
   tab: {
     gap: 16,
   },

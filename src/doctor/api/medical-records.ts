@@ -257,9 +257,46 @@ export async function updateGeneralInfo(id: string, change: GeneralInfoChange): 
   });
 }
 
+/**
+ * Where a doctor may take a record from `from` (the status flow of the backend, 2026-12-22). Never `pending`: a doctor who
+ * writes a record is in charge of it, and a record with a doctor in charge cannot go back to pending. A closed record
+ * stays closed: only an admin reopens it.
+ */
+const NEXT_STATUSES: Record<RecordStatus, readonly RecordStatus[]> = {
+  draft: ['in_progress', 'cancelled'],
+  pending: ['in_progress', 'cancelled'],
+  in_progress: ['completed', 'cancelled'],
+  completed: [],
+  cancelled: [],
+};
+
+/** The statuses the doctor can pick for a record: its own status, then the moves the flow allows. */
+export function statusChoices(current: RecordStatus | null): RecordStatus[] {
+  return current === null ? [] : [current, ...NEXT_STATUSES[current]];
+}
+
+/** A record nobody has taken yet: the doctor can take charge of it. */
+export function canClaimRecord(status: RecordStatus | null): boolean {
+  return status === 'pending' || status === 'draft';
+}
+
 /** MEDICAL_RECORDS_UPDATE_MEDICAL_RECORD with the status only. The screens never move a closed record. */
 export async function setRecordStatus(id: string, status: RecordStatus): Promise<void> {
   await medicalRecordsService.updateMedicalRecord({ params: { id }, body: { trang_thai: status } });
+}
+
+/**
+ * The doctor takes charge of a record: MEDICAL_RECORDS_UPDATE_MEDICAL_RECORD with `in_progress`. The backend makes the first
+ * doctor who writes an unassigned record its doctor in charge. A doctor who comes second gets 403 (code 1003), which
+ * `isTakenByOtherDoctor` recognises.
+ */
+export async function claimMedicalRecord(id: string): Promise<void> {
+  await setRecordStatus(id, 'in_progress');
+}
+
+/** Another doctor is in charge of the record: the backend answers a write with 403 (code 1003). */
+export function isTakenByOtherDoctor(error: unknown): boolean {
+  return isApiError(error, ResponseCode.ACCESS_DENIED);
 }
 
 // ---- D2: a new record -----------------------------------------------------------------------------------------------
