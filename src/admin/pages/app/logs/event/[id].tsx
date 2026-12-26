@@ -13,6 +13,8 @@ import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Colors, Radius } from '@/shared/constants/theme';
 import { mockOnlyScreen } from '@/admin/logic/mock-only';
+import { RequestLogDetailScreen } from '@/admin/pages/app/logs/request-log-detail-screen';
+import { getApiBaseUrl } from '@/shared/api/client';
 
 /** AD-51 "Chi tiết sự kiện": who did it, when and from where, why, and what changed. */
 function AdminLogEventScreen() {
@@ -107,4 +109,9 @@ const styles = StyleSheet.create({
   },
 });
 
-export default mockOnlyScreen(AdminLogEventScreen, 'Chi tiết sự kiện');
+const MockLogEventScreen = mockOnlyScreen(AdminLogEventScreen, 'Chi tiết sự kiện');
+
+/** With the backend: one of its request logs. Without it: the audit mock of AD-51. */
+export default function AdminLogEventRoute() {
+  return getApiBaseUrl() ? <RequestLogDetailScreen /> : <MockLogEventScreen />;
+}

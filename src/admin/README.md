@@ -17,7 +17,7 @@ Quy ước: file trong `src/app/admin/...` chỉ có một dòng `export { defau
 | 4 tab chính | `app/main/`: overview, users, templates, me | `/admin/overview`, `/admin/users`, `/admin/templates`, `/admin/me` |
 | Tài khoản | `app/accounts/` | `/admin/accounts/new`, `/import`, `/permissions`, `/:id`, `/:id/edit`; `/admin/pending-accounts` |
 | Vai trò và quyền | `app/roles/` | `/admin/roles`, `/admin/roles/:id` |
-| Nhật ký hệ thống | `app/logs/` | `/admin/logs`, `/filter`, `/export`, `/pii`, `/event/:id` |
+| Nhật ký hệ thống | `app/logs/` | `/admin/logs`, `/filter`, `/export`, `/pii`, `/event/:id`. Có backend: `/admin/logs` và `/event/:id` hiện log request (`/admin/request-logs`, lối vào ở tab Hệ thống → Giám sát); `/filter`, `/export`, `/pii` vẫn là mock |
 | Template | `app/templates/[id]/` (index, preview, publish, compare, draft), `app/catalogs/[key]` | `/admin/templates/:id`, `/admin/templates/:id/preview`, `/admin/templates/:id/publish` (AD-33, AD-34 là hộp xác nhận trong màn này), `/admin/templates/:id/compare` (AD-35), `/admin/templates/:id/draft` (AD-37), `/admin/catalogs/:key` (AD-36) |
 | Giám sát | `app/` | `/admin/quality`, `/safety`, `/cdss`, `/anomalies`, `/patients`, `/researchers` |
 | Cấu hình & tuân thủ | `app/config`, `app/rules/` (index, `[id]/index`, `[id]/test`), `app/endotype` | `/admin/config` (màn trung gian, mở từ tab Cá nhân), `/admin/rules` (AD-40), `/admin/rules/:id` (AD-41), `/admin/rules/:id/test` (AD-42), `/admin/endotype` (AD-43) |

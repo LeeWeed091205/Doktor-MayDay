@@ -16,6 +16,8 @@ import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Colors, FontFamily } from '@/shared/constants/theme';
 import { mockOnlyScreen } from '@/admin/logic/mock-only';
+import { RequestLogsScreen } from '@/admin/pages/app/logs/request-logs-screen';
+import { getApiBaseUrl } from '@/shared/api/client';
 
 // ASSUMPTION: the name of the SPEC example, used when the session carries none (as AD-10 does).
 const FALLBACK_ADMIN_NAME = 'Trần Thu Hà';
@@ -274,4 +276,9 @@ const styles = StyleSheet.create({
   },
 });
 
-export default mockOnlyScreen(AdminLogsScreen, 'Nhật ký hệ thống');
+const MockLogsScreen = mockOnlyScreen(AdminLogsScreen, 'Nhật ký hệ thống');
+
+/** With the backend: its request logs. Without it: the audit mock of AD-50. `getApiBaseUrl()` does not change while the app runs. */
+export default function AdminLogsRoute() {
+  return getApiBaseUrl() ? <RequestLogsScreen /> : <MockLogsScreen />;
+}

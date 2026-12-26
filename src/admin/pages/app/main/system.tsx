@@ -84,8 +84,22 @@ export default function AdminSystemScreen() {
               onPress={() => router.push(Routes.admin.branches())}
             />
           </View>
+        ) : null}
+
+        {live ? (
+          <View>
+            <ThemedText accessibilityRole="header" themeColor="inkTertiary" style={styles.group}>
+              GIÁM SÁT
+            </ThemedText>
+            <AdminMenuRow
+              icon="AuditOutlined"
+              label="Nhật ký hệ thống"
+              hint="Request gửi tới máy chủ · lỗi gần đây"
+              onPress={() => router.push(Routes.admin.logs())}
+            />
+          </View>
         ) : (
-          <AdminInfoNote text="Các mục quản lý dữ liệu (người, nhân viên, danh mục y khoa, chi nhánh, quyền) chỉ hiện khi ứng dụng nối với backend." />
+          <AdminInfoNote text="Các mục quản lý dữ liệu (người, nhân viên, danh mục y khoa, chi nhánh, quyền, nhật ký) chỉ hiện khi ứng dụng nối với backend." />
         )}
       </ScrollView>
     </AuthBackground>
