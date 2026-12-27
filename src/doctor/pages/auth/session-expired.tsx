@@ -10,13 +10,16 @@ import { AntIcon } from '@/shared/components/icons/ant-icon';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { clearSession } from '@/shared/auth/session';
+import { SESSION_REPLACED_COPY, toSessionEndReason } from '@/shared/auth/session-end';
 import { Colors } from '@/shared/constants/theme';
 
 export default function SessionExpiredScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   // The time of the last draft, if a form saved one. No form saves drafts yet, so it is only passed from the dev screen.
-  const { draftSavedAt } = useLocalSearchParams<{ draftSavedAt?: string }>();
+  // `reason` is 'replaced' when the account signed in on another device (set by the root layout).
+  const { draftSavedAt, reason } = useLocalSearchParams<{ draftSavedAt?: string; reason?: string }>();
+  const replaced = toSessionEndReason(reason) === 'replaced';
 
   // An expired session must not stay on the device.
   useEffect(() => {
@@ -38,10 +41,12 @@ export default function SessionExpiredScreen() {
           </View>
           <View style={styles.handle} />
           <ThemedText accessibilityRole="header" style={styles.title}>
-            Phiên làm việc đã hết hạn
+            {replaced ? SESSION_REPLACED_COPY.title : 'Phiên làm việc đã hết hạn'}
           </ThemedText>
           <ThemedText themeColor="inkSecondary" style={styles.message}>
-            Dữ liệu bệnh án trên thiết bị đã được ẩn để bảo vệ thông tin bệnh nhân. Đăng nhập lại để tiếp tục công việc.
+            {replaced
+              ? SESSION_REPLACED_COPY.message
+              : 'Dữ liệu bệnh án trên thiết bị đã được ẩn để bảo vệ thông tin bệnh nhân. Đăng nhập lại để tiếp tục công việc.'}
           </ThemedText>
           {draftSavedAt ? (
             <View style={styles.draft}>

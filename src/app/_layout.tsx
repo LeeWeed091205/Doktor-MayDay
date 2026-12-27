@@ -47,14 +47,15 @@ export default function TabLayout() {
   // When the backend rejects the token (code 1002 or a bare 401), open the expired screen of the signed-in role.
   // Each screen clears the session and leads back to its own sign-in.
   useEffect(() => {
-    setSessionExpiredHandler(() => {
+    // `reason` tells the screen whether the account signed in on another device (one session per account).
+    setSessionExpiredHandler((reason) => {
       const session = getCurrentSession();
       if (isAdminSession(session)) {
-        router.replace('/admin/session-expired');
+        router.replace({ pathname: '/admin/session-expired', params: { reason } });
       } else if (isPatientSession(session)) {
-        router.replace('/patient-expired');
+        router.replace({ pathname: '/patient-expired', params: { reason } });
       } else {
-        router.replace('/session-expired');
+        router.replace({ pathname: '/session-expired', params: { reason } });
       }
     });
     return () => setSessionExpiredHandler(null);

@@ -296,7 +296,8 @@ export function OverviewTab({ record, patient, onSaveGeneral, onChangeStatus, on
           {canClaimRecord(record.status) ? (
             <View style={styles.claim}>
               <ThemedText style={styles.claimText}>
-                Hồ sơ chưa có bác sĩ phụ trách. Nhận hồ sơ để sửa và khám cho bệnh nhân.
+                Hồ sơ chưa có bác sĩ phụ trách. Bấm nhận, hoặc lưu bất kỳ thông tin nào, bạn sẽ thành bác sĩ phụ trách và
+                chỉ bạn sửa được hồ sơ này.
               </ThemedText>
               <Button label="Nhận hồ sơ" shape="pill" onPress={() => void claim()} disabled={busy} />
             </View>

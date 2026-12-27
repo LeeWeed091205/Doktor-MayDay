@@ -55,6 +55,11 @@ export default function AuthDevScreen() {
               variant="secondary"
               onPress={() => router.push('/session-expired')}
             />
+            <Button
+              label="Đăng nhập trên thiết bị khác (BS-05)"
+              variant="secondary"
+              onPress={() => router.push({ pathname: '/session-expired', params: { reason: 'replaced' } })}
+            />
           </View>
 
           <View style={styles.group}>

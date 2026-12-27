@@ -75,7 +75,20 @@ function errorData(data: unknown): ErrorData {
   return data !== null && typeof data === 'object' ? (data as ErrorData) : {};
 }
 
-type SessionExpiredHandler = () => void;
+/**
+ * Why the session ended. `replaced`: the account signed in on another device, or its password changed. The backend allows one
+ * session per account and answers 401 (code 1002) with its own sentence for this; `expired` is any other rejected token.
+ */
+export type SessionEndReason = 'expired' | 'replaced';
+
+type SessionExpiredHandler = (reason: SessionEndReason) => void;
+
+/** The start of the backend's sentence for a session replaced by a sign-in elsewhere (`JwtTokenProvider.SESSION_REPLACED_MESSAGE`). */
+const SESSION_REPLACED_PREFIX = 'Phiên đăng nhập đã hết hiệu lực do tài khoản được đăng nhập trên thiết bị khác';
+
+function sessionEndReason(message: string | undefined): SessionEndReason {
+  return message?.startsWith(SESSION_REPLACED_PREFIX) ? 'replaced' : 'expired';
+}
 
 let onSessionExpired: SessionExpiredHandler | null = null;
 // The token that already raised the handler, so a screen firing several calls at once opens the expired screen once.
@@ -211,7 +224,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
       }
       if (!silentExpiry && expiredToken !== token) {
         expiredToken = token;
-        onSessionExpired?.();
+        onSessionExpired?.(sessionEndReason(envelope?.message));
       }
     }
     const traceId = errorData(envelope?.data).trace_id;
