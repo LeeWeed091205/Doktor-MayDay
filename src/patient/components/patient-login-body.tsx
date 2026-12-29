@@ -111,20 +111,16 @@ export function PatientLoginBody() {
           disabled={!isValidPhone(phone) || password.length === 0}
           onPress={handleSubmit}
         />
-        <View style={styles.firstTime}>
-          <ThemedText themeColor="inkSecondary" style={styles.firstTimeText}>
-            Lần đầu dùng app?{' '}
-          </ThemedText>
-          <Pressable
-            accessibilityRole="link"
-            accessibilityLabel="Tạo hồ sơ"
-            onPress={() => router.push('/intake/identity')}
-            style={styles.link}>
-            <ThemedText themeColor="primary" style={styles.linkText}>
-              Tạo hồ sơ
-            </ThemedText>
-          </Pressable>
-        </View>
+        <ThemedText themeColor="inkSecondary" style={styles.firstTimeText}>
+          Lần đầu dùng app?
+        </ThemedText>
+        <Button
+          shape="pill"
+          variant="secondary"
+          label="Tạo hồ sơ mới"
+          accessibilityLabel="Tạo hồ sơ mới"
+          onPress={() => router.push('/intake/identity')}
+        />
       </View>
     </>
   );
@@ -159,12 +155,8 @@ const styles = StyleSheet.create({
     marginTop: 'auto',
     gap: 12,
   },
-  firstTime: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   firstTimeText: {
+    textAlign: 'center',
     fontSize: 14,
     lineHeight: 22,
     fontWeight: 400,

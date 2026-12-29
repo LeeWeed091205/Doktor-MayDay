@@ -10,6 +10,7 @@ import { LesionTypeCard } from '@/patient/components/lesion-type-card';
 import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { useAutosave, useIntakeDraft } from '@/patient/logic/intake-draft';
+import { intakeProgress } from '@/patient/logic/intake-progress';
 import { mockOnlyScreen } from '@/patient/logic/mock-only';
 
 const TYPES: readonly { value: LesionType; title: string; description: string; photoLabel: string }[] = [
@@ -29,8 +30,7 @@ function LesionTypeScreen() {
   return (
     <AuthBackground>
       <IntakeHeader
-        step="BƯỚC 2/4 · LOẠI TỔN THƯƠNG"
-        progress={0.45}
+        {...intakeProgress('lesion-type', draft)}
         illustration={<PatientInjuryIllustration size={66} />}
       />
       <ScrollView contentContainerStyle={styles.content}>

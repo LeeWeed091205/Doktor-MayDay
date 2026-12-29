@@ -57,6 +57,8 @@ export type IntakeDraft = {
   over6Weeks?: boolean;
   papuleDuration?: PapuleDuration;
   comparison?: Comparison;
+  /** Set by the duration screen once it knows whether the HIS holds an earlier photo (the comparison step is skipped when not). */
+  hasPreviousPhoto?: boolean;
   /** BN-17: a group is ticked when it has a key, and the value is what the patient wrote about it. */
   triggers: Partial<Record<TriggerGroup, string>>;
   similarReaction?: SimilarReaction;

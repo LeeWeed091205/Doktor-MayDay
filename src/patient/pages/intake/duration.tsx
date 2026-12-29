@@ -16,6 +16,7 @@ import { Button } from '@/shared/components/ui/button';
 import { Colors } from '@/shared/constants/theme';
 import { branchFor } from '@/patient/logic/branching';
 import { useAutosave, useIntakeDraft } from '@/patient/logic/intake-draft';
+import { intakeProgress } from '@/patient/logic/intake-progress';
 import { mockOnlyScreen } from '@/patient/logic/mock-only';
 
 const DURATIONS: readonly { value: PapuleDuration; label: string }[] = [
@@ -43,9 +44,11 @@ function DurationScreen() {
     setBusy(true);
     try {
       const previous = draft.fromHis ? await getPreviousPhoto(draft.hisCode) : null;
+      update({ hasPreviousPhoto: previous != null });
       router.push(previous ? '/intake/compare' : '/intake/triggers');
     } catch {
       // The photo history is only a nicety: when it cannot be read the comparison step is skipped.
+      update({ hasPreviousPhoto: false });
       router.push('/intake/triggers');
     } finally {
       setBusy(false);
@@ -55,8 +58,7 @@ function DurationScreen() {
   return (
     <AuthBackground>
       <IntakeHeader
-        step="BƯỚC 2/4 · CÂU PHÂN NHÁNH"
-        progress={0.65}
+        {...intakeProgress('duration', draft)}
         illustration={<PatientQuestionIllustration size={66} />}
       />
       <ScrollView contentContainerStyle={styles.content}>

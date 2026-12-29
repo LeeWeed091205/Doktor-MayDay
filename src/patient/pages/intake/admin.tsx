@@ -6,9 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { isValidPhone } from '@/patient/api/auth';
 import { checkPhoneInUse } from '@/patient/api/intake';
 import type { PatientGender } from '@/doctor/api/patients';
-import { getApiBaseUrl } from '@/shared/api/client';
 import { resetNotice, type ResetNotice } from '@/shared/auth/reset-error';
-import { getCurrentSession } from '@/shared/auth/session';
 import { AuthBackground } from '@/shared/components/auth/auth-background';
 import { AuthNoticeCard } from '@/shared/components/auth/auth-notice-card';
 import { AntIcon } from '@/shared/components/icons/ant-icon';
@@ -22,6 +20,7 @@ import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { Colors } from '@/shared/constants/theme';
 import { useAutosave, useIntakeDraft } from '@/patient/logic/intake-draft';
+import { intakeProgress, registersAccount } from '@/patient/logic/intake-progress';
 
 const GENDERS: readonly { value: PatientGender; label: string }[] = [
   { value: 'male', label: 'Nam' },
@@ -42,8 +41,8 @@ export default function AdminScreen() {
 
   useAutosave(draft);
 
-  const canContinue =
-    draft.fullName.trim().length > 0 && /^\d{4}$/.test(draft.birthYear) && draft.gender !== undefined && isValidPhone(draft.phone);
+  const yearOk = /^\d{4}$/.test(draft.birthYear) && Number(draft.birthYear) >= 1900 && Number(draft.birthYear) <= new Date().getFullYear();
+  const canContinue = draft.fullName.trim().length > 0 && yearOk && draft.gender !== undefined && isValidPhone(draft.phone);
 
   async function handleContinue() {
     setNotice(null);
@@ -56,7 +55,7 @@ export default function AdminScreen() {
       }
       await save();
       // G5: with a backend and nobody signed in, the patient creates the account before the clinical steps.
-      router.push(getApiBaseUrl() && !getCurrentSession() ? '/intake/account' : '/intake/lesion-type');
+      router.push(registersAccount() ? '/intake/account' : '/intake/lesion-type');
     } catch (error) {
       setNotice(resetNotice(error, 'Không lưu được thông tin'));
     } finally {
@@ -66,7 +65,7 @@ export default function AdminScreen() {
 
   return (
     <AuthBackground>
-      <IntakeHeader step="BƯỚC 1/4 · HÀNH CHÍNH" progress={0.3} saved={saveState === 'saved'} />
+      <IntakeHeader {...intakeProgress('admin', draft)} saved={saveState === 'saved'} />
       {/* On Android the window already shrinks above the keyboard (as the admin forms rely on), so `padding` there would count the keyboard twice and squeeze the fields. */}
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
@@ -87,6 +86,7 @@ export default function AdminScreen() {
                 onChangeText={(text) => update({ birthYear: text.replace(/\D/g, '').slice(0, 4) })}
                 keyboardType="number-pad"
                 maxLength={4}
+                status={draft.birthYear.length === 4 && !yearOk ? 'error' : undefined}
               />
             </View>
             <BnToggle label="Giới tính" options={GENDERS} value={draft.gender} onChange={(gender) => update({ gender })} />

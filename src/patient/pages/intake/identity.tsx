@@ -18,6 +18,7 @@ import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { Colors } from '@/shared/constants/theme';
 import { useIntakeDraft } from '@/patient/logic/intake-draft';
+import { intakeProgress } from '@/patient/logic/intake-progress';
 
 /** BN-10: step 1/4, "have you been examined at the hospital before?". A HIS code fills the next screen; no code means a new record. */
 export default function IdentityScreen() {
@@ -64,7 +65,7 @@ export default function IdentityScreen() {
 
   return (
     <AuthBackground>
-      <IntakeHeader step="BƯỚC 1/4 · ĐỊNH DANH" progress={0.25} illustration={<PatientCheckupIllustration size={66} />} />
+      <IntakeHeader {...intakeProgress('identity', draft)} illustration={<PatientCheckupIllustration size={66} />} />
       {/* On Android the window already shrinks above the keyboard, so `padding` there would count the keyboard twice and squeeze the content. */}
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
         {/* With the keyboard up the list is short: an error under the field would sit out of view, so the list scrolls to it. */}

@@ -101,6 +101,10 @@ export default function LesionEditScreen() {
         setError('Ngày giờ chưa đúng. Nhập ngày dạng DD/MM/YYYY và giờ dạng HH:mm.');
         return;
       }
+      if (onsetAt.getTime() > Date.now()) {
+        setError('Thời điểm khởi phát không được ở tương lai.');
+        return;
+      }
     }
     if (context === OTHER_CONTEXT && otherContext.trim() === '') {
       setError('Hãy mô tả hoàn cảnh khác.');

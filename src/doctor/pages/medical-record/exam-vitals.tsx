@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { addVitalSigns, listVitalSigns, type NewVitalSigns, type VitalSigns } from '@/doctor/api/exam-findings';
-import { formatMoment, parseMomentInput } from '@/doctor/components/medical-record/dates';
+import { formatMoment, isFutureMoment, parseMomentInput } from '@/doctor/components/medical-record/dates';
 import { ExamPartFrame } from '@/doctor/components/medical-record/exam-part-frame';
 import { LoadError } from '@/doctor/components/medical-record/load-error';
 import { PartCard } from '@/doctor/components/medical-record/part-card';
@@ -47,6 +47,7 @@ function toInput(draft: Draft): { input?: NewVitalSigns; errors: Errors } {
   const errors: Errors = {};
   const measuredAt = parseMomentInput(draft.measuredAt);
   if (!measuredAt) errors.measuredAt = 'Nhập theo dạng 25/12/2026 08:30.';
+  else if (isFutureMoment(measuredAt)) errors.measuredAt = 'Thời điểm đo không được ở tương lai.';
 
   const numbers: Partial<Record<keyof typeof RANGES, number>> = {};
   for (const key of Object.keys(RANGES) as (keyof typeof RANGES)[]) {

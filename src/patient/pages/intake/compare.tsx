@@ -14,6 +14,7 @@ import { ThemedText } from '@/shared/components/themed-text';
 import { Button } from '@/shared/components/ui/button';
 import { Colors } from '@/shared/constants/theme';
 import { useAutosave, useIntakeDraft } from '@/patient/logic/intake-draft';
+import { intakeProgress } from '@/patient/logic/intake-progress';
 import { mockOnlyScreen } from '@/patient/logic/mock-only';
 
 const ANSWERS: readonly { value: Comparison; label: string; danger?: boolean }[] = [
@@ -38,8 +39,7 @@ function CompareScreen() {
   return (
     <AuthBackground>
       <IntakeHeader
-        step="BƯỚC 3/4 · ĐỐI CHIẾU ẢNH"
-        progress={0.72}
+        {...intakeProgress('compare', draft)}
         illustration={<PatientInjuryPhotoIllustration size={66} />}
       />
       <ScrollView contentContainerStyle={styles.content}>

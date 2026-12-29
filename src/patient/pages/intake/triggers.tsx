@@ -15,6 +15,7 @@ import { Button } from '@/shared/components/ui/button';
 import type { ThemeColor } from '@/shared/constants/theme';
 import { branchFor } from '@/patient/logic/branching';
 import { useAutosave, useIntakeDraft } from '@/patient/logic/intake-draft';
+import { intakeProgress } from '@/patient/logic/intake-progress';
 import { mockOnlyScreen } from '@/patient/logic/mock-only';
 
 type GroupSpec = {
@@ -94,8 +95,7 @@ function TriggersScreen() {
   return (
     <AuthBackground>
       <IntakeHeader
-        step="BƯỚC 3/4 · DỊ NGUYÊN"
-        progress={0.78}
+        {...intakeProgress('triggers', draft)}
         illustration={<CapsulesIllustration size={66} />}
       />
       {/* On Android the window already shrinks above the keyboard, so `padding` there would count the keyboard twice and squeeze the content. */}

@@ -37,6 +37,25 @@ export function parseDayInput(text: string): string | null {
   return parts ? `${parts.year}-${pad(parts.month)}-${pad(parts.day)}` : null;
 }
 
+/** Today as 'YYYY-MM-DD' in the device's time zone. */
+export function todayDay(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+/** True when a 'YYYY-MM-DD' day is after today (the dates below must never be chosen ahead of time). */
+export function isFutureDay(day: string): boolean {
+  return day > todayDay();
+}
+
+/** True when an ISO moment is later than now (one minute of slack for the clock). */
+export function isFutureMoment(iso: string): boolean {
+  return new Date(iso).getTime() > Date.now() + 60_000;
+}
+
+export const FUTURE_DAY_MESSAGE = 'Ngày không được ở tương lai.';
+export const FUTURE_MOMENT_MESSAGE = 'Thời điểm không được ở tương lai.';
+
 /** "DD/MM/YYYY" or "DD/MM/YYYY HH:mm" in the device's time zone -> ISO moment; null when it is not real. */
 export function parseMomentInput(text: string): string | null {
   const parts = readInput(text, true);

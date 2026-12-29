@@ -374,6 +374,7 @@ function toItem(body: Record<string, unknown>, parseMoment: (text: string) => st
   if (typeof item.measured_at === 'string') {
     const iso = parseMoment(item.measured_at);
     if (!iso) throw new ApiError('Thời điểm ghi nhận theo dạng 25/12/2026 08:30.');
+    if (Date.parse(iso) > Date.now() + 60_000) throw new ApiError('Thời điểm ghi nhận không được ở tương lai.');
     item.measured_at = iso;
   }
   if (forUpdate && item.maximum_size_mm !== undefined) {

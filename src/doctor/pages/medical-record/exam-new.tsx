@@ -5,7 +5,7 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleShe
 import { listMyClinics, type ClinicOption } from '@/doctor/api/catalogs';
 import { createExam } from '@/doctor/api/exams';
 import { recordCode } from '@/doctor/api/medical-records';
-import { formatDay, parseDayInput } from '@/doctor/components/medical-record/dates';
+import { formatDay, isFutureDay, parseDayInput } from '@/doctor/components/medical-record/dates';
 import { ExamSheet } from '@/doctor/components/medical-record/exam-sheet';
 import { LoadError } from '@/doctor/components/medical-record/load-error';
 import { PartCard, PartHint } from '@/doctor/components/medical-record/part-card';
@@ -63,7 +63,7 @@ export default function NewExamScreen() {
     const day = parseDayInput(date);
     const found = {
       clinic: clinicId ? undefined : 'Chọn phòng khám.',
-      date: day ? undefined : 'Nhập ngày theo dạng 25/12/2026.',
+      date: !day ? 'Nhập ngày theo dạng 25/12/2026.' : isFutureDay(day) ? 'Ngày khám không được ở tương lai.' : undefined,
     };
     setErrors(found);
     if (!clinicId || !day || saving) return;

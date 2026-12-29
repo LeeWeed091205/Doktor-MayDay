@@ -15,6 +15,7 @@ import { Button } from '@/shared/components/ui/button';
 import { Colors } from '@/shared/constants/theme';
 import { branchFor } from '@/patient/logic/branching';
 import { useAutosave, useIntakeDraft } from '@/patient/logic/intake-draft';
+import { intakeProgress } from '@/patient/logic/intake-progress';
 import { assessRisk, CONDITIONS } from '@/patient/logic/risk';
 import { mockOnlyScreen } from '@/patient/logic/mock-only';
 
@@ -56,8 +57,7 @@ function HistoryScreen() {
   return (
     <AuthBackground>
       <IntakeHeader
-        step="BƯỚC 3/4 · TIỀN SỬ"
-        progress={0.84}
+        {...intakeProgress('history', draft)}
         illustration={<PillBottleIllustration size={66} />}
       />
       {/* On Android the window already shrinks above the keyboard, so `padding` there would count the keyboard twice and squeeze the content. */}
